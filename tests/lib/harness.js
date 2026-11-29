@@ -98,7 +98,17 @@ globalThis.__HT_TEST_EXPORTS__ = {
     parseHintaProductDoc,
     getRejectedUrlsForProduct,
     rejectMatchedUrlForProduct,
-    fetchMarketComparison
+    fetchMarketComparison,
+    getSpecCacheKeySuffix,
+    isCachedMarketHitCompatible,
+    fetchHintaseurantaComparison,
+    fetchToriUsedListings,
+    fetchVintedUsedListings,
+    fetchHuutoUsedListings,
+    fetchKRautaDirectOffers,
+    fetchMotonetDirectOffers,
+    fetchClasOhlsonDirectOffers,
+    buildVariantSignature
 };
 `;
 

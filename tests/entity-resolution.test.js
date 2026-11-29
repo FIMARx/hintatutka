@@ -448,3 +448,356 @@ test('v10.6 X-Ray 8: Match-Confidence Pill (EAN/Echo/~Haku), 1-Click Wrong? butt
     assert.ok(sidebar.wrapperEl.innerHTML.includes('ufhpc-match-badge is-verified'), 'Echo-confirmed match must render green verified confidence pill');
     assert.ok(sidebar.wrapperEl.innerHTML.includes('>Echo<'), 'Echo confidence pill label missing');
 });
+
+test('v10.7 Bulletproof 9: Cross-Variant Cache Poisoning Guard isolates & re-validates cached hits', () => {
+    const { exports: HT } = loadHintaTutka({ host: 'www.jimms.fi', pathname: '/fi/Product/Show/123456' });
+
+    const sodimmSuffix = HT.getSpecCacheKeySuffix('Kingston FURY 32GB DDR5 5600MHz ; SO-DIMM');
+    const udimmSuffix = HT.getSpecCacheKeySuffix('Kingston FURY 32GB DDR5 5600MHz ; UDIMM');
+    assert.notStrictEqual(sodimmSuffix, udimmSuffix, 'SO-DIMM and UDIMM must never share the same spec cache suffix');
+
+    const s128 = HT.getSpecCacheKeySuffix('Apple iPhone 16 Pro 128GB');
+    const s256 = HT.getSpecCacheKeySuffix('Apple iPhone 16 Pro 256GB');
+    assert.notStrictEqual(s128, s256, '128GB and 256GB variants must have distinct spec cache suffixes');
+
+    const cachedSodimmHit = {
+        product: {
+            title: 'Kingston FURY Impact 32GB DDR5-5600 SO-DIMM',
+            url: 'https://hinta.fi/5501/kingston-sodimm',
+            lowestPrice: 109,
+            offers: [{ store: "Jimm's", price: 109, productTitle: 'Kingston FURY Impact 32GB SO-DIMM' }]
+        }
+    };
+    assert.strictEqual(
+        HT.isCachedMarketHitCompatible(cachedSodimmHit, 'Kingston FURY Beast 32GB DDR5-5600 ; UDIMM', 119, "Jimm's", true, false),
+        false,
+        'Cached SO-DIMM hit MUST be rejected when viewing desktop UDIMM'
+    );
+
+    const cachedOutlierHit = {
+        product: {
+            title: 'Apple iPhone 16 Pro 256GB',
+            url: 'https://hinta.fi/5502/iphone',
+            lowestPrice: 49,
+            offers: []
+        }
+    };
+    assert.strictEqual(
+        HT.isCachedMarketHitCompatible(cachedOutlierHit, 'Apple iPhone 16 Pro 256GB', 1199, 'Gigantti', true, false),
+        false,
+        'Cached severe price outlier hit must be rejected on read'
+    );
+
+    const cachedValidHit = {
+        product: {
+            title: 'Kingston FURY Beast 32GB DDR5-5600 UDIMM',
+            url: 'https://hinta.fi/5503/kingston-udimm',
+            lowestPrice: 115,
+            offers: [{ store: "Jimm's", price: 119, productTitle: 'Kingston FURY Beast 32GB DDR5 UDIMM' }]
+        }
+    };
+    assert.strictEqual(
+        HT.isCachedMarketHitCompatible(cachedValidHit, 'Kingston FURY Beast 32GB DDR5-5600 ; UDIMM', 119, "Jimm's", true, false),
+        true,
+        'Valid matching cached hit with matching store echo must be accepted'
+    );
+});
+
+test('v10.7 Bulletproof 10: Used Market (Tori/Vinted/Huuto) enforces Hard-Conflict Matrix & multilingual broken/wanted guards', async () => {
+    const mockVintedHtml = `
+        <a href="/items/101" title="Kingston Fury 32GB DDR5 SO-DIMM, Tuotemerkki: Kingston, Kunto: Hyvä, 75,00 €"></a>
+        <a href="/items/102" title="Kingston Fury 32GB DDR5 uszkodzony na części, Tuotemerkki: Kingston, Kunto: Tyydyttävä, 60,00 €"></a>
+        <a href="/items/103" title="Kingston Fury 32GB DDR5 pelikone, Tuotemerkki: Kingston, Kunto: Hyvä, 85,00 €"></a>
+        <a href="/items/104" title="Kingston Fury 32GB DDR5 UDIMM, Tuotemerkki: Kingston, Kunto: Hyvä, 80,00 €"></a>
+    `;
+    const mockHuutoJson = JSON.stringify({
+        items: [
+            { id: 201, title: 'Kingston Fury 32GB DDR5 rikki varaosiksi', buyNowPrice: 55 },
+            { id: 202, title: 'Ostetaan Kingston Fury 32GB DDR5', buyNowPrice: 80 },
+            { id: 203, title: 'Kingston Fury 32GB DDR5 SO-DIMM', buyNowPrice: 78 },
+            { id: 204, title: 'Kingston Fury 32GB DDR5 desktop UDIMM', buyNowPrice: 82 }
+        ]
+    });
+
+    const { exports: HT } = loadHintaTutka({
+        host: 'www.jimms.fi',
+        pathname: '/fi/Product/Show/999',
+        gmFetchHandler: (req) => {
+            setTimeout(() => {
+                if (req.url.includes('vinted.fi')) {
+                    req.onload({ status: 200, finalUrl: req.url, responseText: mockVintedHtml });
+                } else if (req.url.includes('api.huuto.net')) {
+                    req.onload({ status: 200, finalUrl: req.url, responseText: mockHuutoJson });
+                } else {
+                    req.onload({ status: 200, finalUrl: req.url, responseText: '{"docs":[]}' });
+                }
+            }, 1);
+            return { abort() {} };
+        }
+    });
+
+    // Direct Hard-Conflict Matrix assertions in doesToriHeadingMatchQuery
+    assert.strictEqual(
+        HT.doesToriHeadingMatchQuery('Kingston Fury 32GB DDR5 SO-DIMM', 'Kingston Fury 32GB DDR5', 'Kingston Fury 32GB DDR5 ; UDIMM'),
+        false,
+        'Used market must reject SO-DIMM laptop RAM when target is desktop UDIMM'
+    );
+    assert.strictEqual(
+        HT.doesToriHeadingMatchQuery('Apple iPhone 16 Pro 128GB', 'iPhone 16 Pro', 'Apple iPhone 16 Pro 256GB'),
+        false,
+        'Used market must reject 128GB phone when target is 256GB'
+    );
+    assert.strictEqual(
+        HT.doesToriHeadingMatchQuery('Apple iPad Air M2 11 Wi-Fi', 'iPad Air M2', 'Apple iPad Air M2 11 Cellular 5G'),
+        false,
+        'Used market must reject Wi-Fi iPad when target is Cellular 5G'
+    );
+    assert.strictEqual(
+        HT.doesToriHeadingMatchQuery('Makita DDF484 runko', 'Makita DDF484', 'Makita DDF484 2x5.0Ah akkupaketti laturi'),
+        false,
+        'Used market must reject bare tool when target is battery kit'
+    );
+    assert.strictEqual(
+        HT.doesToriHeadingMatchQuery('Kunnostettu Apple iPhone 16 Pro 256GB', 'iPhone 16 Pro 256GB', 'Apple iPhone 16 Pro 256GB'),
+        true,
+        'Used market must still allow refurbished/used condition wording on matching variant'
+    );
+
+    const prodInfo = {
+        name: 'Kingston Fury 32GB DDR5',
+        pageSpecHints: 'UDIMM',
+        currentPrice: 115,
+        isUsedSite: false,
+        category: 'electronics'
+    };
+    const vintedRes = await HT.fetchVintedUsedListings(prodInfo, { title: 'Kingston Fury 32GB DDR5', lowestPrice: 115 });
+    assert.strictEqual(vintedRes.items.length, 1, 'Vinted must filter out SO-DIMM, Polish broken listing, and pelikone');
+    assert.strictEqual(vintedRes.items[0].id, 'vinted_104');
+
+    const huutoRes = await HT.fetchHuutoUsedListings(prodInfo, { title: 'Kingston Fury 32GB DDR5', lowestPrice: 115 });
+    assert.strictEqual(huutoRes.items.length, 1, 'Huuto must filter out broken/varaosiksi, ostetaan, and SO-DIMM');
+    assert.strictEqual(huutoRes.items[0].id, 'huuto_204');
+});
+
+test('v10.7 Bulletproof 11: JSON-LD related-carousel overwrite shield, ProductGroup hasVariant & anchored hydration EAN', () => {
+    // 1. Multiple Product JSON-LD blocks (main product + related product carousel after it) must NOT let related item overwrite main EAN/price
+    const ldScripts = [
+        {
+            textContent: JSON.stringify([
+                {
+                    '@type': 'Product',
+                    name: 'Sony WH-1000XM5 Vastamelukuulokkeet',
+                    gtin13: '4548736132580',
+                    mpn: 'WH1000XM5B',
+                    brand: { name: 'Sony' },
+                    url: 'https://www.verkkokauppa.com/fi/product/777111/sony-wh-1000xm5',
+                    offers: { price: 329, priceCurrency: 'EUR' }
+                },
+                {
+                    '@type': 'Product',
+                    name: 'Bose QuietComfort Ultra Headphones',
+                    gtin13: '0017817846172',
+                    mpn: 'QCULTRA-BLK',
+                    brand: { name: 'Bose' },
+                    url: 'https://www.verkkokauppa.com/fi/product/888222/bose-qc-ultra',
+                    offers: { price: 449, priceCurrency: 'EUR' }
+                }
+            ])
+        }
+    ];
+    const { exports: HT1 } = loadHintaTutka({
+        host: 'www.verkkokauppa.com',
+        pathname: '/fi/product/777111/sony-wh-1000xm5',
+        document: {
+            querySelector: (sel) => {
+                if (sel.includes('h1')) return { innerText: 'Sony WH-1000XM5 Vastamelukuulokkeet', textContent: 'Sony WH-1000XM5 Vastamelukuulokkeet' };
+                return null;
+            },
+            querySelectorAll: (sel) => (sel.includes('application/ld+json') ? ldScripts : [])
+        }
+    });
+    const info1 = HT1.extractProductInfo();
+    assert.strictEqual(info1.ean, '4548736132580', 'Related Bose JSON-LD product must NOT overwrite main Sony EAN');
+    assert.strictEqual(info1.brand, 'Sony', 'Related Bose JSON-LD product must NOT overwrite main Sony brand');
+    assert.strictEqual(info1.schemaPrice, 329, 'Related Bose JSON-LD product must NOT overwrite main Sony price');
+
+    // 2. ProductGroup hasVariant selects the variant matching the current URL path
+    const pgScripts = [
+        {
+            textContent: JSON.stringify({
+                '@type': 'ProductGroup',
+                name: 'Apple iPhone 16 Pro',
+                brand: { name: 'Apple' },
+                hasVariant: [
+                    {
+                        '@type': 'Product',
+                        name: 'Apple iPhone 16 Pro 128GB',
+                        url: 'https://www.store.fi/product/iphone-16-pro-128gb',
+                        gtin13: '0195949722165',
+                        offers: { price: 1199, priceCurrency: 'EUR' }
+                    },
+                    {
+                        '@type': 'Product',
+                        name: 'Apple iPhone 16 Pro 256GB',
+                        url: 'https://www.store.fi/product/iphone-16-pro-256gb',
+                        gtin13: '0195949722295',
+                        offers: { price: 1329, priceCurrency: 'EUR' }
+                    }
+                ]
+            })
+        }
+    ];
+    const { exports: HT2 } = loadHintaTutka({
+        host: 'www.store.fi',
+        pathname: '/product/iphone-16-pro-256gb',
+        document: {
+            querySelector: (sel) => (sel.includes('h1') ? { innerText: 'Apple iPhone 16 Pro 256GB', textContent: 'Apple iPhone 16 Pro 256GB' } : null),
+            querySelectorAll: (sel) => (sel.includes('application/ld+json') ? pgScripts : [])
+        }
+    });
+    const info2 = HT2.extractProductInfo();
+    assert.strictEqual(info2.name, 'Apple iPhone 16 Pro 256GB', 'ProductGroup must select active 256GB variant');
+    assert.strictEqual(info2.schemaPrice, 1329, 'ProductGroup must select active 256GB price');
+
+    // 3. Multi-EAN __NEXT_DATA__ hydration script selects the EAN anchored near the active SKU/URL, NOT a carousel item's EAN
+    const hydrationPayload = JSON.stringify({
+        promoCarousel: [{ sku: '999000', title: 'Random Kettle', ean: '5703887118190' }],
+        padding: 'x'.repeat(1200),
+        activeProduct: { sku: '4307466', title: 'Tefal Pure Force DT8765E0', ean: '3121040092613' }
+    });
+    const { exports: HT3 } = loadHintaTutka({
+        host: 'www.power.fi',
+        pathname: '/tefal-pure-force/p-4307466/',
+        document: {
+            querySelector: (sel) => (sel.includes('h1') ? { innerText: 'Tefal Pure Force DT8765E0', textContent: 'Tefal Pure Force DT8765E0' } : null),
+            querySelectorAll: (sel) => (sel === 'script:not([src])' ? [{ textContent: hydrationPayload }] : [])
+        }
+    });
+    const info3 = HT3.extractProductInfo();
+    assert.strictEqual(info3.ean, '3121040092613', 'Hydration script scanner must pick the EAN anchored to active SKU/URL, not the first promo carousel EAN');
+});
+
+test('v10.7 Bulletproof 12: Same-URL variant signature detects capacity/EAN/spec changes cleanly', () => {
+    const { exports: HT } = loadHintaTutka();
+    const sig128 = HT.buildVariantSignature({ name: 'Apple iPhone 16 Pro 128GB', ean: '111', mpn: 'A1', pageSpecHints: '128GB' });
+    const sig256 = HT.buildVariantSignature({ name: 'Apple iPhone 16 Pro 256GB', ean: '222', mpn: 'A2', pageSpecHints: '256GB' });
+    const sig128Same = HT.buildVariantSignature({ name: 'Apple iPhone 16 Pro   128GB', ean: '111', mpn: 'A1', pageSpecHints: '128GB' });
+    assert.notStrictEqual(sig128, sig256, 'Variant switch must produce a different signature');
+    assert.strictEqual(sig128, sig128Same, 'Whitespace normalization must keep identical variant signature stable');
+});
+
+test('v10.7 Bulletproof 13: Amazon.de rejects loose unrelated EAN recommendations & Warehouse/Resale/Used cards', () => {
+    const { exports: HT } = loadHintaTutka();
+    const pad = ' '.repeat(2600);
+
+    // 1. Loose unrelated recommendation returned on an EAN search without "No results" banner must be rejected!
+    const looseEanHtml = `${pad}
+        <div data-component-type="s-search-result" data-asin="B0WRONG001">
+            <h2><span>Philips</span></h2>
+            <h2><a href="/dp/B0WRONG001"><span>Philips Series 3000 Handheld Steamer</span></a></h2>
+            <span class="a-price"><span class="a-offscreen">69,99 €</span></span>
+        </div>
+    `;
+    assert.strictEqual(
+        HT.parseAmazonDeSearchHtml(looseEanHtml, 'Tefal Pure Force DT8765E0 Vaatehöyrystin', true, 79, 'general'),
+        null,
+        'Amazon.de EAN search must reject unrelated brand/product card when Amazon silently serves loose recommendations'
+    );
+
+    // 2. German-localized matching brand + MPN EAN card MUST still be accepted!
+    const validDeEanHtml = `${pad}
+        <div data-component-type="s-search-result" data-asin="B0TEFAL001">
+            <h2><span>Tefal</span></h2>
+            <h2><a href="/dp/B0TEFAL001"><span>Tefal DT8765E0 Dampfbürste 1800W</span></a></h2>
+            <span class="a-price"><span class="a-offscreen">64,90 €</span></span>
+        </div>
+    `;
+    const validRes = HT.parseAmazonDeSearchHtml(validDeEanHtml, 'Tefal Pure Force DT8765E0 Vaatehöyrystin', true, 79, 'general');
+    assert.ok(validRes && validRes.asin === 'B0TEFAL001', 'Valid cross-language German EAN card with brand/MPN corroboration must pass');
+
+    // 3. Amazon Resale / Warehouse / Gebraucht card must be rejected for brand-new target!
+    const warehouseHtml = `${pad}
+        <div data-component-type="s-search-result" data-asin="B0RESALE01">
+            <h2><span>Sony</span></h2>
+            <h2><a href="/dp/B0RESALE01"><span>Sony WH-1000XM5 Wireless Headphones</span></a></h2>
+            <span class="a-badge-text">Amazon Resale · Gebraucht - Wie neu</span>
+            <span class="a-price"><span class="a-offscreen">229,00 €</span></span>
+        </div>
+    `;
+    assert.strictEqual(
+        HT.parseAmazonDeSearchHtml(warehouseHtml, 'Sony WH-1000XM5', false, 329, 'general'),
+        null,
+        'Amazon.de Resale / Gebraucht card must be rejected for brand-new product comparison'
+    );
+});
+
+test('v10.7 Bulletproof 14: Hinta.fi offer table strips B-stock/demo rows, enriched-spec conflicts & single-store feed glitches', () => {
+    const { exports: HT } = loadHintaTutka({ host: 'www.proshop.fi', pathname: '/RAM/32GB/12345' });
+    const prodInfo = {
+        name: 'Kingston FURY 32GB DDR5',
+        enrichedTargetName: 'Kingston FURY 32GB DDR5 ; UDIMM',
+        currentPrice: 129,
+        isUsedSite: false
+    };
+    const marketProd = {
+        title: 'Kingston FURY 32GB DDR5',
+        lowestPrice: 15,
+        lowestDelivered: 15,
+        offers: [
+            { store: 'GlitchShop', price: 15, totalPrice: 15, deliveryFee: 0, stockStatus: 'instock', productTitle: 'Kingston FURY 32GB DDR5' },
+            { store: 'OutletStore', price: 79, totalPrice: 79, deliveryFee: 0, stockStatus: 'instock', productTitle: 'Kingston FURY 32GB DDR5 - Asiakaspalautus / Esittelylaite' },
+            { store: 'WrongRamShop', price: 95, totalPrice: 95, deliveryFee: 0, stockStatus: 'instock', productTitle: 'Kingston FURY 32GB DDR5 SO-DIMM Kannettavan muisti' },
+            { store: 'Datatronic', price: 119, totalPrice: 124, deliveryFee: 5, stockStatus: 'instock', productTitle: 'Kingston FURY 32GB DDR5 UDIMM' },
+            { store: 'Proshop', price: 129, totalPrice: 129, deliveryFee: 0, stockStatus: 'instock', productTitle: 'Kingston FURY 32GB DDR5 UDIMM' },
+            { store: "Jimm's", price: 134, totalPrice: 134, deliveryFee: 0, stockStatus: 'instock', productTitle: 'Kingston FURY 32GB DDR5 UDIMM' }
+        ]
+    };
+
+    const res = HT.getFilteredOffersAndLowest(marketProd, false, false, prodInfo);
+    assert.strictEqual(res.lowestPrice, 119, 'B-stock (79€), SO-DIMM mis-map (95€), and €15 feed glitch must all be stripped so Datatronic 119€ is lowest');
+    assert.strictEqual(res.cheapestOffer.store, 'Datatronic');
+    assert.strictEqual(res.offers.some(o => o.store === 'GlitchShop' || o.store === 'OutletStore' || o.store === 'WrongRamShop'), false);
+});
+
+test('v10.7 Bulletproof 15: Direct retailers extract Prisma EAN, ignore unit/old prices, flag OOS & respect rejected URLs', async () => {
+    const mockPrismaHtml = `
+        <ul>
+            <li data-cnstrc-item-id="3121040092613" data-cnstrc-item-name="Tefal Pure Force DT8765E0 vaatehöyrystin">
+                <a data-test-id="product-card-link" href="/tuotteet/111222/tefal-pure-force-dt8765e0"></a>
+                <span>Normaalihinta</span><del>99,90 €</del>
+                <span>19,98 €/kg</span>
+                <span class="active-price">74,90 €</span>
+                <span class="stock">Loppuunmyyty verkossa</span>
+            </li>
+        </ul>
+    `;
+    const { exports: HT } = loadHintaTutka({
+        host: 'www.power.fi',
+        pathname: '/tefal-pure-force/p-4307466/',
+        gmFetchHandler: (req) => {
+            setTimeout(() => {
+                if (req.url.includes('prisma.fi')) {
+                    req.onload({ status: 200, finalUrl: req.url, responseText: mockPrismaHtml });
+                } else {
+                    req.onload({ status: 200, finalUrl: req.url, responseText: '' });
+                }
+            }, 1);
+            return { abort() {} };
+        }
+    });
+
+    const prismaOffers = await HT.fetchPrismaDirectOffers('3121040092613', 'Tefal Pure Force DT8765E0', '3121040092613', 79);
+    assert.strictEqual(prismaOffers.length, 1, 'Prisma direct offer should match cleanly via extracted EAN');
+    assert.strictEqual(prismaOffers[0].price, 74.9, 'Prisma must skip <del> Normaalihinta (99.90) & €/kg unit price (19.98) and pick active 74.90 €');
+    assert.strictEqual(prismaOffers[0].stockStatus, 'outofstock', 'Prisma Loppuunmyyty card must be marked outofstock');
+
+    // Verify fetchDirectFinnishRetailers respects user-rejected URLs
+    const prodInfo = { name: 'Tefal Pure Force DT8765E0', ean: '3121040092613', currentPrice: 79, isUsedSite: false };
+    HT.rejectMatchedUrlForProduct(prodInfo, 'https://www.prisma.fi/tuotteet/111222/tefal-pure-force-dt8765e0');
+    const directRes = await HT.fetchDirectFinnishRetailers(prodInfo, null);
+    assert.strictEqual(
+        directRes.some(o => o.url === 'https://www.prisma.fi/tuotteet/111222/tefal-pure-force-dt8765e0'),
+        false,
+        'Rejected direct retailer URL must be excluded by fetchDirectFinnishRetailers'
+    );
+});

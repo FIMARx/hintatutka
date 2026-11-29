@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         HintaTutka
 // @namespace    https://github.com/FIMARx/hintatutka
-// @version      10.6.0
+// @version      10.7.0
 // @description  Suomen älykkäin hintatutka (v10.4.0): 100% puhdas Duotone-UI (ei emojeja), värikoodatut hintaerot, Pro-kaaviot, Firefox/LibreWolf & 98 kauppaa
 // @author       FIMARx
 // @icon         https://raw.githubusercontent.com/FIMARx/hintatutka/main/extension-mv3/icons/icon128.png
@@ -168,7 +168,7 @@
     // =========================================================================
     // CONFIGURATION & THRESHOLDS
     // =========================================================================
-    const SCRIPT_VERSION = '10.6.0';
+    const SCRIPT_VERSION = '10.7.0';
     const BRAND_LOGO_SVG_MINI = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58 58" width="16" height="16" style="flex-shrink:0;display:block;"><defs><linearGradient id="htMiniBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#065f46"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="htMiniBolt" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect x="1.5" y="1.5" width="55" height="55" rx="14.5" fill="url(#htMiniBg)" stroke="#10b981" stroke-opacity="0.78" stroke-width="2.4"/><circle cx="29" cy="29" r="19.5" fill="none" stroke="#34d399" stroke-opacity="0.36" stroke-width="1.8" stroke-dasharray="4 3"/><path d="M32.5 11L18.5 31H29.5L25.5 47L40.5 26.5H29.5L32.5 11Z" fill="url(#htMiniBolt)"/></svg>`;
     const uiSvg = (paths, size = 14) => `<svg class="ufhpc-svg-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
     // Sculpted Apple SF Symbols / Linear Duotone SVG Icon System (translucent inner tint + precision stroke)
@@ -2752,6 +2752,17 @@
             isUsedSite: Boolean(currentStore.isUsedSite)
         };
 
+        const ikeaH1 = document.querySelector('.pip-header-section h1, [data-testid="pip-product-information-section"] h1');
+        const h1 = ikeaH1 || document.querySelector('h1[data-testid="object-title"], h1');
+        const rawH1 = h1 ? (h1.innerText || h1.textContent || '').replace(/\s+/g, ' ').trim() : '';
+        const ogTitle = document.querySelector('meta[property="og:title"]')?.content?.trim() || '';
+        const docTitle = document.title ? document.title.replace(/\s+/g, ' ').trim() : '';
+        const refDomTitle = cleanTitle(rawH1 || ogTitle || '');
+        const refDomTokens = refDomTitle ? extractMeaningfulTokens(refDomTitle) : [];
+        const refDomBrands = refDomTitle ? extractKnownBrands(refDomTitle) : new Set();
+        const curPathLower = (location.pathname || '').toLowerCase().replace(/\/+$/, '');
+
+        const jsonLdCandidates = [];
         const jsonLdScripts = document.querySelectorAll('script[type="application/ld+json"]');
         for (const script of jsonLdScripts) {
             try {
@@ -2767,46 +2778,111 @@
                     }
 
                     const type = item['@type'];
-                    const isProduct = type === 'Product' || (Array.isArray(type) && type.includes('Product'));
-                    if (isProduct) {
-                        info.hasProductSchema = true;
-                        const eanCandidate = item.gtin13 || item.gtin || item.ean || item.gtin12 || item.gtin14;
-                        if (eanCandidate && /^\d{8,14}$/.test(String(eanCandidate).trim())) {
-                            info.ean = String(eanCandidate).trim();
-                        }
-                        if (item.mpn && String(item.mpn).trim().length >= 4) {
-                            info.mpn = String(item.mpn).trim();
-                        }
-                        if (item.sku && String(item.sku).trim().length >= 4) {
-                            info.sku = String(item.sku).trim();
-                        }
-                        if (item.brand) {
-                            const b = typeof item.brand === 'string' ? item.brand : item.brand?.name;
-                            if (b && String(b).trim().length >= 2) {
-                                info.brand = String(b).trim();
+                    const typeList = Array.isArray(type) ? type : (type ? [type] : []);
+                    const isProductGroup = typeList.includes('ProductGroup');
+                    if (isProductGroup && Array.isArray(item.hasVariant)) {
+                        for (const variant of item.hasVariant) {
+                            if (variant && typeof variant === 'object') {
+                                queue.push({
+                                    brand: item.brand,
+                                    ...variant,
+                                    name: variant.name || item.name
+                                });
                             }
                         }
-                        if (item.name && !info.name) {
-                            info.name = cleanTitle(String(item.name));
-                        }
+                    }
 
-                        const offers = item.offers;
-                        const offerList = Array.isArray(offers) ? offers : (offers ? [offers] : []);
-                        for (const offer of offerList) {
-                            const currency = String(offer.priceCurrency || offer.currency || '').trim().toUpperCase();
-                            if (currency && !/^(EUR|€)$/i.test(currency)) {
-                                continue; // Reject foreign non-EUR schema currencies (PLN, SEK, DKK, CZK, etc.)
-                            }
-                            const p = parsePriceNumber(String(offer.price ?? offer.lowPrice ?? ''));
-                            if (p && p > 0) {
-                                info.schemaPrice = p;
-                                break;
-                            }
-                        }
+                    const isProduct = typeList.includes('Product');
+                    if (isProduct) {
+                        jsonLdCandidates.push(item);
                     }
                 }
             } catch (_) {
                 // Ignore malformed JSON-LD blocks
+            }
+        }
+
+        if (jsonLdCandidates.length > 0) {
+            info.hasProductSchema = true;
+            let bestItem = null;
+            let bestScore = -Infinity;
+
+            jsonLdCandidates.forEach((item, idx) => {
+                let score = idx === 0 ? 25 : Math.max(0, 12 - idx * 3);
+                const offersRaw = item.offers;
+                const offerArr = Array.isArray(offersRaw) ? offersRaw : (offersRaw ? [offersRaw] : []);
+                const itemUrls = [item.url, item['@id'], ...offerArr.map(o => o?.url)].filter(Boolean).map(u => String(u).toLowerCase());
+                if (curPathLower.length > 4 && itemUrls.some(u => u.includes(curPathLower))) {
+                    score += 140;
+                }
+
+                const candName = item.name ? cleanTitle(String(item.name)) : '';
+                if (refDomTitle && candName) {
+                    const normRef = refDomTitle.toLowerCase();
+                    const normCand = candName.toLowerCase();
+                    if (normCand === normRef || normCand.includes(normRef) || normRef.includes(normCand)) {
+                        score += 95;
+                    } else if (refDomTokens.length >= 2) {
+                        const candBrands = extractKnownBrands(candName);
+                        if (refDomBrands.size > 0 && candBrands.size > 0 && ![...refDomBrands].some(b => candBrands.has(b))) {
+                            score -= 150;
+                        } else {
+                            const candTokSet = new Set(extractMeaningfulTokens(candName));
+                            const shared = refDomTokens.filter(t => candTokSet.has(t)).length;
+                            const ratio = shared / refDomTokens.length;
+                            if (ratio >= 0.45) score += 80;
+                            else if (shared === 0) score -= 85;
+                        }
+                    }
+                }
+
+                const eanC = item.gtin13 || item.gtin || item.ean || item.gtin12 || item.gtin14;
+                if (eanC && /^\d{8,14}$/.test(String(eanC).trim())) score += 8;
+                if (offerArr.length > 0) score += 5;
+
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestItem = item;
+                }
+            });
+
+            // Only adopt chosen JSON-LD Product if it does not strongly contradict the page H1 (prevents related-carousel hijack)
+            if (bestItem && (!refDomTitle || bestScore > -40)) {
+                const eanCandidate = bestItem.gtin13 || bestItem.gtin || bestItem.ean || bestItem.gtin12 || bestItem.gtin14;
+                if (eanCandidate && /^\d{8,14}$/.test(String(eanCandidate).trim())) {
+                    info.ean = String(eanCandidate).trim();
+                }
+                if (bestItem.mpn && String(bestItem.mpn).trim().length >= 4) {
+                    info.mpn = String(bestItem.mpn).trim();
+                }
+                if (bestItem.sku && String(bestItem.sku).trim().length >= 4) {
+                    info.sku = String(bestItem.sku).trim();
+                }
+                if (bestItem.brand) {
+                    const b = typeof bestItem.brand === 'string' ? bestItem.brand : bestItem.brand?.name;
+                    if (b && String(b).trim().length >= 2) {
+                        info.brand = String(b).trim();
+                    }
+                }
+                if (bestItem.name) {
+                    info.name = cleanTitle(String(bestItem.name));
+                }
+
+                const offers = bestItem.offers;
+                const offerList = Array.isArray(offers) ? offers : (offers ? [offers] : []);
+                const eurOffers = offerList.filter(offer => {
+                    const currency = String(offer?.priceCurrency || offer?.currency || '').trim().toUpperCase();
+                    return !currency || /^(EUR|€)$/i.test(currency);
+                });
+                const preferredOffer = (eurOffers.length > 1 && curPathLower.length > 4)
+                    ? (eurOffers.find(o => String(o?.url || '').toLowerCase().includes(curPathLower)) || eurOffers[0])
+                    : eurOffers[0];
+                if (preferredOffer) {
+                    const p = parsePriceNumber(String(preferredOffer.price ?? preferredOffer.lowPrice ?? ''));
+                    if (p && p > 0) {
+                        info.schemaPrice = p;
+                    }
+                }
             }
         }
 
@@ -2852,12 +2928,6 @@
         if (!info.hasProductSchema && !hasProductUrlPattern && !hasProductMeta) {
             return null;
         }
-
-        const ikeaH1 = document.querySelector('.pip-header-section h1, [data-testid="pip-product-information-section"] h1');
-        const h1 = ikeaH1 || document.querySelector('h1[data-testid="object-title"], h1');
-        const rawH1 = h1 ? h1.innerText.replace(/\s+/g, ' ').trim() : '';
-        const ogTitle = document.querySelector('meta[property="og:title"]')?.content?.trim() || '';
-        const docTitle = document.title ? document.title.replace(/\s+/g, ' ').trim() : '';
 
         if (!info.name) {
             if (rawH1) {
@@ -2975,15 +3045,56 @@
                 }
 
                 // 3. Check inline hydration state scripts (__NEXT_DATA__, __INITIAL_STATE__, etc.) for valid GS1 barcodes
+                // When multiple EANs appear in a hydration payload (e.g. main product + related carousel), anchor strictly to the active SKU/MPN/URL/title!
                 if (!verifiedEan) {
+                    const strongAnchors = [];
+                    if (info.sku && info.sku.length >= 4) strongAnchors.push(info.sku.toLowerCase());
+                    if (info.mpn && info.mpn.length >= 4) strongAnchors.push(info.mpn.toLowerCase());
+                    const pathTokens = (location.pathname || '').split(/[/?#&=]+/).filter(seg => seg.length >= 5 && /\d/.test(seg));
+                    for (const pt of pathTokens) strongAnchors.push(pt.toLowerCase());
+                    const titleAnchors = extractMeaningfulTokens(rawH1 || info.name || '').filter(t => t.length >= 4).slice(0, 3);
+
+                    const scriptEanHits = [];
                     for (const sc of document.querySelectorAll('script:not([src])')) {
                         const txt = sc.textContent || '';
                         if (txt.length < 20 || txt.length > 650000) continue;
                         if (!/ean|gtin|barcode/i.test(txt)) continue;
-                        const stateMatch = txt.match(/"(?:ean|eanCode|gtin|gtin13|gtin14|barcode)"\s*:\s*"(\d{8,14})"/i);
-                        if (stateMatch && isValidBarcodeChecksum(stateMatch[1])) {
-                            verifiedEan = stateMatch[1];
-                            break;
+                        const eanRx = /"(?:ean|eanCode|gtin|gtin13|gtin14|barcode)"\s*:\s*"(\d{8,14})"/gi;
+                        let sm;
+                        let scanCount = 0;
+                        while ((sm = eanRx.exec(txt)) !== null && scanCount < 40) {
+                            scanCount++;
+                            const candEan = sm[1];
+                            if (!isValidBarcodeChecksum(candEan)) continue;
+                            const winStart = Math.max(0, sm.index - 450);
+                            const winEnd = Math.min(txt.length, sm.index + 450);
+                            const ctx = txt.slice(winStart, winEnd).toLowerCase();
+                            let anchorScore = 0;
+                            for (const a of strongAnchors) {
+                                if (ctx.includes(a)) anchorScore += 10;
+                            }
+                            let titleHits = 0;
+                            for (const ta of titleAnchors) {
+                                if (ctx.includes(ta)) titleHits++;
+                            }
+                            if (titleAnchors.length > 0 && titleHits >= Math.min(2, titleAnchors.length)) {
+                                anchorScore += 6;
+                            } else if (titleHits >= 1) {
+                                anchorScore += 2;
+                            }
+                            scriptEanHits.push({ ean: candEan, anchorScore });
+                        }
+                    }
+
+                    if (scriptEanHits.length > 0) {
+                        const distinctEans = new Set(scriptEanHits.map(h => /^0\d{13}$/.test(h.ean) ? h.ean.slice(1) : h.ean));
+                        if (distinctEans.size === 1) {
+                            verifiedEan = scriptEanHits[0].ean;
+                        } else {
+                            scriptEanHits.sort((a, b) => b.anchorScore - a.anchorScore);
+                            if (scriptEanHits[0].anchorScore >= 6) {
+                                verifiedEan = scriptEanHits[0].ean;
+                            }
                         }
                     }
                 }
@@ -5982,6 +6093,32 @@
         return { minPrice, maxPrice, avgPrice, medianPrice };
     }
 
+    const USED_WANTED_OR_RENTAL_RX = /\b(?:ostetaan|halutaan\s+ostaa|etsitään|vuokrataan|vuokralle|annetaan|wanted|looking\s+for|wtb|köpes|sökes|szukam|kupię)\b/i;
+    const USED_BROKEN_OR_PARTS_RX = /\b(?:rikki|rikkinäinen|viallinen|vikainen|varaosiksi|varaosa(?:ksi|laite)?|ei\s+toimi|ei\s+käynnisty|näyttö\s+rikki|lasi\s+rikki|halki|säröillä|pelkkä\s+laatikko|tyhjä\s+laatikko|alkuperäinen\s+laatikko|myyntipakkaus|box\s+only|empty\s+box|for\s+parts|broken|defective|faulty|damaged|not\s+working|cracked\s+screen|defekt|trasig|sönder|reservdelar|uszkodzon[yae]|na\s+części|zepsut[yae]|nie\s+działa|sugedęs|dalimis|katki)\b/i;
+    const USED_FULL_PC_RX = /\b(?:pelikone|pelitietokone|keskusyksikkö|konepaketti|tietokonepaketti|gaming\s+pc|desktop\s+pc|pc\s+build)\b/i;
+
+    function getSpecCacheKeySuffix(targetName) {
+        if (!targetName) return '';
+        const sp = extractStructuredSpecs(targetName);
+        const parts = [];
+        if (sp.ramFormFactor) parts.push(sp.ramFormFactor);
+        if (sp.ramGen) parts.push(sp.ramGen);
+        if (sp.ramKitLayout) parts.push(sp.ramKitLayout);
+        if (sp.ramSpeedMhz) parts.push(`${sp.ramSpeedMhz}m`);
+        if (sp.ssdFormFactor) parts.push(sp.ssdFormFactor);
+        if (sp.ssdPcieGen) parts.push(`p${sp.ssdPcieGen}`);
+        if (sp.moboFormFactor) parts.push(sp.moboFormFactor);
+        if (sp.cpuSocket) parts.push(sp.cpuSocket);
+        if (sp.storageSet.size > 0) parts.push([...sp.storageSet].sort().join(','));
+        if (sp.screenInches.size > 0) parts.push(`${[...sp.screenInches].sort().join(',')}in`);
+        if (sp.isCellular) parts.push('cell');
+        if (sp.isBareTool) parts.push('bare');
+        else if (sp.isBatteryKit) parts.push('kit');
+        if (sp.isRefurb) parts.push('refurb');
+        if (sp.packCount > 1) parts.push(`x${sp.packCount}`);
+        return parts.length > 0 ? `__sp_${parts.join('_')}` : '';
+    }
+
     function doesToriHeadingMatchQuery(heading, query, targetTitle, allowExtraTierModifiers = false) {
         const normHeading = normalizeSwappedModelOrder(heading)
             .toLowerCase()
@@ -6060,7 +6197,8 @@
         const cleanQueryTier = normQuery.replace(nonTierPhraseRx, ' ');
         const cleanHeadingTierTokens = new Set(normHeading.replace(nonTierPhraseRx, ' ').split(/\s+/).filter(Boolean));
         const tierModifiers = ['pro', 'max', 'ultra', 'plus', 'mini', 'air', 'ti', 'super', 'xtx', 'xt', 'x3d', 'oled', 'fe', 'lite', 'ddr4', 'ddr5'];
-        const refString = `${cleanQueryTier} ${normalizeSwappedModelOrder(targetTitle || '').toLowerCase().replace(nonTierPhraseRx, ' ')}`;
+        const coreTargetForTier = extractCoreProductTitle(targetTitle || '');
+        const refString = `${cleanQueryTier} ${normalizeSwappedModelOrder(coreTargetForTier).toLowerCase().replace(nonTierPhraseRx, ' ')}`;
         for (const mod of tierModifiers) {
             const modRx = new RegExp(`(?<![a-z0-9])${mod}(?![a-z0-9])`, 'i');
             const queryHasMod = modRx.test(cleanQueryTier);
@@ -6077,6 +6215,22 @@
                 if (targetHasMod !== headingHasMod) {
                     return false;
                 }
+            }
+        }
+
+        // Enforce Hard-Conflict Attribute Matrix on used listings (SO-DIMM vs UDIMM, 128GB vs 256GB, Wi-Fi vs Cellular, bare tool vs kit, socket, brand, etc.)
+        // Ignore refurb/used condition and asymmetric wireless/heatsink omissions common in terse human-written classifieds
+        const specRef = targetTitle || query;
+        if (specRef) {
+            const specCompat = evaluateSpecCompatibility(specRef, heading);
+            const ignoredReasons = new Set(['condition_refurb', 'wireless_asymmetric', 'ssd_heatsink_mismatch']);
+            if (allowExtraTierModifiers) {
+                ignoredReasons.add('tier_mismatch');
+                ignoredReasons.add('gen_missing');
+            }
+            const hardUsedConflicts = (specCompat.conflictReasons || []).filter(r => !ignoredReasons.has(r));
+            if (hardUsedConflicts.length > 0) {
+                return false;
             }
         }
 
@@ -6102,13 +6256,16 @@
         if (queries.length === 0) return { query: '', items: [], stats: null };
 
         const referenceNewPrice = marketProduct?.lowestPrice || (!productInfo?.isUsedSite ? productInfo?.currentPrice : null);
-        const targetTitle = (marketProduct?.title || productInfo?.name || customQuery || '').toLowerCase();
+        const pageSpecSuffix = (!customQuery && productInfo?.pageSpecHints) ? ` ; ${productInfo.pageSpecHints}` : '';
+        const targetTitle = `${marketProduct?.title || productInfo?.name || customQuery || ''}${pageSpecSuffix}`.trim();
+        const targetLower = targetTitle.toLowerCase();
 
-        const targetIsFullPc = /pelikone|pelitietokone|tietokone|keskusyksikkö|gaming pc|desktop/i.test(targetTitle);
-        const targetIsAccessory = /suojakuori|kuoret|kotelo|panssarilasi|suojalasi|laturi|kaapeli|adapteri|ranneke|laukku|akku|propelli|ohjain|suodin|suodinsarja|case|cover|charger|cable|strap|battery|controller|filter/i.test(targetTitle);
+        const targetIsFullPc = /pelikone|pelitietokone|tietokone|keskusyksikkö|gaming pc|desktop/i.test(targetLower);
+        const targetIsAccessory = /suojakuori|kuoret|kotelo|panssarilasi|suojalasi|laturi|kaapeli|adapteri|ranneke|laukku|akku|propelli|ohjain|suodin|suodinsarja|case|cover|charger|cable|strap|battery|controller|filter/i.test(targetLower);
+        const specSuffix = getSpecCacheKeySuffix(targetTitle);
 
         for (const q of queries) {
-            const cacheKey = `tori_${q.toLowerCase()}_${(marketProduct?.title || '').toLowerCase().slice(0, 24)}`;
+            const cacheKey = `tori_${q.toLowerCase()}_${(marketProduct?.title || '').toLowerCase().slice(0, 24)}${specSuffix}`;
             const cached = getCached(cacheKey);
             if (cached) return cached;
 
@@ -6125,13 +6282,13 @@
                         const heading = (doc?.heading || '').trim();
                         if (!Number.isFinite(price) || price <= 0 || !heading) continue;
 
-                        if (doc.trade_type && /ostetaan|vuokrataan|annetaan/i.test(doc.trade_type)) continue;
+                        if (doc.trade_type && USED_WANTED_OR_RENTAL_RX.test(doc.trade_type)) continue;
                         const lowerHeading = heading.toLowerCase();
-                        if (/\b(ostetaan|halutaan ostaa|vuokrataan|vuokralle|annetaan)\b/i.test(lowerHeading) || /^o:/i.test(lowerHeading)) {
+                        if (USED_WANTED_OR_RENTAL_RX.test(lowerHeading) || /^o:/i.test(lowerHeading)) {
                             continue;
                         }
 
-                        if (/\b(rikki|viallinen|varaosiksi|ei toimi|pelkkä laatikko|tyhjä laatikko|alkuperäinen laatikko)\b/i.test(lowerHeading)) {
+                        if (USED_BROKEN_OR_PARTS_RX.test(lowerHeading)) {
                             continue;
                         }
 
@@ -6140,7 +6297,7 @@
                             continue;
                         }
 
-                        if (!targetIsFullPc && /\b(pelikone|pelitietokone|keskusyksikkö|konepaketti|tietokonepaketti)\b/i.test(lowerHeading)) {
+                        if (!targetIsFullPc && USED_FULL_PC_RX.test(lowerHeading)) {
                             continue;
                         }
 
@@ -6226,12 +6383,16 @@
         if (queries.length === 0) return { query: '', items: [] };
 
         const referenceNewPrice = marketProduct?.lowestPrice || (!productInfo?.isUsedSite ? productInfo?.currentPrice : null);
-        const targetTitle = (marketProduct?.title || productInfo?.name || customQuery || '').toLowerCase();
-        const targetIsAccessory = /suojakuori|kuoret|kotelo|panssarilasi|suojalasi|laturi|kaapeli|adapteri|ranneke|laukku|akku|propelli|ohjain|suodin|suodinsarja|case|cover|charger|cable|strap|battery|controller|filter/i.test(targetTitle);
+        const pageSpecSuffix = (!customQuery && productInfo?.pageSpecHints) ? ` ; ${productInfo.pageSpecHints}` : '';
+        const targetTitle = `${marketProduct?.title || productInfo?.name || customQuery || ''}${pageSpecSuffix}`.trim();
+        const targetLower = targetTitle.toLowerCase();
+        const targetIsFullPc = /pelikone|pelitietokone|tietokone|keskusyksikkö|gaming pc|desktop/i.test(targetLower);
+        const targetIsAccessory = /suojakuori|kuoret|kotelo|panssarilasi|suojalasi|laturi|kaapeli|adapteri|ranneke|laukku|akku|propelli|ohjain|suodin|suodinsarja|case|cover|charger|cable|strap|battery|controller|filter/i.test(targetLower);
         const accessoryRx = /\b(case|cover|guard|propeller|propellers|śmigła|futerał|osłona|ochrona|etui|szkło|pudełko|kartong|krepšys|tašė|bateria|battery|akumulator|akku|ramie|arm|charger|cable|holder|mount|teline|suoja|suodinsarja|filtry|filtrai|filter|filters)\b/i;
+        const specSuffix = getSpecCacheKeySuffix(targetTitle);
 
         for (const q of queries.slice(0, 2)) {
-            const cacheKey = `vinted_${q.toLowerCase()}_${(marketProduct?.title || '').toLowerCase().slice(0, 20)}`;
+            const cacheKey = `vinted_${q.toLowerCase()}_${(marketProduct?.title || '').toLowerCase().slice(0, 20)}${specSuffix}`;
             const cached = getCached(cacheKey);
             if (cached) return cached;
 
@@ -6270,6 +6431,8 @@
                         }
                     }
 
+                    if (USED_WANTED_OR_RENTAL_RX.test(title) || USED_BROKEN_OR_PARTS_RX.test(title)) continue;
+                    if (!targetIsFullPc && USED_FULL_PC_RX.test(title)) continue;
                     if (!targetIsAccessory && accessoryRx.test(title)) continue;
 
                     if (referenceNewPrice && referenceNewPrice > 30) {
@@ -6322,14 +6485,18 @@
         const rawName = customQuery || marketProduct?.title || productInfo?.name || '';
         if (!rawName) return { query: '', items: [] };
 
-        const targetTitle = marketProduct?.title || productInfo?.name || '';
+        const pageSpecSuffix = (!customQuery && productInfo?.pageSpecHints) ? ` ; ${productInfo.pageSpecHints}` : '';
+        const targetTitle = `${marketProduct?.title || productInfo?.name || customQuery || ''}${pageSpecSuffix}`.trim();
+        const targetLower = targetTitle.toLowerCase();
+        const targetIsFullPc = /pelikone|pelitietokone|tietokone|keskusyksikkö|gaming pc|desktop/i.test(targetLower);
         const conciseQuery = extractConciseModelQuery(rawName);
         const simplifiedQuery = simplifyProductNameForSearch(rawName);
         const queries = Array.from(new Set([conciseQuery, simplifiedQuery, rawName].filter(Boolean)));
         const referenceNewPrice = getFilteredOffersAndLowest(marketProduct, false, false).lowestPrice || productInfo?.currentPrice || null;
+        const specSuffix = getSpecCacheKeySuffix(targetTitle);
 
         for (const q of queries) {
-            const cacheKey = `huuto_${normalizeQueryForCache(q)}`;
+            const cacheKey = `huuto_${normalizeQueryForCache(q)}${specSuffix}`;
             const cached = getCached(cacheKey);
             if (cached && Array.isArray(cached.items)) {
                 if (cached.items.length > 0) return cached;
@@ -6351,7 +6518,7 @@
                 const items = [];
                 const seenIds = new Set();
                 const accessoryRx = /\b(kotelo|suojakotelo|kantolaukku|laukku|reppu|suodin|suodatin|suodinsarja|linssinsuojus|potkurit|potkuri|propeller|propellers|laturi|lataustelakka|akku|akut|battery|batteries|varaosa|varaosat|panssarilasi|suojalasi|pölysuoja|pelkkä\s*laatikko|tyhjä\s*laatikko|box\s*only|empty\s*box)\b/i;
-                const targetIsAccessory = accessoryRx.test(targetTitle);
+                const targetIsAccessory = accessoryRx.test(targetLower);
 
                 for (const it of rawItems) {
                     if (!it || !it.id || seenIds.has(it.id)) continue;
@@ -6361,6 +6528,8 @@
                     const price = Number(it.buyNowPrice || it.currentPrice || 0);
                     if (!price || price <= 0) continue;
 
+                    if (USED_WANTED_OR_RENTAL_RX.test(title) || USED_BROKEN_OR_PARTS_RX.test(title) || /^o:/i.test(title)) continue;
+                    if (!targetIsFullPc && USED_FULL_PC_RX.test(title)) continue;
                     if (!targetIsAccessory && accessoryRx.test(title)) continue;
 
                     if (referenceNewPrice && referenceNewPrice > 30) {
@@ -7146,24 +7315,34 @@
                 const hrefMatch = block.match(/data-test-id="product-card-link"\s+href="([^"]+)"/);
                 const clubMatch = block.match(/Asiakasomistajahinta<\/span>(?:<!--[\s\S]*?-->|<[^>]+>|\s|&nbsp;)*((?:\d{1,3}(?:[\s\u00a0\u202f.]|&nbsp;))*\d+,\d{2})/);
                 const normMatch = block.match(/Hinta ilman S-Etukorttia:<\/span>(?:<!--[\s\S]*?-->|<[^>]+>|\s|&nbsp;)*((?:\d{1,3}(?:[\s\u00a0\u202f.]|&nbsp;))*\d+,\d{2})/);
-                const allPrices = [...block.matchAll(/((?:\d{1,3}(?:[\s\u00a0\u202f.]|&nbsp;))*\d+,\d{2})\s*(?:&nbsp;|\u00a0|\u202f|\s)*€/g)]
+                // Strip unit prices (€/kg, €/l, €/kpl), strikethrough/old/30d prices, and installments before extracting active sale price
+                const cleanedPriceBlock = block
+                    .replace(/<(?:del|s|strike)\b[^>]*>[\s\S]*?<\/(?:del|s|strike)>/gi, ' ')
+                    .replace(/(?:normaalihinta|alin\s+hinta|30\s*pv|hinta\s+ilman\s+s-etukorttia)[^<]{0,20}(?:<[^>]+>\s*){0,3}(?:\d{1,3}(?:[\s\u00a0\u202f.]|&nbsp;))*\d+,\d{2}\s*(?:&nbsp;|\u00a0|\u202f|\s)*€/gi, ' ')
+                    .replace(/(?:\d{1,3}(?:[\s\u00a0\u202f.]|&nbsp;))*\d+,\d{2}\s*(?:&nbsp;|\u00a0|\u202f|\s)*€\s*\/\s*(?:kg|l|kpl|m|pkt|kk)\b/gi, ' ');
+                const allPrices = [...cleanedPriceBlock.matchAll(/((?:\d{1,3}(?:[\s\u00a0\u202f.]|&nbsp;))*\d+,\d{2})\s*(?:&nbsp;|\u00a0|\u202f|\s)*€/g)]
                     .map(x => parsePriceNumber(x[1].replace(/&nbsp;/gi, ' ')))
                     .filter(Boolean);
                 const clubPrice = clubMatch ? parsePriceNumber(clubMatch[1].replace(/&nbsp;/gi, ' ')) : null;
                 const normalPrice = normMatch ? parsePriceNumber(normMatch[1].replace(/&nbsp;/gi, ' ')) : null;
-                const price = clubPrice || allPrices[0] || null;
+                const price = clubPrice || allPrices[0] || normalPrice || null;
                 if (!price) continue;
 
                 const prodUrl = hrefMatch ? `https://www.prisma.fi${hrefMatch[1].split('?')[0]}` : url;
-                if (!isSameExactProduct({ name, price, url: prodUrl }, targetName, targetEan, refPrice)) continue;
+                const urlEanMatch = prodUrl.match(/\b(\d{13})\b/);
+                const prismaEan = isValidBarcodeChecksum(id)
+                    ? id
+                    : (urlEanMatch && isValidBarcodeChecksum(urlEanMatch[1]) ? urlEanMatch[1] : null);
+                if (!isSameExactProduct({ name, ean: prismaEan, price, url: prodUrl }, targetName, targetEan, refPrice)) continue;
 
+                const isOos = /\b(?:loppuunmyyty|ei\s+saatavilla|tilapäisesti\s+loppu|poistunut\s+valikoimasta|out\s+of\s+stock)\b/i.test(block);
                 offers.push({
                     store: 'Prisma',
                     price,
                     totalPrice: price,
                     deliveryFee: 0,
                     url: prodUrl,
-                    stockStatus: 'instock',
+                    stockStatus: isOos ? 'outofstock' : 'instock',
                     stockLabel: name,
                     isClubOffer: Boolean(clubPrice),
                     clubLabel: clubPrice ? 'Asiakasomistaja' : null,
@@ -7328,13 +7507,15 @@
                 };
                 if (!isSameExactProduct(cand, targetName, targetEan, refPrice)) continue;
                 const isPlussa = pObj?.qualifier === 'PLUSSA' || Boolean(pObj?.loyaltyOnly);
+                const kOos = r.inStock === false || r.isAvailable === false || pObj?.outOfStock === true ||
+                    /out_of_stock|unavailable|sold_out|ei saatavilla|loppuunmyyty/i.test(String(r.availability || r.stockStatus || ''));
                 offers.push({
                     store: 'K-Rauta',
                     price,
                     totalPrice: price,
                     deliveryFee: 0,
                     url: cand.url,
-                    stockStatus: 'instock',
+                    stockStatus: kOos ? 'outofstock' : 'instock',
                     stockLabel: r.name,
                     isClubOffer: isPlussa,
                     clubLabel: isPlussa ? 'Plussa-etu' : null,
@@ -7370,16 +7551,19 @@
                 const prodUrl = (slug && p.id)
                     ? `https://www.motonet.fi/tuote/${slug}?product=${encodeURIComponent(p.id)}`
                     : `https://www.motonet.fi/haku?q=${encodeURIComponent(p.id || p.name)}`;
-                if (!isSameExactProduct({ name: p.name, sku: `${p.id || ''} ${p.description || ''}`, price, url: prodUrl }, targetName, targetEan, refPrice)) {
+                const motEan = p.ean || p.gtin || null;
+                if (!isSameExactProduct({ name: p.name, ean: motEan ? String(motEan) : null, sku: `${p.id || ''} ${p.description || ''}`, price, url: prodUrl }, targetName, targetEan, refPrice)) {
                     continue;
                 }
+                const mOos = p.inStock === false || p.stock === 0 || p.available === false ||
+                    /out_of_stock|unavailable|ei saatavilla|loppuunmyyty/i.test(String(p.availability || p.stockStatus || ''));
                 offers.push({
                     store: 'Motonet',
                     price,
                     totalPrice: price,
                     deliveryFee: 0,
                     url: prodUrl,
-                    stockStatus: 'instock',
+                    stockStatus: mOos ? 'outofstock' : 'instock',
                     stockLabel: p.name
                 });
                 break;
@@ -7454,14 +7638,18 @@
                         if (alvMatch) price = parsePriceNumber(alvMatch[1].replace(/&nbsp;/gi, ' '));
                     }
 
-                    if (price && isSameExactProduct({ name: slugName, sku, price, url: prodUrl }, targetName, targetEan, refPrice)) {
+                    const clasEanM = pHtml.match(/"(?:gtin13|gtin|ean)"\s*:\s*"(\d{8,14})"/i);
+                    const clasEan = (clasEanM && isValidBarcodeChecksum(clasEanM[1])) ? clasEanM[1] : null;
+                    const clasOos = /schema\.org\/OutOfStock|"availability"\s*:\s*"[^"]*OutOfStock|Loppuunmyyty|Tilapäisesti\s+loppu|Ei\s+saatavilla\s+verkossa|Poistunut\s+valikoimasta/i.test(pHtml);
+
+                    if (price && isSameExactProduct({ name: slugName, ean: clasEan, sku, price, url: prodUrl }, targetName, targetEan, refPrice)) {
                         return [{
                             store: 'Clas Ohlson',
                             price,
                             totalPrice: price,
                             deliveryFee: 0,
                             url: prodUrl,
-                            stockStatus: 'instock',
+                            stockStatus: clasOos ? 'outofstock' : 'instock',
                             stockLabel: slugName
                         }];
                     }
@@ -7586,9 +7774,14 @@
         const modelOrNameQuery = highEntropyCode || conciseQuery || primaryQuery;
 
         if (!primaryQuery || primaryQuery.length < 3) return [];
-        const cacheKey = `direct_fi_v3_${primaryQuery.toLowerCase()}_${(modelOrNameQuery || '').toLowerCase()}`;
+        const rejectedDirectUrls = customQuery ? new Set() : getRejectedUrlsForProduct(productInfo);
+        const filterRejectedDirect = (list) => (rejectedDirectUrls.size > 0
+            ? (list || []).filter(o => !o?.url || !rejectedDirectUrls.has(String(o.url).split('#')[0].trim()))
+            : (list || []));
+        const specSuffix = getSpecCacheKeySuffix(targetName);
+        const cacheKey = `direct_fi_v4_${primaryQuery.toLowerCase()}_${(modelOrNameQuery || '').toLowerCase()}${specSuffix}`;
         const cached = getCached(cacheKey);
-        if (cached) return cached;
+        if (cached) return filterRejectedDirect(cached);
 
         const host = location.hostname.toLowerCase();
         try {
@@ -7684,9 +7877,9 @@
             }
 
             setCached(cacheKey, allDirect);
-            return allDirect;
+            return filterRejectedDirect(allDirect);
         } catch (_) {
-            return getObservedStoreOffers(targetName, targetEan, refPrice);
+            return filterRejectedDirect(getObservedStoreOffers(targetName, targetEan, refPrice));
         }
     }
 
@@ -8082,15 +8275,43 @@
         };
     }
 
+    function isCachedMarketHitCompatible(cachedComp, targetName, targetPrice, currentStoreName, isStrict = true, isUsedSite = false) {
+        if (!cachedComp || !cachedComp.product || !cachedComp.product.title) return false;
+        if (!isStrict) return true;
+        if (targetName) {
+            if (evaluateSpecCompatibility(targetName, cachedComp.product.title).hasHardConflict) {
+                return false;
+            }
+        }
+        const candLow = cachedComp.product.lowestPrice;
+        if (targetPrice && targetPrice > 15 && candLow && candLow > 0) {
+            const ratio = candLow / targetPrice;
+            if (ratio < 0.30 || ratio > 3.2) return false;
+        }
+        if (!isUsedSite && currentStoreName && targetName) {
+            const echo = verifySelfStoreEcho(cachedComp.product, currentStoreName, targetName, targetPrice);
+            if (echo.status === 'conflict') return false;
+            if (echo.status === 'confirmed') return true;
+        }
+        if (targetName && !doesItemMatchQueryWords(cachedComp.product.title, targetName)) {
+            return false;
+        }
+        return true;
+    }
+
     async function fetchHintaseurantaComparison(queriesToTry, targetName, targetEan, targetPrice) {
         if (isScraperDisabled('hintaseuranta')) return null;
         if (!Array.isArray(queriesToTry) || queriesToTry.length === 0) return null;
+        const specSuffix = getSpecCacheKeySuffix(targetName);
         for (const q of queriesToTry.slice(0, 3)) {
             const qVal = (q?.value || '').trim();
             if (qVal.length < 3) continue;
-            const cacheKey = `hs_${normalizeQueryForCache(qVal)}`;
+            const isStrictHs = q.type !== 'EAN';
+            const cacheKey = `hs_${normalizeQueryForCache(qVal)}${isStrictHs ? specSuffix : ''}`;
             const cached = getCached(cacheKey);
-            if (cached) return cached;
+            if (cached && isCachedMarketHitCompatible(cached, targetName, targetPrice, null, isStrictHs, true)) {
+                return cached;
+            }
 
             try {
                 const searchUrl = `https://hintaseuranta.fi/haku/${encodeURIComponent(qVal)}`;
@@ -8268,10 +8489,23 @@
         };
 
         // Stage 1: Fast primary Hinta.fi lookup
+        const stage1SpecSuffix = getSpecCacheKeySuffix(targetNameForScoring);
         for (const q of (marketResult ? [] : queriesToTry)) {
-            const cacheKey = `search_${q.value.toLowerCase()}`;
+            const isStrictQuery = q.type !== 'EAN' && !customQuery && !q.isLearned;
+            const cacheKey = `search_${q.value.toLowerCase()}${isStrictQuery ? stage1SpecSuffix : ''}`;
             const cachedComp = opts?.bypassCache ? null : getCached(cacheKey);
-            if (cachedComp && !isUrlRejected(cachedComp?.product?.url)) {
+            if (
+                cachedComp &&
+                !isUrlRejected(cachedComp?.product?.url) &&
+                isCachedMarketHitCompatible(
+                    cachedComp,
+                    targetNameForScoring,
+                    targetPriceForScoring,
+                    currentStoreObj?.name,
+                    isStrictQuery,
+                    Boolean(productInfo?.isUsedSite)
+                )
+            ) {
                 marketResult = cachedComp;
                 if (q.isLearned) isLearned = true;
                 break;
@@ -8426,8 +8660,8 @@
                     : Promise.resolve(null)
             ]);
 
-            // Merge Hintaseuranta result if Hinta.fi missed (e.g. outdoor/sports gear) or had < 3 stores
-            if (hsResult?.product) {
+            // Merge Hintaseuranta result if Hinta.fi missed (e.g. outdoor/sports gear) or had < 3 stores (respecting user rejections)
+            if (hsResult?.product && !isUrlRejected(hsResult.product.url)) {
                 if (!marketResult || !marketResult.product) {
                     marketResult = {
                         matchedQuery: hsResult.matchedQuery,
@@ -8724,8 +8958,17 @@
                 continue;
             }
 
-            // Strip strikethrough "Was: / List Price:" blocks BEFORE extracting active .a-offscreen price
-            const withoutStrike = block
+            // Reject Amazon Resale / Warehouse / Used / Refurbished cards unless target itself is refurbished/used
+            const targetIsUsedOrRefurb = /\b(?:refurb\w*|renewed|kunnostettu|käytetty|used|gebraucht|generalüberholt|b-ware)\b/i.test(targetNameForScoring || '');
+            const cardPlainText = decodeBasicHtmlEntities(block.replace(/<[^>]+>/g, ' '));
+            const amzUsedOrWarehouseRx = /\b(?:amazon\s+resale|warehouse\s+deals?|generalüberholt|retourenkauf|b-ware|second\s+hand|renewed|refurbished|used\s*[-–:]\s*(?:like\s+new|very\s+good|good|acceptable)|gebraucht\s*[-–:]\s*(?:wie\s+neu|sehr\s+gut|gut|akzeptabel))\b/i;
+            if (!targetIsUsedOrRefurb && (amzUsedOrWarehouseRx.test(title) || amzUsedOrWarehouseRx.test(cardPlainText))) {
+                continue;
+            }
+
+            // Strip strikethrough "Was: / List Price:" AND secondary "More Buying Choices / Weitere Kaufoptionen" used-offer price blocks BEFORE extracting active .a-offscreen price
+            const withoutMoreChoices = block.replace(/(?:More\s+Buying\s+Choices|Weitere\s+Kaufoptionen|Used\s+offers|Gebraucht\s+ab)[\s\S]*$/i, '');
+            const withoutStrike = withoutMoreChoices
                 .replace(/<span[^>]*data-a-strike="true"[^>]*>[\s\S]*?<\/span>\s*<\/span>/gi, '')
                 .replace(/<span[^>]*class="[^"]*\ba-text-price\b[^"]*"[^>]*>[\s\S]*?<\/span>/gi, '');
 
@@ -8760,10 +9003,28 @@
                 if (compat.hasHardConflict) continue;
                 matchScore += (compat.bonusScore || 0);
 
-                // For GS1 EAN searches: if there is no hard spec conflict, structural barcode match is 100% verified across languages!
-                // For non-EAN string searches: verify product model/generation words
-                if (!isEanSearch && !doesItemMatchQueryWords(title, targetNameForScoring)) {
+                // For non-EAN searches: require strict model/generation word match.
+                // For EAN searches: Amazon.de sometimes silently serves loose related recommendations without a "No results" banner,
+                // so STILL require either word match, shared high-entropy MPN, or shared brand + >=1 meaningful token!
+                const wordMatch = doesItemMatchQueryWords(title, targetNameForScoring);
+                if (!isEanSearch && !wordMatch) {
                     continue;
+                }
+                if (isEanSearch && !wordMatch) {
+                    const tCodes = extractModelCodes(targetNameForScoring).filter(c => isHighEntropyModelCode(c));
+                    const cUpper = title.toUpperCase();
+                    const sharesMpn = tCodes.some(c => cUpper.includes(c) || (c.split(/[-/]/)[0].length >= 6 && cUpper.includes(c.split(/[-/]/)[0])));
+                    const tBrands = extractKnownBrands(targetNameForScoring);
+                    const cBrands = extractKnownBrands(title);
+                    const sharesBrand = tBrands.size > 0 && cBrands.size > 0 && [...tBrands].some(b => cBrands.has(b));
+                    const tTokens = extractMeaningfulTokens(targetNameForScoring);
+                    const cTokSet = new Set(extractMeaningfulTokens(title));
+                    const normCandTitle = extractCoreProductTitle(title).toLowerCase();
+                    const sharedTokens = tTokens.filter(tok => tokenMatchesTextOrSynonym(tok, normCandTitle, cTokSet)).length;
+                    const corroborated = sharesMpn || (sharesBrand && sharedTokens >= 1) || (tBrands.size === 0 && sharedTokens >= 2);
+                    if (!corroborated) {
+                        continue;
+                    }
                 }
                 matchScore += 35;
             }
@@ -8810,7 +9071,8 @@
 
         if (queries.length === 0) return null;
 
-        const cacheKey = `eu_amzde_${validEan || conciseModel.toLowerCase()}`;
+        const amzSpecSuffix = validEan ? '' : getSpecCacheKeySuffix(targetTitle);
+        const cacheKey = `eu_amzde_${validEan || conciseModel.toLowerCase()}${amzSpecSuffix}`;
         const cached = getCached(cacheKey);
         if (cached) {
             if (cached.none) return null;
@@ -9237,16 +9499,55 @@
         const currentStoreId = normalizeStoreIdentity(currentStoreObj.name);
         const pageClub = productInfo?.clubOffer || null;
 
-        // Guard against mis-mapped store feed rows inside Hinta.fi (e.g. a 128GB or wrong-tier row accidentally attached to a 256GB Pro page)
+        // Guard against mis-mapped store feed rows, B-stock/demo/outlet offers, and single-store price glitches inside Hinta.fi
         let rawOffersList = Array.isArray(marketProduct.offers) ? marketProduct.offers : [];
-        if (productInfo?.name && !productInfo.isUsedSite && rawOffersList.length > 1) {
-            const specFiltered = rawOffersList.filter(o => {
-                const rowTitle = (o.productTitle || '').trim();
-                if (!rowTitle || rowTitle.split(/\s+/).length < 3) return true;
-                return !evaluateSpecCompatibility(productInfo.name, rowTitle).hasHardConflict;
-            });
-            if (specFiltered.length > 0) {
-                rawOffersList = specFiltered;
+        const targetSpecRef = productInfo?.enrichedTargetName || productInfo?.name || '';
+        const targetIsRefurb = targetSpecRef
+            ? extractStructuredSpecs(targetSpecRef).isRefurb
+            : false;
+
+        if (!productInfo?.isUsedSite && rawOffersList.length > 1) {
+            // 1. Exclude B-stock / Demo / Customer Return / Outlet rows from brand-new store comparisons when clean new offers exist
+            if (!targetIsRefurb) {
+                const offerBStockRx = /\b(?:esittelylaite|esittelykone|esittelykappale|esittelytuote|asiakaspalautus|palautustuote|demolaite|demokone|demo-?tuote|demo\b|outlet|b-stock|b-grade|käytetty|kunnostettu|tehdaskunnostettu|refurbished|remanufactured|open[\s-]?box|grade\s*[abc]|kuntoluokka)\b/i;
+                const nonBStock = rawOffersList.filter(o => {
+                    const rowMeta = `${o.productTitle || ''} ${o.stockLabel || ''}`.trim();
+                    return !rowMeta || !offerBStockRx.test(rowMeta);
+                });
+                if (nonBStock.length > 0) {
+                    rawOffersList = nonBStock;
+                }
+            }
+
+            // 2. Filter mis-mapped store rows against enriched page spec context (e.g. SO-DIMM vs UDIMM or 128GB vs 256GB row inside Hinta.fi)
+            if (targetSpecRef && rawOffersList.length > 1) {
+                const specFiltered = rawOffersList.filter(o => {
+                    const rowTitle = (o.productTitle || '').trim();
+                    if (!rowTitle || rowTitle.split(/\s+/).length < 3) return true;
+                    return !evaluateSpecCompatibility(targetSpecRef, rowTitle).hasHardConflict;
+                });
+                if (specFiltered.length > 0) {
+                    rawOffersList = specFiltered;
+                }
+            }
+
+            // 3. Single-store feed glitch outlier guard (e.g. a €15 accessory/decimal-typo feed row mis-grouped into a €400 monitor table)
+            if (rawOffersList.length >= 3) {
+                const sortedPrices = rawOffersList
+                    .map(o => o.price)
+                    .filter(p => Number.isFinite(p) && p > 0)
+                    .sort((a, b) => a - b);
+                if (sortedPrices.length >= 3) {
+                    const medPrice = sortedPrices[Math.floor(sortedPrices.length / 2)];
+                    if (medPrice >= 40) {
+                        const glitchFree = rawOffersList.filter(o =>
+                            !(Number.isFinite(o.price) && o.price < medPrice * 0.35 && (medPrice - o.price) >= 15)
+                        );
+                        if (glitchFree.length > 0) {
+                            rawOffersList = glitchFree;
+                        }
+                    }
+                }
             }
         }
 
@@ -17175,12 +17476,29 @@
     // =========================================================================
     let activeRunId = 0;
     let priceNodeObserver = null;
+    let variantTitleObserver = null;
+    let variantRescanTimer = null;
     let activeSidebarInstance = null;
+
+    function buildVariantSignature(info) {
+        if (!info) return '';
+        const normName = String(info.name || '').toLowerCase().replace(/\s+/g, ' ').trim();
+        const normHints = String(info.pageSpecHints || '').toLowerCase().replace(/\s+/g, ' ').trim();
+        return `${normName}|${info.ean || ''}|${info.mpn || ''}|${normHints}`;
+    }
 
     function cleanupExistingUI() {
         if (priceNodeObserver) {
             priceNodeObserver.disconnect();
             priceNodeObserver = null;
+        }
+        if (variantTitleObserver) {
+            variantTitleObserver.disconnect();
+            variantTitleObserver = null;
+        }
+        if (variantRescanTimer) {
+            clearTimeout(variantRescanTimer);
+            variantRescanTimer = null;
         }
         if (activeSidebarInstance) {
             activeSidebarInstance.unmount();
@@ -17340,6 +17658,26 @@
             }
         }
 
+        const initialVariantSig = buildVariantSignature(productInfo);
+        const scheduleVariantRescanCheck = (priceChanged = false) => {
+            if (variantRescanTimer) clearTimeout(variantRescanTimer);
+            variantRescanTimer = setTimeout(() => {
+                if (runId !== activeRunId) return;
+                const refreshedInfo = extractProductInfo();
+                if (!refreshedInfo) return;
+                const nextSig = buildVariantSignature(refreshedInfo);
+                if (nextSig && nextSig !== initialVariantSig) {
+                    // Same-URL variant switch detected (e.g. 128GB -> 256GB or bare tool -> kit): re-run full market comparison!
+                    activeRunId++;
+                    cleanupExistingUI();
+                    runPriceChecker(0);
+                } else if (priceChanged) {
+                    recordObservedStoreOffer(productInfo);
+                    sidebar.refreshView();
+                }
+            }, 420);
+        };
+
         if (productInfo.priceElement) {
             if (priceNodeObserver) priceNodeObserver.disconnect();
             priceNodeObserver = new MutationObserver(() => {
@@ -17349,9 +17687,23 @@
                     productInfo.currentPrice = newPrice;
                     recordObservedStoreOffer(productInfo);
                     sidebar.refreshView();
+                    scheduleVariantRescanCheck(true);
                 }
             });
             priceNodeObserver.observe(productInfo.priceElement, {
+                childList: true,
+                characterData: true,
+                subtree: true
+            });
+        }
+
+        const primaryTitleEl = document.querySelector('.pip-header-section h1, [data-testid="pip-product-information-section"] h1, h1[data-testid="object-title"], h1');
+        if (primaryTitleEl) {
+            if (variantTitleObserver) variantTitleObserver.disconnect();
+            variantTitleObserver = new MutationObserver(() => {
+                scheduleVariantRescanCheck(false);
+            });
+            variantTitleObserver.observe(primaryTitleEl, {
                 childList: true,
                 characterData: true,
                 subtree: true
