@@ -121,7 +121,12 @@ globalThis.__HT_TEST_EXPORTS__ = {
     parseAutotieListingsHtml,
     parseAutotalliListingsHtml,
     filterAndRankComparableVehicles,
-    fetchComparableVehicles
+    fetchComparableVehicles,
+    detectVehicleKind,
+    extractEngineDisplacementCc,
+    buildMotorbikeNettimotoSlugs,
+    doesVehicleListingMatchTargetModel,
+    parseNettimotoListingsHtml
 };
 `;
 

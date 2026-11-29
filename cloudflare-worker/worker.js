@@ -54,7 +54,8 @@ const ALLOWED_HOST_SUFFIXES = [
     'telefoto.fi',
     'kamerastore.com',
     'autotie.fi',
-    'autotalli.com'
+    'autotalli.com',
+    'nettimoto.com'
 ];
 
 const CORS_HEADERS = {

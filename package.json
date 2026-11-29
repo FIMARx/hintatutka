@@ -1,7 +1,7 @@
 {
   "name": "hintatutka",
-  "version": "10.9.0",
-  "description": "Zero-CLS Finnish & EU retail price intelligence overlay across 107 stores (incl. live comparable car matching with rekkari dedup & cameras) + Amazon.de landed cost, Tori/Vinted/Huuto flip arbitrage & club deal audit.",
+  "version": "10.10.0",
+  "description": "Zero-CLS Finnish & EU retail price intelligence overlay across 107 stores (incl. live car & motorbike comparison with rekkari dedup & cameras) + Amazon.de landed cost, Tori/Vinted/Huuto arbitrage & club deal audit.",
   "type": "module",
   "scripts": {
     "test": "node --test \"tests/**/*.test.js\"",

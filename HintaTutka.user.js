@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         HintaTutka
 // @namespace    https://github.com/FIMARx/hintatutka
-// @version      10.9.0
-// @description  Suomen älykkäin hintatutka (v10.9.0): 107 kauppaa, reaaliaikainen autovertailu rekkarisuodatuksella (Autotie & Autotalli), kamerat & Firefox/LibreWolf
+// @version      10.10.0
+// @description  Suomen älykkäin hintatutka (v10.10.0): 107 kauppaa, reaaliaikainen auto- & moottoripyörävertailu (Autotie, Autotalli & Nettimoto), kamerat & Firefox/LibreWolf
 // @author       FIMARx
 // @icon         https://raw.githubusercontent.com/FIMARx/hintatutka/main/extension-mv3/icons/icon128.png
 // @homepageURL  https://github.com/FIMARx/hintatutka
@@ -184,6 +184,8 @@
 // @connect      autotie.fi
 // @connect      www.autotalli.com
 // @connect      autotalli.com
+// @connect      www.nettimoto.com
+// @connect      nettimoto.com
 // @connect      workers.dev
 // @connect      raw.githubusercontent.com
 // @connect      api.github.com
@@ -200,7 +202,7 @@
     // =========================================================================
     // CONFIGURATION & THRESHOLDS
     // =========================================================================
-    const SCRIPT_VERSION = '10.9.0';
+    const SCRIPT_VERSION = '10.10.0';
     const BRAND_LOGO_SVG_MINI = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58 58" width="16" height="16" style="flex-shrink:0;display:block;"><defs><linearGradient id="htMiniBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#065f46"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="htMiniBolt" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect x="1.5" y="1.5" width="55" height="55" rx="14.5" fill="url(#htMiniBg)" stroke="#10b981" stroke-opacity="0.78" stroke-width="2.4"/><circle cx="29" cy="29" r="19.5" fill="none" stroke="#34d399" stroke-opacity="0.36" stroke-width="1.8" stroke-dasharray="4 3"/><path d="M32.5 11L18.5 31H29.5L25.5 47L40.5 26.5H29.5L32.5 11Z" fill="url(#htMiniBolt)"/></svg>`;
     const uiSvg = (paths, size = 14) => `<svg class="ufhpc-svg-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
     // Sculpted Apple SF Symbols / Linear Duotone SVG Icon System (translucent inner tint + precision stroke)
@@ -267,7 +269,9 @@
         scandinavianphoto: '#111827', jaskamerakauppa: '#b91c1c', telefoto: '#0369a1', kamerastore: '#1e293b',
         nettiauto: '#dc2626', kamux: '#65a30d', saka: '#f59e0b', rintajouppi: '#1d4ed8',
         autotie: '#0ea5e9', autotalli: '#f97316', kauto: '#0284c7', hedin: '#0f172a',
-        kiesi: '#0891b2', vaihtokaara: '#7c3aed', bilar99e: '#dc2626', autolle: '#2563eb', veho: '#1e293b'
+        kiesi: '#0891b2', vaihtokaara: '#7c3aed', bilar99e: '#dc2626', autolle: '#2563eb', veho: '#1e293b',
+        nettimoto: '#ea580c', motored: '#dc2626', biketeam: '#0284c7', bikeworld: '#2563eb',
+        rmheino: '#1d4ed8', aarbike: '#b91c1c', loukko: '#ea580c', takatalo: '#0f766e'
     };
 
     const STORE_DOMAIN_MAP = {
@@ -302,6 +306,9 @@
         autolle: 'autolle.com', veho: 'veho.fi', delta: 'delta.fi', msauto: 'ms-auto.fi',
         kiesi: 'kiesi.fi', vaihtokaara: 'vaihtokaara.fi', kymppiplus: '10plus.fi',
         pelttari: 'pelttari.fi', wetteri: 'wetteri.fi', porho: 'porho.fi',
+        nettimoto: 'nettimoto.com', motored: 'motored.fi', biketeam: 'biketeam.fi',
+        bikeworld: 'bikeworld.fi', rmheino: 'rmheino.fi', aarbike: 'aarbike.fi',
+        loukko: 'loukko.com', takatalo: 'takatalo.fi', motokeidas: 'motokeidas.com',
         compusat: 'compusat.fi', beesting: 'beesting.fi', komplett: 'komplett.fi', cdon: 'cdon.fi',
         computersalg: 'computersalg.fi', fcomputer: 'fcomputer.fi', goblini: 'goblini.fi',
         rde: 'rde.fi', galaxus: 'galaxus.de', netonnet: 'netonnet.se', hinta: 'hinta.fi',
@@ -2829,6 +2836,9 @@
         if (host.includes('nettiauto.com')) {
             return !/\/\d{7,}\b/i.test(p) && !/\/auto\//i.test(p);
         }
+        if (host.includes('nettimoto.com')) {
+            return !/\/\d{6,}\b/i.test(p);
+        }
         if (host.includes('autotalli.com')) {
             return !/\/vaihtoauto\/\d+/i.test(p);
         }
@@ -3506,19 +3516,35 @@
         return `${Math.round(Number(km)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} km`;
     }
 
+    const MOTORBIKE_ONLY_MAKES = new Set([
+        'yamaha', 'kawasaki', 'ktm', 'ducati', 'harley-davidson', 'triumph', 'aprilia',
+        'husqvarna', 'indian', 'royal enfield', 'cfmoto', 'mv agusta', 'moto guzzi',
+        'beta', 'gasgas', 'piaggio', 'vespa', 'benelli', 'zero', 'derbi', 'sherco',
+        'fantic', 'kymco', 'sym', 'can-am', 'polaris', 'lynx', 'ski-doo', 'arctic cat',
+        'ural', 'brixton', 'voge', 'zontes', 'kove', 'husaberg', 'gilera', 'rieju', 'keeway'
+    ]);
+
     function extractConciseVehicleQuery(rawTitle, explicitBrand = null, explicitModel = null) {
         const title = (rawTitle || '').replace(/\s+/g, ' ').trim();
         if (!title) return { brand: explicitBrand, model: explicitModel, makeModel: '' };
 
         const KNOWN_MAKES = [
-            'Alfa Romeo', 'Aston Martin', 'Audi', 'Bentley', 'BMW', 'BYD', 'Cadillac', 'Chevrolet', 'Chrysler',
-            'Citroen', 'Cupra', 'Dacia', 'Daewoo', 'Dodge', 'DS', 'Ferrari', 'Fiat', 'Ford', 'Genesis',
-            'GMC', 'Honda', 'Hummer', 'Hyundai', 'Infiniti', 'Isuzu', 'Iveco', 'Jaguar', 'Jeep', 'Kia',
-            'Lada', 'Lamborghini', 'Lancia', 'Land Rover', 'Lexus', 'Lincoln', 'Lotus', 'Maserati', 'Maybach',
-            'Mazda', 'McLaren', 'Mercedes-Benz', 'Mercedes', 'MG', 'Mini', 'Mitsubishi', 'Nio', 'Nissan',
-            'Opel', 'Peugeot', 'Polestar', 'Pontiac', 'Porsche', 'Renault', 'Rolls-Royce', 'Rover', 'Saab',
-            'Seat', 'Skoda', 'Smart', 'SsangYong', 'Subaru', 'Suzuki', 'Tesla', 'Toyota', 'Volkswagen', 'Volvo',
-            'Voyah', 'Xpeng'
+            'Alfa Romeo', 'Aston Martin', 'Harley-Davidson', 'Land Rover', 'Mercedes-Benz',
+            'Rolls-Royce', 'Royal Enfield', 'MV Agusta', 'Moto Guzzi', 'Arctic Cat',
+            'Can-Am', 'Ski-Doo',
+            'Aprilia', 'Audi', 'Benelli', 'Bentley', 'Beta', 'BMW', 'Brixton', 'BYD',
+            'Cadillac', 'CFMOTO', 'Chevrolet', 'Chrysler', 'Citroen', 'Cupra', 'Dacia',
+            'Daewoo', 'Derbi', 'Dodge', 'DS', 'Ducati', 'Fantic', 'Ferrari', 'Fiat',
+            'Ford', 'GasGas', 'Genesis', 'Gilera', 'GMC', 'Honda', 'Hummer', 'Husaberg',
+            'Husqvarna', 'Hyundai', 'Indian', 'Infiniti', 'Isuzu', 'Iveco', 'Jaguar',
+            'Jeep', 'Kawasaki', 'Keeway', 'Kia', 'Kove', 'KTM', 'Kymco', 'Lada',
+            'Lamborghini', 'Lancia', 'Lexus', 'Lincoln', 'Lotus', 'Lynx', 'Maserati',
+            'Maybach', 'Mazda', 'McLaren', 'Mercedes', 'MG', 'Mini', 'Mitsubishi',
+            'Nio', 'Nissan', 'Opel', 'Peugeot', 'Piaggio', 'Polaris', 'Polestar',
+            'Pontiac', 'Porsche', 'Renault', 'Rieju', 'Rover', 'Saab', 'Seat',
+            'Sherco', 'Skoda', 'Smart', 'SsangYong', 'Subaru', 'Suzuki', 'SYM',
+            'Tesla', 'Toyota', 'Triumph', 'Ural', 'Vespa', 'Voge', 'Volkswagen',
+            'Volvo', 'Voyah', 'Xpeng', 'Yamaha', 'Zero', 'Zontes'
         ];
 
         let foundBrand = explicitBrand || null;
@@ -3538,7 +3564,7 @@
             const bMatch = title.match(new RegExp(`\\b${foundBrand.replace(/[-]/g, '[- ]')}\\b`, 'i'));
             if (bMatch) {
                 const rest = title.slice(bMatch.index + bMatch[0].length).trim();
-                const cutoff = /\b(?:\d+[.,]\d+|\d+\s*(?:hv|kw|pk|hp)|Touring(?:\s+Sports)?|Variant|Avant|Combi|Sportback|Shooting\s+Brake|Farmari|Sedan|Viistoperä|Katumaasturi|SUV|Crossover|Cabriolet|Coupe|Autom\.?|Automaatti|Manuaali|DSG|DCT|EDC|CVT|S\s*Tronic|Tiptronic|AWD|4WD|4x4|4Motion|Quattro|xDrive|sDrive|Etuveto|Takaveto|Neliveto|Mild-Hybrid|MHEV|PHEV|Hybrid|Plug-in|eTSI|TDI|TSI|TFSI|T-GDI|GDI|CDI|DMS|dCi|BlueHDi|EcoBoost|PureTech|SkyActiv|Twin\s*Engine|Recharge|EQ\s*Boost|EV|Electric|Long\s+Range|Standard\s+Range|Performance|Active|Ambition|Style|Life|Business|Comfort|Premium|Inscription|R-Line|S-Line|M\s+Sport|AMG|Alltrack|GT-Line|N-Line|Cross|[345]D|19\d{2}|20\d{2})\b/i;
+                const cutoff = /\b(?:\d+[.,]\d+|\d+\s*(?:hv|kw|pk|hp|cm³|cm3|cc)|Touring(?:\s+Sports)?|Variant|Avant|Combi|Sportback|Shooting\s+Brake|Farmari|Sedan|Viistoperä|Katumaasturi|SUV|Crossover|Cabriolet|Coupe|Autom\.?|Automaatti|Manuaali|DSG|DCT|EDC|CVT|S\s*Tronic|Tiptronic|AWD|4WD|4x4|4Motion|Quattro|xDrive|sDrive|Etuveto|Takaveto|Neliveto|Mild-Hybrid|MHEV|PHEV|Hybrid|Plug-in|eTSI|TDI|TSI|TFSI|T-GDI|GDI|CDI|DMS|dCi|BlueHDi|EcoBoost|PureTech|SkyActiv|Twin\s*Engine|Recharge|EQ\s*Boost|EV|Electric|Long\s+Range|Standard\s+Range|Performance|Active|Ambition|Style|Life|Business|Comfort|Premium|Inscription|R-Line|S-Line|M\s+Sport|AMG|Alltrack|GT-Line|N-Line|Cross|ABS|A2|4-tahti|2-tahti|Moottoripyörä|[345]D|19\d{2}|20\d{2})\b/i;
                 const idx = rest.search(cutoff);
                 const rawModel = (idx !== -1 ? rest.slice(0, idx) : rest).trim();
                 const model = rawModel.split(/\s+/).slice(0, 2).join(' ').trim();
@@ -3560,15 +3586,69 @@
     function normalizeRegPlate(plate) {
         if (!plate || typeof plate !== 'string') return null;
         const cleaned = plate.trim().toUpperCase().replace(/[^A-ZÅÄÖ0-9]/g, '');
-        if (!/^[A-ZÅÄÖ]{2,3}\d{1,3}$/.test(cleaned)) return null;
+        // Car format: ABC123 / AB123 / ABC12; Finnish motorbike/moped format: 44CCV / 123AB
+        if (!/^(?:[A-ZÅÄÖ]{2,3}\d{1,3}|\d{2,3}[A-ZÅÄÖ]{2,3})$/.test(cleaned)) return null;
         return cleaned;
     }
 
     function formatRegPlate(plate) {
         const norm = normalizeRegPlate(plate);
         if (!norm) return null;
-        const m = norm.match(/^([A-ZÅÄÖ]{2,3})(\d{1,3})$/);
-        return m ? `${m[1]}-${m[2]}` : norm;
+        const mCar = norm.match(/^([A-ZÅÄÖ]{2,3})(\d{1,3})$/);
+        if (mCar) return `${mCar[1]}-${mCar[2]}`;
+        const mBike = norm.match(/^(\d{2,3})([A-ZÅÄÖ]{2,3})$/);
+        if (mBike) return `${mBike[1]}-${mBike[2]}`;
+        return norm;
+    }
+
+    function extractEngineDisplacementCc(text) {
+        const s = String(text || '');
+        const explicit = s.match(/\b(\d{2,4})\s*(?:cm³|cm3|cc|ccm)(?![a-z0-9äöå])/i);
+        if (explicit) {
+            const val = parseInt(explicit[1], 10);
+            if (val >= 45 && val <= 2600) return val;
+        }
+        // Infer common motorbike displacement from canonical model codes (e.g. Z900 -> 900, MT-07 -> 700, 790 Duke -> 790, R 1250 GS -> 1250, CB650R -> 650)
+        const mtMatch = s.match(/\bMT[-\s]?0?([1-9]\d?)\b/i);
+        if (mtMatch) {
+            const n = parseInt(mtMatch[1], 10);
+            if (n >= 3 && n <= 12) return n * 100;
+            if (n === 125) return 125;
+        }
+        const bikeCode = s.match(/\b(?:Z|CB|CBR|CRF|GSX-?[RS]?|YZF-?R|R|S|F|G|K|SV|DL|DR|NC|NT|VFR|XL|Ninja|Duke|Monster|Panigale|Sportster|Tuono|RSV|Street\s*Triple|Speed\s*Triple|Tiger|T[eé]n[eé]r[eé]|Tracer)\s*[-\s]?(\d{3,4})\b/i) ||
+            s.match(/\b(\d{3,4})\s*(?:Duke|Adventure|Super\s*Duke|EXC|SX|RR|GS|RS|GT)\b/i);
+        if (bikeCode) {
+            const val = parseInt(bikeCode[1], 10);
+            if (val >= 50 && val <= 2500) return val;
+        }
+        return null;
+    }
+
+    function detectVehicleKind(vData, rawTitle = '', host = '', docText = '') {
+        if (vData?.vehicleKind === 'motorcycle' || vData?.vehicleKind === 'car') {
+            return vData.vehicleKind;
+        }
+        const h = String(host || (typeof location !== 'undefined' ? location.hostname : '')).toLowerCase();
+        if (h.includes('nettimoto.com')) return 'motorcycle';
+
+        const brandLow = String(vData?.brand || '').trim().toLowerCase();
+        if (brandLow && MOTORBIKE_ONLY_MAKES.has(brandLow)) return 'motorcycle';
+
+        const combined = `${rawTitle || ''} ${vData?.makeModel || ''} ${vData?.engine || ''} ${vData?.bodyType || ''} ${vData?.driveType || ''}`;
+        if (/\b(?:moottoripyörä|motorcycle|skootteri|mopo|enduro|motocross|ketjuveto|hihnaveto|kardaaniveto|4-tahti|2-tahti)\b/i.test(combined)) {
+            return 'motorcycle';
+        }
+        if (/\b(?:yamaha|kawasaki|ktm|ducati|harley[-\s]?davidson|triumph|aprilia|husqvarna|indian|royal\s+enfield|cfmoto|mv\s+agusta|moto\s+guzzi|vespa|piaggio|gasgas|sherco|benelli)\b/i.test(combined)) {
+            return 'motorcycle';
+        }
+        // Dual brands (BMW, Honda, Suzuki) with explicit motorbike model codes or cm³/cc displacement
+        if (/\b(?:BMW\s+(?:R|S|F|G|K|C|CE)\s*\d{2,4}|Honda\s+(?:CB|CBR|CRF|NC|NT|VFR|VT|GL|XL|PCX|SH|MSX|Africa\s*Twin|Rebel|Hornet|Transalp|Shadow|Gold\s*Wing)|Suzuki\s+(?:GSX|DL|DR|RM|SV|Bandit|Hayabusa|V-Strom|Intruder|Katana|Burgman))\b/i.test(combined)) {
+            return 'motorcycle';
+        }
+        if (/\b\d{2,4}\s*(?:cm³|cm3|cc)(?![a-z0-9äöå])/i.test(`${vData?.engine || ''} ${rawTitle || ''}`) && !/\b(?:farmari|sedan|katumaasturi|hatchback|viistoperä)\b/i.test(`${combined} ${docText}`)) {
+            return 'motorcycle';
+        }
+        return 'car';
     }
 
     function normalizeVehicleFuelFamily(text) {
@@ -3586,14 +3666,32 @@
         return null;
     }
 
+    function normalizeCanonicalVehicleMake(rawMake) {
+        let s = String(rawMake || '')
+            .trim()
+            .toLowerCase()
+            .replace(/[š]/g, 's')
+            .replace(/[äå]/g, 'a')
+            .replace(/[ö]/g, 'o')
+            .replace(/[éèë]/g, 'e')
+            .replace(/\s+/g, ' ');
+        if (s === 'vw') s = 'volkswagen';
+        else if (s === 'mb' || s === 'mercedes' || s === 'mercedes benz') s = 'mercedes-benz';
+        else if (s === 'harley davidson' || s === 'hd') s = 'harley-davidson';
+        else if (s === 'can am') s = 'can-am';
+        else if (s === 'ski doo') s = 'ski-doo';
+        return s;
+    }
+
     function buildVehiclePortalSlugs(vData, fallbackTitle = '') {
         const concise = extractConciseVehicleQuery(
             fallbackTitle || vData?.makeModel || '',
             vData?.brand || null,
             vData?.model || null
         );
-        let brand = (vData?.brand || concise.brand || '').trim();
-        let model = (vData?.model || concise.model || '').trim();
+        const brand = (vData?.brand || concise.brand || '').trim();
+        const model = (vData?.model || concise.model || '').trim();
+        const makeSlugRaw = normalizeCanonicalVehicleMake(brand);
 
         const normStr = (val) => String(val || '')
             .trim()
@@ -3604,29 +3702,430 @@
             .replace(/[éèë]/g, 'e')
             .replace(/\s+/g, ' ');
 
-        let makeSlug = normStr(brand);
-        if (makeSlug === 'vw') makeSlug = 'volkswagen';
-        else if (makeSlug === 'mb' || makeSlug === 'mercedes') makeSlug = 'mercedes-benz';
-
-        // Strip trailing body-type words from model slug (e.g. "i40 Wagon" -> "i40", "Octavia Combi" -> "octavia")
         let modelClean = normStr(model)
-            .replace(/\b(?:wagon|farmari|sedan|hatchback|viistoper[aä]|combi|variant|avant|touring(?:\s+sports)?|sportback|suv|coupe|cabriolet|crossover)\b/gi, '')
+            .replace(/\b(?:wagon|farmari|sedan|hatchback|viistopera|combi|variant|avant|touring(?:\s+sports)?|sportback|shooting\s+brake|suv|coupe|cabriolet|crossover|alltrack|allspace)\b/gi, '')
             .replace(/\s+/g, ' ')
             .trim();
-        if (modelClean.startsWith(`${makeSlug} `)) {
-            modelClean = modelClean.slice(makeSlug.length).trim();
+        if (modelClean.startsWith(`${makeSlugRaw} `)) {
+            modelClean = modelClean.slice(makeSlugRaw.length).trim();
         }
-        // Keep only first 2 model tokens for portal URL paths (e.g. "model 3", "land cruiser", "i40", "ceed")
+
+        const fallbackRawModels = [];
+
+        // Brand-specific canonical portal model normalization (verified against Autotie.fi & Autotalli.com!)
+        if (makeSlugRaw === 'bmw') {
+            // BMW 320d / 320i / 330e / 520d / 118i / 225xe / M340i -> primary "320" + series fallback "3-sarja"
+            const bmwNum = modelClean.match(/^(?:m)?([1-8])(\d{2})(?:[a-z]{0,3})\b/i);
+            if (bmwNum) {
+                const digits = `${bmwNum[1]}${bmwNum[2]}`;
+                const series = `${bmwNum[1]}-sarja`;
+                modelClean = digits;
+                fallbackRawModels.push(series);
+            } else {
+                const bmwSeries = modelClean.match(/^([1-8])[\s-]*(?:sarja|series)\b/i);
+                if (bmwSeries) {
+                    modelClean = `${bmwSeries[1]}-sarja`;
+                } else {
+                    const bmwX = modelClean.match(/^(x[1-7]|ix[1-3]?|i[34578]|z[34]|m[234568])\b/i);
+                    if (bmwX) modelClean = bmwX[1].toLowerCase();
+                }
+            }
+        } else if (makeSlugRaw === 'mercedes-benz') {
+            // Mercedes-Benz C 220 / E 300 / A 250 / GLC 300 / CLA 250 / EQC 400 / C-sarja -> canonical "c", "e", "a", "glc", "cla", "eqc"
+            const mbClass = modelClean.match(/^(eq[abcesv]|cla|cls|clk|gla|glb|glc|gle|gls|glk|slc|slk|sls|amg\s+gt|sprinter|vito|citan|viano|[abcegmsv])(?:\s*-?\s*(?:sarja|class|luokka)|\s+\d{2,3}[a-z]*)?\b/i);
+            if (mbClass) {
+                modelClean = mbClass[1].toLowerCase();
+            }
+        } else if (makeSlugRaw === 'volkswagen') {
+            // Volkswagen ID.4 Pro Performance -> "id.4" (fallback "id.4" / "id 4")
+            const idMatch = modelClean.match(/^id\.?\s*(\d|buzz)\b/i);
+            if (idMatch) {
+                modelClean = idMatch[1].toLowerCase() === 'buzz' ? 'id. buzz' : `id.${idMatch[1]}`;
+            } else {
+                modelClean = modelClean.replace(/\b(?:pro|pure|gtx|gte|gti|gtd|r-line|life|style|performance|4motion|tsi|tdi|etsi|e-hybrid)\b/gi, '').replace(/\s+/g, ' ').trim();
+            }
+        } else if (makeSlugRaw === 'volvo') {
+            // Volvo V60 T6 TwE / XC60 T8 / XC40 Recharge / V90 D4 -> "v60", "xc60", "xc40", "v90"
+            const volvoM = modelClean.match(/^(xc\d{2}|ex\d{2}|em\d{2}|[csv]\d{2})\b/i);
+            if (volvoM) {
+                modelClean = volvoM[1].toLowerCase();
+            }
+        } else if (makeSlugRaw === 'audi') {
+            const audiEtron = modelClean.match(/^(q[468]\s+e-tron|e-tron\s+gt|e-tron)\b/i);
+            if (audiEtron) {
+                modelClean = audiEtron[1].toLowerCase();
+                if (modelClean.startsWith('q')) fallbackRawModels.push(modelClean.split(' ')[0]);
+            } else {
+                const audiM = modelClean.match(/^([aqrs]\d|rs\s*q\d|tt|r8)\b/i);
+                if (audiM) modelClean = audiM[1].toLowerCase().replace(/\s+/g, '');
+            }
+        } else if (makeSlugRaw === 'polestar') {
+            const psM = modelClean.match(/^(?:polestar\s*)?([1-5])\b/i);
+            if (psM) modelClean = psM[1];
+        } else if (makeSlugRaw === 'tesla') {
+            const tM = modelClean.match(/^(model\s+[3syx]|cybertruck)\b/i);
+            if (tM) modelClean = tM[1].toLowerCase().replace(/\s+/g, ' ');
+        } else if (makeSlugRaw === 'skoda') {
+            modelClean = modelClean.replace(/\b(?:iv|rs|vrs|scout|laurin|klement|ambition|style|active|sportline|80x?|60|85x?)\b/gi, '').replace(/\s+/g, ' ').trim();
+        } else {
+            // Generic trim/engine token cleanup for all other car brands (Toyota, Kia, Hyundai, Ford, Mazda, Peugeot, Opel, Nissan, etc.)
+            modelClean = modelClean
+                .replace(/\b(?:pro|pure|plus|ultra|core|performance|long\s+range|standard\s+range|dual\s+motor|single\s+motor|hybrid|phev|hev|mhev|bev|ev|electric|awd|4wd|fwd|rwd|gt-line|st-line|n-line|r-design|titanium|trend|vignale|classic|comfort|limited|executive|luxury|business|premium|active|style|elegance|dynamic|tekna|acenta|allure|shine|feel|zen|intense|sense|first|launch|edition|crdi|gdi|t-gdi|ecoboost|puretech|skyactiv|dci|bluehdi|tdi|tsi|tfsi|isg|cvt|dct|dsg)\b/gi, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        // Preserve known 2-word car models; otherwise keep max 2 tokens
         modelClean = modelClean.split(/\s+/).slice(0, 2).join(' ').trim();
 
         return {
             brand,
             model,
-            makeSlug: encodeURIComponent(makeSlug),
+            makeSlug: encodeURIComponent(makeSlugRaw),
             modelSlug: encodeURIComponent(modelClean),
-            rawMake: makeSlug,
-            rawModel: modelClean
+            rawMake: makeSlugRaw,
+            rawModel: modelClean,
+            fallbackModelSlugs: fallbackRawModels.map(m => ({ rawModel: m, modelSlug: encodeURIComponent(m) }))
         };
+    }
+
+    function buildMotorbikeNettimotoSlugs(vData, fallbackTitle = '') {
+        const fallbackSlugs = [];
+        // Priority 1: If already on Nettimoto detail page (/make/model/1234567), use its exact canonical path!
+        if (vData?.portalPathSlugs?.rawMake && vData?.portalPathSlugs?.rawModel) {
+            return {
+                rawMake: vData.portalPathSlugs.rawMake,
+                rawModel: vData.portalPathSlugs.rawModel,
+                makeSlug: encodeURIComponent(vData.portalPathSlugs.rawMake),
+                modelSlug: encodeURIComponent(vData.portalPathSlugs.rawModel),
+                fallbackModelSlugs: []
+            };
+        }
+
+        const concise = extractConciseVehicleQuery(
+            fallbackTitle || vData?.makeModel || '',
+            vData?.brand || null,
+            vData?.model || null
+        );
+        const makeRaw = normalizeCanonicalVehicleMake(vData?.brand || concise.brand || '').replace(/\s+/g, '-');
+        const rawModelStr = String(vData?.model || concise.model || '').trim().toLowerCase()
+            .replace(/[š]/g, 's').replace(/[äå]/g, 'a').replace(/[ö]/g, 'o').replace(/[éèë]/g, 'e')
+            .replace(/\s+/g, ' ');
+
+        let modelRaw = rawModelStr;
+        if (makeRaw === 'kawasaki') {
+            if (/^z\s*-?\s*\d{3,4}/i.test(modelRaw)) {
+                fallbackSlugs.push(modelRaw.replace(/\s+/g, '-'));
+                modelRaw = 'z';
+            } else if (/^ninja\b/i.test(modelRaw)) {
+                modelRaw = 'ninja';
+            } else if (/^zx-?\d+r?/i.test(modelRaw)) {
+                modelRaw = modelRaw.replace(/^zx(\d)/i, 'zx-$1').split(' ')[0];
+            } else if (/^versys\b/i.test(modelRaw)) {
+                modelRaw = 'versys';
+            } else if (/^vulcan\b/i.test(modelRaw)) {
+                modelRaw = 'vulcan';
+            }
+        } else if (makeRaw === 'bmw') {
+            const bm = modelRaw.match(/^([rsfgkc]|ce)\s*-?\s*\d{2,4}/i);
+            if (bm) {
+                fallbackSlugs.push(modelRaw.replace(/\s+/g, '-'));
+                modelRaw = bm[1].toLowerCase();
+            }
+        } else if (makeRaw === 'honda') {
+            if (/^cbr\s*-?\s*\d/i.test(modelRaw)) {
+                modelRaw = 'cbr';
+            } else if (/^cb\s*-?\s*\d/i.test(modelRaw)) {
+                modelRaw = 'cb';
+            } else if (/^crf\s*-?\s*\d/i.test(modelRaw)) {
+                modelRaw = 'crf';
+            } else if (/^africa\s*twin/i.test(modelRaw)) {
+                modelRaw = 'africa-twin';
+            } else if (/^nc\s*-?\s*\d/i.test(modelRaw)) {
+                modelRaw = 'nc';
+            } else if (/^rebel\b/i.test(modelRaw)) {
+                modelRaw = 'rebel';
+            }
+        } else if (makeRaw === 'ktm') {
+            const ktmNum = modelRaw.match(/^(\d{2,4})\b/);
+            if (ktmNum) {
+                modelRaw = ktmNum[1];
+                fallbackSlugs.push(rawModelStr.replace(/\s+/g, '-'));
+            } else if (/duke/i.test(modelRaw)) {
+                const dukeNum = `${fallbackTitle || ''} ${vData?.makeModel || ''}`.match(/\b(125|200|250|390|690|790|890|990|1290|1390)\b/);
+                modelRaw = dukeNum ? dukeNum[1] : 'duke';
+            }
+        } else if (makeRaw === 'yamaha') {
+            const mtM = modelRaw.match(/^mt[-\s]?(\d{2,3})\b/i);
+            if (mtM) {
+                modelRaw = `mt-${mtM[1]}`;
+            } else if (/^yzf[-\s]?r/i.test(modelRaw)) {
+                modelRaw = modelRaw.replace(/\s+/g, '-').split(' ')[0];
+            } else if (/^tracer\b/i.test(modelRaw)) {
+                modelRaw = 'tracer';
+            } else if (/^tenere\b/i.test(modelRaw)) {
+                modelRaw = 'tenere';
+            } else if (/^xsr\b/i.test(modelRaw)) {
+                modelRaw = modelRaw.replace(/\s+/g, '-');
+            }
+        } else if (makeRaw === 'suzuki') {
+            if (/^gsx[-\s]?r/i.test(modelRaw)) modelRaw = 'gsx-r';
+            else if (/^gsx[-\s]?s/i.test(modelRaw)) modelRaw = 'gsx-s';
+            else if (/^v[-\s]?strom/i.test(modelRaw)) modelRaw = 'v-strom';
+            else if (/^sv\s*-?\s*\d/i.test(modelRaw)) modelRaw = 'sv';
+            else if (/^hayabusa/i.test(modelRaw)) modelRaw = 'hayabusa';
+        } else if (makeRaw === 'ducati') {
+            const dM = modelRaw.match(/^(monster|panigale|multistrada|scrambler|diavel|hypermotard|streetfighter|supersport|desertx)\b/i);
+            if (dM) modelRaw = dM[1].toLowerCase();
+        } else if (makeRaw === 'harley-davidson') {
+            const hdM = modelRaw.match(/^(sportster|softail|dyna|touring|street|v-rod|pan\s+america|fat\s+boy|iron|road\s+king|electra\s+glide|street\s+glide|road\s+glide)\b/i);
+            if (hdM) modelRaw = hdM[1].toLowerCase().replace(/\s+/g, '-');
+        } else if (makeRaw === 'triumph') {
+            const trM = modelRaw.match(/^(street\s+triple|speed\s+triple|tiger|bonneville|trident|rocket|scrambler|thruxton|daytona|speed\s+twin|street\s+twin)\b/i);
+            if (trM) modelRaw = trM[1].toLowerCase().replace(/\s+/g, '-');
+        } else {
+            modelRaw = modelRaw.split(/\s+/).slice(0, 2).join('-');
+        }
+
+        modelRaw = modelRaw.replace(/[^a-z0-9.-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+
+        return {
+            rawMake: makeRaw,
+            rawModel: modelRaw,
+            makeSlug: encodeURIComponent(makeRaw),
+            modelSlug: encodeURIComponent(modelRaw),
+            fallbackModelSlugs: [...new Set(fallbackSlugs.filter(s => s && s !== modelRaw))].map(m => ({
+                rawModel: m,
+                modelSlug: encodeURIComponent(m)
+            }))
+        };
+    }
+
+    function doesVehicleListingMatchTargetModel(item, vData) {
+        if (!item || !vData) return true;
+        const isMoto = detectVehicleKind(vData) === 'motorcycle';
+        const targetSlugs = isMoto
+            ? buildMotorbikeNettimotoSlugs(vData, vData.makeModel || '')
+            : buildVehiclePortalSlugs(vData, vData.makeModel || '');
+
+        const targetMake = normalizeCanonicalVehicleMake(vData.brand || targetSlugs.rawMake || '');
+        const targetModel = String(targetSlugs.rawModel || '').toLowerCase().trim();
+        if (!targetMake || !targetModel) return true;
+
+        const candTextRaw = `${item.brand || ''} ${item.model || ''} ${item.title || ''}`
+            .toLowerCase()
+            .replace(/[š]/g, 's')
+            .replace(/[äå]/g, 'a')
+            .replace(/[ö]/g, 'o')
+            .replace(/[éèë]/g, 'e')
+            .replace(/\s+/g, ' ')
+            .trim();
+        const candMake = normalizeCanonicalVehicleMake(item.brand || extractConciseVehicleQuery(item.title || '').brand || '');
+
+        // 1. Strict Make Check (if candidate exposes brand, it MUST match target brand!)
+        if (candMake && candMake !== targetMake) {
+            return false;
+        }
+        if (!candMake && !candTextRaw.includes(targetMake.replace(/-/g, ' ')) && !candTextRaw.includes(targetMake)) {
+            return false;
+        }
+
+        const candModelRaw = String(item.model || '').toLowerCase()
+            .replace(/[š]/g, 's').replace(/[äå]/g, 'a').replace(/[ö]/g, 'o').replace(/[éèë]/g, 'e').trim();
+
+        // 2. Motorbike strict model + engine displacement guard
+        if (isMoto) {
+            const targetCc = vData.engineCc || extractEngineDisplacementCc(`${vData.engine || ''} ${vData.makeModel || ''}`);
+            const candCc = item.engineCc || extractEngineDisplacementCc(`${item.title || ''} ${item.model || ''}`);
+            if (targetCc && candCc && targetCc >= 50 && candCc >= 50) {
+                const ccRatio = Math.abs(candCc - targetCc) / Math.max(targetCc, candCc);
+                if (ccRatio > 0.25) return false;
+            }
+            const normTok = (s) => s.replace(/[^a-z0-9]/g, '');
+            const tTok = normTok(targetModel);
+            const cModTok = normTok(candModelRaw);
+            const cTextCompact = normTok(candTextRaw);
+            if (tTok.length === 1) {
+                // Single-letter bike family (e.g. Kawasaki Z, BMW R/S/F) -> require word boundary match
+                const re = new RegExp(`(?<![a-z0-9])${targetModel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:\\b|\\d)`, 'i');
+                return re.test(candModelRaw || candTextRaw);
+            }
+            if (cModTok && (cModTok === tTok || cModTok.startsWith(tTok) || tTok.startsWith(cModTok))) {
+                return true;
+            }
+            return cTextCompact.includes(tTok);
+        }
+
+        // 3. Car strict model guard (prevents Autotalli/Autotie silent fallback to random cars of same brand!)
+        if (targetMake === 'bmw') {
+            // BMW 320 / 3-sarja -> match same series digit (318/320/330/3-sarja), reject 5-series / X5 / i5!
+            const tSer = targetModel.match(/^([1-8])(?:-sarja|\d{2})$/i);
+            if (tSer) {
+                const digit = tSer[1];
+                const reExact = new RegExp(`\\b(?:m?${digit}\\d{2}[a-z]{0,3}|${digit}[\\s-]*(?:sarja|series))\\b`, 'i');
+                return reExact.test(candModelRaw || candTextRaw);
+            }
+            const reBmw = new RegExp(`(?<![a-z0-9])${targetModel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![a-z0-9])`, 'i');
+            return reBmw.test(candModelRaw || candTextRaw);
+        }
+
+        if (targetMake === 'mercedes-benz') {
+            // Mercedes C -> match "c", "c-sarja", "c 180/200/220/300", NEVER "cla", "glc", "e", "s", "sprinter"!
+            const mbTok = targetModel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            if (targetModel.length === 1) {
+                const reSingle = new RegExp(`(?:^|\\bmercedes[- ]benz\\s+|\\b)(?:${mbTok})(?:\\s*-?\\s*(?:sarja|class|luokka)|\\s+\\d{2,3}|$)`, 'i');
+                if (candModelRaw) {
+                    return new RegExp(`^${mbTok}(?:\\s*-?\\s*(?:sarja|class)|\\s+\\d{2,3}|\\s*$)`, 'i').test(candModelRaw);
+                }
+                return reSingle.test(candTextRaw);
+            }
+            const reMb = new RegExp(`(?<![a-z0-9])${mbTok}(?![a-z0-9])`, 'i');
+            return reMb.test(candModelRaw || candTextRaw);
+        }
+
+        if (targetMake === 'volkswagen' && /^id\./i.test(targetModel)) {
+            const idPart = targetModel.replace(/^id\.\s*/i, '').trim();
+            const reId = new RegExp(`\\bid\\.?\\s*${idPart.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![a-z0-9])`, 'i');
+            return reId.test(candModelRaw || candTextRaw);
+        }
+
+        if (targetMake === 'polestar' && /^[1-5]$/.test(targetModel)) {
+            if (candModelRaw) return new RegExp(`(?:^|\\bpolestar\\s*)${targetModel}\\b`, 'i').test(candModelRaw);
+            return new RegExp(`\\bpolestar\\s+${targetModel}\\b`, 'i').test(candTextRaw);
+        }
+
+        if (targetMake === 'tesla' && /^model\s+[3syx]$/i.test(targetModel)) {
+            const letter = targetModel.slice(-1);
+            return new RegExp(`\\bmodel\\s+${letter}(?![a-z0-9])`, 'i').test(candModelRaw || candTextRaw);
+        }
+
+        // General strict car model check (handles i40 vs i30, Octavia vs Superb, V60 vs V90, Focus vs Fiesta, RAV4, CR-V, CX-5, C-HR, etc.)
+        const escaped = targetModel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\-/g, '[-\\s]?').replace(/\s+/g, '[\\s-]+');
+        const reModel = new RegExp(`(?<![a-z0-9])${escaped}(?![a-z0-9])`, 'i');
+        if (candModelRaw && reModel.test(candModelRaw)) return true;
+        return reModel.test(candTextRaw);
+    }
+
+    function parseNettimotoListingsHtml(html) {
+        if (!html || typeof html !== 'string') return [];
+        const results = [];
+        const seenIds = new Set();
+
+        // 1. Primary: Nettimoto data-datalayer cards (exact item_id, brand, variant, seller, year, price, mileage + card cc/href)
+        const dlRe = /data-datalayer="([^"]*item_vehicle_price[^"]*)"/g;
+        const matches = [...html.matchAll(dlRe)];
+        for (let i = 0; i < matches.length; i++) {
+            const m = matches[i];
+            let dl;
+            try {
+                dl = JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&'));
+            } catch (_) {
+                continue;
+            }
+            const price = Number(dl?.item_vehicle_price);
+            if (!Number.isFinite(price) || price < 300 || price > 250000) continue;
+
+            const adId = dl.item_id ? String(dl.item_id) : null;
+            if (adId && seenIds.has(adId)) continue;
+            if (adId) seenIds.add(adId);
+
+            const blockStart = html.indexOf('>', m.index) + 1;
+            const blockEnd = (i + 1 < matches.length) ? Math.min(matches[i + 1].index, blockStart + 4500) : (blockStart + 4500);
+            const snippet = html.slice(blockStart, blockEnd);
+            const hrefMatch = snippet.match(/href="(\/[a-z0-9-]+\/[a-z0-9-]+\/\d{5,})"/i);
+            const url = hrefMatch ? `https://www.nettimoto.com${hrefMatch[1]}` : (adId ? `https://www.nettimoto.com/${adId}` : 'https://www.nettimoto.com');
+
+            const plainCard = snippet
+                .replace(/<script[\s\S]*?<\/script>/gi, '')
+                .replace(/<[^>]+>/g, ' ')
+                .replace(/&euro;/gi, '€')
+                .replace(/&sup3;|&#179;/gi, '³')
+                .replace(/&nbsp;|&thinsp;|&#9679;/gi, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+
+            const ccMatch = plainCard.match(/\b(\d{2,4})\s*(?:cm³|cm3|cc)(?![a-z0-9äöå])/i);
+            const engineCc = ccMatch ? parseInt(ccMatch[1], 10) : extractEngineDisplacementCc(`${dl.item_name || ''} ${plainCard.slice(0, 180)}`);
+            const year = Number(dl.item_year_model);
+            const mileage = Number(dl.item_mileage);
+            const dealer = String(dl.item_seller || 'Yksityinen myyjä').trim();
+            const isAuction = /\b(?:huutokaupat\.com|huutokaupalla|huutokauppa|tarjouskauppa)\b/i.test(`${plainCard.slice(0, 260)} ${dealer}`);
+            // Only extract license plate when explicitly labeled (NEVER scan bare model names like MT-07, MT-09, CX-30, ZX-10 as plates!)
+            const plateMatch = plainCard.match(/(?:rekisterinumero|rekisteritunnus|rek\.?\s*nro)\s*[:\s]+([A-ZÅÄÖ]{2,3}-\d{1,3}|\d{2,3}-[A-ZÅÄÖ]{2,3})\b/i);
+            const regPlateNorm = plateMatch ? normalizeRegPlate(plateMatch[1]) : null;
+            const regPlate = regPlateNorm ? formatRegPlate(regPlateNorm) : null;
+
+            results.push({
+                source: 'Nettimoto',
+                listingId: adId,
+                brand: String(dl.item_brand || '').trim(),
+                model: String(dl.item_variant || '').trim(),
+                title: String(dl.item_name || `${dl.item_brand || ''} ${dl.item_variant || ''}`).replace(/\s+/g, ' ').trim(),
+                dealer,
+                location: '',
+                price: Math.round(price),
+                year: (Number.isFinite(year) && year >= 1970 && year <= 2035) ? year : null,
+                mileage: (Number.isFinite(mileage) && mileage >= 0 && mileage <= 500000) ? Math.round(mileage) : null,
+                engineCc: (engineCc && engineCc >= 45 && engineCc <= 2600) ? engineCc : null,
+                fuel: engineCc ? `${engineCc} cm³` : '',
+                transmission: '',
+                bodyType: String(dl.item_category || 'Moottoripyörä').trim(),
+                regPlate,
+                regPlateNorm,
+                vin: null,
+                url,
+                isAuction
+            });
+        }
+
+        // 2. Fallback: Schema.org JSON-LD CollectionPage -> mainEntity.itemListElement (if data-datalayer absent)
+        if (results.length === 0) {
+            const scriptRe = /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
+            let sm;
+            while ((sm = scriptRe.exec(html)) !== null) {
+                try {
+                    const parsed = JSON.parse(sm[1].trim());
+                    const els = parsed?.mainEntity?.itemListElement;
+                    if (!Array.isArray(els)) continue;
+                    for (const entry of els) {
+                        const item = entry?.item || entry;
+                        const price = Number(item?.offers?.price);
+                        if (!Number.isFinite(price) || price < 300 || price > 250000) continue;
+                        const url = String(item.url || '').trim();
+                        const idM = url.match(/\/(\d{5,})(?:\/|\?|$)/);
+                        const adId = idM ? idM[1] : null;
+                        if (adId && seenIds.has(adId)) continue;
+                        if (adId) seenIds.add(adId);
+                        const title = String(item.name || '').replace(/\s+/g, ' ').trim();
+                        const yrM = title.match(/\((19\d{2}|20\d{2})\)/);
+                        const concise = extractConciseVehicleQuery(title);
+                        results.push({
+                            source: 'Nettimoto',
+                            listingId: adId,
+                            brand: concise.brand || '',
+                            model: concise.model || '',
+                            title,
+                            dealer: 'Nettimoto',
+                            location: '',
+                            price: Math.round(price),
+                            year: yrM ? parseInt(yrM[1], 10) : null,
+                            mileage: null,
+                            engineCc: extractEngineDisplacementCc(title),
+                            fuel: '',
+                            transmission: '',
+                            bodyType: 'Moottoripyörä',
+                            regPlate: null,
+                            regPlateNorm: null,
+                            vin: null,
+                            url: url || 'https://www.nettimoto.com',
+                            isAuction: /\b(?:huutokaupat\.com|huutokaupalla|huutokauppa)\b/i.test(title)
+                        });
+                    }
+                } catch (_) {}
+            }
+        }
+
+        return results;
     }
 
     function parseAutotieListingsHtml(html, baseUrl = 'https://www.autotie.fi') {
@@ -3677,6 +4176,8 @@
 
             results.push({
                 source: 'Autotie',
+                brand: String(item.Merkki || '').trim(),
+                model: String(item.Malli || '').trim(),
                 title,
                 dealer: String(item.YritysNimi || item.Sijainti || 'Autoliike').trim(),
                 location: String(item.Sijainti || '').trim(),
@@ -3729,8 +4230,8 @@
                     const title = String(item.name || `${item.brand || ''} ${item.model || ''}`).replace(/\s+/g, ' ').trim();
                     const url = String(item.url || '').trim();
                     const imgStr = Array.isArray(item.image) ? String(item.image[0] || '') : String(item.image || '');
-                    const imgPlateMatch = imgStr.match(/\/([A-ZÅÄÖ]{2,3}-\d{1,3})(?:\/|_|\.)/i) ||
-                        title.match(/\b([A-ZÅÄÖ]{2,3}-\d{1,3})\b/);
+                    // Extract plate ONLY from structured CDN path (/OTK-379/) — never from free-form model titles like CX-30 or GT-86!
+                    const imgPlateMatch = imgStr.match(/\/([A-ZÅÄÖ]{2,3}-\d{1,3}|\d{2,3}-[A-ZÅÄÖ]{2,3})(?:\/|_|\.)/i);
                     const regPlateNorm = imgPlateMatch ? normalizeRegPlate(imgPlateMatch[1]) : null;
                     const regPlate = regPlateNorm ? formatRegPlate(regPlateNorm) : null;
 
@@ -3750,6 +4251,8 @@
 
                     results.push({
                         source: 'Autotalli',
+                        brand: typeof item.brand === 'string' ? item.brand.trim() : String(item.brand?.name || '').trim(),
+                        model: typeof item.model === 'string' ? item.model.trim() : String(item.model?.name || '').trim(),
                         title,
                         dealer,
                         location,
@@ -3774,16 +4277,20 @@
 
     function filterAndRankComparableVehicles(rawListings, vData, currentPrice = null, currentPageUrl = '') {
         const list = Array.isArray(rawListings) ? rawListings : [];
+        const isMoto = detectVehicleKind(vData) === 'motorcycle';
         const targetPlateNorm = normalizeRegPlate(vData?.regPlate);
         const targetVin = vData?.vin ? String(vData.vin).trim().toUpperCase() : null;
         const targetSellerNorm = String(vData?.seller || '').toLowerCase().replace(/[^a-z0-9äöå]/g, '');
         const targetYear = Number.isFinite(Number(vData?.year)) ? Number(vData.year) : null;
         const targetKm = Number.isFinite(Number(vData?.mileage)) ? Number(vData.mileage) : null;
-        const targetFuelFam = normalizeVehicleFuelFamily(`${vData?.fuel || ''} ${vData?.engine || ''}`);
+        const targetFuelFam = isMoto ? null : normalizeVehicleFuelFamily(`${vData?.fuel || ''} ${vData?.engine || ''}`);
         const cleanCurrentUrl = String(currentPageUrl || (typeof location !== 'undefined' ? location.href : '')).split('?')[0].toLowerCase();
+        const urlIdMatch = cleanCurrentUrl.match(/\/(\d{6,})(?:\/|$)/);
+        const targetListingId = vData?.listingId ? String(vData.listingId) : (urlIdMatch ? urlIdMatch[1] : null);
 
         let samePlateFilteredCount = 0;
         let auctionFilteredCount = 0;
+        let wrongModelFilteredCount = 0;
         const dedupedMap = new Map();
 
         for (const item of list) {
@@ -3795,14 +4302,25 @@
                 continue;
             }
 
-            // 2. Strict same-vehicle exclusion: NEVER compare a car against itself on another portal!
+            // 2. Strict returned-model & displacement verification (prevents silent portal fallback to wrong models!)
+            if (vData && !doesVehicleListingMatchTargetModel(item, vData)) {
+                wrongModelFilteredCount++;
+                continue;
+            }
+
+            // 3. Strict same-vehicle exclusion: NEVER compare a car/bike against itself!
             const itemPlateNorm = item.regPlateNorm || normalizeRegPlate(item.regPlate);
             const itemVin = item.vin ? String(item.vin).trim().toUpperCase() : null;
+            const itemListingId = item.listingId ? String(item.listingId) : (String(item.url || '').match(/\/(\d{6,})(?:\/|\?|$)/)?.[1] || null);
             if (targetPlateNorm && itemPlateNorm && itemPlateNorm === targetPlateNorm) {
                 samePlateFilteredCount++;
                 continue;
             }
             if (targetVin && itemVin && itemVin === targetVin) {
+                samePlateFilteredCount++;
+                continue;
+            }
+            if (targetListingId && itemListingId && itemListingId === targetListingId) {
                 samePlateFilteredCount++;
                 continue;
             }
@@ -3812,7 +4330,7 @@
                 continue;
             }
 
-            // Fallback exact-clone guard when license plate is absent on either side
+            // Fallback exact-clone guard when license plate & listing ID are absent on either side
             const itemDealerNorm = String(item.dealer || '').toLowerCase().replace(/[^a-z0-9äöå]/g, '');
             const sameDealer = Boolean(
                 targetSellerNorm && itemDealerNorm && targetSellerNorm.length >= 4 &&
@@ -3826,12 +4344,14 @@
                 continue;
             }
 
-            // 3. Cross-portal deduplication (if same car appears on both Autotie & Autotalli, keep once!)
+            // 4. Cross-portal deduplication (if same vehicle appears on both Autotie & Autotalli, keep once!)
             const dedupKey = itemPlateNorm
                 ? `plate:${itemPlateNorm}`
                 : (itemVin
                     ? `vin:${itemVin}`
-                    : `fp:${itemDealerNorm.slice(0, 14)}|${item.year || 0}|${item.mileage !== null ? Math.round(item.mileage / 1000) : 'x'}|${Math.round(item.price / 50)}`);
+                    : (itemListingId
+                        ? `id:${item.source}:${itemListingId}`
+                        : `fp:${itemDealerNorm.slice(0, 14)}|${item.year || 0}|${item.mileage !== null ? Math.round(item.mileage / 1000) : 'x'}|${Math.round(item.price / 50)}`));
 
             const prev = dedupedMap.get(dedupKey);
             if (!prev) {
@@ -3841,7 +4361,6 @@
                     regPlate: itemPlateNorm ? formatRegPlate(itemPlateNorm) : null
                 });
             } else {
-                // Merge richer metadata and prefer lower price if identical car is priced differently across portals
                 const betterPrice = Math.min(prev.price, item.price);
                 const useNewAsPrimary = item.price < prev.price || (!prev.url.includes('/vaihtoauto') && item.url.includes('/vaihtoauto'));
                 const base = useNewAsPrimary ? item : prev;
@@ -3857,14 +4376,15 @@
                     bodyType: base.bodyType || other.bodyType,
                     location: base.location || other.location,
                     mileage: base.mileage ?? other.mileage,
-                    year: base.year ?? other.year
+                    year: base.year ?? other.year,
+                    engineCc: base.engineCc ?? other.engineCc
                 });
             }
         }
 
         let candidates = Array.from(dedupedMap.values());
 
-        // 4. Filter to relevant model-year cohort (±3 yrs, widen to ±5 yrs if < 3 results)
+        // 5. Filter to relevant model-year cohort (±3 yrs, widen to ±5 yrs if < 2 results)
         let yearWindow = null;
         if (targetYear && candidates.length > 0) {
             const within3 = candidates.filter(c => c.year && Math.abs(c.year - targetYear) <= 3);
@@ -3880,9 +4400,9 @@
             }
         }
 
-        // 5. Fuel-family cohort preference (e.g. compare Diesel to Diesel when ≥ 2 same-fuel cars exist; otherwise keep all)
+        // 6. Fuel-family cohort preference for cars (e.g. compare Diesel to Diesel when ≥ 2 same-fuel cars exist)
         let sameFuelFiltered = false;
-        if (targetFuelFam && candidates.length >= 3) {
+        if (!isMoto && targetFuelFam && candidates.length >= 3) {
             const sameFuel = candidates.filter(c => normalizeVehicleFuelFamily(`${c.fuel} ${c.title}`) === targetFuelFam);
             if (sameFuel.length >= 2) {
                 candidates = sameFuel;
@@ -3890,7 +4410,7 @@
             }
         }
 
-        // 6. Sort by price ascending (cheapest comparable first)
+        // 7. Sort by price ascending (cheapest comparable first)
         candidates.sort((a, b) => a.price - b.price || (a.mileage ?? 999999) - (b.mileage ?? 999999));
 
         const offers = candidates.map(c => ({
@@ -3902,11 +4422,13 @@
             stockStatus: 'instock',
             stockLabel: `${c.year || ''} ${c.mileage !== null ? formatKm(c.mileage) : ''} ${c.fuel || ''}`.trim(),
             isVehicleOffer: true,
+            vehicleKind: isMoto ? 'motorcycle' : 'car',
             source: c.source,
             title: c.title,
             location: c.location,
             year: c.year,
             mileage: c.mileage,
+            engineCc: c.engineCc || null,
             fuel: c.fuel,
             transmission: c.transmission,
             bodyType: c.bodyType,
@@ -3926,8 +4448,10 @@
                     cheapestOffer: null,
                     samePlateFilteredCount,
                     auctionFilteredCount,
+                    wrongModelFilteredCount,
                     sameFuelFiltered,
-                    yearWindow
+                    yearWindow,
+                    vehicleKind: isMoto ? 'motorcycle' : 'car'
                 }
             };
         }
@@ -3950,21 +4474,90 @@
                 cheapestOffer: offers[0],
                 samePlateFilteredCount,
                 auctionFilteredCount,
+                wrongModelFilteredCount,
                 sameFuelFiltered,
-                yearWindow
+                yearWindow,
+                vehicleKind: isMoto ? 'motorcycle' : 'car'
             }
         };
     }
 
     async function fetchComparableVehicles(vData, currentPrice = null, bypassCache = false) {
+        const isMoto = detectVehicleKind(vData) === 'motorcycle';
+        const plateNorm = normalizeRegPlate(vData?.regPlate) || 'noplate';
+        const targetYear = Number.isFinite(Number(vData?.year)) ? Number(vData.year) : null;
+
+        // 1. Motorbike Comparable Pipeline (Nettimoto.com with server year + displacement filters + wider retry)
+        if (isMoto) {
+            const bikeSlugs = buildMotorbikeNettimotoSlugs(vData, vData?.makeModel || '');
+            if (!bikeSlugs.rawMake || !bikeSlugs.rawModel) {
+                return { offers: [], stats: null };
+            }
+            const targetCc = vData?.engineCc || extractEngineDisplacementCc(`${vData?.engine || ''} ${vData?.makeModel || ''}`);
+            const cacheKey = `moto_cmp_v1_${bikeSlugs.rawMake}_${bikeSlugs.rawModel}_${targetYear || 'any'}_${targetCc || 'any'}_${vData?.listingId || plateNorm}`;
+            if (!bypassCache) {
+                const cached = getCached(cacheKey);
+                if (cached && Array.isArray(cached.offers)) return cached;
+            }
+
+            const fetchNettimotoUrl = async (url) => {
+                try {
+                    const res = await gmFetch(url, 'text/html,application/xhtml+xml', 7000);
+                    return parseNettimotoListingsHtml(res?.text || '');
+                } catch (_) {
+                    return [];
+                }
+            };
+
+            const basePath = `https://www.nettimoto.com/${bikeSlugs.makeSlug}/${bikeSlugs.modelSlug}`;
+            const params = [];
+            if (targetYear) params.push(`yearFrom=${targetYear - 3}`, `yearTo=${targetYear + 3}`);
+            if (targetCc && targetCc >= 50) {
+                params.push(`engineSizeFrom=${Math.max(45, Math.round(targetCc * 0.85))}`, `engineSizeTo=${Math.round(targetCc * 1.15)}`);
+            }
+            const primaryUrl = params.length > 0 ? `${basePath}?${params.join('&')}` : basePath;
+
+            let rawList = await fetchNettimotoUrl(primaryUrl);
+            let result = filterAndRankComparableVehicles(rawList, vData, currentPrice);
+
+            // Automatic widen retry if filtered search returned < 3 verified comparable bikes
+            if (result.offers.length < 3 && params.length > 0) {
+                const widerRaw = await fetchNettimotoUrl(basePath);
+                if (widerRaw.length > 0) {
+                    const widerResult = filterAndRankComparableVehicles([...rawList, ...widerRaw], vData, currentPrice);
+                    if (widerResult.offers.length > result.offers.length) {
+                        result = widerResult;
+                    }
+                }
+            }
+            // Fallback slug retry (e.g. ktm/790-duke -> ktm/790) if still < 2 results
+            if (result.offers.length < 2 && Array.isArray(bikeSlugs.fallbackModelSlugs)) {
+                for (const fb of bikeSlugs.fallbackModelSlugs) {
+                    const fbRaw = await fetchNettimotoUrl(`https://www.nettimoto.com/${bikeSlugs.makeSlug}/${fb.modelSlug}`);
+                    if (fbRaw.length > 0) {
+                        const merged = filterAndRankComparableVehicles([...rawList, ...fbRaw], vData, currentPrice);
+                        if (merged.offers.length > result.offers.length) {
+                            result = merged;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (result.offers.length > 0) {
+                setCached(cacheKey, result);
+            }
+            return result;
+        }
+
+        // 2. Car Comparable Pipeline (Autotie.fi + Autotalli.com with canonical series slugs + strict model verification)
         const slugs = buildVehiclePortalSlugs(vData, vData?.makeModel || '');
         if (!slugs.rawMake || !slugs.rawModel) {
             return { offers: [], stats: null };
         }
 
-        const plateNorm = normalizeRegPlate(vData?.regPlate) || 'noplate';
         const fuelKey = normalizeVehicleFuelFamily(`${vData?.fuel || ''} ${vData?.engine || ''}`) || 'any';
-        const cacheKey = `veh_cmp_v1_${slugs.rawMake}_${slugs.rawModel}_${vData?.year || 'any'}_${fuelKey}_${plateNorm}`;
+        const cacheKey = `veh_cmp_v2_${slugs.rawMake}_${slugs.rawModel}_${targetYear || 'any'}_${fuelKey}_${plateNorm}`;
         if (!bypassCache) {
             const cached = getCached(cacheKey);
             if (cached && Array.isArray(cached.offers)) {
@@ -3972,42 +4565,57 @@
             }
         }
 
-        const targetYear = Number.isFinite(Number(vData?.year)) ? Number(vData.year) : null;
-        const autotieBase = `https://www.autotie.fi/vaihtoautot/${slugs.makeSlug}/${slugs.modelSlug}`;
-        const autotieUrl = targetYear
-            ? `${autotieBase}?vuosimalliMin=${targetYear - 2}&vuosimalliMax=${targetYear + 2}`
-            : autotieBase;
-        const autotalliUrl = `https://www.autotalli.com/vaihtoautot/listaa/${slugs.makeSlug}/${slugs.modelSlug}`;
+        const fetchCarPair = async (makeSlug, modelSlug) => {
+            const autotieBase = `https://www.autotie.fi/vaihtoautot/${makeSlug}/${modelSlug}`;
+            const autotieUrl = targetYear
+                ? `${autotieBase}?vuosimalliMin=${targetYear - 2}&vuosimalliMax=${targetYear + 2}`
+                : autotieBase;
+            const autotalliUrl = `https://www.autotalli.com/vaihtoautot/listaa/${makeSlug}/${modelSlug}`;
 
-        const fetchAutotie = async () => {
-            try {
-                const res = await gmFetch(autotieUrl, 'text/html,application/xhtml+xml', 6500);
-                let parsed = parseAutotieListingsHtml(res?.text || '', 'https://www.autotie.fi');
-                if (parsed.length < 3 && targetYear) {
-                    try {
-                        const wideRes = await gmFetch(autotieBase, 'text/html,application/xhtml+xml', 5500);
-                        const wideParsed = parseAutotieListingsHtml(wideRes?.text || '', 'https://www.autotie.fi');
-                        if (wideParsed.length > parsed.length) parsed = wideParsed;
-                    } catch (_) {}
+            const fetchAutotie = async () => {
+                try {
+                    const res = await gmFetch(autotieUrl, 'text/html,application/xhtml+xml', 6500);
+                    let parsed = parseAutotieListingsHtml(res?.text || '', 'https://www.autotie.fi');
+                    if (parsed.length < 3 && targetYear) {
+                        try {
+                            const wideRes = await gmFetch(autotieBase, 'text/html,application/xhtml+xml', 5500);
+                            const wideParsed = parseAutotieListingsHtml(wideRes?.text || '', 'https://www.autotie.fi');
+                            if (wideParsed.length > parsed.length) parsed = wideParsed;
+                        } catch (_) {}
+                    }
+                    return parsed;
+                } catch (_) {
+                    return [];
                 }
-                return parsed;
-            } catch (_) {
-                return [];
-            }
+            };
+
+            const fetchAutotalli = async () => {
+                try {
+                    const res = await gmFetch(autotalliUrl, 'text/html,application/xhtml+xml', 6500);
+                    return parseAutotalliListingsHtml(res?.text || '');
+                } catch (_) {
+                    return [];
+                }
+            };
+
+            const [autotieList, autotalliList] = await Promise.all([fetchAutotie(), fetchAutotalli()]);
+            return [...autotieList, ...autotalliList];
         };
 
-        const fetchAutotalli = async () => {
-            try {
-                const res = await gmFetch(autotalliUrl, 'text/html,application/xhtml+xml', 6500);
-                return parseAutotalliListingsHtml(res?.text || '');
-            } catch (_) {
-                return [];
-            }
-        };
+        let combined = await fetchCarPair(slugs.makeSlug, slugs.modelSlug);
+        let result = filterAndRankComparableVehicles(combined, vData, currentPrice);
 
-        const [autotieList, autotalliList] = await Promise.all([fetchAutotie(), fetchAutotalli()]);
-        const combined = [...autotieList, ...autotalliList];
-        const result = filterAndRankComparableVehicles(combined, vData, currentPrice);
+        // Series fallback retry (e.g. BMW 320 -> BMW 3-sarja, Audi Q4 e-tron -> Audi Q4) when primary slug returns < 3 verified matches
+        if (result.offers.length < 3 && Array.isArray(slugs.fallbackModelSlugs) && slugs.fallbackModelSlugs.length > 0) {
+            for (const fb of slugs.fallbackModelSlugs) {
+                const fbList = await fetchCarPair(slugs.makeSlug, fb.modelSlug);
+                if (fbList.length > 0) {
+                    combined = [...combined, ...fbList];
+                    result = filterAndRankComparableVehicles(combined, vData, currentPrice);
+                    if (result.offers.length >= 3) break;
+                }
+            }
+        }
 
         if (result.offers.length > 0) {
             setCached(cacheKey, result);
@@ -4015,18 +4623,23 @@
         return result;
     }
 
-    function buildAutomotiveMarketLinks(makeModel, regPlate = null) {
+    function buildAutomotiveMarketLinks(makeModel, regPlate = null, vehicleKind = 'car') {
         const q = encodeURIComponent(makeModel || '');
         const qPlus = q.replace(/%20/g, '+');
         const reg = (typeof regPlate === 'string') ? encodeURIComponent(regPlate.trim().toUpperCase()) : '';
         const slugs = buildVehiclePortalSlugs(null, makeModel || '');
+        const motoSlugs = buildMotorbikeNettimotoSlugs(null, makeModel || '');
         const autotalliUrl = (slugs.rawMake && slugs.rawModel)
             ? `https://www.autotalli.com/vaihtoautot/listaa/${slugs.makeSlug}/${slugs.modelSlug}`
             : `https://www.autotalli.com/vaihtoautot?q=${q}`;
         const autotieUrl = (slugs.rawMake && slugs.rawModel)
             ? `https://www.autotie.fi/vaihtoautot/${slugs.makeSlug}/${slugs.modelSlug}`
             : `https://www.autotie.fi/vaihtoautot`;
+        const nettimotoUrl = (motoSlugs.rawMake && motoSlugs.rawModel)
+            ? `https://www.nettimoto.com/${motoSlugs.makeSlug}/${motoSlugs.modelSlug}`
+            : `https://www.nettimoto.com/hakutulokset?q=${q}`;
         return {
+            vehicleKind,
             hedinUrl: `https://www.hedinautomotive.fi/vaihtoautot/?search=${q}`,
             auto1Url: `https://www.auto1.fi/haku/${qPlus}`,
             kamuxUrl: `https://www.kamux.fi/vaihtoautot?q=${q}`,
@@ -4036,7 +4649,15 @@
             nettiautoUrl: `https://www.nettiauto.com/vaihtoautot?q=${q}`,
             autotalliUrl,
             autotieUrl,
+            nettimotoUrl,
             toriAutotUrl: `https://www.tori.fi/recommerce/forsale/search?q=${q}&category=car`,
+            toriMotoUrl: `https://www.tori.fi/recommerce/forsale/search?q=${q}&sub_category=1.90.20`,
+            motoredUrl: `https://motored.fi/moottoripyorat/?search=${q}`,
+            rmHeinoUrl: `https://www.rmheino.fi/ajoneuvot/moottoripyorat/?search=${q}`,
+            bikeWorldUrl: `https://www.bikeworld.fi/ajoneuvot/moottoripyorat?q=${q}`,
+            biketeamUrl: `https://www.biketeam.fi/vaihtopyorat/?search=${q}`,
+            loukkoUrl: `https://www.loukko.com/moottoripyorat?q=${q}`,
+            rintaJouppiMotoUrl: `https://www.rintajouppi.fi/moottoripyorat/?q=${q}`,
             mobileDeUrl: `https://suchen.mobile.de/fahrzeuge/search.html?dam=0&isSearchRequest=true&vc=Car&sb=rel&q=${q}`,
             autoScoutUrl: `https://www.autoscout24.com/lst?query=${q}`,
             motonetUrl: reg ? `https://www.motonet.fi/rekisterihaku?reg=${reg}` : null,
@@ -4045,11 +4666,27 @@
         };
     }
 
-    function estimateFinnishVehicleRunningCosts(engineOrFuel, maybeFuel = null) {
+    function estimateFinnishVehicleRunningCosts(engineOrFuel, maybeFuel = null, isMotorcycle = false) {
         const textParts = [];
         if (typeof engineOrFuel === 'string' && engineOrFuel.trim()) textParts.push(engineOrFuel.trim());
         if (typeof maybeFuel === 'string' && maybeFuel.trim()) textParts.push(maybeFuel.trim());
         const text = (textParts.length > 0 ? textParts.join(' ') : String(engineOrFuel || '')).toLowerCase();
+
+        if (isMotorcycle === true) {
+            const isElecBike = /(?<![a-z0-9äöå])(?:sähkö|electric|zero|ce\s*04|energica)(?![a-z0-9äöå])/i.test(text);
+            const fuelCostPer100km = isElecBike ? 1.80 : 8.50;
+            const annualFuelCost = Math.round((fuelCostPer100km / 100) * 5000);
+            return {
+                fuelTypeLabel: isElecBike ? 'Sähkö (MP)' : 'Bensiini (MP)',
+                basicTax: 0,
+                powerSourceTax: 0,
+                totalTaxAnnual: 0,
+                annualAjoneuvovero: 0,
+                fuelCostPer100km: +fuelCostPer100km.toFixed(2),
+                annualFuelCost,
+                annualTotalOperating: annualFuelCost
+            };
+        }
 
         const isPhev = /(?<![a-z0-9äöå])(?:plug-in|phev|lataushybridi|ladattava\s*hybridi|sähköhybridi|twin\s*engine|recharge)(?![a-z0-9äöå])/i.test(text) ||
             (/(?<![a-z0-9äöå])sähkö(?![a-z0-9äöå])/i.test(text) && /(?<![a-z0-9äöå])(?:bensiini|diesel|hybridi?)(?![a-z0-9äöå])/i.test(text));
@@ -4189,13 +4826,17 @@
 
         const vData = {
             isVehicle: true,
+            vehicleKind: null,
             brand: info?.brand || null,
             model: null,
             makeModel: null,
             regPlate: null,
+            listingId: null,
+            portalPathSlugs: null,
             mileage: null,
             year: null,
             engine: null,
+            engineCc: null,
             transmission: null,
             driveType: null,
             fuel: null,
@@ -4207,6 +4848,24 @@
             isAuctionListing: false,
             depreciation: null
         };
+
+        // Extract exact listing ID & canonical make/model path when browsing Nettimoto / Nettiauto
+        if (typeof location !== 'undefined' && location.pathname) {
+            const p = location.pathname;
+            const idMatch = p.match(/\/(\d{6,})(?:\/|$)/);
+            if (idMatch) vData.listingId = idMatch[1];
+            if (String(location.hostname || '').toLowerCase().includes('nettimoto.com')) {
+                vData.vehicleKind = 'motorcycle';
+                const nmPath = p.match(/^\/([a-z0-9-]+)\/([a-z0-9-]+)\/(\d{5,})/i);
+                if (nmPath) {
+                    vData.portalPathSlugs = {
+                        rawMake: nmPath[1].toLowerCase(),
+                        rawModel: nmPath[2].toLowerCase()
+                    };
+                    vData.listingId = nmPath[3];
+                }
+            }
+        }
 
         // 1. JSON-LD Schema
         const jsonLdScripts = documentRef.querySelectorAll('script[type="application/ld+json"]');
@@ -4220,7 +4879,9 @@
                     if (Array.isArray(item['@graph'])) queue.push(...item['@graph']);
 
                     const type = item['@type'];
-                    const isCar = type === 'Car' || type === 'Vehicle' || (Array.isArray(type) && (type.includes('Car') || type.includes('Vehicle')));
+                    const isMotoLd = type === 'Motorcycle' || (Array.isArray(type) && type.includes('Motorcycle'));
+                    const isCar = isMotoLd || type === 'Car' || type === 'Vehicle' || (Array.isArray(type) && (type.includes('Car') || type.includes('Vehicle')));
+                    if (isMotoLd) vData.vehicleKind = 'motorcycle';
                     if (isCar || item.vehicleModelDate || item.mileageFromOdometer) {
                         if (item.brand) {
                             vData.brand = typeof item.brand === 'string' ? item.brand : (item.brand.name || vData.brand);
@@ -4260,8 +4921,8 @@
             const val = valEl.textContent.replace(/\s+/g, ' ').trim();
 
             if (/rekisterinumero|rekisteritunnus|rek\.?\s*nro/i.test(key) && !vData.regPlate) {
-                const m = val.match(/\b([A-ZÅÄÖ]{2,3}-\d{1,3})\b/);
-                if (m) vData.regPlate = m[1].toUpperCase();
+                const m = val.match(/\b([A-ZÅÄÖ]{2,3}-\d{1,3}|\d{2,3}-[A-ZÅÄÖ]{2,3})\b/i);
+                if (m) vData.regPlate = formatRegPlate(m[1]) || m[1].toUpperCase();
             } else if (/mittarilukema|ajomäärä|ajettu/i.test(key) && !vData.mileage) {
                 const m = val.replace(/\s+/g, '').match(/(\d+)(?:km)?/i);
                 if (m) vData.mileage = parseInt(m[1], 10);
@@ -4286,7 +4947,12 @@
                 }
             } else if (/teho/i.test(key) && !vData.power) {
                 vData.power = val;
-            } else if (/korimalli|auton\s*tyyppi/i.test(key) && !vData.bodyType) {
+            } else if (/ajoneuvolaji/i.test(key)) {
+                if (/moottoripyörä|mopo|skootteri|enduro|motocross|mönkijä/i.test(val)) {
+                    vData.vehicleKind = 'motorcycle';
+                }
+                if (!vData.bodyType) vData.bodyType = val;
+            } else if (/korimalli|auton\s*tyyppi|ajoneuvon\s*tyyppi/i.test(key) && !vData.bodyType) {
                 vData.bodyType = val;
             }
         }
@@ -4294,8 +4960,8 @@
         // 3. Fallbacks from body text / title
         const rootText = (documentRef.querySelector('main') || documentRef.body)?.innerText || '';
         if (!vData.regPlate) {
-            const plateMatch = rootText.match(/(?:Rekisterinumero|Rekisteritunnus|Rek\.?\s*nro)\s*[:\n\t ]+([A-ZÅÄÖ]{2,3}-\d{1,3})\b/i);
-            if (plateMatch) vData.regPlate = plateMatch[1].toUpperCase();
+            const plateMatch = rootText.match(/(?:Rekisterinumero|Rekisteritunnus|Rek\.?\s*nro)\s*[:\n\t ]+([A-ZÅÄÖ]{2,3}-\d{1,3}|\d{2,3}-[A-ZÅÄÖ]{2,3})\b/i);
+            if (plateMatch) vData.regPlate = formatRegPlate(plateMatch[1]) || plateMatch[1].toUpperCase();
         }
         if (!vData.mileage) {
             const kmMatch = rootText.match(/(?:Mittarilukema|Ajettu)\s*[:\n\t ]+([\d\s]+)\s*km/i);
@@ -4347,6 +5013,8 @@
         vData.brand = concise.brand || vData.brand;
         vData.model = concise.model || vData.model;
         vData.makeModel = concise.makeModel || (vData.brand && vData.model ? `${vData.brand} ${vData.model}` : rawTitle);
+        vData.vehicleKind = detectVehicleKind(vData, rawTitle, typeof location !== 'undefined' ? location.hostname : '', rootText.slice(0, 1500));
+        vData.engineCc = extractEngineDisplacementCc(`${vData.engine || ''} ${rawTitle} ${vData.makeModel || ''}`);
 
         const priceToUse = currentPrice || info?.currentPrice || info?.schemaPrice;
         if (priceToUse && priceToUse > 0) {
@@ -4481,7 +5149,9 @@
                 ${pts.map(p => {
                     let deltaLabel;
                     if (p.isCurrent) {
-                        deltaLabel = lang === 'en' ? 'This Car' : 'Tämä auto';
+                        deltaLabel = vData?.vehicleKind === 'motorcycle'
+                            ? (lang === 'en' ? 'This Bike' : 'Tämä pyörä')
+                            : (lang === 'en' ? 'This Car' : 'Tämä auto');
                     } else if (p.year === dep.carYear) {
                         deltaLabel = lang === 'en' ? 'As New' : 'Uutena';
                     } else if (p.year < dep.nowYear) {
@@ -9373,7 +10043,7 @@
             if (vData && !productInfo.vehicleData) productInfo.vehicleData = vData;
 
             const concise = vData?.makeModel || extractConciseVehicleQuery(targetNameForScoring).makeModel || targetNameForScoring;
-            const vLinks = buildAutomotiveMarketLinks(concise, vData?.regPlate);
+            const vLinks = buildAutomotiveMarketLinks(concise, vData?.regPlate, vData?.vehicleKind || 'car');
 
             // Emit immediate 0ms specs + depreciation shell while Autotie & Autotalli load live comparable cars in parallel
             if (typeof onPartialResult === 'function') {
@@ -10661,13 +11331,14 @@
         );
         if (isVehicleItem) {
             const vStats = vehicleStats || productInfo?.vehicleMarketStats || null;
+            const isMoto = (vStats?.vehicleKind === 'motorcycle') || (productInfo?.vehicleData?.vehicleKind === 'motorcycle');
             if (currentPrice && currentPrice > 0 && vStats && vStats.count >= 1 && vStats.medianPrice > 0) {
                 const diffEur = currentPrice - vStats.medianPrice;
                 const diffPct = (diffEur / vStats.medianPrice) * 100;
                 const baseTheme = diffPct <= -10 ? themes.green : (diffPct <= 10 ? themes.yellow : themes.red);
                 const sublabel = lang === 'en'
-                    ? `Compared to ${vStats.count} similar cars (median ${formatEur(vStats.medianPrice, 0)}, lowest ${formatEur(vStats.minPrice, 0)})`
-                    : `Verrattuna ${vStats.count} vastaavaan autoon (mediaani ${formatEur(vStats.medianPrice, 0)}, halvin ${formatEur(vStats.minPrice, 0)})`;
+                    ? `Compared to ${vStats.count} similar ${isMoto ? 'bikes' : 'cars'} (median ${formatEur(vStats.medianPrice, 0)}, lowest ${formatEur(vStats.minPrice, 0)})`
+                    : `Verrattuna ${vStats.count} vastaavaan ${isMoto ? 'pyörään' : 'autoon'} (mediaani ${formatEur(vStats.medianPrice, 0)}, halvin ${formatEur(vStats.minPrice, 0)})`;
                 return {
                     theme: {
                         ...baseTheme,
@@ -10676,6 +11347,7 @@
                     diffEur,
                     diffPct,
                     isVehicleVerdict: true,
+                    vehicleKind: isMoto ? 'motorcycle' : 'car',
                     medianPrice: vStats.medianPrice,
                     minPrice: vStats.minPrice,
                     comparableCount: vStats.count
@@ -10687,11 +11359,12 @@
                     label: lang === 'en' ? 'MARKET BENCHMARK' : 'VERTAA MARKKINAA',
                     sublabel: lang === 'en'
                         ? 'No direct comparable listings found right now — check dealers below'
-                        : 'Suoria vastaavia ei löytynyt juuri nyt — vertaa autoliikkeistä alta'
+                        : `Suoria vastaavia ei löytynyt juuri nyt — vertaa ${isMoto ? 'mp-liikkeistä' : 'autoliikkeistä'} alta`
                 },
                 diffEur: null,
                 diffPct: null,
                 isVehicleVerdict: true,
+                vehicleKind: isMoto ? 'motorcycle' : 'car',
                 medianPrice: null,
                 minPrice: null,
                 comparableCount: 0
@@ -11342,7 +12015,9 @@
                     ? `Above market: +${absDiff} (+${absPct}%) vs median (${medFmt} · from ${minFmt})`
                     : `Kalliimpi: +${absDiff} (+${absPct}%) yli mediaanin (${medFmt} · alk. ${minFmt})`;
             }
-            const badgeTargetUrl = cheapestOffer?.url || marketProduct?.marketLinks?.autotalliUrl || marketProduct?.url;
+            const badgeTargetUrl = cheapestOffer?.url ||
+                (verdict.vehicleKind === 'motorcycle' ? marketProduct?.marketLinks?.nettimotoUrl : marketProduct?.marketLinks?.autotalliUrl) ||
+                marketProduct?.url;
             updateOrInsertSingleBadge(badgeText, theme, badgeTargetUrl);
             return;
         }
@@ -16878,7 +17553,8 @@
             const marketProd = comparison?.product;
             const isVehicle = productInfo.category === 'vehicles' || Boolean(productInfo.vehicleData) || Boolean(marketProd?.isVehicle);
             const vData = productInfo.vehicleData || marketProd?.vehicleData;
-            const vLinks = marketProd?.marketLinks || buildAutomotiveMarketLinks(vData?.makeModel || productInfo.name, vData?.regPlate);
+            const isMotorcycle = isVehicle && (vData?.vehicleKind === 'motorcycle' || marketProd?.vehicleMarketStats?.vehicleKind === 'motorcycle');
+            const vLinks = marketProd?.marketLinks || buildAutomotiveMarketLinks(vData?.makeModel || productInfo.name, vData?.regPlate, isMotorcycle ? 'motorcycle' : 'car');
             const { offers, totalOfferCount, lowestPrice, lowestNonClubPrice, lowestNonClubOffer } = getFilteredOffersAndLowest(
                 marketProd,
                 this.includeShipping,
@@ -16980,7 +17656,16 @@
             if (isVehicle) {
                 const conciseMakeModel = vData?.makeModel || extractConciseVehicleQuery(productInfo.name).makeModel || productInfo.name;
                 const vStats = marketProd?.vehicleMarketStats || productInfo.vehicleMarketStats || null;
-                const quickDealers = [
+                const quickDealers = isMotorcycle ? [
+                    { name: 'Nettimoto', url: vLinks.nettimotoUrl },
+                    { name: 'Tori MP', url: vLinks.toriMotoUrl },
+                    { name: 'Motored', url: vLinks.motoredUrl },
+                    { name: 'R.M. Heino', url: vLinks.rmHeinoUrl },
+                    { name: 'Bike World', url: vLinks.bikeWorldUrl },
+                    { name: 'Biketeam', url: vLinks.biketeamUrl },
+                    { name: 'Loukko', url: vLinks.loukkoUrl },
+                    { name: 'Rinta-Jouppi', url: vLinks.rintaJouppiMotoUrl }
+                ] : [
                     { name: 'Autotalli', url: vLinks.autotalliUrl },
                     { name: 'Autotie', url: vLinks.autotieUrl },
                     { name: 'Nettiauto', url: vLinks.nettiautoUrl },
@@ -17065,8 +17750,10 @@
                     comparableListHtml = `
                         <div class="ufhpc-empty" style="margin-top:6px;">
                             ${this.lang === 'en'
-                                ? 'No direct comparable dealer listings found right now — use dealer quick-search below.'
-                                : 'Suoria vastaavia autoliikeilmoituksia ei löytynyt juuri nyt — käytä liikehakuja alla.'}
+                                ? `No direct comparable ${isMotorcycle ? 'motorbike' : 'dealer'} listings found right now — use quick-search below.`
+                                : (isMotorcycle
+                                    ? 'Suoria vastaavia pyöräilmoituksia ei löytynyt juuri nyt Nettimotosta — käytä liikehakuja alla.'
+                                    : 'Suoria vastaavia autoliikeilmoituksia ei löytynyt juuri nyt — käytä liikehakuja alla.')}
                         </div>
                     `;
                 }
@@ -17099,9 +17786,9 @@
                             ${vData?.driveType ? `<div class="ufhpc-vspec-item"><span class="ufhpc-vspec-lbl">${this.lang === 'en' ? 'Drive' : 'Vetotapa'}:</span><span class="ufhpc-vspec-val">${escapeHtml(vData.driveType)}</span></div>` : ''}
                             ${vData?.power ? `<div class="ufhpc-vspec-item"><span class="ufhpc-vspec-lbl">${this.lang === 'en' ? 'Power' : 'Teho'}:</span><span class="ufhpc-vspec-val">${escapeHtml(vData.power)}</span></div>` : ''}
                             ${vData?.seller ? `<div class="ufhpc-vspec-item" style="grid-column: span 2;"><span class="ufhpc-vspec-lbl">${this.lang === 'en' ? 'Seller' : 'Myyjä'}:</span><span class="ufhpc-vspec-val" title="${escapeHtml(vData.seller)}">${escapeHtml(vData.seller)}</span></div>` : ''}
-                            ${(vData?.engine || vData?.fuel) ? (() => {
-                                const costs = estimateFinnishVehicleRunningCosts(vData.engine, vData.fuel);
-                                return `<div class="ufhpc-veh-cost-bar"><span class="ufhpc-vspec-lbl">${this.lang === 'en' ? 'Est. Tax & Fuel' : 'Verot & kulut'} (${escapeHtml(costs.fuelTypeLabel)}):</span><span class="ufhpc-veh-cost-val">~${costs.totalTaxAnnual} €/v · ~${costs.fuelCostPer100km} €/100km</span></div>`;
+                            ${(vData?.engine || vData?.fuel || isMotorcycle) ? (() => {
+                                const costs = estimateFinnishVehicleRunningCosts(vData.engine, vData.fuel, isMotorcycle);
+                                return `<div class="ufhpc-veh-cost-bar"><span class="ufhpc-vspec-lbl">${this.lang === 'en' ? 'Est. Tax & Fuel' : 'Verot & kulut'} (${escapeHtml(costs.fuelTypeLabel)}):</span><span class="ufhpc-veh-cost-val">${costs.totalTaxAnnual === 0 ? '0 €/v vero' : `~${costs.totalTaxAnnual} €/v`} · ~${costs.fuelCostPer100km} €/100km</span></div>`;
                             })() : ''}
                         </div>
                     </div>
@@ -17113,7 +17800,7 @@
                     ${comparableListHtml}
 
                     <div class="ufhpc-section-bar" style="margin-top: 10px;">
-                        <span class="ufhpc-section-title">${UI_ICONS.store} ${this.lang === 'en' ? 'Search Other Dealers' : 'Hae muista autoliikkeistä'}</span>
+                        <span class="ufhpc-section-title">${UI_ICONS.store} ${this.lang === 'en' ? (isMotorcycle ? 'Search Other Moto Dealers' : 'Search Other Dealers') : (isMotorcycle ? 'Hae muista mp-liikkeistä' : 'Hae muista autoliikkeistä')}</span>
                     </div>
                     <div class="ufhpc-veh-quick-grid">
                         ${quickDealers.map(d => `
@@ -17292,7 +17979,9 @@
             if (isVehicle) {
                 const vStats = marketProd?.vehicleMarketStats || productInfo.vehicleMarketStats || null;
                 const dep = vData?.depreciation || calculateVehicleDepreciation(productInfo.currentPrice, vData?.year, vData?.mileage);
-                thisStoreLabel = this.lang === 'en' ? 'THIS VEHICLE' : 'TÄMÄ AUTO';
+                thisStoreLabel = isMotorcycle
+                    ? (this.lang === 'en' ? 'THIS BIKE' : 'TÄMÄ PYÖRÄ')
+                    : (this.lang === 'en' ? 'THIS VEHICLE' : 'TÄMÄ AUTO');
                 thisStoreSub = [
                     vData?.mileage !== null && vData?.mileage !== undefined ? formatKm(vData.mileage) : null,
                     vData?.year ? String(vData.year) : null,
@@ -18041,13 +18730,20 @@
                 if (isVehicle) {
                     const compCount = offers.length;
                     const hasComps = compCount > 0;
+                    const kindLabel = isMotorcycle
+                        ? (this.lang === 'en' ? 'Moto' : 'MP')
+                        : (this.lang === 'en' ? 'Car' : 'Auto');
                     const label = hasComps
-                        ? (this.lang === 'en' ? `Car · ${compCount} comps` : `Auto · ${compCount} vastaavaa`)
-                        : (this.lang === 'en' ? 'Vehicle' : 'Auto');
+                        ? (this.lang === 'en' ? `${kindLabel} · ${compCount} comps` : `${kindLabel} · ${compCount} vastaavaa`)
+                        : (isMotorcycle ? kindLabel : (this.lang === 'en' ? 'Vehicle' : 'Auto'));
                     const tip = hasComps
-                        ? (this.lang === 'en'
-                            ? 'Live comparable listings from Autotie.fi & Autotalli.com (same license plate excluded)'
-                            : 'Reaaliaikainen autovertailu (Autotie.fi & Autotalli.com, sama rekisterinumero suodatettu)')
+                        ? (isMotorcycle
+                            ? (this.lang === 'en'
+                                ? 'Live comparable motorcycles from Nettimoto.com (current bike excluded)'
+                                : 'Reaaliaikainen moottoripyörävertailu Nettimotosta (tämä pyörä suodatettu)')
+                            : (this.lang === 'en'
+                                ? 'Live comparable listings from Autotie.fi & Autotalli.com (same license plate excluded)'
+                                : 'Reaaliaikainen autovertailu (Autotie.fi & Autotalli.com, sama rekisterinumero suodatettu)'))
                         : (this.lang === 'en'
                             ? 'Vehicle specs & depreciation benchmark'
                             : 'Ajoneuvotiedot ja arvonalenema-analyysi');

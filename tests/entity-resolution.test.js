@@ -1378,3 +1378,168 @@ test('v10.9 Vehicle Verdict & Redesigned Sidebar GUI (No Fake EDULLINEN, No ~HAK
     assert.ok(html.includes('class="ufhpc-veh-quick-grid"'), 'Compact 2-column dealer quick-search grid must be rendered');
     assert.ok(!html.includes('class="ufhpc-actions"'), 'Must not render redundant duplicate bottom action buttons for vehicles');
 });
+
+test('v10.10 Bulletproof Car Series Slugs & Strict Returned-Model Verification (Zero Cross-Model Leaks)', () => {
+    const { exports: HT } = loadHintaTutka();
+
+    // 1. Canonical car portal slug normalization across tricky European/EV series
+    const bmw = HT.buildVehiclePortalSlugs(null, 'BMW 320d xDrive Touring M-Sport 2019');
+    assert.strictEqual(bmw.rawMake, 'bmw');
+    assert.strictEqual(bmw.rawModel, '320');
+    assert.ok(bmw.fallbackModelSlugs.some(f => f.rawModel === '3-sarja'), 'BMW 320d must provide 3-sarja fallback');
+
+    const mb = HT.buildVehiclePortalSlugs(null, 'Mercedes-Benz C 220 d T A Business 2018');
+    assert.strictEqual(mb.rawMake, 'mercedes-benz');
+    assert.strictEqual(mb.rawModel, 'c');
+
+    const vwId4 = HT.buildVehiclePortalSlugs(null, 'Volkswagen ID.4 Pro Performance 2022');
+    assert.strictEqual(vwId4.rawMake, 'volkswagen');
+    assert.strictEqual(vwId4.rawModel, 'id.4');
+
+    const volvoV60 = HT.buildVehiclePortalSlugs(null, 'Volvo V60 T6 TwE AWD Inscription 2021');
+    assert.strictEqual(volvoV60.rawMake, 'volvo');
+    assert.strictEqual(volvoV60.rawModel, 'v60');
+
+    const polestar2 = HT.buildVehiclePortalSlugs(null, 'Polestar 2 Long Range Dual Motor 2023');
+    assert.strictEqual(polestar2.rawMake, 'polestar');
+    assert.strictEqual(polestar2.rawModel, '2');
+
+    // 2. Strict Returned-Model Verification: reject silent portal fallback listings (e.g. Amarok/Touareg on ID.4, S/GLE/Sprinter on C-class, X5/520 on 320d!)
+    const targetId4 = { brand: 'Volkswagen', model: 'ID.4 Pro', makeModel: 'Volkswagen ID.4 Pro', vehicleKind: 'car' };
+    assert.strictEqual(HT.doesVehicleListingMatchTargetModel({ brand: 'Volkswagen', model: 'ID.4', title: 'Volkswagen ID.4 Pro 2022' }, targetId4), true);
+    assert.strictEqual(HT.doesVehicleListingMatchTargetModel({ brand: 'Volkswagen', model: 'Amarok', title: 'Volkswagen Amarok 2022' }, targetId4), false, 'Amarok must NEVER match ID.4');
+    assert.strictEqual(HT.doesVehicleListingMatchTargetModel({ brand: 'Volkswagen', model: 'ID.3', title: 'Volkswagen ID.3 2022' }, targetId4), false, 'ID.3 must NEVER match ID.4');
+
+    const targetMbC = { brand: 'Mercedes-Benz', model: 'C 220', makeModel: 'Mercedes-Benz C 220', vehicleKind: 'car' };
+    assert.strictEqual(HT.doesVehicleListingMatchTargetModel({ brand: 'Mercedes-Benz', model: 'C', title: 'Mercedes-Benz C 200 d 2018' }, targetMbC), true);
+    assert.strictEqual(HT.doesVehicleListingMatchTargetModel({ brand: 'Mercedes-Benz', model: 'CLA', title: 'Mercedes-Benz CLA 200 2018' }, targetMbC), false, 'CLA must NEVER match C-class');
+    assert.strictEqual(HT.doesVehicleListingMatchTargetModel({ brand: 'Mercedes-Benz', model: 'Sprinter', title: 'Mercedes-Benz Sprinter 316' }, targetMbC), false, 'Sprinter must NEVER match C-class');
+    assert.strictEqual(HT.doesVehicleListingMatchTargetModel({ brand: 'Mercedes-Benz', model: 'GLE', title: 'Mercedes-Benz GLE 350' }, targetMbC), false, 'GLE must NEVER match C-class');
+
+    const targetBmw320 = { brand: 'BMW', model: '320d', makeModel: 'BMW 320d', vehicleKind: 'car' };
+    assert.strictEqual(HT.doesVehicleListingMatchTargetModel({ brand: 'BMW', model: '320', title: 'BMW 320d xDrive 2019' }, targetBmw320), true);
+    assert.strictEqual(HT.doesVehicleListingMatchTargetModel({ brand: 'BMW', model: '3-sarja', title: 'BMW 3-sarja 320i 2019' }, targetBmw320), true);
+    assert.strictEqual(HT.doesVehicleListingMatchTargetModel({ brand: 'BMW', model: 'X5', title: 'BMW X5 xDrive45e 2021' }, targetBmw320), false, 'X5 must NEVER match BMW 320d');
+    assert.strictEqual(HT.doesVehicleListingMatchTargetModel({ brand: 'BMW', model: '520', title: 'BMW 520d Touring 2019' }, targetBmw320), false, '520d must NEVER match BMW 320d');
+
+    const targetTesla3 = { brand: 'Tesla', model: 'Model 3', makeModel: 'Tesla Model 3', vehicleKind: 'car' };
+    assert.strictEqual(HT.doesVehicleListingMatchTargetModel({ brand: 'Tesla', model: 'Model 3', title: 'Tesla Model 3 Long Range' }, targetTesla3), true);
+    assert.strictEqual(HT.doesVehicleListingMatchTargetModel({ brand: 'Tesla', model: 'Model Y', title: 'Tesla Model Y Long Range' }, targetTesla3), false, 'Model Y must NEVER match Model 3');
+});
+
+test('v10.10 Motorbike Support: Finnish Bike Plates (44-CCV), Nettimoto Parser, Displacement Guard, 0€ Tax & Moto UI', async () => {
+    // 1. Finnish motorbike license plate normalization & formatting
+    const { exports: baseHT } = loadHintaTutka({ host: 'www.nettimoto.com', pathname: '/yamaha/mt-07/3454660' });
+    assert.strictEqual(baseHT.normalizeRegPlate('44-CCV'), '44CCV');
+    assert.strictEqual(baseHT.formatRegPlate('44ccv'), '44-CCV');
+    assert.strictEqual(baseHT.normalizeRegPlate('123-AB'), '123AB');
+    assert.strictEqual(baseHT.formatRegPlate('123ab'), '123-AB');
+    assert.strictEqual(baseHT.normalizeRegPlate('ILX-895'), 'ILX895');
+    assert.strictEqual(baseHT.formatRegPlate('ilx895'), 'ILX-895');
+
+    // 2. Motorbike kind detection (including dual brands BMW, Honda, Suzuki) & zero annual vehicle tax in Finland
+    assert.strictEqual(baseHT.detectVehicleKind({ brand: 'Yamaha', model: 'MT-07' }, 'Yamaha MT-07 680 cm³ 2015', 'www.nettimoto.com'), 'motorcycle');
+    assert.strictEqual(baseHT.detectVehicleKind({ brand: 'BMW', model: 'R 1250 GS' }, 'BMW R 1250 GS Adventure 2021', 'www.tori.fi'), 'motorcycle');
+    assert.strictEqual(baseHT.detectVehicleKind({ brand: 'BMW', model: '320d' }, 'BMW 320d Touring 2019', 'www.nettiauto.com'), 'car');
+    const motoCosts = baseHT.estimateFinnishVehicleRunningCosts('680 cm³, 4-tahti', 'Bensiini', true);
+    assert.strictEqual(motoCosts.totalTaxAnnual, 0, 'Finnish motorcycles must have 0 €/v annual ajoneuvovero');
+
+    // 3. Nettimoto detail DOM extraction (44-CCV plate, Motorcycle JSON-LD, listingId, portalPathSlugs, engineCc)
+    const makeBox = (k, v) => ({
+        querySelector: (sel) => {
+            if (sel.includes('vehicle-info-box__vehicle-info')) return { textContent: k };
+            if (sel.includes('vehicle-info-box__vehicle-det')) return { textContent: v };
+            return null;
+        }
+    });
+    const mockMotoDoc = {
+        title: 'Yamaha MT-07 A 680 cm³ 2015 - Nettimoto',
+        body: { innerText: 'Rekisterinumero: 44-CCV' },
+        querySelector: () => null,
+        querySelectorAll: (sel) => {
+            if (sel.includes('ld+json')) {
+                return [{ textContent: JSON.stringify({ '@type': ['Product', 'Motorcycle'], brand: { name: 'Yamaha' }, offers: { price: 5490, seller: { name: 'Rinta-Joupin Autoliike, Oulu' } } }) }];
+            }
+            if (sel.includes('.vehicle-info-box')) {
+                return [
+                    makeBox('Rekisterinumero', '44-CCV'),
+                    makeBox('Vuosimalli', '2015 (ensirek. 4/2015)'),
+                    makeBox('Mittarilukema', '8 000 km'),
+                    makeBox('Moottori', '680 cm³, 4-tahti'),
+                    makeBox('Ajoneuvolaji', 'Moottoripyörä'),
+                    makeBox('Vetotapa', 'Ketjuveto'),
+                    makeBox('Vaihteisto', 'Manuaali')
+                ];
+            }
+            return [];
+        }
+    };
+    const vMoto = baseHT.detectAndExtractVehicleData({ name: mockMotoDoc.title, category: 'vehicles' }, mockMotoDoc, 5490);
+    assert.strictEqual(vMoto.vehicleKind, 'motorcycle');
+    assert.strictEqual(vMoto.regPlate, '44-CCV');
+    assert.strictEqual(vMoto.engineCc, 680);
+    assert.strictEqual(vMoto.listingId, '3454660');
+    assert.strictEqual(vMoto.portalPathSlugs.rawMake, 'yamaha');
+    assert.strictEqual(vMoto.portalPathSlugs.rawModel, 'mt-07');
+
+    // 4. Nettimoto live search parser + self-exclusion by listingId + displacement mismatch guard (reject 125cc on 680cc bike!)
+    const mkCard = (dl, href, extra) =>
+        `<div class="product-card" data-datalayer="${JSON.stringify(dl).replace(/"/g, '&quot;')}"><a href="${href}">${dl.item_name}</a> ${extra}</div>`;
+    const mockNettimotoHtml = [
+        mkCard({ item_id: 3454660, item_brand: 'Yamaha', item_variant: 'MT-07', item_name: 'Yamaha MT-07', item_seller: 'Rinta-Joupin Autoliike, Oulu', item_year_model: 2015, item_vehicle_price: 5490, item_mileage: 8000 }, '/yamaha/mt-07/3454660', '680 cm³ 44-CCV'),
+        mkCard({ item_id: 3452559, item_brand: 'Yamaha', item_variant: 'MT-07', item_name: 'Yamaha MT-07', item_seller: 'Motored Vantaa', item_year_model: 2016, item_vehicle_price: 5990, item_mileage: 19000 }, '/yamaha/mt-07/3452559', '689 cm³'),
+        mkCard({ item_id: 3434152, item_brand: 'Yamaha', item_variant: 'MT-07', item_name: 'Yamaha MT-07', item_seller: 'Bike World Helsinki', item_year_model: 2017, item_vehicle_price: 6490, item_mileage: 14000 }, '/yamaha/mt-07/3434152', '689 cm³'),
+        mkCard({ item_id: 9999999, item_brand: 'Yamaha', item_variant: 'MT-07', item_name: 'Yamaha MT-07 125cc Wrong', item_seller: 'Bad Listing', item_year_model: 2016, item_vehicle_price: 2990, item_mileage: 15000 }, '/yamaha/mt-125/9999999', '125 cm³'),
+        mkCard({ item_id: 8888888, item_brand: 'Yamaha', item_variant: 'MT-09', item_name: 'Yamaha MT-09', item_seller: 'Other Dealer', item_year_model: 2016, item_vehicle_price: 7900, item_mileage: 22000 }, '/yamaha/mt-09/8888888', '847 cm³')
+    ].join('\n');
+
+    const { exports: netHT } = loadHintaTutka({
+        host: 'www.nettimoto.com',
+        pathname: '/yamaha/mt-07/3454660',
+        gmFetchHandler: (req) => {
+            setTimeout(() => {
+                req.onload({ status: 200, finalUrl: req.url, responseText: mockNettimotoHtml });
+            }, 1);
+            return { abort() {} };
+        }
+    });
+
+    const cmp = await netHT.fetchComparableVehicles(vMoto, 5490, true);
+    assert.strictEqual(cmp.offers.length, 2, 'Must exclude self (3454660/44-CCV), reject 125cc mismatch, reject MT-09, and keep 2 genuine MT-07s');
+    assert.strictEqual(cmp.stats.samePlateFilteredCount, 1, 'Must count current bike exclusion');
+    assert.strictEqual(cmp.stats.wrongModelFilteredCount, 2, 'Must reject both 125cc displacement mismatch and MT-09 model mismatch');
+    assert.strictEqual(cmp.stats.medianPrice, 6240);
+    assert.strictEqual(cmp.stats.vehicleKind, 'motorcycle');
+
+    // 5. Motorbike sidebar UI renders MP badge, TÄMÄ PYÖRÄ, 0 €/v vero, and motorbike dealers (NOT Kamux/Saka!)
+    const sidebar = new netHT.PriceCheckerSidebar();
+    sidebar.isCollapsed = false;
+    sidebar.wrapperEl = { innerHTML: '', style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove() {} } };
+    sidebar.shadow = { activeElement: null, getElementById: () => null, querySelector: () => null, querySelectorAll: () => [] };
+    const prodInfo = { name: 'Yamaha MT-07 A 680 cm³ 2015', currentPrice: 5490, isUsedSite: false, category: 'vehicles', isVehicle: true, vehicleData: vMoto };
+    const verdict = netHT.evaluatePriceVerdict(5490, cmp.stats.minPrice, 'fi', false, null, null, null, prodInfo, null, cmp.stats);
+    assert.strictEqual(verdict.theme.id, 'green');
+    assert.ok(verdict.theme.sublabel.includes('vastaavaan pyörään'), 'Motorbike verdict must say vastaavaan pyörään');
+
+    sidebar.renderResult(prodInfo, {
+        matchedQuery: { type: 'Ajoneuvo', value: 'Yamaha MT-07' },
+        matchConfidence: 'vehicle_market',
+        product: {
+            title: prodInfo.name,
+            url: 'https://www.nettimoto.com/yamaha/mt-07/3454660',
+            isVehicle: true,
+            vehicleData: vMoto,
+            vehicleMarketStats: cmp.stats,
+            marketLinks: netHT.buildAutomotiveMarketLinks('Yamaha MT-07', '44-CCV', 'motorcycle'),
+            lowestPrice: cmp.stats.minPrice,
+            offers: cmp.offers
+        },
+        tori: { query: 'Yamaha MT-07', items: [], stats: null }
+    }, verdict);
+    const html = sidebar.wrapperEl.innerHTML;
+    assert.ok(html.includes('MP · 2 vastaavaa'), 'Header pill must show MP · 2 vastaavaa for motorbikes');
+    assert.ok(html.includes('TÄMÄ PYÖRÄ'), 'Hero card must say TÄMÄ PYÖRÄ');
+    assert.ok(html.includes('0 €/v vero'), 'Motorbike cost bar must display 0 €/v vero');
+    assert.ok(html.includes('Motored') && html.includes('R.M. Heino') && html.includes('Bike World'), 'Quick-search grid must show Finnish motorbike dealers');
+    assert.ok(!html.includes('Kamux') && !html.includes('Hedin'), 'Motorbike quick-search grid must NOT show car-only dealers');
+});
