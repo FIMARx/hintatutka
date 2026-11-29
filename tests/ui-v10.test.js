@@ -1,0 +1,196 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve, dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { loadHintaTutka } from './lib/harness.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+const ROOT_DIR = resolve(__dirname, '..');
+
+test('v10 UI 1: UI_ICONS provides crisp monochrome SVG icons without emojis', () => {
+    const { exports: HT } = loadHintaTutka();
+    const requiredKeys = [
+        'star', 'starFilled', 'bell', 'columns', 'more', 'close',
+        'share', 'dock', 'globe', 'sun', 'moon', 'monitor', 'refresh',
+        'store', 'recycle', 'chart', 'cpu', 'car', 'truck', 'box',
+        'shield', 'tag', 'trophy', 'crown', 'flame', 'check', 'alert',
+        'spark', 'trash', 'pin', 'bolt', 'chevronLeft', 'chevronRight'
+    ];
+    for (const key of requiredKeys) {
+        const svg = HT.UI_ICONS[key];
+        assert.strictEqual(typeof svg, 'string', `UI_ICONS.${key} must be a string`);
+        assert.ok(svg.startsWith('<svg '), `UI_ICONS.${key} must start with <svg`);
+        assert.ok(svg.includes('currentColor'), `UI_ICONS.${key} must use currentColor`);
+        assert.ok(svg.includes('</svg>'), `UI_ICONS.${key} must close </svg>`);
+    }
+});
+
+test('v10 UI 2: getStoreBrandColor returns brand hexes for Finnish stores & deterministic HSL fallback', () => {
+    const { exports: HT } = loadHintaTutka();
+    assert.strictEqual(HT.getStoreBrandColor("Jimm's PC-Store"), '#f97316');
+    assert.strictEqual(HT.getStoreBrandColor('Verkkokauppa.com'), '#ef4444');
+    assert.strictEqual(HT.getStoreBrandColor('Gigantti'), '#2563eb');
+    assert.strictEqual(HT.getStoreBrandColor('Datatronic'), '#10b981');
+    const c1 = HT.getStoreBrandColor('Uusi Pikkukauppa Oy');
+    const c2 = HT.getStoreBrandColor('Uusi Pikkukauppa Oy');
+    assert.match(c1, /^hsl\(\d+, 65%, 56%\)$/);
+    assert.strictEqual(c1, c2);
+});
+
+test('v10 UI 3: filterHistoryPointsByRange slices 30d, 90d, 1y, and all ranges accurately', () => {
+    const { exports: HT } = loadHintaTutka();
+    const points = [
+        { rawLabel: '2024-01-01', dateStr: '1.1.24', price: 699 },
+        { rawLabel: '2025-01-15', dateStr: '15.1.25', price: 649 },
+        { rawLabel: '2026-01-01', dateStr: '1.1.26', price: 599 },
+        { rawLabel: '2026-09-01', dateStr: '1.9.26', price: 569 },
+        { rawLabel: '2026-10-15', dateStr: '15.10.26', price: 549 },
+        { rawLabel: '2026-11-10', dateStr: '10.11.26', price: 529 },
+        { rawLabel: '2026-11-28', dateStr: '28.11.26', price: 519 }
+    ];
+    assert.strictEqual(HT.filterHistoryPointsByRange(points, 'all').length, 7);
+    const r1y = HT.filterHistoryPointsByRange(points, '1y');
+    assert.ok(r1y.length >= 4 && r1y.length < 7, `expected 1y slice, got ${r1y.length}`);
+    const r90d = HT.filterHistoryPointsByRange(points, '90d');
+    assert.strictEqual(r90d.length, 4);
+    const r30d = HT.filterHistoryPointsByRange(points, '30d');
+    assert.strictEqual(r30d.length, 2);
+    assert.strictEqual(r30d[0].rawLabel, '2026-11-10');
+    assert.strictEqual(r30d[1].rawLabel, '2026-11-28');
+});
+
+test('v10 UI 4: buildDualChartSectionHtml renders Apple Stocks range pills, Y-axis, and floating tooltip', () => {
+    const { exports: HT } = loadHintaTutka();
+    const history = {
+        points: [
+            { rawLabel: '2025-06-01', dateStr: '1.6.25', fullTitle: '1.6.2025', price: 599 },
+            { rawLabel: '2026-10-10', dateStr: '10.10.26', fullTitle: '10.10.2026', price: 549 },
+            { rawLabel: '2026-11-10', dateStr: '10.11.26', fullTitle: '10.11.2026', price: 519 },
+            { rawLabel: '2026-11-28', dateStr: '28.11.26', fullTitle: '28.11.2026', price: 529 }
+        ],
+        atl: { price: 519, bestStore: 'Datatronic', dateStr: '10.11.26' }
+    };
+    const theme = { color: '#10b981', textBright: '#34d399', bgSoft: 'rgba(16,185,129,0.12)', border: '#10b981' };
+    const html = HT.buildDualChartSectionHtml(history, null, 529, 519, theme, 'fi', 'new', 'main', '90d');
+
+    assert.ok(html.includes('id="ufhpc-chart-box-main"'));
+    assert.ok(html.includes('data-range="90d"'));
+    assert.ok(html.includes('data-chart-range="30d"'));
+    assert.ok(html.includes('data-chart-range="90d"'));
+    assert.ok(html.includes('data-chart-range="1y"'));
+    assert.ok(html.includes('data-chart-range="all"'));
+    assert.ok(html.includes('class="ufhpc-chart-yaxis"'));
+    assert.ok(html.includes('id="ufhpc-chart-tt-main"'));
+    assert.ok(html.includes('<polyline'));
+    assert.ok(html.includes('<circle'));
+});
+
+test('v10 UI 5: createSidebarStyles includes v10 floating glass, light mode, hero, spectrum, shimmer & popover rules', () => {
+    const { exports: HT } = loadHintaTutka();
+    const css = HT.createSidebarStyles();
+    for (const token of [
+        '--ht-bg:',
+        '.ufhpc-wrapper.is-light',
+        '.ufhpc-hero-card',
+        '.ufhpc-spectrum-track',
+        '.ufhpc-spectrum-marker',
+        '.ufhpc-popover',
+        '.ufhpc-theme-seg',
+        '.ufhpc-store-avatar',
+        '.ufhpc-store-bar',
+        '.ufhpc-store-delta',
+        '.ufhpc-skel',
+        '@keyframes ufhpc-shimmer',
+        '@keyframes ufhpc-pane-in',
+        '.ufhpc-chart-tooltip',
+        '.ufhpc-chart-yaxis',
+        '.ufhpc-kbd'
+    ]) {
+        assert.ok(css.includes(token), `Missing expected CSS selector/token: ${token}`);
+    }
+});
+
+test('v10 UI 6: PriceCheckerSidebar renders Hero Summary Card, Spectrum Gauge, Popover, Monograms & Keycap Hint', () => {
+    const { exports: HT } = loadHintaTutka({ host: 'www.jimms.fi', pathname: '/fi/Product/Show/218450/test' });
+    const sidebar = new HT.PriceCheckerSidebar();
+    sidebar.isCollapsed = false;
+    sidebar.wrapperEl = {
+        innerHTML: '',
+        style: { setProperty() {} },
+        classList: { toggle() {}, add() {}, remove() {} }
+    };
+    sidebar.shadow = {
+        activeElement: null,
+        getElementById: () => null,
+        querySelector: () => null,
+        querySelectorAll: () => []
+    };
+
+    const productInfo = {
+        name: 'v-color 32GB Manta XSky DDR5 6000MHz CL30',
+        currentPrice: 519.90,
+        isUsedSite: false,
+        category: 'electronics'
+    };
+    const comparison = {
+        matchedQuery: { type: 'EAN', value: '4711658486424' },
+        product: {
+            title: 'v-color 32GB Manta XSky DDR5 6000MHz CL30',
+            url: 'https://hinta.fi/12345',
+            offers: [
+                { store: 'Datatronic', price: 489.00, deliveryFee: 0, totalPrice: 489.00, stockStatus: 'instock', stockLabel: 'Varastossa', url: 'https://datatronic.fi/1' },
+                { store: "Jimm's", price: 519.90, deliveryFee: 0, totalPrice: 519.90, stockStatus: 'instock', stockLabel: 'Varastossa', url: 'https://jimms.fi/1' },
+                { store: 'Verkkokauppa.com', price: 569.90, deliveryFee: 4.90, totalPrice: 574.80, stockStatus: 'order', stockLabel: 'Tilattavissa', url: 'https://verkkokauppa.com/1' }
+            ]
+        },
+        tori: { query: 'v-color 32GB DDR5', items: [], stats: null }
+    };
+    const verdict = HT.evaluatePriceVerdict(519.90, 489.00, 'fi', false, null, null, null, productInfo, null);
+
+    sidebar.renderResult(productInfo, comparison, verdict);
+    const html = sidebar.wrapperEl.innerHTML;
+
+    assert.ok(html.includes('class="ufhpc-hero-card"'), 'Unified Hero Summary Card missing');
+    assert.ok(html.includes('class="ufhpc-spectrum"'), 'Price Position Spectrum Gauge missing');
+    assert.ok(html.includes('class="ufhpc-spectrum-marker"'), 'Spectrum marker dot missing');
+    assert.ok(html.includes('id="ufhpc-more-btn"'), 'Header overflow settings button missing');
+    assert.ok(html.includes('id="ufhpc-settings-popover"'), 'Settings popover missing');
+    assert.ok(html.includes('data-theme-mode="auto"') && html.includes('data-theme-mode="dark"') && html.includes('data-theme-mode="light"'), 'Theme segmented toggle missing');
+    assert.ok(html.includes('class="ufhpc-handle-dot"'), 'Compact floating handle status dot missing');
+    assert.ok(html.includes('class="ufhpc-store-avatar"'), 'Store monogram avatar missing');
+    assert.ok(html.includes('class="ufhpc-store-bar"'), 'Proportional store price bar missing');
+    assert.ok(html.includes('class="ufhpc-store-delta"'), 'Relative store delta chip missing');
+    assert.ok(html.includes('<span class="ufhpc-kbd"'), 'Search / keyboard shortcut keycap hint missing');
+});
+
+test('v10 UI 7: purgeLegacyCaches preserves v10 theme and chart range preferences', () => {
+    const initialStorage = {
+        'ufhpc_sidebar_theme_v100': 'light',
+        'ufhpc_chart_range_v100': '90d',
+        'ufhpc_v97_stale': 'delete-me'
+    };
+    const { exports: HT, storage } = loadHintaTutka({ initialStorage });
+    HT.purgeLegacyCaches();
+    assert.strictEqual(storage.getItem('ufhpc_sidebar_theme_v100'), 'light');
+    assert.strictEqual(storage.getItem('ufhpc_chart_range_v100'), '90d');
+    assert.strictEqual(storage.getItem('ufhpc_v97_stale'), null);
+});
+
+test('v10 UI 8: MV3 Popup has Quick Search, Watchlist Dashboard with delete/delta, collapsible Advanced drawer & v10.0.0 badge', () => {
+    const popupHtml = readFileSync(join(ROOT_DIR, 'extension-mv3/popup.html'), 'utf8');
+    const popupJs = readFileSync(join(ROOT_DIR, 'extension-mv3/popup.js'), 'utf8');
+
+    assert.ok(!popupHtml.includes('MV3 v9.4'), 'Stale MV3 v9.4 badge must be removed');
+    assert.ok(popupHtml.includes('v10.0.0'), 'Popup must display v10.0.0');
+    assert.ok(popupHtml.includes('id="quick-search-form"'), 'Quick Hinta.fi search bar missing');
+    assert.ok(popupHtml.includes('id="quick-search-input"'), 'Quick search input missing');
+    assert.ok(popupHtml.includes('<details class="adv-drawer"'), 'Collapsible Advanced drawer missing');
+    for (const id of ['ver-badge', 'cache-stat', 'check-update-btn', 'update-card', 'proxy-input', 'proxy-pill', 'save-proxy-btn', 'clear-cache-btn', 'watch-list', 'watch-count', 'status-msg']) {
+        assert.ok(popupHtml.includes(`id="${id}"`), `Required popup element #${id} missing`);
+    }
+    assert.ok(popupJs.includes('quickSearchForm'), 'popup.js must wire Quick Hinta.fi Search');
+    assert.ok(popupJs.includes('watch-del'), 'popup.js must support per-item watchlist deletion');
+    assert.ok(popupJs.includes('watch-delta'), 'popup.js must render price delta badges');
+});

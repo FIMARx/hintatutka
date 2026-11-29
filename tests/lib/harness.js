@@ -74,6 +74,11 @@ globalThis.__HT_TEST_EXPORTS__ = {
     detectAndExtractVehicleData,
     buildVehicleDepreciationChartHtml,
     isNonProductPath,
+    UI_ICONS,
+    getStoreBrandColor,
+    detectPageIsLightTheme,
+    filterHistoryPointsByRange,
+    createSidebarStyles,
     I18N
 };
 `;

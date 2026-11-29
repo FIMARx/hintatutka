@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         HintaTutka
 // @namespace    https://github.com/FIMARx/hintatutka
-// @version      9.8.17
-// @description  Suomen älykkäin hintatutka (v9.8.17): Autojen markkinahintavertailu, Hedin & Auto1 -autoliikkeet, 5v arvonalenemakäyrä & 98 kauppaa
+// @version      10.0.0
+// @description  Suomen älykkäin hintatutka (v10.0.0): Premium Glass UI, hintahaarukka-mittari, Apple Stocks -kaaviot, tumma/vaalea teema & 98 kauppaa
 // @author       FIMARx
 // @icon         https://raw.githubusercontent.com/FIMARx/hintatutka/main/extension-mv3/icons/icon128.png
 // @homepageURL  https://github.com/FIMARx/hintatutka
@@ -167,8 +167,85 @@
     // =========================================================================
     // CONFIGURATION & THRESHOLDS
     // =========================================================================
-    const SCRIPT_VERSION = '9.8.17';
-    const BRAND_LOGO_SVG_MINI = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58 58" width="15" height="15" style="flex-shrink:0;display:block;"><defs><linearGradient id="htMiniBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#065f46"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="htMiniBolt" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect x="1.5" y="1.5" width="55" height="55" rx="14.5" fill="url(#htMiniBg)" stroke="#10b981" stroke-opacity="0.78" stroke-width="2.4"/><circle cx="29" cy="29" r="19.5" fill="none" stroke="#34d399" stroke-opacity="0.36" stroke-width="1.8" stroke-dasharray="4 3"/><path d="M32.5 11L18.5 31H29.5L25.5 47L40.5 26.5H29.5L32.5 11Z" fill="url(#htMiniBolt)"/></svg>`;
+    const SCRIPT_VERSION = '10.0.0';
+    const BRAND_LOGO_SVG_MINI = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58 58" width="16" height="16" style="flex-shrink:0;display:block;"><defs><linearGradient id="htMiniBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#065f46"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="htMiniBolt" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect x="1.5" y="1.5" width="55" height="55" rx="14.5" fill="url(#htMiniBg)" stroke="#10b981" stroke-opacity="0.78" stroke-width="2.4"/><circle cx="29" cy="29" r="19.5" fill="none" stroke="#34d399" stroke-opacity="0.36" stroke-width="1.8" stroke-dasharray="4 3"/><path d="M32.5 11L18.5 31H29.5L25.5 47L40.5 26.5H29.5L32.5 11Z" fill="url(#htMiniBolt)"/></svg>`;
+    const uiSvg = (paths, size = 14) => `<svg class="ufhpc-svg-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+    const UI_ICONS = {
+        star: uiSvg('<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>', 14),
+        starFilled: '<svg class="ufhpc-svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+        bell: uiSvg('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>', 14),
+        compare: uiSvg('<path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15 21 21"/><path d="M4 4l5 5"/>', 13.5),
+        columns: uiSvg('<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/>', 14),
+        more: uiSvg('<circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/>', 15),
+        close: uiSvg('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>', 14),
+        share: uiSvg('<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/>', 13.5),
+        dock: uiSvg('<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/>', 13.5),
+        globe: uiSvg('<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>', 13.5),
+        sun: uiSvg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>', 13),
+        moon: uiSvg('<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>', 13),
+        monitor: uiSvg('<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>', 13),
+        refresh: uiSvg('<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>', 13),
+        store: uiSvg('<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/>', 13),
+        recycle: uiSvg('<path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/><path d="M11 19h8.2a1.8 1.8 0 0 0 1.55-.89 1.8 1.8 0 0 0 0-1.79l-1.22-2.12"/><path d="m14 16-3 3 3 3"/><path d="M8.293 13.596 7.196 9.5 3.1 10.598"/><path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"/><path d="m13.378 9.633 4.096 1.098 1.097-4.096"/>', 13),
+        chart: uiSvg('<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>', 13),
+        cpu: uiSvg('<rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/>', 13),
+        car: uiSvg('<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>', 13),
+        truck: uiSvg('<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>', 11.5),
+        box: uiSvg('<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>', 11.5),
+        shield: uiSvg('<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>', 11.5),
+        tag: uiSvg('<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".8" fill="currentColor"/>', 11.5),
+        trophy: uiSvg('<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>', 10.5),
+        crown: uiSvg('<path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/>', 10.5),
+        flame: uiSvg('<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>', 12),
+        check: uiSvg('<polyline points="20 6 9 17 4 12"/>', 12.5),
+        alert: uiSvg('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>', 12.5),
+        spark: uiSvg('<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>', 12),
+        trash: uiSvg('<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>', 12.5),
+        pin: uiSvg('<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>', 11),
+        bolt: uiSvg('<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>', 12),
+        chevronRight: uiSvg('<path d="m9 18 6-6-6-6"/>', 12),
+        chevronLeft: uiSvg('<path d="m15 18-6-6 6-6"/>', 12),
+        external: uiSvg('<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>', 11)
+    };
+
+    const STORE_BRAND_COLORS = {
+        jimms: '#f97316', verkkokauppa: '#ef4444', gigantti: '#2563eb', power: '#f97316',
+        proshop: '#06b6d4', datatronic: '#10b981', multitronic: '#8b5cf6', prisma: '#22c55e',
+        telia: '#a855f7', elisa: '#3b82f6', dna: '#ec4899', amazon: '#f59e0b',
+        tori: '#f43f5e', vinted: '#14b8a6', huuto: '#eab308', ikea: '#2563eb',
+        xxl: '#22c55e', motonet: '#ef4444', tokmanni: '#dc2626', puuilo: '#eab308',
+        karkkainen: '#3b82f6', hobbyhall: '#8b5cf6', euronics: '#0284c7', veikonkone: '#f59e0b',
+        maxgaming: '#14b8a6', tietokonekauppa: '#6366f1', dustin: '#0ea5e9', swappie: '#10b981'
+    };
+
+    function getStoreBrandColor(storeName) {
+        const key = String(storeName || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        for (const [k, hex] of Object.entries(STORE_BRAND_COLORS)) {
+            if (key.includes(k)) return hex;
+        }
+        let hash = 0;
+        for (let i = 0; i < key.length; i++) hash = ((hash << 5) - hash) + key.charCodeAt(i);
+        const hue = Math.abs(hash) % 360;
+        return `hsl(${hue}, 65%, 56%)`;
+    }
+
+    function detectPageIsLightTheme() {
+        try {
+            if (typeof window === 'undefined' || typeof window.getComputedStyle !== 'function') return false;
+            const els = [document.body, document.documentElement];
+            for (const el of els) {
+                if (!el) continue;
+                const bg = window.getComputedStyle(el).backgroundColor || '';
+                const m = bg.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+                if (!m) continue;
+                const alpha = m[4] !== undefined ? parseFloat(m[4]) : 1;
+                if (alpha < 0.15) continue;
+                const lum = 0.299 * Number(m[1]) + 0.587 * Number(m[2]) + 0.114 * Number(m[3]);
+                return lum > 165;
+            }
+        } catch (_) {}
+        return false;
+    }
     const IS_MV3_EXTENSION = Boolean(
         globalThis.__HT_MV3_EXTENSION__ ||
         (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.id && typeof GM_info === 'undefined')
@@ -206,6 +283,8 @@
         storageKeyVintedOnly: 'ufhpc_filter_vinted_v66',
         storageKeyHuutoOnly: 'ufhpc_filter_huuto_v70',
         storageKeyDockSide: 'ufhpc_dock_side_v70',
+        storageKeyTheme: 'ufhpc_sidebar_theme_v100',
+        storageKeyChartRange: 'ufhpc_chart_range_v100',
         storageKeyWatchlist: 'ufhpc_watchlist_items_v70',
         storageKeyChartTab: 'ufhpc_chart_tab_v55',
         storageKeyMainTab: 'ufhpc_main_tab_v73',
@@ -4323,7 +4402,7 @@
                                     ${marketPriceStr}
                                     ${comp.cheapestStore ? `<small class="ufhpc-comp-store">(${escapeHtml(comp.cheapestStore)})</small>` : ''}
                                 </span>
-                            ` : ''}
+                            ` : (!storePriceStr ? '<span class="ufhpc-skel" style="width:52px;height:13px;border-radius:5px;"></span>' : '')}
                             ${storePriceStr && storePriceStr !== marketPriceStr ? `
                                 <span class="ufhpc-comp-store-sub" title="${escapeHtml(storeName)} erillishinta">
                                     <small>${escapeHtml(storeName)}:</small> ${storePriceStr}
@@ -4343,7 +4422,7 @@
                         ` : ''}
                         ${comp.history?.points?.length >= 2 ? `
                             <button type="button" class="ufhpc-comp-link-btn is-hist" data-goto-comp-hist="${escapeHtml(comp.roleKey || '')}" title="${lang === 'en' ? 'View component price history chart' : 'Katso osan hintahistoriakaavio'}">
-                                📈 ${lang === 'en' ? 'History' : 'Historia'} ❯
+                                ${UI_ICONS.chart} ${lang === 'en' ? 'History' : 'Historia'} ❯
                             </button>
                         ` : ''}
                     </div>
@@ -8346,25 +8425,41 @@
     function styleBadgeLinkElement(badge, text, theme, href, isPlaceholder = false) {
         badge.href = href || '#';
         badge._htTheme = theme;
+        const isLightPage = detectPageIsLightTheme();
+        const badgeBg = isLightPage
+            ? 'rgba(255, 255, 255, 0.94)'
+            : 'rgba(13, 17, 26, 0.94)';
+        const badgeTextCol = isLightPage
+            ? (theme.id === 'green' ? '#047857' : (theme.id === 'yellow' ? '#b45309' : (theme.id === 'red' ? '#b91c1c' : (theme.id === 'club' ? '#7e22ce' : '#4338ca'))))
+            : theme.textBright;
+        const badgeShadow = isPlaceholder
+            ? 'none'
+            : (isLightPage
+                ? '0 2px 8px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9)'
+                : '0 4px 14px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.08)');
+        badge._htBaseShadow = badgeShadow;
         badge.style.cssText = `
             display: inline-flex !important;
             align-items: center !important;
             gap: 6px !important;
             margin: 0 !important;
-            padding: 5px 11px !important;
+            padding: 4px 11px 4px 8px !important;
             max-width: 100% !important;
             box-sizing: border-box !important;
-            border-radius: 9px !important;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif !important;
+            border-radius: 999px !important;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, Roboto, sans-serif !important;
             font-size: 11.5px !important;
             font-weight: 600 !important;
-            line-height: 1.35 !important;
-            letter-spacing: 0.01em !important;
-            color: ${theme.textBright} !important;
-            background: #11131a !important;
-            background-image: linear-gradient(135deg, ${theme.bgSoft}, rgba(17, 19, 26, 0.96)) !important;
+            line-height: 1.3 !important;
+            letter-spacing: -0.005em !important;
+            font-variant-numeric: tabular-nums !important;
+            color: ${badgeTextCol} !important;
+            background: ${badgeBg} !important;
+            background-image: linear-gradient(135deg, ${theme.bgSoft}, ${badgeBg}) !important;
+            backdrop-filter: blur(12px) saturate(160%) !important;
+            -webkit-backdrop-filter: blur(12px) saturate(160%) !important;
             border: 1px solid ${theme.border} !important;
-            box-shadow: ${isPlaceholder ? 'none' : `${theme.glow}, 0 2px 8px rgba(0, 0, 0, 0.35)`} !important;
+            box-shadow: ${badgeShadow} !important;
             opacity: ${isPlaceholder ? '0.72' : '1'} !important;
             pointer-events: ${isPlaceholder ? 'none' : 'auto'} !important;
             text-decoration: none !important;
@@ -8372,21 +8467,33 @@
             cursor: ${isPlaceholder ? 'default' : 'pointer'} !important;
             white-space: normal !important;
             word-break: break-word !important;
-            transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.2s ease, border-color 0.2s ease !important;
+            transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.16s ease, opacity 0.2s ease, border-color 0.2s ease !important;
         `;
-        badge.textContent = text;
+        badge.textContent = '';
+        const dot = document.createElement('span');
+        dot.style.cssText = `width: 7px !important; height: 7px !important; border-radius: 50% !important; background: ${theme.color} !important; flex-shrink: 0 !important; display: inline-block !important; box-shadow: 0 0 6px ${theme.color} !important;`;
+        const label = document.createElement('span');
+        label.textContent = String(text || '').replace(/^[✓●⚠◈👑⚖️]\s*/, '');
+        badge.appendChild(dot);
+        badge.appendChild(label);
 
         if (!badge._htHoverBound) {
             badge._htHoverBound = true;
             badge.addEventListener('mouseenter', () => {
-                const curTheme = badge._htTheme || theme;
                 badge.style.setProperty('transform', 'translateY(-1px)', 'important');
-                badge.style.setProperty('box-shadow', `${curTheme.glow}, 0 4px 14px rgba(0, 0, 0, 0.5)`, 'important');
+                badge.style.setProperty('box-shadow', isLightPage
+                    ? '0 6px 16px rgba(15, 23, 42, 0.12)'
+                    : '0 6px 18px rgba(0, 0, 0, 0.5)', 'important');
             });
             badge.addEventListener('mouseleave', () => {
-                const curTheme = badge._htTheme || theme;
                 badge.style.setProperty('transform', 'none', 'important');
-                badge.style.setProperty('box-shadow', `${curTheme.glow}, 0 2px 8px rgba(0, 0, 0, 0.35)`, 'important');
+                badge.style.setProperty('box-shadow', badge._htBaseShadow || 'none', 'important');
+            });
+            badge.addEventListener('click', (e) => {
+                if (!e.ctrlKey && !e.metaKey && !e.shiftKey && activeSidebarInstance && activeSidebarInstance.isCollapsed) {
+                    e.preventDefault();
+                    activeSidebarInstance.toggleCollapse();
+                }
             });
         }
     }
@@ -8693,7 +8800,27 @@
     // =========================================================================
     // DUAL INTERACTIVE SVG CHARTS (SUPPORTS PRIMARY & COMPARE COLUMNS)
     // =========================================================================
-    function buildDualChartSectionHtml(history, toriData, currentPrice, lowestNewPrice, theme, lang, activeTab, prefix = 'main') {
+    function filterHistoryPointsByRange(points, range = 'all') {
+        if (!Array.isArray(points) || points.length < 3 || !range || range === 'all') return points || [];
+        const daysMap = { '30d': 30, '90d': 90, '1y': 365 };
+        const maxDays = daysMap[range];
+        if (!maxDays) return points;
+        const parsePtTs = (p) => {
+            const raw = String(p?.rawLabel || '');
+            const m = raw.match(/^(\d{4})-(\d{2})(?:-(\d{2}))?/);
+            if (!m) return NaN;
+            return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3] || 1));
+        };
+        const stamped = points.map(p => ({ p, ts: parsePtTs(p) }));
+        const validTs = stamped.filter(x => Number.isFinite(x.ts));
+        if (validTs.length < 3) return points;
+        const latestTs = validTs[validTs.length - 1].ts;
+        const cutoff = latestTs - maxDays * 86400000;
+        const filtered = stamped.filter(x => !Number.isFinite(x.ts) || x.ts >= cutoff).map(x => x.p);
+        return filtered.length >= 2 ? filtered : points.slice(-Math.min(points.length, 4));
+    }
+
+    function buildDualChartSectionHtml(history, toriData, currentPrice, lowestNewPrice, theme, lang, activeTab, prefix = 'main', chartRange = 'all') {
         const hasNewChart = Boolean(history && Array.isArray(history.points) && history.points.length >= 2);
         const hasToriChart = Boolean(toriData && Array.isArray(toriData.items) && toriData.items.length >= 2);
 
@@ -8705,32 +8832,34 @@
 
         const t = I18N[lang] || I18N.fi;
         const width = 308;
-        const height = 98;
+        const height = 104;
         const padLeft = 8;
-        const padRight = 8;
-        const padTop = 13;
-        const padBottom = 15;
+        const padRight = 38;
+        const padTop = 14;
+        const padBottom = 14;
         const plotW = width - padLeft - padRight;
         const plotH = height - padTop - padBottom;
 
         const tabSwitcherHtml = (hasNewChart && hasToriChart) ? `
             <div class="ufhpc-chart-tabs">
                 <button type="button" class="ufhpc-chart-tab ${effectiveTab === 'new' ? 'is-active' : ''}" data-tab="new">
-                    ${escapeHtml(t.chartTabNew)}
+                    ${UI_ICONS.chart} ${escapeHtml(String(t.chartTabNew || '').replace(/^📈\s*/, ''))}
                 </button>
                 <button type="button" class="ufhpc-chart-tab ${effectiveTab === 'tori' ? 'is-active-tori' : ''}" data-tab="tori">
-                    ${escapeHtml(t.chartTabTori)} (${toriData.items.length})
+                    ${UI_ICONS.recycle} ${escapeHtml(String(t.chartTabTori || '').replace(/^♻️\s*/, ''))} (${toriData.items.length})
                 </button>
             </div>
         ` : '';
 
         if (effectiveTab === 'new') {
-            const pts = history.points;
+            const pts = filterHistoryPointsByRange(history.points, chartRange);
             const allVals = pts.map(p => p.price);
             if (currentPrice && Number.isFinite(currentPrice)) allVals.push(currentPrice);
 
-            const minVal = Math.min(...allVals) * 0.96;
-            const maxVal = Math.max(...allVals) * 1.04;
+            const rawMin = Math.min(...allVals);
+            const rawMax = Math.max(...allVals);
+            const minVal = rawMin * 0.96;
+            const maxVal = rawMax * 1.04;
             const valSpan = Math.max(1, maxVal - minVal);
 
             const coords = pts.map((p, idx) => {
@@ -8752,33 +8881,58 @@
                 history.atl.dateStr
             );
 
+            const rangeBarHtml = (history.points.length >= 3 && prefix === 'main') ? `
+                <div class="ufhpc-chart-ranges">
+                    ${[
+                        { id: '30d', label: lang === 'en' ? '30d' : '30 pv' },
+                        { id: '90d', label: lang === 'en' ? '90d' : '90 pv' },
+                        { id: '1y', label: lang === 'en' ? '1y' : '1 v' },
+                        { id: 'all', label: lang === 'en' ? 'All' : 'Kaikki' }
+                    ].map(r => `
+                        <button type="button" class="ufhpc-chart-range-btn ${chartRange === r.id ? 'is-active' : ''}" data-chart-range="${r.id}">
+                            ${r.label}
+                        </button>
+                    `).join('')}
+                </div>
+            ` : '';
+
             return `
-                <div class="ufhpc-chart-box" id="ufhpc-chart-box-${prefix}" data-mode="new">
+                <div class="ufhpc-chart-box" id="ufhpc-chart-box-${prefix}" data-mode="new" data-range="${escapeHtml(chartRange)}">
                     <div class="ufhpc-chart-header">
                         <span class="ufhpc-chart-title" id="ufhpc-chart-date-${prefix}">${escapeHtml(t.chartTitle)} (${pts[0].dateStr} – ${pts[pts.length - 1].dateStr})</span>
                         <span class="ufhpc-chart-price" id="ufhpc-chart-val-${prefix}">${formatEur(pts[pts.length - 1].price)}</span>
                     </div>
                     <div class="ufhpc-chart-sub" id="ufhpc-chart-sub-${prefix}">${escapeHtml(defaultAtlText)}</div>
+                    ${rangeBarHtml}
                     ${tabSwitcherHtml}
-                    <div class="ufhpc-svg-wrap">
+                    <div class="ufhpc-svg-wrap" style="height:${height}px;">
+                        <div class="ufhpc-chart-tooltip" id="ufhpc-chart-tt-${prefix}">
+                            <div class="ufhpc-chart-tt-price" id="ufhpc-chart-tt-val-${prefix}"></div>
+                            <div class="ufhpc-chart-tt-meta" id="ufhpc-chart-tt-meta-${prefix}"></div>
+                        </div>
+                        <div class="ufhpc-chart-yaxis">
+                            <span>${formatEur(rawMax, 0)}</span>
+                            <span>${formatEur(rawMin, 0)}</span>
+                        </div>
                         <svg class="ufhpc-svg" id="ufhpc-chart-svg-${prefix}" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">
                             <defs>
                                 <linearGradient id="ufhpc-area-grad-${prefix}" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="0%" stop-color="#10b981" stop-opacity="0.38"/>
+                                    <stop offset="0%" stop-color="#10b981" stop-opacity="0.32"/>
                                     <stop offset="100%" stop-color="#10b981" stop-opacity="0.0"/>
                                 </linearGradient>
                             </defs>
-                            <line x1="${padLeft}" y1="${padTop}" x2="${width - padRight}" y2="${padTop}" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
-                            <line x1="${padLeft}" y1="${padTop + plotH}" x2="${width - padRight}" y2="${padTop + plotH}" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+                            <line x1="${padLeft}" y1="${padTop}" x2="${width - padRight}" y2="${padTop}" stroke="rgba(148,163,184,0.14)" stroke-width="1" stroke-dasharray="2,3"/>
+                            <line x1="${padLeft}" y1="${(padTop + plotH / 2).toFixed(1)}" x2="${width - padRight}" y2="${(padTop + plotH / 2).toFixed(1)}" stroke="rgba(148,163,184,0.09)" stroke-width="1" stroke-dasharray="2,3"/>
+                            <line x1="${padLeft}" y1="${padTop + plotH}" x2="${width - padRight}" y2="${padTop + plotH}" stroke="rgba(148,163,184,0.18)" stroke-width="1"/>
                             ${currentY !== null ? `
                                 <line x1="${padLeft}" y1="${currentY}" x2="${width - padRight}" y2="${currentY}"
                                       stroke="${theme.color}" stroke-width="1.2" stroke-dasharray="3,3" opacity="0.85"/>
                             ` : ''}
                             <polygon points="${areaPoints}" fill="url(#ufhpc-area-grad-${prefix})"/>
-                            <polyline points="${linePoints}" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                            <circle cx="${atlCoord.x}" cy="${atlCoord.y}" r="3.5" fill="#34d399" stroke="#0f1118" stroke-width="1.5"/>
+                            <polyline points="${linePoints}" fill="none" stroke="#10b981" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="${atlCoord.x}" cy="${atlCoord.y}" r="3.6" fill="#34d399" stroke="#0f1118" stroke-width="1.5"/>
                             <line id="ufhpc-hover-line-${prefix}" x1="0" y1="${padTop}" x2="0" y2="${padTop + plotH}"
-                                  stroke="rgba(255,255,255,0.45)" stroke-width="1" stroke-dasharray="2,2" visibility="hidden"/>
+                                  stroke="rgba(148,163,184,0.6)" stroke-width="1" stroke-dasharray="2,2" visibility="hidden"/>
                             <circle id="ufhpc-hover-dot-${prefix}" cx="0" cy="0" r="4.5"
                                     fill="#ffffff" stroke="#10b981" stroke-width="2.5" visibility="hidden"/>
                         </svg>
@@ -8791,8 +8945,10 @@
         const allVals = chronoItems.map(i => i.price);
         if (lowestNewPrice && Number.isFinite(lowestNewPrice)) allVals.push(lowestNewPrice);
 
-        const minVal = Math.min(...allVals) * 0.92;
-        const maxVal = Math.max(...allVals) * 1.06;
+        const rawMin = Math.min(...allVals);
+        const rawMax = Math.max(...allVals);
+        const minVal = rawMin * 0.92;
+        const maxVal = rawMax * 1.06;
         const valSpan = Math.max(1, maxVal - minVal);
 
         const coords = chronoItems.map((item, idx) => {
@@ -8821,16 +8977,24 @@
                 </div>
                 <div class="ufhpc-chart-sub" id="ufhpc-chart-sub-${prefix}">${escapeHtml(defaultStatsText)}</div>
                 ${tabSwitcherHtml}
-                <div class="ufhpc-svg-wrap">
+                <div class="ufhpc-svg-wrap" style="height:${height}px;">
+                    <div class="ufhpc-chart-tooltip" id="ufhpc-chart-tt-${prefix}">
+                        <div class="ufhpc-chart-tt-price is-tori" id="ufhpc-chart-tt-val-${prefix}"></div>
+                        <div class="ufhpc-chart-tt-meta" id="ufhpc-chart-tt-meta-${prefix}"></div>
+                    </div>
+                    <div class="ufhpc-chart-yaxis">
+                        <span>${formatEur(rawMax, 0)}</span>
+                        <span>${formatEur(rawMin, 0)}</span>
+                    </div>
                     <svg class="ufhpc-svg" id="ufhpc-chart-svg-${prefix}" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">
                         <defs>
                             <linearGradient id="ufhpc-tori-grad-${prefix}" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.38"/>
+                                <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.32"/>
                                 <stop offset="100%" stop-color="#f43f5e" stop-opacity="0.0"/>
                             </linearGradient>
                         </defs>
-                        <line x1="${padLeft}" y1="${padTop}" x2="${width - padRight}" y2="${padTop}" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
-                        <line x1="${padLeft}" y1="${padTop + plotH}" x2="${width - padRight}" y2="${padTop + plotH}" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+                        <line x1="${padLeft}" y1="${padTop}" x2="${width - padRight}" y2="${padTop}" stroke="rgba(148,163,184,0.14)" stroke-width="1" stroke-dasharray="2,3"/>
+                        <line x1="${padLeft}" y1="${padTop + plotH}" x2="${width - padRight}" y2="${padTop + plotH}" stroke="rgba(148,163,184,0.18)" stroke-width="1"/>
                         ${newPriceY !== null ? `
                             <line x1="${padLeft}" y1="${newPriceY}" x2="${width - padRight}" y2="${newPriceY}"
                                   stroke="#10b981" stroke-width="1.2" stroke-dasharray="3,3" opacity="0.85"/>
@@ -8841,7 +9005,7 @@
                             <circle cx="${c.x}" cy="${c.y}" r="2.8" fill="${c.item.source === 'vinted' ? '#2dd4bf' : (c.item.source === 'huuto' ? '#fbbf24' : (c.item.hasToriDiili ? '#fda4af' : '#fb7185'))}" stroke="#0f1118" stroke-width="1.2"/>
                         `).join('')}
                         <line id="ufhpc-hover-line-${prefix}" x1="0" y1="${padTop}" x2="0" y2="${padTop + plotH}"
-                              stroke="rgba(255,255,255,0.45)" stroke-width="1" stroke-dasharray="2,2" visibility="hidden"/>
+                              stroke="rgba(148,163,184,0.6)" stroke-width="1" stroke-dasharray="2,2" visibility="hidden"/>
                         <circle id="ufhpc-hover-dot-${prefix}" cx="0" cy="0" r="4.8"
                                 fill="#ffffff" stroke="#f43f5e" stroke-width="2.5" visibility="hidden"/>
                     </svg>
@@ -8858,7 +9022,7 @@
             :host {
                 all: initial;
                 color-scheme: dark;
-                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "SF Pro Display", Inter, sans-serif;
+                font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Inter, "Segoe UI", Roboto, sans-serif;
                 color: #f3f4f6;
                 -webkit-font-smoothing: antialiased;
                 -moz-osx-font-smoothing: grayscale;
@@ -8868,146 +9032,151 @@
                 margin: 0;
                 padding: 0;
             }
+            .ufhpc-svg-ico {
+                display: inline-block;
+                vertical-align: middle;
+                flex-shrink: 0;
+            }
             .ufhpc-wrapper {
+                --ht-bg: rgba(11, 14, 22, 0.90);
+                --ht-surface: rgba(255, 255, 255, 0.036);
+                --ht-surface-hover: rgba(255, 255, 255, 0.065);
+                --ht-well: rgba(0, 0, 0, 0.30);
+                --ht-border: rgba(255, 255, 255, 0.085);
+                --ht-border-strong: rgba(255, 255, 255, 0.16);
+                --ht-text: #f8fafc;
+                --ht-text-sec: #cbd5e1;
+                --ht-text-muted: #94a3b8;
+                --ht-text-faint: #64748b;
+                --ht-specular: inset 0 1px 0 rgba(255, 255, 255, 0.13);
+                --ht-shadow: 0 24px 64px -12px rgba(0, 0, 0, 0.72), 0 4px 18px rgba(0, 0, 0, 0.38);
+                --ht-popover-bg: rgba(17, 21, 33, 0.98);
                 position: fixed;
                 top: var(--sidebar-top, 50%);
-                right: 0;
+                right: 12px;
                 transform: translateY(-50%);
                 z-index: 2147483647;
                 display: flex;
                 align-items: center;
-                transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
-                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "SF Pro Display", Inter, sans-serif;
+                transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+                font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Inter, "Segoe UI", Roboto, sans-serif;
                 user-select: none;
             }
-            .ufhpc-wrapper.is-collapsed {
-                transform: translate(calc(100% - 44px), -50%);
+            .ufhpc-wrapper.is-collapsed .ufhpc-panel {
+                display: none !important;
             }
-            /* Hide edge handle when sidebar panel is open to prevent awkward tab sticking out */
             .ufhpc-wrapper:not(.is-collapsed) .ufhpc-handle {
                 display: none !important;
             }
             .ufhpc-wrapper.is-collapsed .ufhpc-handle {
-                display: flex !important;
+                display: inline-flex !important;
             }
             .ufhpc-wrapper.is-dock-left {
                 right: auto;
-                left: 0;
+                left: 12px;
                 flex-direction: row-reverse;
             }
-            .ufhpc-wrapper.is-dock-left.is-collapsed {
-                transform: translate(calc(-100% + 44px), -50%);
-            }
-            .ufhpc-wrapper.is-dock-left .ufhpc-handle {
-                border-radius: 0 16px 16px 0;
-                border-left: none;
-                border-right: 1px solid rgba(255, 255, 255, 0.12);
-                box-shadow: 10px 0 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-            }
-            .ufhpc-wrapper.is-dock-left .ufhpc-handle-bar {
-                left: auto;
-                right: 0;
-            }
-            .ufhpc-wrapper.is-dock-left .ufhpc-panel {
-                border-radius: 0 20px 20px 0;
-                border-left: none;
-                border-right: 1px solid rgba(255, 255, 255, 0.09);
-                box-shadow: 20px 0 60px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-            }
 
-            /* Side Handle / Draggable Edge Tab */
+            /* v10 Compact Floating Collapsed Pill */
             .ufhpc-handle {
-                width: 44px;
-                min-height: 168px;
-                background: rgba(13, 16, 25, 0.94);
-                backdrop-filter: blur(24px) saturate(180%);
-                -webkit-backdrop-filter: blur(24px) saturate(180%);
-                border: 1px solid rgba(255, 255, 255, 0.1);
-                border-right: none;
-                border-radius: 16px 0 0 16px;
-                display: flex;
-                flex-direction: column;
+                height: 40px;
+                min-width: 112px;
+                max-width: 220px;
+                background: var(--ht-bg);
+                backdrop-filter: blur(28px) saturate(190%);
+                -webkit-backdrop-filter: blur(28px) saturate(190%);
+                border: 1px solid var(--ht-border-strong);
+                border-radius: 999px;
+                display: inline-flex;
+                flex-direction: row;
                 align-items: center;
                 justify-content: space-between;
-                padding: 13px 6px;
+                gap: 8px;
+                padding: 0 11px 0 9px;
                 cursor: grab;
-                box-shadow: -10px 0 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+                box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), var(--ht-specular);
                 position: relative;
-                overflow: hidden;
-                transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+                overflow: visible;
+                transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease;
             }
             .ufhpc-handle:active {
                 cursor: grabbing;
             }
             .ufhpc-handle:hover {
-                background: rgba(20, 24, 38, 0.98);
-                border-color: rgba(255, 255, 255, 0.18);
+                transform: translateY(-1.5px) scale(1.015);
+                border-color: var(--status-border, rgba(255, 255, 255, 0.28));
+                box-shadow: 0 16px 38px rgba(0, 0, 0, 0.56), 0 0 0 1px var(--status-border, rgba(255, 255, 255, 0.14)), var(--ht-specular);
             }
             .ufhpc-handle-bar {
-                position: absolute;
-                left: 0;
-                top: 0;
-                bottom: 0;
-                width: 4px;
-                background: var(--status-color, #6366f1);
-                box-shadow: 0 0 14px var(--status-color, #6366f1);
+                display: none;
             }
             .ufhpc-handle-icon {
-                width: 26px;
-                height: 26px;
+                width: 22px;
+                height: 22px;
                 border-radius: 50%;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                font-size: 13px;
-                font-weight: 800;
+                flex-shrink: 0;
                 background: var(--status-bg, rgba(99, 102, 241, 0.2));
                 color: var(--status-bright, #818cf8);
                 border: 1px solid var(--status-border, rgba(99, 102, 241, 0.45));
-                box-shadow: 0 0 12px var(--status-glow-color, rgba(99, 102, 241, 0.25));
+            }
+            .ufhpc-handle-dot {
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                background: var(--status-color, #10b981);
+                box-shadow: 0 0 10px var(--status-color, #10b981);
+                flex-shrink: 0;
             }
             .ufhpc-handle-text {
-                writing-mode: vertical-rl;
-                transform: rotate(180deg);
-                font-size: 11px;
-                font-weight: 800;
-                letter-spacing: 0.08em;
-                text-transform: uppercase;
-                color: #f3f4f6;
+                font-size: 11.5px;
+                font-weight: 700;
+                letter-spacing: -0.01em;
+                color: var(--ht-text);
                 white-space: nowrap;
-                margin: 8px 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                font-variant-numeric: tabular-nums;
             }
             .ufhpc-handle-chevron {
-                font-size: 11px;
-                color: #94a3b8;
-                transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+                display: inline-flex;
+                align-items: center;
+                color: var(--ht-text-muted);
+                flex-shrink: 0;
+                transition: transform 0.2s ease, color 0.2s ease;
             }
-            .ufhpc-wrapper.is-collapsed .ufhpc-handle-chevron {
-                transform: rotate(180deg);
+            .ufhpc-handle:hover .ufhpc-handle-chevron {
+                color: var(--ht-text);
+                transform: translateX(-2px);
+            }
+            .ufhpc-wrapper.is-dock-left .ufhpc-handle:hover .ufhpc-handle-chevron {
+                transform: translateX(2px);
             }
 
-            /* Main Sidebar Panel (400px standard, 780px when expanded for side-by-side comparison) */
+            /* v10 Floating Obsidian / Frosted Glass Panel */
             .ufhpc-panel {
-                width: 400px;
-                max-width: calc(100vw - 32px);
-                max-height: 94vh;
+                width: 396px;
+                max-width: calc(100vw - 24px);
+                max-height: calc(100vh - 28px);
                 overflow-y: auto;
-                background: rgba(12, 15, 24, 0.94);
-                backdrop-filter: blur(32px) saturate(190%);
-                -webkit-backdrop-filter: blur(32px) saturate(190%);
-                border: 1px solid rgba(255, 255, 255, 0.09);
-                border-right: none;
-                border-radius: 20px 0 0 20px;
-                box-shadow: -20px 0 60px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-                padding: 15px 16px;
+                background: var(--ht-bg);
+                backdrop-filter: blur(36px) saturate(195%);
+                -webkit-backdrop-filter: blur(36px) saturate(195%);
+                border: 1px solid var(--ht-border);
+                border-radius: 18px;
+                box-shadow: var(--ht-shadow), var(--ht-specular);
+                padding: 13px 14px 14px 14px;
                 display: flex;
                 flex-direction: column;
-                gap: 11px;
-                color: #f3f4f6;
+                gap: 10px;
+                color: var(--ht-text);
+                position: relative;
                 transition: width 0.28s cubic-bezier(0.16, 1, 0.3, 1);
             }
             .ufhpc-panel.is-expanded {
-                width: 780px;
+                width: 776px;
             }
             .ufhpc-panel.is-lazy-shell {
                 backdrop-filter: none !important;
@@ -9023,11 +9192,11 @@
                 width: 4px;
             }
             .ufhpc-panel::-webkit-scrollbar-thumb {
-                background: rgba(255, 255, 255, 0.14);
+                background: rgba(148, 163, 184, 0.22);
                 border-radius: 4px;
             }
             .ufhpc-panel::-webkit-scrollbar-thumb:hover {
-                background: rgba(255, 255, 255, 0.25);
+                background: rgba(148, 163, 184, 0.38);
             }
 
             /* 2-Column Grid for Expanded Compare View */
@@ -11274,6 +11443,751 @@
                 background: rgba(249, 115, 22, 0.28);
                 color: #fdba74;
             }
+
+            /* =====================================================================
+               HINTATUTKA v10.0 — PREMIUM DESIGN SYSTEM (HERO, GAUGE, SHIMMER, POPOVER, LIGHT MODE)
+               ===================================================================== */
+            .ufhpc-header-bar {
+                position: relative;
+                min-height: 28px;
+                flex-wrap: nowrap;
+            }
+            .ufhpc-brand-top {
+                flex-wrap: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                gap: 6px;
+            }
+            .ufhpc-brand-store {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                color: var(--ht-text-sec);
+                font-size: 11px;
+                font-weight: 700;
+                letter-spacing: 0.04em;
+                text-transform: uppercase;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .ufhpc-brand-dot {
+                opacity: 0.4;
+                font-size: 10px;
+            }
+            .ufhpc-brand-source {
+                font-size: 10px;
+                font-weight: 600;
+                color: var(--ht-text-faint);
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .ufhpc-icon-btn {
+                position: relative;
+                background: var(--ht-surface);
+                border: 1px solid var(--ht-border);
+                color: var(--ht-text-muted);
+                height: 28px;
+                min-width: 28px;
+                padding: 0 6px;
+                border-radius: 8px;
+            }
+            .ufhpc-icon-btn:hover {
+                background: var(--ht-surface-hover);
+                color: var(--ht-text);
+                border-color: var(--ht-border-strong);
+                transform: translateY(-0.5px);
+            }
+            .ufhpc-icon-dot {
+                position: absolute;
+                top: 4px;
+                right: 4px;
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: #10b981;
+                box-shadow: 0 0 6px #10b981;
+            }
+
+            /* Frosted Settings Overflow Popover */
+            .ufhpc-popover-wrap {
+                position: relative;
+                display: inline-flex;
+            }
+            .ufhpc-popover {
+                position: absolute;
+                top: calc(100% + 6px);
+                right: 0;
+                width: 236px;
+                background: var(--ht-popover-bg);
+                backdrop-filter: blur(28px) saturate(180%);
+                -webkit-backdrop-filter: blur(28px) saturate(180%);
+                border: 1px solid var(--ht-border-strong);
+                border-radius: 13px;
+                box-shadow: 0 18px 48px rgba(0, 0, 0, 0.52), var(--ht-specular);
+                padding: 7px;
+                display: none;
+                flex-direction: column;
+                gap: 4px;
+                z-index: 140;
+                animation: ufhpc-pop-in 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+            .ufhpc-popover.is-open {
+                display: flex;
+            }
+            @keyframes ufhpc-pop-in {
+                from { opacity: 0; transform: translateY(-4px) scale(0.97); }
+                to { opacity: 1; transform: translateY(0) scale(1); }
+            }
+            .ufhpc-pop-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                width: 100%;
+                background: transparent;
+                border: none;
+                color: var(--ht-text-sec);
+                font-family: inherit;
+                font-size: 11.5px;
+                font-weight: 600;
+                padding: 7px 8px;
+                border-radius: 8px;
+                cursor: pointer;
+                text-align: left;
+                text-decoration: none;
+                transition: background 0.12s ease, color 0.12s ease;
+            }
+            .ufhpc-pop-row:hover {
+                background: var(--ht-surface-hover);
+                color: var(--ht-text);
+            }
+            .ufhpc-pop-row-left {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+            }
+            .ufhpc-pop-row-right {
+                font-size: 10.5px;
+                color: var(--ht-text-muted);
+                font-weight: 700;
+            }
+            .ufhpc-pop-sep {
+                height: 1px;
+                background: var(--ht-border);
+                margin: 2px 4px;
+            }
+            .ufhpc-theme-seg {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 3px;
+                padding: 3px;
+                background: var(--ht-well);
+                border: 1px solid var(--ht-border);
+                border-radius: 9px;
+                margin: 2px 2px 3px 2px;
+            }
+            .ufhpc-theme-opt {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 4px;
+                padding: 5px 4px;
+                border-radius: 6px;
+                border: 1px solid transparent;
+                background: transparent;
+                color: var(--ht-text-muted);
+                font-family: inherit;
+                font-size: 10px;
+                font-weight: 700;
+                cursor: pointer;
+                transition: all 0.14s ease;
+            }
+            .ufhpc-theme-opt:hover {
+                color: var(--ht-text);
+            }
+            .ufhpc-theme-opt.is-active {
+                background: var(--ht-surface-hover);
+                color: var(--ht-text);
+                border-color: var(--ht-border-strong);
+                box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+            }
+            .ufhpc-pop-shortcuts {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 4px 8px 2px 8px;
+                font-size: 9.5px;
+                color: var(--ht-text-faint);
+            }
+            .ufhpc-kbd {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                min-width: 18px;
+                height: 18px;
+                padding: 0 5px;
+                border-radius: 5px;
+                background: var(--ht-surface);
+                border: 1px solid var(--ht-border-strong);
+                color: var(--ht-text-muted);
+                font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+                font-size: 9.5px;
+                font-weight: 700;
+                flex-shrink: 0;
+            }
+
+            /* Unified Hero Summary Card + Price Position Spectrum */
+            .ufhpc-hero-card {
+                position: relative;
+                padding: 13px 14px 12px 14px;
+                border-radius: 14px;
+                background: linear-gradient(155deg, var(--status-bg, rgba(99, 102, 241, 0.12)) 0%, var(--ht-surface) 62%, var(--ht-well) 100%);
+                border: 1px solid var(--status-border, var(--ht-border));
+                box-shadow: var(--ht-specular);
+                display: flex;
+                flex-direction: column;
+                gap: 9px;
+                overflow: hidden;
+            }
+            .ufhpc-hero-top {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+            }
+            .ufhpc-hero-pill {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                padding: 3px 8.5px;
+                border-radius: 999px;
+                background: var(--status-bg, rgba(99, 102, 241, 0.16));
+                border: 1px solid var(--status-border, rgba(99, 102, 241, 0.4));
+                color: var(--status-bright, #818cf8);
+                font-size: 10px;
+                font-weight: 800;
+                letter-spacing: 0.04em;
+                text-transform: uppercase;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .ufhpc-hero-delta {
+                font-size: 11px;
+                font-weight: 800;
+                color: var(--ht-text);
+                background: var(--ht-well);
+                border: 1px solid var(--ht-border-strong);
+                padding: 2.5px 8px;
+                border-radius: 999px;
+                white-space: nowrap;
+                font-variant-numeric: tabular-nums;
+                flex-shrink: 0;
+            }
+            .ufhpc-hero-prices {
+                display: grid;
+                grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+                gap: 10px;
+                align-items: end;
+            }
+            .ufhpc-hero-col {
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+                min-width: 0;
+            }
+            .ufhpc-hero-col.is-right {
+                align-items: flex-end;
+                text-align: right;
+                padding-left: 10px;
+                border-left: 1px solid var(--ht-border);
+            }
+            .ufhpc-hero-lbl {
+                font-size: 9.5px;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                color: var(--ht-text-muted);
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                max-width: 100%;
+            }
+            .ufhpc-hero-main-price {
+                font-size: 22px;
+                font-weight: 800;
+                line-height: 1.1;
+                letter-spacing: -0.03em;
+                font-variant-numeric: tabular-nums;
+                color: var(--status-bright, var(--ht-text));
+                white-space: nowrap;
+            }
+            .ufhpc-hero-sec-price {
+                font-size: 16.5px;
+                font-weight: 800;
+                line-height: 1.18;
+                letter-spacing: -0.02em;
+                font-variant-numeric: tabular-nums;
+                color: var(--ht-text);
+                white-space: nowrap;
+            }
+            .ufhpc-hero-sub {
+                font-size: 10px;
+                color: var(--ht-text-muted);
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                max-width: 100%;
+            }
+            .ufhpc-hero-note {
+                font-size: 10.5px;
+                color: var(--ht-text-sec);
+                line-height: 1.38;
+                padding-top: 2px;
+            }
+
+            /* Price Position Spectrum Gauge */
+            .ufhpc-spectrum {
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+                padding-top: 3px;
+            }
+            .ufhpc-spectrum-track {
+                position: relative;
+                height: 5px;
+                border-radius: 999px;
+                background: linear-gradient(90deg, #10b981 0%, #34d399 22%, #f59e0b 58%, #ef4444 100%);
+                box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+            }
+            .ufhpc-spectrum-marker {
+                position: absolute;
+                top: 50%;
+                width: 12px;
+                height: 12px;
+                border-radius: 50%;
+                background: #ffffff;
+                border: 2.5px solid var(--status-color, #10b981);
+                box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.45);
+                transform: translate(-50%, -50%);
+                transition: left 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+            .ufhpc-spectrum-labels {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                font-size: 9.5px;
+                font-weight: 600;
+                color: var(--ht-text-muted);
+                font-variant-numeric: tabular-nums;
+            }
+
+            /* Store Brand Monograms, Proportional Bars & Relative Deltas */
+            .ufhpc-store-row {
+                position: relative;
+                overflow: hidden;
+                padding: 8px 11px;
+                background: transparent;
+            }
+            .ufhpc-store-bar {
+                position: absolute;
+                left: 0;
+                top: 0;
+                bottom: 0;
+                width: var(--bar-pct, 0%);
+                background: linear-gradient(90deg, rgba(148, 163, 184, 0.065), rgba(148, 163, 184, 0.015));
+                pointer-events: none;
+                transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+            .ufhpc-store-row.is-cheapest .ufhpc-store-bar {
+                background: linear-gradient(90deg, rgba(16, 185, 129, 0.13), rgba(16, 185, 129, 0.02));
+            }
+            .ufhpc-store-left, .ufhpc-store-right {
+                position: relative;
+                z-index: 1;
+            }
+            .ufhpc-store-avatar {
+                position: relative;
+                width: 22px;
+                height: 22px;
+                border-radius: 7px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 10.5px;
+                font-weight: 800;
+                color: #ffffff;
+                flex-shrink: 0;
+                letter-spacing: -0.02em;
+                box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+            }
+            .ufhpc-store-avatar .ufhpc-stock-dot {
+                position: absolute;
+                right: -2px;
+                bottom: -2px;
+                width: 7px;
+                height: 7px;
+                border: 1.5px solid #0d111a;
+            }
+            .ufhpc-store-delta {
+                display: inline-flex;
+                align-items: center;
+                font-size: 9px;
+                font-weight: 700;
+                padding: 1px 5px;
+                border-radius: 5px;
+                background: var(--ht-surface);
+                color: var(--ht-text-muted);
+                font-variant-numeric: tabular-nums;
+                margin-left: 4px;
+            }
+            .ufhpc-store-price-line {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+            }
+
+            /* Animated Tab Pane Entrance & Modern Segmented Tabs */
+            @keyframes ufhpc-pane-in {
+                from { opacity: 0; transform: translateY(3px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .ufhpc-tab-pane.is-animating {
+                animation: ufhpc-pane-in 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+            .ufhpc-tab {
+                gap: 4px;
+            }
+            .ufhpc-tab-label {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                min-width: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .ufhpc-tabs.has-4-tabs .ufhpc-tab-badge {
+                background: transparent;
+                padding: 0 2px;
+                font-size: 9.5px;
+                opacity: 0.72;
+            }
+            .ufhpc-tabs.has-4-tabs .ufhpc-tab.is-active .ufhpc-tab-badge {
+                background: transparent;
+                opacity: 0.95;
+            }
+
+            /* Shimmer Skeleton Loaders */
+            @keyframes ufhpc-shimmer {
+                0% { background-position: -220% 0; }
+                100% { background-position: 220% 0; }
+            }
+            .ufhpc-skel {
+                display: inline-block;
+                border-radius: 6px;
+                background: linear-gradient(90deg, var(--ht-surface) 25%, var(--ht-surface-hover) 50%, var(--ht-surface) 75%);
+                background-size: 220% 100%;
+                animation: ufhpc-shimmer 1.45s ease-in-out infinite;
+            }
+            .ufhpc-skel-hero {
+                display: flex;
+                flex-direction: column;
+                gap: 9px;
+                padding: 13px 14px;
+                border-radius: 14px;
+                background: var(--ht-surface);
+                border: 1px solid var(--ht-border);
+            }
+            .ufhpc-skel-list {
+                display: flex;
+                flex-direction: column;
+                border-radius: 12px;
+                background: var(--ht-well);
+                border: 1px solid var(--ht-border);
+                overflow: hidden;
+            }
+            .ufhpc-skel-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 9px 11px;
+                border-bottom: 1px solid var(--ht-border);
+            }
+            .ufhpc-skel-row:last-child {
+                border-bottom: none;
+            }
+
+            /* Apple Stocks Chart Enhancements (Time Ranges, Y-Axis, Floating Tooltip) */
+            .ufhpc-chart-ranges {
+                display: flex;
+                align-items: center;
+                gap: 3px;
+                margin-top: 2px;
+            }
+            .ufhpc-chart-range-btn {
+                background: transparent;
+                border: 1px solid transparent;
+                color: var(--ht-text-muted);
+                font-family: inherit;
+                font-size: 9.5px;
+                font-weight: 700;
+                padding: 2px 6.5px;
+                border-radius: 6px;
+                cursor: pointer;
+                transition: all 0.14s ease;
+            }
+            .ufhpc-chart-range-btn:hover {
+                color: var(--ht-text);
+                background: var(--ht-surface);
+            }
+            .ufhpc-chart-range-btn.is-active {
+                background: var(--ht-surface-hover);
+                border-color: var(--ht-border-strong);
+                color: var(--ht-text);
+            }
+            .ufhpc-chart-yaxis {
+                position: absolute;
+                right: 4px;
+                top: 2px;
+                bottom: 4px;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                pointer-events: none;
+                font-size: 8.5px;
+                font-weight: 700;
+                color: var(--ht-text-faint);
+                font-variant-numeric: tabular-nums;
+                text-align: right;
+            }
+            .ufhpc-chart-tooltip {
+                position: absolute;
+                top: 2px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: var(--ht-popover-bg);
+                backdrop-filter: blur(14px);
+                border: 1px solid var(--ht-border-strong);
+                border-radius: 8px;
+                padding: 4px 8px;
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+                pointer-events: none;
+                opacity: 0;
+                transition: opacity 0.12s ease;
+                z-index: 10;
+                white-space: nowrap;
+                max-width: 210px;
+            }
+            .ufhpc-chart-tooltip.is-visible {
+                opacity: 1;
+            }
+            .ufhpc-chart-tt-price {
+                font-size: 11.5px;
+                font-weight: 800;
+                color: #34d399;
+                font-variant-numeric: tabular-nums;
+            }
+            .ufhpc-chart-tt-price.is-tori {
+                color: #fb7185;
+            }
+            .ufhpc-chart-tt-meta {
+                font-size: 9px;
+                color: var(--ht-text-muted);
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            /* =====================================================================
+               ADAPTIVE FROSTED LIGHT MODE (.ufhpc-wrapper.is-light)
+               ===================================================================== */
+            .ufhpc-wrapper.is-light {
+                color-scheme: light;
+                --ht-bg: rgba(250, 251, 254, 0.90);
+                --ht-surface: rgba(15, 23, 42, 0.036);
+                --ht-surface-hover: rgba(15, 23, 42, 0.075);
+                --ht-well: rgba(15, 23, 42, 0.045);
+                --ht-border: rgba(15, 23, 42, 0.09);
+                --ht-border-strong: rgba(15, 23, 42, 0.16);
+                --ht-text: #0f172a;
+                --ht-text-sec: #334155;
+                --ht-text-muted: #64748b;
+                --ht-text-faint: #94a3b8;
+                --ht-specular: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+                --ht-shadow: 0 20px 52px -12px rgba(15, 23, 42, 0.18), 0 4px 16px rgba(15, 23, 42, 0.08);
+                --ht-popover-bg: rgba(255, 255, 255, 0.97);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-product-title,
+            .ufhpc-wrapper.is-light .ufhpc-store-name,
+            .ufhpc-wrapper.is-light .ufhpc-store-price,
+            .ufhpc-wrapper.is-light .ufhpc-tori-heading,
+            .ufhpc-wrapper.is-light .ufhpc-search-input,
+            .ufhpc-wrapper.is-light .ufhpc-ac-name,
+            .ufhpc-wrapper.is-light .ufhpc-vspec-val,
+            .ufhpc-wrapper.is-light .ufhpc-veh-specs-header,
+            .ufhpc-wrapper.is-light .ufhpc-bch-name,
+            .ufhpc-wrapper.is-light .ufhpc-watchlist-card-title {
+                color: #0f172a;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-store-price.is-lowest-price,
+            .ufhpc-wrapper.is-light .ufhpc-store-row:first-child .ufhpc-store-price,
+            .ufhpc-wrapper.is-light .ufhpc-chart-price,
+            .ufhpc-wrapper.is-light .ufhpc-chart-tt-price,
+            .ufhpc-wrapper.is-light .ufhpc-ac-price {
+                color: #059669;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-hero-main-price {
+                color: var(--status-color, #0f172a);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-hero-pill {
+                color: var(--status-color, #4f46e5);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-tabs {
+                background: rgba(15, 23, 42, 0.055);
+                border-color: rgba(15, 23, 42, 0.09);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-tab {
+                color: #64748b;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-tab:hover {
+                color: #0f172a;
+                background: rgba(15, 23, 42, 0.04);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-tab.is-active {
+                background: #ffffff;
+                color: #0f172a;
+                border-color: rgba(15, 23, 42, 0.11);
+                box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-tab-badge {
+                background: rgba(15, 23, 42, 0.07);
+                color: #475569;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-stores-list,
+            .ufhpc-wrapper.is-light .ufhpc-chart-box,
+            .ufhpc-wrapper.is-light .ufhpc-bundle-comp-history-card,
+            .ufhpc-wrapper.is-light .ufhpc-veh-table,
+            .ufhpc-wrapper.is-light .ufhpc-veh-specs-card,
+            .ufhpc-wrapper.is-light .ufhpc-veh-stat,
+            .ufhpc-wrapper.is-light .ufhpc-veh-dealer-row,
+            .ufhpc-wrapper.is-light .ufhpc-forecast-card {
+                background: rgba(255, 255, 255, 0.72);
+                border-color: rgba(15, 23, 42, 0.09);
+                color: #1e293b;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-store-row,
+            .ufhpc-wrapper.is-light .ufhpc-tori-row {
+                border-bottom-color: rgba(15, 23, 42, 0.06);
+                color: #1e293b;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-store-row:hover,
+            .ufhpc-wrapper.is-light .ufhpc-tori-row:hover {
+                background: rgba(15, 23, 42, 0.035);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-store-avatar .ufhpc-stock-dot {
+                border-color: #ffffff;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-search-box,
+            .ufhpc-wrapper.is-light .ufhpc-variant-select {
+                background: rgba(255, 255, 255, 0.85);
+                border-color: rgba(15, 23, 42, 0.12);
+                color: #0f172a;
+                color-scheme: light;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-variant-select option {
+                background: #ffffff;
+                color: #0f172a;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-search-btn {
+                background: rgba(15, 23, 42, 0.06);
+                border-color: rgba(15, 23, 42, 0.12);
+                color: #0f172a;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-ac-menu,
+            .ufhpc-wrapper.is-light .ufhpc-watchlist-modal {
+                background: rgba(255, 255, 255, 0.97);
+                border-color: rgba(15, 23, 42, 0.14);
+                color: #0f172a;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-watchlist-card,
+            .ufhpc-wrapper.is-light .ufhpc-empty {
+                background: rgba(15, 23, 42, 0.03);
+                border-color: rgba(15, 23, 42, 0.1);
+                color: #475569;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-pill-btn {
+                background: rgba(15, 23, 42, 0.04);
+                border-color: rgba(15, 23, 42, 0.1);
+                color: #475569;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-pill-btn:hover {
+                color: #0f172a;
+                border-color: rgba(15, 23, 42, 0.2);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-pill-btn.is-active {
+                background: rgba(16, 185, 129, 0.14);
+                color: #047857;
+                border-color: rgba(16, 185, 129, 0.4);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-here-tag {
+                background: rgba(15, 23, 42, 0.07);
+                color: #334155;
+                border-color: rgba(15, 23, 42, 0.14);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-lowest-tag {
+                color: #047857;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-eu-card {
+                background: linear-gradient(135deg, rgba(59, 130, 246, 0.08), rgba(255, 255, 255, 0.85));
+                border-color: rgba(59, 130, 246, 0.25);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-eu-title {
+                color: #1d4ed8;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-eu-prod {
+                color: #0f172a;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-eu-total {
+                color: #1d4ed8;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-eu-card.is-cheaper-eu .ufhpc-eu-total {
+                color: #047857;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-eu-hub-btn {
+                background: rgba(15, 23, 42, 0.04);
+                border-color: rgba(15, 23, 42, 0.12);
+                color: #334155;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-bargain-quote {
+                background: rgba(15, 23, 42, 0.05);
+                color: #1e293b;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-chart-title {
+                color: #334155;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-table-row {
+                color: #334155;
+                border-top-color: rgba(15, 23, 42, 0.06);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-handle {
+                box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14), var(--ht-specular);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-toast-msg {
+                background: rgba(255, 255, 255, 0.96);
+                color: #0f172a;
+                box-shadow: 0 14px 36px rgba(15, 23, 42, 0.18);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-col-compare {
+                border-left-color: rgba(15, 23, 42, 0.1);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-btn-hinta { color: #047857; }
+            .ufhpc-wrapper.is-light .ufhpc-btn-hintaseuranta { color: #0369a1; }
+            .ufhpc-wrapper.is-light .ufhpc-btn-hintaopas { color: #1d4ed8; }
+            .ufhpc-wrapper.is-light .ufhpc-btn-tori { color: #be123c; }
+            .ufhpc-wrapper.is-light .ufhpc-btn-vinted { color: #0f766e; }
+            .ufhpc-wrapper.is-light .ufhpc-btn-huuto { color: #b45309; }
         `;
     }
 
@@ -11312,12 +12226,12 @@
                                 ? `<span class="ufhpc-tori-tag vinted">Vinted</span>`
                                 : (isHuuto
                                     ? `<span class="ufhpc-tori-tag huuto">Huuto</span>`
-                                    : `<span class="ufhpc-tori-loc">📍 ${escapeHtml(shortLocation)}</span>`)}
+                                    : `<span class="ufhpc-tori-loc">${UI_ICONS.pin} ${escapeHtml(shortLocation)}</span>`)}
                             ${item.dateStr ? `<span class="ufhpc-tori-date">• ${escapeHtml(item.dateStr)}</span>` : ''}
                             ${item.hasToriDiili ? `<span class="ufhpc-tori-tag">ToriDiili</span>` : ''}
-                            ${(isVinted && item.hasVintedProtection) ? `<span class="ufhpc-tori-tag vinted-shield" title="Vinted Ostajan turva">🛡️ Vinted</span>` : ''}
+                            ${(isVinted && item.hasVintedProtection) ? `<span class="ufhpc-tori-tag vinted-shield" title="Vinted Ostajan turva">${UI_ICONS.shield} Vinted</span>` : ''}
                             ${item.isCompany ? `<span class="ufhpc-tori-tag company">${escapeHtml(t.toriCompany)}</span>` : ''}
-                            ${flipInfo?.isFlipOpportunity ? `<span class="ufhpc-tori-tag flip-tag" title="Arvioitu jälleenmyyntimarginaali kulujen jälkeen +${flipInfo.netProfitEur} € (+${flipInfo.roiPct}% ROI)">🔥 FLIP +${flipInfo.netProfitEur} €</span>` : ''}
+                            ${flipInfo?.isFlipOpportunity ? `<span class="ufhpc-tori-tag flip-tag" title="Arvioitu jälleenmyyntimarginaali kulujen jälkeen +${flipInfo.netProfitEur} € (+${flipInfo.roiPct}% ROI)">${UI_ICONS.flame} +${flipInfo.netProfitEur} €</span>` : ''}
                         </div>
                     </div>
                     <div class="ufhpc-store-right">
@@ -11344,7 +12258,10 @@
             this.vintedOnly = localStorage.getItem(CONFIG.storageKeyVintedOnly) === '1';
             this.huutoOnly = localStorage.getItem(CONFIG.storageKeyHuutoOnly) === '1';
             this.dockSide = localStorage.getItem(CONFIG.storageKeyDockSide) || 'right';
+            this.themeMode = localStorage.getItem(CONFIG.storageKeyTheme) || 'auto';
+            this.chartRange = localStorage.getItem(CONFIG.storageKeyChartRange) || 'all';
             this.showWatchlistDrawer = false;
+            this.showSettingsMenu = false;
             this.chartTab = localStorage.getItem(CONFIG.storageKeyChartTab) || (detectCurrentStore().isUsedSite ? 'tori' : 'new');
             this.mainTab = localStorage.getItem(CONFIG.storageKeyMainTab) || null;
             this.lastProductInfo = null;
@@ -11357,6 +12274,9 @@
             this.bundleHistoryFilter = 'all';
             this._fetchingCompHistories = false;
             this._onWindowFocus = null;
+            this._onKeyDown = null;
+            this._onDocClick = null;
+            this._animateNextPane = false;
 
             // Live Update & Reload Confirmation Tracking
             this.updateInstalling = false;
@@ -11380,6 +12300,22 @@
             }
         }
 
+        resolveEffectiveLightTheme() {
+            if (this.themeMode === 'light') return true;
+            if (this.themeMode === 'dark') return false;
+            return detectPageIsLightTheme();
+        }
+
+        setThemeMode(mode) {
+            if (!['auto', 'dark', 'light'].includes(mode)) return;
+            this.themeMode = mode;
+            localStorage.setItem(CONFIG.storageKeyTheme, mode);
+            if (this.wrapperEl) {
+                this.wrapperEl.classList.toggle('is-light', this.resolveEffectiveLightTheme());
+            }
+            this.refreshView();
+        }
+
         mount() {
             if (activeSidebarInstance && activeSidebarInstance !== this) {
                 activeSidebarInstance.unmount();
@@ -11387,6 +12323,14 @@
             if (this._onWindowFocus) {
                 window.removeEventListener('focus', this._onWindowFocus);
                 this._onWindowFocus = null;
+            }
+            if (this._onKeyDown) {
+                window.removeEventListener('keydown', this._onKeyDown);
+                this._onKeyDown = null;
+            }
+            if (this._onDocClick) {
+                document.removeEventListener('click', this._onDocClick);
+                this._onDocClick = null;
             }
             const existing = document.getElementById('ufhpc-root');
             if (existing) existing.remove();
@@ -11399,13 +12343,81 @@
             styleEl.textContent = createSidebarStyles();
 
             this.wrapperEl = document.createElement('div');
-            this.wrapperEl.className = `ufhpc-wrapper ${this.isCollapsed ? 'is-collapsed' : ''} ${this.dockSide === 'left' ? 'is-dock-left' : ''}`;
+            const isLight = this.resolveEffectiveLightTheme();
+            this.wrapperEl.className = `ufhpc-wrapper ${this.isCollapsed ? 'is-collapsed' : ''} ${this.dockSide === 'left' ? 'is-dock-left' : ''} ${isLight ? 'is-light' : ''}`;
             this.wrapperEl.style.setProperty('--sidebar-top', `${this.topPct}%`);
 
             this.shadow.appendChild(styleEl);
             this.shadow.appendChild(this.wrapperEl);
             document.body.appendChild(this.hostEl);
             activeSidebarInstance = this;
+
+            // Keyboard shortcuts: Alt+H toggle, Esc close/collapse, '/' focus search, Alt+1..4 tabs
+            this._onKeyDown = (e) => {
+                if (!this.hostEl || !this.hostEl.isConnected) return;
+                const activeEl = document.activeElement;
+                const shadowActive = this.shadow?.activeElement;
+                const isTypingInPage = activeEl && activeEl !== this.hostEl &&
+                    (['INPUT', 'TEXTAREA', 'SELECT'].includes(activeEl.tagName) || activeEl.isContentEditable);
+                const isTypingInSidebar = shadowActive && ['INPUT', 'TEXTAREA', 'SELECT'].includes(shadowActive.tagName);
+
+                if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'h') {
+                    e.preventDefault();
+                    this.toggleCollapse();
+                    return;
+                }
+                if (this.isCollapsed) return;
+
+                if (e.key === 'Escape') {
+                    if (this.showSettingsMenu) {
+                        this.showSettingsMenu = false;
+                        this.shadow?.getElementById('ufhpc-settings-popover')?.classList.remove('is-open');
+                        this.shadow?.getElementById('ufhpc-more-btn')?.classList.remove('is-active-compare');
+                        return;
+                    }
+                    if (this.showWatchlistDrawer) {
+                        this.showWatchlistDrawer = false;
+                        this.refreshView();
+                        return;
+                    }
+                    if (!isTypingInPage && !isTypingInSidebar) {
+                        this.toggleCollapse();
+                    }
+                    return;
+                }
+
+                if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !isTypingInPage && !isTypingInSidebar) {
+                    const searchInput = this.shadow?.getElementById('ufhpc-custom-search-input');
+                    if (searchInput) {
+                        e.preventDefault();
+                        searchInput.focus();
+                        searchInput.select();
+                    }
+                    return;
+                }
+
+                if (e.altKey && ['1', '2', '3', '4'].includes(e.key)) {
+                    const tabBtns = Array.from(this.shadow?.querySelectorAll('.ufhpc-tab[data-main-tab]') || []);
+                    const targetBtn = tabBtns[Number(e.key) - 1];
+                    if (targetBtn) {
+                        e.preventDefault();
+                        targetBtn.click();
+                    }
+                }
+            };
+            window.addEventListener('keydown', this._onKeyDown);
+
+            this._onDocClick = (e) => {
+                if (!this.showSettingsMenu) return;
+                const path = typeof e.composedPath === 'function' ? e.composedPath() : [];
+                const wrap = this.shadow?.getElementById('ufhpc-more-wrap');
+                if (wrap && !path.includes(wrap)) {
+                    this.showSettingsMenu = false;
+                    this.shadow?.getElementById('ufhpc-settings-popover')?.classList.remove('is-open');
+                    this.shadow?.getElementById('ufhpc-more-btn')?.classList.remove('is-active-compare');
+                }
+            };
+            document.addEventListener('click', this._onDocClick);
 
             // Listen for window focus: when user returns from Tampermonkey install tab!
             this._onWindowFocus = () => {
@@ -11421,8 +12433,8 @@
                         this.refreshView();
                     }
                     this.showToast(this.lang === 'en'
-                        ? '💡 Finished update in Tampermonkey? Reload this page to activate!'
-                        : '💡 Viimeistele päivitys: klikkaa alta "Lataa sivu uudelleen" tai paina F5!');
+                        ? 'Finished update in Tampermonkey? Reload this page to activate!'
+                        : 'Viimeistele päivitys: klikkaa alta "Lataa sivu uudelleen" tai paina F5!');
                 }
             };
             window.addEventListener('focus', this._onWindowFocus);
@@ -11431,8 +12443,8 @@
                 setTimeout(() => {
                     if (!this.hostEl || !this.hostEl.isConnected) return;
                     this.showToast(this.lang === 'en'
-                        ? `✨ HintaTutka updated successfully to v${this.celebrateVersion}!`
-                        : `✨ HintaTutka päivitetty onnistuneesti versioon v${this.celebrateVersion}!`, true);
+                        ? `HintaTutka updated successfully to v${this.celebrateVersion}!`
+                        : `HintaTutka päivitetty onnistuneesti versioon v${this.celebrateVersion}!`, true);
                 }, 600);
             }
         }
@@ -11441,6 +12453,14 @@
             if (this._onWindowFocus) {
                 window.removeEventListener('focus', this._onWindowFocus);
                 this._onWindowFocus = null;
+            }
+            if (this._onKeyDown) {
+                window.removeEventListener('keydown', this._onKeyDown);
+                this._onKeyDown = null;
+            }
+            if (this._onDocClick) {
+                document.removeEventListener('click', this._onDocClick);
+                this._onDocClick = null;
             }
             if (this.hostEl && this.hostEl.parentNode) {
                 this.hostEl.remove();
@@ -11531,7 +12551,10 @@
             if (this.wrapperEl) {
                 this.wrapperEl.classList.toggle('is-dock-left', this.dockSide === 'left');
             }
-            this.showToast(this.dockSide === 'left' ? '↔ Siirretty vasempaan reunaan' : '↔ Siirretty oikeaan reunaan');
+            this.refreshView();
+            this.showToast(this.dockSide === 'left'
+                ? (this.lang === 'en' ? 'Docked to left edge' : 'Siirretty vasempaan reunaan')
+                : (this.lang === 'en' ? 'Docked to right edge' : 'Siirretty oikeaan reunaan'));
         }
 
         setThemeVars(theme) {
@@ -11690,6 +12713,9 @@
                 this.lastProductInfo,
                 this.lastComparison?.tori?.stats
             );
+            if (this.wrapperEl) {
+                this.wrapperEl.classList.toggle('is-light', this.resolveEffectiveLightTheme());
+            }
             this.renderResult(this.lastProductInfo, this.lastComparison, verdict);
             applyOnPagePriceAnnotation(
                 this.lastProductInfo.priceElement,
@@ -11714,14 +12740,15 @@
             const themes = getStatusThemes(this.lang, productInfo.isUsedSite);
             this.setThemeVars(themes.neutral);
 
+            const chevronIco = this.dockSide === 'left' ? UI_ICONS.chevronRight : UI_ICONS.chevronLeft;
+
             if (this.isCollapsed) {
                 this._panelNeedsHydration = true;
                 this.wrapperEl.innerHTML = `
-                    <div class="ufhpc-handle" id="ufhpc-toggle-handle" title="Click to toggle • Drag vertically to reposition">
-                        <div class="ufhpc-handle-bar"></div>
-                        <div class="ufhpc-handle-icon">◈</div>
-                        <div class="ufhpc-handle-text">${escapeHtml(t.checking)}</div>
-                        <div class="ufhpc-handle-chevron">❮</div>
+                    <div class="ufhpc-handle" id="ufhpc-toggle-handle" title="Click to expand (Alt+H) • Drag vertically">
+                        <span class="ufhpc-handle-dot"></span>
+                        <span class="ufhpc-handle-text">${escapeHtml(t.checking)}</span>
+                        <span class="ufhpc-handle-chevron">${chevronIco}</span>
                     </div>
                     <div class="ufhpc-panel is-lazy-shell ${this.isExpanded ? 'is-expanded' : ''}"></div>
                 `;
@@ -11738,38 +12765,55 @@
             const toriQuery = encodeURIComponent(extractConciseModelQuery(productInfo.name) || bestModelQuery || '');
 
             this.wrapperEl.innerHTML = `
-                <div class="ufhpc-handle" id="ufhpc-toggle-handle" title="Click to toggle • Drag vertically to reposition">
-                    <div class="ufhpc-handle-bar"></div>
-                    <div class="ufhpc-handle-icon">◈</div>
-                    <div class="ufhpc-handle-text">${escapeHtml(t.checking)}</div>
-                    <div class="ufhpc-handle-chevron">❮</div>
+                <div class="ufhpc-handle" id="ufhpc-toggle-handle" title="Click to expand (Alt+H) • Drag vertically">
+                    <span class="ufhpc-handle-dot"></span>
+                    <span class="ufhpc-handle-text">${escapeHtml(t.checking)}</span>
+                    <span class="ufhpc-handle-chevron">${chevronIco}</span>
                 </div>
                 <div class="ufhpc-panel ${this.isExpanded ? 'is-expanded' : ''}">
                     <div class="ufhpc-header-bar">
                         <div class="ufhpc-brand-top">
-                            <span style="display:inline-flex;align-items:center;gap:5px;">${BRAND_LOGO_SVG_MINI}${escapeHtml(detectCurrentStore()?.name || t.headerTag)}</span>
+                            <span class="ufhpc-brand-store">${BRAND_LOGO_SVG_MINI}${escapeHtml(detectCurrentStore()?.name || t.headerTag)}</span>
                         </div>
                         <div class="ufhpc-header-btns">
-                            <button class="ufhpc-icon-btn" id="ufhpc-lang-btn" title="Switch Language (FI / EN)">${this.lang.toUpperCase()}</button>
-                            <button class="ufhpc-icon-btn" id="ufhpc-collapse-btn" title="Collapse">✕</button>
+                            <button class="ufhpc-icon-btn ufhpc-btn-close" id="ufhpc-collapse-btn" title="Collapse (Esc)">${UI_ICONS.close}</button>
                         </div>
                     </div>
                     <div class="ufhpc-product-title" title="${escapeHtml(productInfo.name || 'Product')}">
                         ${escapeHtml(productInfo.name || 'Product')}
                     </div>
-                    <div class="ufhpc-verdict-card">
-                        <div class="ufhpc-verdict-top">
-                            <span class="ufhpc-verdict-badge">◈ ${escapeHtml(t.fetchingBadge)}</span>
+                    <div class="ufhpc-skel-hero">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <span class="ufhpc-skel" style="width:118px;height:20px;border-radius:999px;"></span>
+                            <span class="ufhpc-skel" style="width:74px;height:18px;border-radius:999px;"></span>
                         </div>
-                        <div class="ufhpc-verdict-sub">${escapeHtml(t.fetchingSub(formatEur(productInfo.currentPrice)))}</div>
+                        <div style="display:flex;justify-content:space-between;align-items:end;gap:12px;">
+                            <div style="display:flex;flex-direction:column;gap:5px;">
+                                <span class="ufhpc-hero-lbl">${escapeHtml(t.thisStore)}</span>
+                                <span class="ufhpc-hero-main-price" style="color:var(--ht-text);">${productInfo.currentPrice ? formatEur(productInfo.currentPrice) : '<span class="ufhpc-skel" style="width:94px;height:24px;"></span>'}</span>
+                            </div>
+                            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
+                                <span class="ufhpc-hero-lbl">${escapeHtml(t.marketLowest)}</span>
+                                <span class="ufhpc-skel" style="width:82px;height:20px;"></span>
+                            </div>
+                        </div>
+                        <span class="ufhpc-skel" style="width:100%;height:5px;border-radius:999px;margin-top:2px;"></span>
+                    </div>
+                    <div class="ufhpc-skel-list">
+                        ${[76, 62, 70, 54].map(w => `
+                            <div class="ufhpc-skel-row">
+                                <div style="display:flex;align-items:center;gap:8px;flex:1;">
+                                    <span class="ufhpc-skel" style="width:22px;height:22px;border-radius:7px;"></span>
+                                    <span class="ufhpc-skel" style="width:${w}%;height:12px;"></span>
+                                </div>
+                                <span class="ufhpc-skel" style="width:58px;height:13px;"></span>
+                            </div>
+                        `).join('')}
                     </div>
                     <div class="ufhpc-actions">
                         <a class="ufhpc-btn ufhpc-btn-hinta" href="https://hinta.fi/haku?q=${fallbackQuery}" target="_blank" rel="noopener">Hinta.fi ↗</a>
                         <a class="ufhpc-btn ufhpc-btn-hintaseuranta" href="https://hintaseuranta.fi/haku/${fallbackQuery}" target="_blank" rel="noopener">Hintaseuranta ↗</a>
-                        <a class="ufhpc-btn ufhpc-btn-hintaopas" href="https://hintaopas.fi/search?query=${fallbackQuery}" target="_blank" rel="noopener">Hintaopas ↗</a>
                         <a class="ufhpc-btn ufhpc-btn-tori" href="https://www.tori.fi/recommerce/forsale/search?q=${toriQuery}" target="_blank" rel="noopener">Tori ↗</a>
-                        <a class="ufhpc-btn ufhpc-btn-vinted" href="https://www.vinted.fi/catalog?search_text=${toriQuery}" target="_blank" rel="noopener">Vinted ↗</a>
-                        <a class="ufhpc-btn ufhpc-btn-huuto" href="https://www.huuto.net/haku?words=${toriQuery}" target="_blank" rel="noopener">Huuto ↗</a>
                     </div>
                 </div>
             `;
@@ -11815,54 +12859,69 @@
                     ? `${toriDiff > 0 ? '+' : ''}${formatEur(toriDiff, 0)} vs. vasen (Med: ${formatEur(compTori.stats?.medianPrice, 0)})`
                     : (compTori.stats?.medianPrice ? `Mediaani: ${formatEur(compTori.stats.medianPrice, 0)}` : '—');
 
-                const compChartHtml = buildDualChartSectionHtml(
-                    compProd?.history,
-                    compTori,
-                    compLowestNew,
-                    compLowestNew,
-                    theme,
-                    this.lang,
-                    this.chartTab,
-                    'comp'
-                );
+            const compChartHtml = buildDualChartSectionHtml(
+                compProd?.history,
+                compTori,
+                compLowestNew,
+                compLowestNew,
+                theme,
+                this.lang,
+                this.chartTab,
+                'comp',
+                this.chartRange
+            );
 
-                const compStoresHtml = (compProd && compOffers.length > 0) ? `
-                    <div class="ufhpc-section-bar">
-                        <span class="ufhpc-section-title">${escapeHtml(t.cheapestStores(compOffers.length))}</span>
-                    </div>
-                    <div class="ufhpc-stores-list">
-                        ${compOffers.slice(0, 4).map((offer, compIdx) => {
-                            const isCompCheapest = compIdx === 0;
-                            const displayedPrice = this.includeShipping ? (offer.totalPrice || offer.price) : offer.price;
-                            return `
-                                <a class="ufhpc-store-row ${isCompCheapest ? 'is-cheapest' : ''}" href="${escapeHtml(offer.url)}" target="_blank" rel="noopener noreferrer">
-                                    <div class="ufhpc-store-left">
-                                        <span class="ufhpc-stock-dot ${offer.stockStatus}"></span>
-                                        <span class="ufhpc-store-name">${escapeHtml(offer.store)}</span>
-                                        ${isCompCheapest ? `<span class="ufhpc-lowest-tag">🏆 ${this.lang === 'en' ? 'Lowest' : 'Halvin'}</span>` : ''}
-                                    </div>
-                                    <div class="ufhpc-store-right">
+            const compSlice = compOffers.slice(0, 4);
+            const compMaxPrice = compSlice.length > 0
+                ? Math.max(...compSlice.map(o => this.includeShipping ? (o.totalPrice || o.price) : o.price))
+                : 0;
+            const compMinPrice = compSlice.length > 0
+                ? Math.min(...compSlice.map(o => this.includeShipping ? (o.totalPrice || o.price) : o.price))
+                : 0;
+            const compStoresHtml = (compProd && compOffers.length > 0) ? `
+                <div class="ufhpc-section-bar">
+                    <span class="ufhpc-section-title">${UI_ICONS.store} ${escapeHtml(t.cheapestStores(compOffers.length))}</span>
+                </div>
+                <div class="ufhpc-stores-list">
+                    ${compSlice.map((offer, compIdx) => {
+                        const isCompCheapest = compIdx === 0;
+                        const displayedPrice = this.includeShipping ? (offer.totalPrice || offer.price) : offer.price;
+                        const barPct = compMaxPrice > 0 ? Math.max(18, Math.min(100, Math.round((displayedPrice / compMaxPrice) * 100))) : 0;
+                        const deltaDiff = (!isCompCheapest && compMinPrice > 0) ? (displayedPrice - compMinPrice) : 0;
+                        const initial = escapeHtml((offer.store || '?').trim().charAt(0).toUpperCase() || '?');
+                        return `
+                            <a class="ufhpc-store-row ${isCompCheapest ? 'is-cheapest' : ''}" href="${escapeHtml(offer.url)}" target="_blank" rel="noopener noreferrer">
+                                <span class="ufhpc-store-bar" style="--bar-pct:${barPct}%;"></span>
+                                <div class="ufhpc-store-left">
+                                    <span class="ufhpc-store-avatar" style="background:${getStoreBrandColor(offer.store)};">${initial}<span class="ufhpc-stock-dot ${offer.stockStatus}"></span></span>
+                                    <span class="ufhpc-store-name">${escapeHtml(offer.store)}</span>
+                                    ${isCompCheapest ? `<span class="ufhpc-lowest-tag">${UI_ICONS.trophy} ${this.lang === 'en' ? 'Lowest' : 'Halvin'}</span>` : ''}
+                                </div>
+                                <div class="ufhpc-store-right">
+                                    <span class="ufhpc-store-price-line">
                                         <span class="ufhpc-store-price ${isCompCheapest ? 'is-lowest-price' : ''}">${formatEur(displayedPrice)}</span>
-                                    </div>
-                                </a>
-                            `;
-                        }).join('')}
-                    </div>
-                ` : `<div class="ufhpc-empty">${escapeHtml(t.emptyResult)}</div>`;
+                                        ${deltaDiff >= 1 ? `<span class="ufhpc-store-delta">+${formatEur(deltaDiff, 0)}</span>` : ''}
+                                    </span>
+                                </div>
+                            </a>
+                        `;
+                    }).join('')}
+                </div>
+            ` : `<div class="ufhpc-empty">${escapeHtml(t.emptyResult)}</div>`;
 
-                const compToriHtml = (compTori.items && compTori.items.length > 0) ? `
-                    <div class="ufhpc-section-bar">
-                        <span class="ufhpc-section-title">♻️ ${escapeHtml(t.toriTitle(compTori.items.length))}</span>
-                    </div>
-                    <div class="ufhpc-stores-list">
-                        ${renderToriRowsHtml(compTori.items, compLowestNew, t, 4, false, Boolean(compLowestNew))}
-                    </div>
-                ` : `
-                    <div class="ufhpc-section-bar">
-                        <span class="ufhpc-section-title">♻️ ${escapeHtml(t.toriTitle(0))}</span>
-                    </div>
-                    <div class="ufhpc-empty">${escapeHtml(t.toriEmpty)}</div>
-                `;
+            const compToriHtml = (compTori.items && compTori.items.length > 0) ? `
+                <div class="ufhpc-section-bar">
+                    <span class="ufhpc-section-title">${UI_ICONS.recycle} ${escapeHtml(t.toriTitle(compTori.items.length))}</span>
+                </div>
+                <div class="ufhpc-stores-list">
+                    ${renderToriRowsHtml(compTori.items, compLowestNew, t, 4, false, Boolean(compLowestNew))}
+                </div>
+            ` : `
+                <div class="ufhpc-section-bar">
+                    <span class="ufhpc-section-title">${UI_ICONS.recycle} ${escapeHtml(t.toriTitle(0))}</span>
+                </div>
+                <div class="ufhpc-empty">${escapeHtml(t.toriEmpty)}</div>
+            `;
 
                 const compAlternatives = this.compareComparison.alternatives || [];
                 const compVariantSelectHtml = compAlternatives.length > 1 ? `
@@ -11958,26 +13017,29 @@
 
             let deltaText = '';
             let handleLabel = theme.label;
+            const chevronIco = this.dockSide === 'left' ? UI_ICONS.chevronRight : UI_ICONS.chevronLeft;
             if (verdict.isClubVerdict && verdict.clubOffer) {
                 deltaText = `Norm. ${formatEur(verdict.clubOffer.normalPrice)}`;
-                handleLabel = `👑 ${verdict.clubOffer.clubLabel} • ${formatEur(verdict.clubOffer.clubPrice)}`;
+                handleLabel = `${verdict.clubOffer.clubLabel} · ${formatEur(verdict.clubOffer.clubPrice)}`;
             } else if (verdict.isBundleVerdict && verdict.diffEur !== null) {
                 const sign = verdict.diffEur > 0 ? '+' : '';
                 deltaText = `${sign}${formatEur(verdict.diffEur)} (${sign}${verdict.diffPct.toFixed(1)}%)`;
-                handleLabel = `${theme.icon} ${verdict.diffEur < 0 ? (this.lang === 'en' ? 'Savings' : 'Säästö') : (this.lang === 'en' ? 'Difference' : 'Erotus')} (${sign}${Math.round(verdict.diffEur)} €)`;
+                handleLabel = `${verdict.diffEur < 0 ? (this.lang === 'en' ? 'Savings' : 'Säästö') : (this.lang === 'en' ? 'Diff' : 'Erotus')} ${sign}${Math.round(verdict.diffEur)} €`;
             } else if (isVehicle) {
                 const dep = vData?.depreciation || calculateVehicleDepreciation(productInfo.currentPrice, vData?.year, vData?.mileage);
                 deltaText = dep ? `Uutena ~${formatEur(dep.estimatedNewPrice, 0)}` : 'Ajoneuvo';
-                handleLabel = `🚗 ${vData?.makeModel || 'Auto'} • ${formatEur(productInfo.currentPrice)}`;
+                handleLabel = `${vData?.makeModel || 'Auto'} · ${formatEur(productInfo.currentPrice, 0)}`;
             } else if (verdict.diffEur !== null && lowestPrice) {
                 if (!productInfo.isUsedSite && verdict.diffEur <= 0.05) {
                     deltaText = t.cheapestBadge;
-                    handleLabel = `${t.handleCheapest} • ${formatEur(productInfo.currentPrice)}`;
+                    handleLabel = `${t.handleCheapest} · ${formatEur(productInfo.currentPrice)}`;
                 } else {
                     const sign = verdict.diffEur > 0 ? '+' : '';
                     deltaText = `${sign}${formatEur(verdict.diffEur)} (${sign}${verdict.diffPct.toFixed(1)}%)`;
-                    handleLabel = `${theme.label} (${sign}${Math.round(verdict.diffEur)} €)`;
+                    handleLabel = `${formatEur(productInfo.currentPrice)} (${sign}${Math.round(verdict.diffEur)} €)`;
                 }
+            } else if (productInfo.currentPrice) {
+                handleLabel = `${formatEur(productInfo.currentPrice)}`;
             }
 
             // Lazy Collapsed Render: Skip building 300+ panel DOM nodes & SVG charts while sidebar is minimized to edge pill
@@ -11986,12 +13048,12 @@
                 const collapsedToastHtml = (latestUpdateVersion && !updateToastDismissed && !this.updateInstalling) ? `
                     <div class="ufhpc-update-toast" id="ufhpc-update-toast">
                         <div class="ufhpc-update-toast-top">
-                            <span class="ufhpc-update-toast-title">🔔 ${this.lang === 'en' ? `HintaTutka Update (v${escapeHtml(latestUpdateVersion)})` : `HintaTutka-päivitys saatavilla (v${escapeHtml(latestUpdateVersion)})`}</span>
-                            <button type="button" class="ufhpc-update-toast-close" id="ufhpc-update-toast-close" title="Sulje ilmoitus">✕</button>
+                            <span class="ufhpc-update-toast-title">${UI_ICONS.bell} ${this.lang === 'en' ? `HintaTutka Update (v${escapeHtml(latestUpdateVersion)})` : `HintaTutka-päivitys saatavilla (v${escapeHtml(latestUpdateVersion)})`}</span>
+                            <button type="button" class="ufhpc-update-toast-close" id="ufhpc-update-toast-close" title="Sulje ilmoitus">${UI_ICONS.close}</button>
                         </div>
                         <div class="ufhpc-update-toast-actions">
                             <a class="ufhpc-update-toast-btn" id="ufhpc-toast-update-btn" href="${PRIMARY_UPDATE_URL}" target="_blank" rel="noopener noreferrer">
-                                🚀 ${this.lang === 'en'
+                                ${this.lang === 'en'
                                     ? (IS_MV3_EXTENSION ? 'Download MV3 Update (.zip) ↗' : 'Install Update ↗')
                                     : (IS_MV3_EXTENSION ? 'Lataa MV3-päivitys (.zip) ↗' : 'Asenna päivitys ↗')}
                             </a>
@@ -12001,12 +13063,11 @@
 
                 this.wrapperEl.innerHTML = `
                     ${collapsedToastHtml}
-                    <div class="ufhpc-handle" id="ufhpc-toggle-handle" title="Click to toggle • Drag vertically to reposition">
-                        <div class="ufhpc-handle-bar"></div>
+                    <div class="ufhpc-handle" id="ufhpc-toggle-handle" title="HintaTutka (Alt+H) • Drag vertically">
                         ${(latestUpdateVersion || this.updateInstalling) ? '<div class="ufhpc-handle-update-badge" title="Päivitys!"></div>' : ''}
-                        <div class="ufhpc-handle-icon">${theme.icon}</div>
-                        <div class="ufhpc-handle-text">${escapeHtml(handleLabel)}</div>
-                        <div class="ufhpc-handle-chevron">❮</div>
+                        <span class="ufhpc-handle-dot"></span>
+                        <span class="ufhpc-handle-text">${escapeHtml(handleLabel)}</span>
+                        <span class="ufhpc-handle-chevron">${chevronIco}</span>
                     </div>
                     <div class="ufhpc-panel is-lazy-shell ${this.isExpanded ? 'is-expanded' : ''}"></div>
                 `;
@@ -12081,15 +13142,18 @@
             } else if (marketProd && (offers.length > 0 || (this.inStockOnly && totalOfferCount > 0))) {
                 const topOffers = offers.slice(0, CONFIG.maxStoresShown);
                 const firstOfferIsClub = Boolean(topOffers[0]?.isClubOffer);
+                const topPrices = topOffers.map(o => this.includeShipping ? (o.totalPrice || o.price) : o.price).filter(p => Number.isFinite(p) && p > 0);
+                const maxOfferPrice = topPrices.length > 0 ? Math.max(...topPrices) : 0;
+                const minOfferPrice = topPrices.length > 0 ? Math.min(...topPrices) : 0;
                 storesHtml = `
                     <div class="ufhpc-section-bar">
-                        <span class="ufhpc-section-title">${escapeHtml(t.cheapestStores(offers.length))}</span>
+                        <span class="ufhpc-section-title">${UI_ICONS.store} ${escapeHtml(t.cheapestStores(offers.length))}</span>
                         <div class="ufhpc-filters">
                             <button type="button" class="ufhpc-pill-btn ${this.includeShipping ? 'is-active' : ''}" id="ufhpc-btn-ship">
-                                🚚 ${escapeHtml(t.filterShip)}
+                                ${UI_ICONS.truck} ${escapeHtml(t.filterShip)}
                             </button>
                             <button type="button" class="ufhpc-pill-btn ${this.inStockOnly ? 'is-active' : ''}" id="ufhpc-btn-stock">
-                                📦 ${escapeHtml(t.filterStock)}
+                                ${UI_ICONS.box} ${escapeHtml(t.filterStock)}
                             </button>
                         </div>
                     </div>
@@ -12104,6 +13168,10 @@
                             const isCheapestOffer = offerIdx === 0 && !offer.isClubOffer;
                             const isBestNonClub = firstOfferIsClub && lowestNonClubOffer && offer.store === lowestNonClubOffer.store && offer.price === lowestNonClubOffer.price;
                             const displayedPrice = this.includeShipping ? (offer.totalPrice || offer.price) : offer.price;
+                            const barPct = maxOfferPrice > 0 ? Math.max(18, Math.min(100, Math.round((displayedPrice / maxOfferPrice) * 100))) : 0;
+                            const deltaFromLowest = (!isCheapestOffer && !offer.isClubOffer && minOfferPrice > 0) ? (displayedPrice - minOfferPrice) : 0;
+                            const storeInitial = escapeHtml((offer.store || '?').trim().charAt(0).toUpperCase() || '?');
+                            const brandCol = getStoreBrandColor(offer.store);
                             let shipText = offer.deliveryFee === 0
                                 ? t.freeShipping
                                 : (this.includeShipping
@@ -12114,16 +13182,20 @@
                             }
                             return `
                                 <a class="ufhpc-store-row ${isCurrent ? 'is-current-store' : ''} ${isCheapestOffer ? 'is-cheapest' : ''} ${offer.isClubOffer ? 'is-club-offer' : ''}" href="${escapeHtml(offer.url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(offer.stockLabel)}">
+                                    <span class="ufhpc-store-bar" style="--bar-pct:${barPct}%;"></span>
                                     <div class="ufhpc-store-left">
-                                        <span class="ufhpc-stock-dot ${offer.stockStatus}"></span>
+                                        <span class="ufhpc-store-avatar" style="background:${brandCol};">${storeInitial}<span class="ufhpc-stock-dot ${offer.stockStatus}"></span></span>
                                         <span class="ufhpc-store-name">${escapeHtml(offer.store)}</span>
                                         ${isCurrent ? `<span class="ufhpc-here-tag">${this.lang === 'en' ? 'Here' : 'Täällä'}</span>` : ''}
-                                        ${isCheapestOffer ? `<span class="ufhpc-lowest-tag">🏆 ${this.lang === 'en' ? 'Lowest' : 'Halvin'}</span>` : ''}
-                                        ${offer.isClubOffer ? `<span class="ufhpc-club-tag">👑 ${escapeHtml(offer.clubLabel || 'KLUBI')}</span>` : ''}
+                                        ${isCheapestOffer ? `<span class="ufhpc-lowest-tag">${UI_ICONS.trophy} ${this.lang === 'en' ? 'Lowest' : 'Halvin'}</span>` : ''}
+                                        ${offer.isClubOffer ? `<span class="ufhpc-club-tag">${UI_ICONS.crown} ${escapeHtml(offer.clubLabel || 'KLUBI')}</span>` : ''}
                                         ${isBestNonClub ? `<span class="ufhpc-nonclub-tag">${escapeHtml(t.nonClubCheapestTag)}</span>` : ''}
                                     </div>
                                     <div class="ufhpc-store-right">
-                                        <span class="ufhpc-store-price ${isCheapestOffer ? 'is-lowest-price' : ''}" ${offer.isClubOffer ? 'style="color:#e9d5ff;"' : ''}>${formatEur(displayedPrice)}</span>
+                                        <span class="ufhpc-store-price-line">
+                                            <span class="ufhpc-store-price ${isCheapestOffer ? 'is-lowest-price' : ''}" ${offer.isClubOffer ? 'style="color:#e9d5ff;"' : ''}>${formatEur(displayedPrice)}</span>
+                                            ${deltaFromLowest >= 1 ? `<span class="ufhpc-store-delta">+${formatEur(deltaFromLowest, 0)}</span>` : ''}
+                                        </span>
                                         ${shipText ? `<span class="ufhpc-store-ship">${escapeHtml(shipText)}</span>` : ''}
                                     </div>
                                 </a>
@@ -12162,16 +13234,16 @@
                 const isClothingOrUsed = productInfo.isUsedSite || productInfo.category === 'clothing' || filteredTori.some(x => x.source === 'vinted');
                 toriHtml = `
                     <div class="ufhpc-section-bar">
-                        <span class="ufhpc-section-title">♻️ ${escapeHtml(t.toriTitle(filteredTori.length))}${isClothingOrUsed ? ` <span style="font-size:10px;font-weight:normal;opacity:0.8;margin-left:4px;">(${escapeHtml(t.similarListingsHint)})</span>` : ''}</span>
+                        <span class="ufhpc-section-title">${UI_ICONS.recycle} ${escapeHtml(t.toriTitle(filteredTori.length))}${isClothingOrUsed ? ` <span style="font-size:10px;font-weight:normal;opacity:0.8;margin-left:4px;">(${escapeHtml(t.similarListingsHint)})</span>` : ''}</span>
                         <div class="ufhpc-filters">
                             <button type="button" class="ufhpc-pill-btn ${this.toriDiiliOnly ? 'is-active-tori' : ''}" id="ufhpc-btn-toridiili" title="Näytä vain ToriDiili-kohteet">
-                                🛡️ ToriDiili
+                                ${UI_ICONS.shield} ToriDiili
                             </button>
                             <button type="button" class="ufhpc-pill-btn ${this.vintedOnly ? 'is-active-vinted' : ''}" id="ufhpc-btn-vintedfilter" title="Näytä vain Vinted-kohteet">
-                                🏷️ Vinted
+                                ${UI_ICONS.tag} Vinted
                             </button>
                             <button type="button" class="ufhpc-pill-btn ${this.huutoOnly ? 'is-active-huuto' : ''}" id="ufhpc-btn-huutofilter" title="Näytä vain Huuto.net-kohteet">
-                                🏷️ Huuto
+                                ${UI_ICONS.tag} Huuto
                             </button>
                         </div>
                     </div>
@@ -12184,7 +13256,7 @@
             } else {
                 toriHtml = `
                     <div class="ufhpc-section-bar">
-                        <span class="ufhpc-section-title">♻️ ${escapeHtml(t.toriTitle(0))}</span>
+                        <span class="ufhpc-section-title">${UI_ICONS.recycle} ${escapeHtml(t.toriTitle(0))}</span>
                     </div>
                     <div class="ufhpc-empty">${escapeHtml(t.toriEmpty)}</div>
                 `;
@@ -12661,7 +13733,8 @@
                         theme,
                         this.lang,
                         this.chartTab,
-                        'main'
+                        'main',
+                        this.chartRange
                     );
 
                 if (productInfo.bundleData && Array.isArray(productInfo.bundleData.components)) {
@@ -12769,15 +13842,19 @@
                         tabPaneContentHtml = `
                             ${forecastCardHtml}
                             ${hasMainHistory ? chartHtml : ''}
-                            <div class="ufhpc-empty">
-                                ⏳ ${this.lang === 'en' ? 'Fetching component price histories from Hinta.fi...' : 'Haetaan komponenttien hintahistoriaa Hinta.fi:stä...'}
+                            <div class="ufhpc-skel-hero">
+                                <div style="display:flex;justify-content:space-between;align-items:center;">
+                                    <span class="ufhpc-skel" style="width:140px;height:12px;"></span>
+                                    <span class="ufhpc-skel" style="width:52px;height:12px;"></span>
+                                </div>
+                                <span class="ufhpc-skel" style="width:100%;height:78px;border-radius:10px;"></span>
                             </div>
                         `;
                     } else {
                         tabPaneContentHtml = chartHtml ? `${forecastCardHtml}${chartHtml}` : `
                             ${forecastCardHtml}
                             <div class="ufhpc-empty">
-                                📈 ${this.lang === 'en' ? 'No price history points recorded for components yet.' : 'Komponenteille ei ole vielä kertynyt hintahistoriapisteitä.'}
+                                ${UI_ICONS.chart} ${this.lang === 'en' ? 'No price history points recorded for components yet.' : 'Komponenteille ei ole vielä kertynyt hintahistoriapisteitä.'}
                             </div>
                         `;
                     }
@@ -12785,7 +13862,7 @@
                     tabPaneContentHtml = chartHtml ? `${forecastCardHtml}${chartHtml}` : `
                         ${forecastCardHtml}
                         <div class="ufhpc-empty">
-                            📈 ${this.lang === 'en' ? 'No price history points recorded for this item yet.' : 'Tuotteelle ei ole vielä kertynyt hintahistoriapisteitä.'}
+                            ${UI_ICONS.chart} ${this.lang === 'en' ? 'No price history points recorded for this item yet.' : 'Tuotteelle ei ole vielä kertynyt hintahistoriapisteitä.'}
                         </div>
                     `;
                 }
@@ -12798,8 +13875,8 @@
             const watchlistModalHtml = this.showWatchlistDrawer ? `
                 <div class="ufhpc-watchlist-modal">
                     <div class="ufhpc-watchlist-header">
-                        <span>⭐ ${escapeHtml(t.watchlistTitle)} (${watchlist.length})</span>
-                        <button type="button" class="ufhpc-icon-btn" id="ufhpc-watchlist-close-btn" title="Sulje">✕</button>
+                        <span style="display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.starFilled} ${escapeHtml(t.watchlistTitle)} (${watchlist.length})</span>
+                        <button type="button" class="ufhpc-icon-btn" id="ufhpc-watchlist-close-btn" title="Sulje">${UI_ICONS.close}</button>
                     </div>
                     <div class="ufhpc-watchlist-body">
                         ${watchlist.length === 0 ? `<div class="ufhpc-empty">${escapeHtml(t.watchlistEmpty)}</div>` :
@@ -12807,10 +13884,10 @@
                             <div class="ufhpc-watchlist-card">
                                 <div class="ufhpc-watchlist-card-top">
                                     <a class="ufhpc-watchlist-card-title" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.name)}</a>
-                                    <button type="button" class="ufhpc-watchlist-del-btn" data-del-idx="${idx}" title="Poista">🗑️</button>
+                                    <button type="button" class="ufhpc-watchlist-del-btn" data-del-idx="${idx}" title="Poista">${UI_ICONS.trash}</button>
                                 </div>
                                 <div class="ufhpc-watchlist-card-meta">
-                                    <span>${escapeHtml(item.store)} • ${escapeHtml(item.dateAdded)}</span>
+                                    <span>${escapeHtml(item.store)} · ${escapeHtml(item.dateAdded)}</span>
                                     <span class="ufhpc-watchlist-card-price">${formatEur(item.initialPrice)}</span>
                                 </div>
                             </div>
@@ -12840,18 +13917,18 @@
                 updateBannerHtml = `
                     <div class="ufhpc-update-banner is-pending">
                         <div class="ufhpc-update-banner-info">
-                            <div class="ufhpc-update-banner-title">🔄 ${pendingTitle}</div>
+                            <div class="ufhpc-update-banner-title">${UI_ICONS.refresh} ${pendingTitle}</div>
                             <div class="ufhpc-update-banner-desc">${pendingDesc}</div>
                         </div>
                         <button type="button" class="ufhpc-btn-reload-now" id="ufhpc-btn-reload-now" title="${this.lang === 'en' ? 'Reload this page to activate the update' : 'Lataa sivu uudelleen ottaaksesi uuden version käyttöön'}">
-                            ↻ ${this.lang === 'en' ? 'Reload Page Now' : 'Lataa sivu uudelleen'}
+                            ${UI_ICONS.refresh} ${this.lang === 'en' ? 'Reload Page Now' : 'Lataa sivu uudelleen'}
                         </button>
                     </div>
                 `;
             } else if (latestUpdateVersion) {
                 updateBannerHtml = `
                     <a class="ufhpc-update-banner" id="ufhpc-update-banner-link" href="${PRIMARY_UPDATE_URL}" target="_blank" rel="noopener noreferrer" title="Click to install the latest HintaTutka update from GitHub">
-                        <span>🚀 ${this.lang === 'en' ? `New update available! (v${SCRIPT_VERSION} → v${escapeHtml(latestUpdateVersion)})` : `Uusi päivitys saatavilla! (v${SCRIPT_VERSION} → v${escapeHtml(latestUpdateVersion)})`}</span>
+                        <span>${UI_ICONS.spark} ${this.lang === 'en' ? `New update available! (v${SCRIPT_VERSION} → v${escapeHtml(latestUpdateVersion)})` : `Uusi päivitys saatavilla! (v${SCRIPT_VERSION} → v${escapeHtml(latestUpdateVersion)})`}</span>
                         <span class="ufhpc-update-banner-cta">${this.lang === 'en' ? (IS_MV3_EXTENSION ? 'Download ZIP ↗' : 'Update now ↗') : (IS_MV3_EXTENSION ? 'Lataa ZIP ↗' : 'Päivitä nyt ↗')}</span>
                     </a>
                 `;
@@ -12860,8 +13937,8 @@
             const updateToastHtml = (latestUpdateVersion && !updateToastDismissed && !this.updateInstalling) ? `
                 <div class="ufhpc-update-toast" id="ufhpc-update-toast">
                     <div class="ufhpc-update-toast-top">
-                        <span class="ufhpc-update-toast-title">🔔 ${this.lang === 'en' ? `HintaTutka Update (v${escapeHtml(latestUpdateVersion)})` : `HintaTutka-päivitys saatavilla (v${escapeHtml(latestUpdateVersion)})`}</span>
-                        <button type="button" class="ufhpc-update-toast-close" id="ufhpc-update-toast-close" title="Sulje ilmoitus">✕</button>
+                        <span class="ufhpc-update-toast-title">${UI_ICONS.bell} ${this.lang === 'en' ? `HintaTutka Update (v${escapeHtml(latestUpdateVersion)})` : `HintaTutka-päivitys saatavilla (v${escapeHtml(latestUpdateVersion)})`}</span>
+                        <button type="button" class="ufhpc-update-toast-close" id="ufhpc-update-toast-close" title="Sulje ilmoitus">${UI_ICONS.close}</button>
                     </div>
                     <div class="ufhpc-update-toast-sub">
                         ${this.lang === 'en'
@@ -12874,13 +13951,91 @@
                     </div>
                     <div class="ufhpc-update-toast-actions">
                         <a class="ufhpc-update-toast-btn" id="ufhpc-toast-update-btn" href="${PRIMARY_UPDATE_URL}" target="_blank" rel="noopener noreferrer">
-                            🚀 ${this.lang === 'en'
+                            ${this.lang === 'en'
                                 ? (IS_MV3_EXTENSION ? 'Download MV3 ZIP ↗' : 'Install Update ↗')
                                 : (IS_MV3_EXTENSION ? 'Lataa MV3-ZIP ↗' : 'Asenna päivitys ↗')}
                         </a>
                     </div>
                 </div>
             ` : '';
+
+            // Compute Price Position Spectrum Gauge across Finnish offers / history / used listings
+            let spectrumHtml = '';
+            if (!isVehicle && productInfo.currentPrice && productInfo.currentPrice > 0) {
+                let specPool = [];
+                if (offers.length >= 2) {
+                    specPool = offers.map(o => this.includeShipping ? (o.totalPrice || o.price) : o.price).filter(p => Number.isFinite(p) && p > 0);
+                } else if (marketProd?.history?.points?.length >= 2) {
+                    specPool = marketProd.history.points.map(p => p.price).filter(p => Number.isFinite(p) && p > 0);
+                } else if (productInfo.isUsedSite && toriData?.items?.length >= 2) {
+                    specPool = toriData.items.map(i => i.price).filter(p => Number.isFinite(p) && p > 0);
+                }
+                if (specPool.length >= 2) {
+                    const specMin = Math.min(...specPool, productInfo.currentPrice);
+                    const specMax = Math.max(...specPool, productInfo.currentPrice);
+                    if (specMax > specMin + 1) {
+                        const markerPct = Math.max(2, Math.min(98, ((productInfo.currentPrice - specMin) / (specMax - specMin)) * 100));
+                        spectrumHtml = `
+                            <div class="ufhpc-spectrum" title="${this.lang === 'en' ? 'Current price position within market range' : 'Nykyisen hinnan sijainti markkinahaarukassa'}">
+                                <div class="ufhpc-spectrum-track">
+                                    <span class="ufhpc-spectrum-marker" style="left:${markerPct.toFixed(1)}%;"></span>
+                                </div>
+                                <div class="ufhpc-spectrum-labels">
+                                    <span>${formatEur(specMin, 0)}</span>
+                                    <span>${this.lang === 'en' ? 'Market range' : 'Hintahaarukka'}</span>
+                                    <span>${formatEur(specMax, 0)}</span>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+            }
+
+            const heroVerdictIcon = isVehicle
+                ? UI_ICONS.car
+                : (verdict.isClubVerdict
+                    ? UI_ICONS.crown
+                    : (verdict.isBundleVerdict
+                        ? UI_ICONS.cpu
+                        : (theme.id === 'green'
+                            ? UI_ICONS.check
+                            : ((theme.id === 'yellow' || theme.id === 'red') ? UI_ICONS.alert : UI_ICONS.spark))));
+            const rightMetricDisplayHtml = (comparison?.isPartialStage && rightMetricValue === '—')
+                ? '<span class="ufhpc-skel" style="width:76px;height:18px;border-radius:6px;"></span>'
+                : escapeHtml(rightMetricValue);
+            const animatePaneClass = this._animateNextPane ? 'is-animating' : '';
+            this._animateNextPane = false;
+
+            const settingsPopoverHtml = `
+                <div class="ufhpc-popover ${this.showSettingsMenu ? 'is-open' : ''}" id="ufhpc-settings-popover">
+                    <div class="ufhpc-theme-seg" role="group" aria-label="Theme">
+                        <button type="button" class="ufhpc-theme-opt ${this.themeMode === 'auto' ? 'is-active' : ''}" data-theme-mode="auto">${UI_ICONS.monitor} Auto</button>
+                        <button type="button" class="ufhpc-theme-opt ${this.themeMode === 'dark' ? 'is-active' : ''}" data-theme-mode="dark">${UI_ICONS.moon} ${this.lang === 'en' ? 'Dark' : 'Tumma'}</button>
+                        <button type="button" class="ufhpc-theme-opt ${this.themeMode === 'light' ? 'is-active' : ''}" data-theme-mode="light">${UI_ICONS.sun} ${this.lang === 'en' ? 'Light' : 'Vaalea'}</button>
+                    </div>
+                    <button type="button" class="ufhpc-pop-row" id="ufhpc-share-btn">
+                        <span class="ufhpc-pop-row-left">${UI_ICONS.share} ${escapeHtml(t.shareBtn)}</span>
+                    </button>
+                    <button type="button" class="ufhpc-pop-row" id="ufhpc-dock-btn">
+                        <span class="ufhpc-pop-row-left">${UI_ICONS.dock} ${escapeHtml(t.dockSwitch)}</span>
+                        <span class="ufhpc-pop-row-right">${this.dockSide === 'left' ? (this.lang === 'en' ? 'Left' : 'Vasen') : (this.lang === 'en' ? 'Right' : 'Oikea')}</span>
+                    </button>
+                    <button type="button" class="ufhpc-pop-row" id="ufhpc-lang-btn">
+                        <span class="ufhpc-pop-row-left">${UI_ICONS.globe} ${this.lang === 'en' ? 'Language' : 'Kieli'}</span>
+                        <span class="ufhpc-pop-row-right">${this.lang.toUpperCase()}</span>
+                    </button>
+                    <div class="ufhpc-pop-sep"></div>
+                    <a class="ufhpc-pop-row ${(latestUpdateVersion || this.updateInstalling) ? 'has-update' : ''}" id="ufhpc-version-check-btn" href="${PRIMARY_UPDATE_URL}" target="_blank" rel="noopener noreferrer" title="HintaTutka v${SCRIPT_VERSION} (GitHub: FIMARx/hintatutka)">
+                        <span class="ufhpc-pop-row-left">${UI_ICONS.refresh} ${latestUpdateVersion ? `v${SCRIPT_VERSION} → v${escapeHtml(latestUpdateVersion)}` : `HintaTutka v${SCRIPT_VERSION}`}</span>
+                        <span class="ufhpc-pop-row-right">${latestUpdateVersion ? '↗' : '↻'}</span>
+                    </a>
+                    <div class="ufhpc-pop-shortcuts">
+                        <span><span class="ufhpc-kbd">Alt+H</span> ${this.lang === 'en' ? 'Toggle' : 'Näytä'}</span>
+                        <span><span class="ufhpc-kbd">/</span> ${this.lang === 'en' ? 'Search' : 'Haku'}</span>
+                        <span><span class="ufhpc-kbd">Esc</span> ${this.lang === 'en' ? 'Close' : 'Sulje'}</span>
+                    </div>
+                </div>
+            `;
 
             // Preserve active search input focus/selection & scroll positions across progressive Stage 2 re-renders
             const prevActiveEl = this.shadow?.activeElement;
@@ -12895,46 +14050,43 @@
 
             this.wrapperEl.innerHTML = `
                 ${updateToastHtml}
-                <div class="ufhpc-handle" id="ufhpc-toggle-handle" title="Click to toggle • Drag vertically to reposition">
-                    <div class="ufhpc-handle-bar"></div>
+                <div class="ufhpc-handle" id="ufhpc-toggle-handle" title="HintaTutka (Alt+H) • Drag vertically">
                     ${(latestUpdateVersion || this.updateInstalling) ? '<div class="ufhpc-handle-update-badge" title="Päivitys!"></div>' : ''}
-                    <div class="ufhpc-handle-icon">${theme.icon}</div>
-                    <div class="ufhpc-handle-text">${escapeHtml(handleLabel)}</div>
-                    <div class="ufhpc-handle-chevron">❮</div>
+                    <span class="ufhpc-handle-dot"></span>
+                    <span class="ufhpc-handle-text">${escapeHtml(handleLabel)}</span>
+                    <span class="ufhpc-handle-chevron">${chevronIco}</span>
                 </div>
                 <div class="ufhpc-panel ${this.isExpanded ? 'is-expanded' : ''}">
                     ${watchlistModalHtml}
                     ${updateBannerHtml}
                     <div class="ufhpc-header-bar">
                         <div class="ufhpc-brand-top">
-                            <span style="display:inline-flex;align-items:center;gap:5px;">${BRAND_LOGO_SVG_MINI}${escapeHtml(storeName)}</span>
-                            ${comparison?.matchedQuery ? `<span>• ${escapeHtml(comparison.matchedQuery.type)}</span>` : ''}
+                            <span class="ufhpc-brand-store">${BRAND_LOGO_SVG_MINI}${escapeHtml(storeName)}</span>
+                            ${comparison?.matchedQuery ? `<span class="ufhpc-brand-dot">·</span><span class="ufhpc-brand-source">${escapeHtml(comparison.matchedQuery.type)}</span>` : ''}
                             ${comparison?.isLearnedMatch ? `
                                 <span class="ufhpc-learned-pill" title="${escapeHtml(t.learnedMatchTooltip)}">
-                                    <span>🧠 ${escapeHtml(t.learnedMatchBadge)}</span>
+                                    <span>${UI_ICONS.spark} ${escapeHtml(t.learnedMatchBadge)}</span>
                                     <button type="button" class="ufhpc-forget-learned-btn" id="ufhpc-forget-learned-btn" title="${escapeHtml(t.forgetLearnedTooltip)}">✕</button>
                                 </span>
                             ` : ''}
-                            <a class="ufhpc-ver-link ${(latestUpdateVersion || this.updateInstalling) ? 'has-update' : ''}" id="ufhpc-version-check-btn" href="${PRIMARY_UPDATE_URL}" target="_blank" rel="noopener noreferrer" title="HintaTutka v${SCRIPT_VERSION} (GitHub: FIMARx/hintatutka) — Klikkaa tarkistaaksesi päivitykset">${latestUpdateVersion ? `🚀 v${SCRIPT_VERSION} → v${escapeHtml(latestUpdateVersion)}` : `v${SCRIPT_VERSION} ↻`}</a>
                         </div>
                         <div class="ufhpc-header-btns">
-                            <button class="ufhpc-icon-btn ${isSaved ? 'is-active' : ''}" id="ufhpc-watchlist-toggle-btn" title="${escapeHtml(isSaved ? t.watchlistRemoved : t.watchlistBtn)}">
-                                ${isSaved ? '⭐' : '☆'}
+                            <button type="button" class="ufhpc-icon-btn ${isSaved ? 'is-active' : ''}" id="ufhpc-watchlist-toggle-btn" title="${escapeHtml(isSaved ? t.watchlistRemoved : t.watchlistBtn)}">
+                                ${isSaved ? UI_ICONS.starFilled : UI_ICONS.star}
                             </button>
-                            <button class="ufhpc-icon-btn" id="ufhpc-watchlist-open-btn" title="${escapeHtml(t.watchlistTitle)}">
-                                🔔${watchlist.length > 0 ? `<span class="ufhpc-icon-count">${watchlist.length}</span>` : ''}
+                            <button type="button" class="ufhpc-icon-btn" id="ufhpc-watchlist-open-btn" title="${escapeHtml(t.watchlistTitle)}">
+                                ${UI_ICONS.bell}${watchlist.length > 0 ? `<span class="ufhpc-icon-count">${watchlist.length}</span>` : ''}
                             </button>
-                            <button class="ufhpc-icon-btn ${this.isExpanded ? 'is-active-compare' : ''}" id="ufhpc-expand-btn" title="${escapeHtml(this.isExpanded ? t.compareCloseBtn : t.compareBtn)}">
-                                ${this.isExpanded ? '⇔' : '⚔️'}
+                            <button type="button" class="ufhpc-icon-btn ${this.isExpanded ? 'is-active-compare' : ''}" id="ufhpc-expand-btn" title="${escapeHtml(this.isExpanded ? t.compareCloseBtn : t.compareBtn)}">
+                                ${UI_ICONS.columns}
                             </button>
-                            <button class="ufhpc-icon-btn" id="ufhpc-share-btn" title="${escapeHtml(t.shareBtn)}">
-                                📋
-                            </button>
-                            <button class="ufhpc-icon-btn" id="ufhpc-dock-btn" title="${escapeHtml(t.dockSwitch)}">
-                                ↔
-                            </button>
-                            <button class="ufhpc-icon-btn" id="ufhpc-lang-btn" title="Switch Language (FI / EN)">${this.lang.toUpperCase()}</button>
-                            <button class="ufhpc-icon-btn ufhpc-btn-close" id="ufhpc-collapse-btn" title="Collapse to side">✕</button>
+                            <div class="ufhpc-popover-wrap" id="ufhpc-more-wrap">
+                                <button type="button" class="ufhpc-icon-btn ${this.showSettingsMenu ? 'is-active-compare' : ''}" id="ufhpc-more-btn" title="${this.lang === 'en' ? 'Settings & Tools' : 'Asetukset ja työkalut'}">
+                                    ${UI_ICONS.more}${(latestUpdateVersion || this.updateInstalling) ? '<span class="ufhpc-icon-dot"></span>' : ''}
+                                </button>
+                                ${settingsPopoverHtml}
+                            </div>
+                            <button type="button" class="ufhpc-icon-btn ufhpc-btn-close" id="ufhpc-collapse-btn" title="Collapse (Esc)">${UI_ICONS.close}</button>
                         </div>
                     </div>
                     <div class="ufhpc-product-title" title="${escapeHtml(marketProd?.title || productInfo.name)}">
@@ -12943,56 +14095,56 @@
 
                     <div class="ufhpc-columns">
                         <div class="ufhpc-col">
-                            <div class="ufhpc-verdict-card">
-                                <div class="ufhpc-verdict-top">
-                                    <span class="ufhpc-verdict-badge">${theme.icon} ${escapeHtml(theme.label)}</span>
-                                    ${deltaText ? `<span class="ufhpc-verdict-delta">${escapeHtml(deltaText)}</span>` : ''}
+                            <div class="ufhpc-hero-card">
+                                <div class="ufhpc-hero-top">
+                                    <span class="ufhpc-hero-pill">${heroVerdictIcon} ${escapeHtml(theme.label)}</span>
+                                    ${deltaText ? `<span class="ufhpc-hero-delta">${escapeHtml(deltaText)}</span>` : ''}
                                 </div>
-                                <div class="ufhpc-verdict-sub">${escapeHtml(theme.sublabel)}</div>
+                                <div class="ufhpc-hero-prices">
+                                    <div class="ufhpc-hero-col">
+                                        <span class="ufhpc-hero-lbl">${escapeHtml(thisStoreLabel)}</span>
+                                        <span class="ufhpc-hero-main-price">${formatEur(productInfo.currentPrice)}</span>
+                                        <span class="ufhpc-hero-sub" title="${escapeHtml(thisStoreSub)}">${escapeHtml(thisStoreSub)}</span>
+                                    </div>
+                                    <div class="ufhpc-hero-col is-right">
+                                        <span class="ufhpc-hero-lbl">${escapeHtml(rightMetricLabel)}</span>
+                                        <span class="ufhpc-hero-sec-price">${rightMetricDisplayHtml}</span>
+                                        <span class="ufhpc-hero-sub" title="${escapeHtml(rightMetricSub)}">${escapeHtml(rightMetricSub)}</span>
+                                        ${(isCurrentExpensive && forecast && forecast.action === 'buy_now') ? `
+                                            <div class="ufhpc-metric-timing" data-main-tab="history" title="${escapeHtml(forecast.headline)}">
+                                                ${UI_ICONS.bolt} ${this.lang === 'en' ? 'Market ATL' : 'Markkinapohja'} · ${escapeHtml(forecast.trendLabel)}
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                                ${spectrumHtml}
+                                ${theme.sublabel ? `<div class="ufhpc-hero-note">${escapeHtml(theme.sublabel)}</div>` : ''}
                             </div>
                             ${clubAuditHtml}
                             ${forecastChipHtml}
                             ${bonusHtml}
 
-                            <div class="ufhpc-metrics">
-                                <div class="ufhpc-metric-box">
-                                    <span class="ufhpc-metric-label">${escapeHtml(thisStoreLabel)}</span>
-                                    <span class="ufhpc-metric-value is-colored">${formatEur(productInfo.currentPrice)}</span>
-                                    <span class="ufhpc-metric-sub">${escapeHtml(thisStoreSub)}</span>
-                                </div>
-                                <div class="ufhpc-metric-box">
-                                    <span class="ufhpc-metric-label">${escapeHtml(rightMetricLabel)}</span>
-                                    <span class="ufhpc-metric-value">${escapeHtml(rightMetricValue)}</span>
-                                    <span class="ufhpc-metric-sub" title="${escapeHtml(rightMetricSub)}">${escapeHtml(rightMetricSub)}</span>
-                                    ${(isCurrentExpensive && forecast && forecast.action === 'buy_now') ? `
-                                        <div class="ufhpc-metric-timing" data-main-tab="history" title="${escapeHtml(forecast.headline)}">
-                                            ${forecast.icon} ${this.lang === 'en' ? 'Market ATL' : 'Markkinapohja'} • ${escapeHtml(forecast.trendLabel)} ❯
-                                        </div>
-                                    ` : ''}
-                                </div>
-                            </div>
-
                             <div class="ufhpc-tabs ${productInfo.bundleData ? 'has-4-tabs' : ''}">
                                 ${productInfo.bundleData ? `
                                     <button type="button" class="ufhpc-tab ${effectiveMainTab === 'bundle' ? 'is-active is-active-bundle' : ''}" data-main-tab="bundle">
-                                        <span>${productInfo.bundleData.isPcBuild ? '🖥️' : '🧩'} ${this.lang === 'en' ? 'Parts' : 'Osat'}</span>
+                                        <span class="ufhpc-tab-label">${UI_ICONS.cpu} ${this.lang === 'en' ? 'Parts' : 'Osat'}</span>
                                         <span class="ufhpc-tab-badge">${productInfo.bundleData.components.length}</span>
                                     </button>
                                 ` : ''}
                                 <button type="button" class="ufhpc-tab ${effectiveMainTab === 'stores' ? 'is-active is-active-stores' : ''}" data-main-tab="stores">
-                                    <span>${isVehicle ? '🚗 ' + (this.lang === 'en' ? 'Dealers' : 'Liikkeet') : '🏪 ' + (this.lang === 'en' ? 'Stores' : 'Kaupat')}</span>
+                                    <span class="ufhpc-tab-label">${isVehicle ? UI_ICONS.car : UI_ICONS.store} ${isVehicle ? (this.lang === 'en' ? 'Dealers' : 'Liikkeet') : (this.lang === 'en' ? 'Stores' : 'Kaupat')}</span>
                                     <span class="ufhpc-tab-badge">${isVehicle ? 8 : offers.length}</span>
                                 </button>
                                 <button type="button" class="ufhpc-tab ${effectiveMainTab === 'used' ? 'is-active is-active-used' : ''}" data-main-tab="used">
-                                    <span>${comparison?.isPartialStage ? '⏳' : '♻️'} ${this.lang === 'en' ? 'Used' : 'Käytetyt'}</span>
-                                    <span class="ufhpc-tab-badge">${totalUsedCount}</span>
+                                    <span class="ufhpc-tab-label">${UI_ICONS.recycle} ${this.lang === 'en' ? 'Used' : 'Käytetyt'}</span>
+                                    <span class="ufhpc-tab-badge">${comparison?.isPartialStage ? '…' : totalUsedCount}</span>
                                 </button>
                                 <button type="button" class="ufhpc-tab ${effectiveMainTab === 'history' ? 'is-active is-active-history' : ''}" data-main-tab="history">
-                                    <span>📈 ${isVehicle ? (this.lang === 'en' ? 'Depreciation' : 'Arvonalenema') : escapeHtml(t.tabHistory)}</span>
+                                    <span class="ufhpc-tab-label">${UI_ICONS.chart} ${isVehicle ? (this.lang === 'en' ? 'Depreciation' : 'Arvonalenema') : escapeHtml(t.tabHistory)}</span>
                                 </button>
                             </div>
 
-                            <div class="ufhpc-tab-pane">
+                            <div class="ufhpc-tab-pane ${animatePaneClass}">
                                 ${tabPaneContentHtml}
                             </div>
 
@@ -13000,7 +14152,7 @@
                                 <div class="ufhpc-ac-menu is-upward" id="ufhpc-custom-ac-menu"></div>
                                 <form class="ufhpc-search-box" id="ufhpc-custom-search-form">
                                     <div class="ufhpc-search-icon">
-                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                             <circle cx="11" cy="11" r="8"></circle>
                                             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                                         </svg>
@@ -13009,6 +14161,7 @@
                                            autocomplete="off"
                                            placeholder="${escapeHtml(t.searchPlaceholder)}"
                                            value="${escapeHtml(marketProd?.title || comparison?.matchedQuery?.value || bestModelQuery || searchTermRaw)}" />
+                                    <span class="ufhpc-kbd" title="${this.lang === 'en' ? 'Press / to search' : 'Paina / hakeaksesi'}">/</span>
                                     <button type="submit" class="ufhpc-search-btn">${escapeHtml(t.searchBtn)}</button>
                                 </form>
                             </div>
@@ -13087,6 +14240,9 @@
             const dateEl = this.shadow.getElementById(`ufhpc-chart-date-${prefix}`);
             const valEl = this.shadow.getElementById(`ufhpc-chart-val-${prefix}`);
             const subEl = this.shadow.getElementById(`ufhpc-chart-sub-${prefix}`);
+            const ttEl = this.shadow.getElementById(`ufhpc-chart-tt-${prefix}`);
+            const ttValEl = this.shadow.getElementById(`ufhpc-chart-tt-val-${prefix}`);
+            const ttMetaEl = this.shadow.getElementById(`ufhpc-chart-tt-meta-${prefix}`);
 
             if (chartBox) {
                 const tabBtns = chartBox.querySelectorAll('.ufhpc-chart-tab');
@@ -13096,6 +14252,19 @@
                         if (targetTab && targetTab !== this.chartTab) {
                             this.chartTab = targetTab;
                             localStorage.setItem(CONFIG.storageKeyChartTab, targetTab);
+                            this._animateNextPane = true;
+                            this.refreshView();
+                        }
+                    });
+                });
+
+                const rangeBtns = chartBox.querySelectorAll('[data-chart-range]');
+                rangeBtns.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const targetRange = btn.getAttribute('data-chart-range');
+                        if (targetRange && targetRange !== this.chartRange) {
+                            this.chartRange = targetRange;
+                            localStorage.setItem(CONFIG.storageKeyChartRange, targetRange);
                             this.refreshView();
                         }
                     });
@@ -13105,18 +14274,31 @@
             if (!chartBox || !svg || !hoverLine || !hoverDot) return;
 
             const mode = chartBox.getAttribute('data-mode');
+            const activeRange = chartBox.getAttribute('data-range') || this.chartRange || 'all';
             const t = I18N[this.lang] || I18N.fi;
             const width = 308;
-            const height = 98;
+            const height = 104;
             const padLeft = 8;
-            const padRight = 8;
-            const padTop = 13;
-            const padBottom = 15;
+            const padRight = 38;
+            const padTop = 14;
+            const padBottom = 14;
             const plotW = width - padLeft - padRight;
             const plotH = height - padTop - padBottom;
 
+            const positionTooltip = (cxSvg, priceStr, metaStr) => {
+                if (!ttEl) return;
+                if (ttValEl) ttValEl.textContent = priceStr;
+                if (ttMetaEl) ttMetaEl.textContent = metaStr;
+                const pctX = Math.max(18, Math.min(76, (cxSvg / width) * 100));
+                ttEl.style.left = `${pctX.toFixed(1)}%`;
+                ttEl.classList.add('is-visible');
+            };
+            const hideTooltip = () => {
+                if (ttEl) ttEl.classList.remove('is-visible');
+            };
+
             if (mode === 'new' && history && Array.isArray(history.points) && history.points.length >= 2) {
-                const pts = history.points;
+                const pts = filterHistoryPointsByRange(history.points, activeRange);
                 const allVals = pts.map(p => p.price);
                 if (currentPrice && Number.isFinite(currentPrice)) allVals.push(currentPrice);
                 const minVal = Math.min(...allVals) * 0.96;
@@ -13130,7 +14312,8 @@
                 svg.addEventListener('mousemove', (e) => {
                     const rect = svg.getBoundingClientRect();
                     if (rect.width <= 0) return;
-                    const relX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+                    const svgX = ((e.clientX - rect.left) / rect.width) * width;
+                    const relX = Math.max(0, Math.min(1, (svgX - padLeft) / plotW));
                     const idx = Math.round(relX * (pts.length - 1));
                     const pt = pts[idx];
                     if (!pt) return;
@@ -13146,23 +14329,22 @@
                     hoverDot.setAttribute('cy', cy.toFixed(1));
                     hoverDot.setAttribute('visibility', 'visible');
 
-                    if (dateEl) dateEl.textContent = pt.subtitle ? `${pt.fullTitle} (${pt.subtitle})` : pt.fullTitle;
-                    if (valEl) valEl.textContent = formatEur(pt.price);
-                    if (subEl) {
-                        if (pt.topOffers && pt.topOffers.length > 0) {
-                            subEl.textContent = pt.topOffers
-                                .slice(0, 2)
-                                .map(o => `${o.store}: ${formatEur(o.value)}`)
-                                .join(' • ');
-                        } else {
-                            subEl.textContent = pt.storeCount || defaultSub;
-                        }
-                    }
+                    const dateText = pt.subtitle ? `${pt.fullTitle} (${pt.subtitle})` : pt.fullTitle;
+                    const priceText = formatEur(pt.price);
+                    const subText = (pt.topOffers && pt.topOffers.length > 0)
+                        ? pt.topOffers.slice(0, 2).map(o => `${o.store}: ${formatEur(o.value)}`).join(' · ')
+                        : (pt.storeCount || defaultSub);
+
+                    if (dateEl) dateEl.textContent = dateText;
+                    if (valEl) valEl.textContent = priceText;
+                    if (subEl) subEl.textContent = subText;
+                    positionTooltip(cx, priceText, `${pt.dateStr || dateText}${pt.topOffers?.[0]?.store ? ` · ${pt.topOffers[0].store}` : ''}`);
                 });
 
                 svg.addEventListener('mouseleave', () => {
                     hoverLine.setAttribute('visibility', 'hidden');
                     hoverDot.setAttribute('visibility', 'hidden');
+                    hideTooltip();
                     if (dateEl) dateEl.textContent = defaultTitle;
                     if (valEl) valEl.textContent = defaultVal;
                     if (subEl) subEl.textContent = defaultSub;
@@ -13187,7 +14369,8 @@
                 svg.addEventListener('mousemove', (e) => {
                     const rect = svg.getBoundingClientRect();
                     if (rect.width <= 0) return;
-                    const relX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+                    const svgX = ((e.clientX - rect.left) / rect.width) * width;
+                    const relX = Math.max(0, Math.min(1, (svgX - padLeft) / plotW));
                     const idx = Math.round(relX * (chronoItems.length - 1));
                     const item = chronoItems[idx];
                     if (!item) return;
@@ -13204,16 +14387,15 @@
                     hoverDot.setAttribute('cy', cy.toFixed(1));
                     hoverDot.setAttribute('visibility', 'visible');
 
-                    if (dateEl) {
-                        dateEl.textContent = `${item.dateStr || 'Tori.fi'} • ${item.location}`;
-                    }
-                    if (valEl) {
-                        valEl.textContent = formatEur(item.price, 0);
-                    }
+                    const priceText = formatEur(item.price, 0);
+                    const metaText = `${item.dateStr || 'Tori.fi'} · ${item.location}`;
+                    if (dateEl) dateEl.textContent = metaText;
+                    if (valEl) valEl.textContent = priceText;
                     if (subEl) {
                         const diiliTag = item.hasToriDiili ? ' [ToriDiili]' : '';
                         subEl.textContent = `${item.title}${diiliTag}`;
                     }
+                    positionTooltip(cx, priceText, metaText);
                 });
 
                 svg.addEventListener('click', () => {
@@ -13226,6 +14408,7 @@
                     hoveredItem = null;
                     hoverLine.setAttribute('visibility', 'hidden');
                     hoverDot.setAttribute('visibility', 'hidden');
+                    hideTooltip();
                     if (dateEl) dateEl.textContent = defaultTitle;
                     if (valEl) valEl.textContent = defaultVal;
                     if (subEl) subEl.textContent = defaultSub;
@@ -13317,7 +14500,32 @@
 
             if (closeBtn) closeBtn.addEventListener('click', () => this.toggleCollapse());
             if (expandBtn) expandBtn.addEventListener('click', () => this.toggleExpandCompare());
-            if (langBtn) langBtn.addEventListener('click', () => this.toggleLanguage());
+            if (langBtn) {
+                langBtn.addEventListener('click', () => {
+                    this.showSettingsMenu = false;
+                    this.toggleLanguage();
+                });
+            }
+
+            const moreBtn = this.shadow.getElementById('ufhpc-more-btn');
+            const settingsPopover = this.shadow.getElementById('ufhpc-settings-popover');
+            if (moreBtn && settingsPopover) {
+                moreBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.showSettingsMenu = !this.showSettingsMenu;
+                    settingsPopover.classList.toggle('is-open', this.showSettingsMenu);
+                    moreBtn.classList.toggle('is-active-compare', this.showSettingsMenu);
+                });
+            }
+
+            const themeModeBtns = this.shadow.querySelectorAll('[data-theme-mode]');
+            themeModeBtns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const mode = btn.getAttribute('data-theme-mode');
+                    if (mode) this.setThemeMode(mode);
+                });
+            });
 
             const toastCloseBtn = this.shadow.getElementById('ufhpc-update-toast-close');
             if (toastCloseBtn) {
@@ -13353,6 +14561,7 @@
             if (versionCheckBtn) {
                 versionCheckBtn.addEventListener('click', async (e) => {
                     if (latestUpdateVersion) {
+                        this.showSettingsMenu = false;
                         this.markUpdateInitiated(latestUpdateVersion);
                         return;
                     }
@@ -13361,19 +14570,33 @@
                         return;
                     }
                     e.preventDefault();
-                    versionCheckBtn.textContent = this.lang === 'en' ? '⏳ Checking...' : '⏳ Tarkistetaan...';
+                    const rightLabel = versionCheckBtn.querySelector('.ufhpc-pop-row-right');
+                    if (rightLabel) {
+                        rightLabel.textContent = this.lang === 'en' ? 'Checking...' : 'Tarkistetaan...';
+                    } else {
+                        versionCheckBtn.textContent = this.lang === 'en' ? 'Checking...' : 'Tarkistetaan...';
+                    }
                     const newVer = await checkForGithubUpdate(true);
                     if (newVer) {
                         updateToastDismissed = false;
+                        this.showSettingsMenu = false;
                         this.markUpdateInitiated(newVer);
                         window.open(PRIMARY_UPDATE_URL, '_blank', 'noopener,noreferrer');
                     } else {
                         versionCheckBtn.classList.add('is-up-to-date');
-                        versionCheckBtn.textContent = this.lang === 'en' ? `✓ Latest (v${SCRIPT_VERSION})` : `✓ Uusin (v${SCRIPT_VERSION})`;
+                        if (rightLabel) {
+                            rightLabel.textContent = this.lang === 'en' ? '✓ Latest' : '✓ Uusin';
+                        } else {
+                            versionCheckBtn.textContent = this.lang === 'en' ? `✓ Latest (v${SCRIPT_VERSION})` : `✓ Uusin (v${SCRIPT_VERSION})`;
+                        }
                         setTimeout(() => {
                             if (versionCheckBtn.isConnected) {
                                 versionCheckBtn.classList.remove('is-up-to-date');
-                                versionCheckBtn.textContent = `v${SCRIPT_VERSION} ↻`;
+                                if (rightLabel) {
+                                    rightLabel.textContent = '↻';
+                                } else {
+                                    versionCheckBtn.textContent = `v${SCRIPT_VERSION} ↻`;
+                                }
                             }
                         }, 3000);
                     }
@@ -13384,6 +14607,7 @@
                 shipBtn.addEventListener('click', () => {
                     this.includeShipping = !this.includeShipping;
                     localStorage.setItem(CONFIG.storageKeyIncShip, this.includeShipping ? '1' : '0');
+                    this._animateNextPane = true;
                     this.refreshView();
                 });
             }
@@ -13392,6 +14616,7 @@
                 stockBtn.addEventListener('click', () => {
                     this.inStockOnly = !this.inStockOnly;
                     localStorage.setItem(CONFIG.storageKeyInStock, this.inStockOnly ? '1' : '0');
+                    this._animateNextPane = true;
                     this.refreshView();
                 });
             }
@@ -13406,6 +14631,7 @@
                     localStorage.setItem(CONFIG.storageKeyToriDiili, this.toriDiiliOnly ? '1' : '0');
                     localStorage.setItem(CONFIG.storageKeyVintedOnly, '0');
                     localStorage.setItem(CONFIG.storageKeyHuutoOnly, '0');
+                    this._animateNextPane = true;
                     this.refreshView();
                 });
             }
@@ -13421,6 +14647,7 @@
                     localStorage.setItem(CONFIG.storageKeyVintedOnly, this.vintedOnly ? '1' : '0');
                     localStorage.setItem(CONFIG.storageKeyToriDiili, '0');
                     localStorage.setItem(CONFIG.storageKeyHuutoOnly, '0');
+                    this._animateNextPane = true;
                     this.refreshView();
                 });
             }
@@ -13436,13 +14663,17 @@
                     localStorage.setItem(CONFIG.storageKeyHuutoOnly, this.huutoOnly ? '1' : '0');
                     localStorage.setItem(CONFIG.storageKeyToriDiili, '0');
                     localStorage.setItem(CONFIG.storageKeyVintedOnly, '0');
+                    this._animateNextPane = true;
                     this.refreshView();
                 });
             }
 
             const dockBtn = this.shadow.getElementById('ufhpc-dock-btn');
             if (dockBtn) {
-                dockBtn.addEventListener('click', () => this.toggleDockSide());
+                dockBtn.addEventListener('click', () => {
+                    this.showSettingsMenu = false;
+                    this.toggleDockSide();
+                });
             }
 
             const mainTabBtns = this.shadow.querySelectorAll('[data-main-tab]');
@@ -13452,6 +14683,7 @@
                     if (targetTab && targetTab !== this.mainTab) {
                         this.mainTab = targetTab;
                         localStorage.setItem(CONFIG.storageKeyMainTab, targetTab);
+                        this._animateNextPane = true;
                         this.refreshView();
                     }
                 });
@@ -13465,6 +14697,7 @@
                     this.bundleHistoryFilter = role || 'all';
                     this.mainTab = 'history';
                     localStorage.setItem(CONFIG.storageKeyMainTab, 'history');
+                    this._animateNextPane = true;
                     this.refreshView();
                 });
             });
@@ -13472,6 +14705,9 @@
             const shareBtn = this.shadow.getElementById('ufhpc-share-btn');
             if (shareBtn) {
                 shareBtn.addEventListener('click', () => {
+                    this.showSettingsMenu = false;
+                    this.shadow.getElementById('ufhpc-settings-popover')?.classList.remove('is-open');
+                    this.shadow.getElementById('ufhpc-more-btn')?.classList.remove('is-active-compare');
                     const prodName = this.lastComparison?.product?.title || productInfo.name || document.title;
                     const store = detectCurrentStore().name;
                     const price = productInfo.currentPrice ? formatEur(productInfo.currentPrice) : '—';
@@ -13480,11 +14716,11 @@
                         : null;
                     const lowest = filteredRes?.lowestPrice ? formatEur(filteredRes.lowestPrice) : price;
                     const toriMed = this.lastComparison?.tori?.stats?.medianPrice ? formatEur(this.lastComparison.tori.stats.medianPrice, 0) : null;
-                    const report = `⚡ HintaTutka: ${prodName}\n• ${store}: ${price}\n• Uutena halvin: ${lowest}${toriMed ? `\n• Käytettynä mediaani: ${toriMed}` : ''}\n🔗 ${location.href.split('#')[0]}`;
+                    const report = `HintaTutka: ${prodName}\n• ${store}: ${price}\n• Uutena halvin: ${lowest}${toriMed ? `\n• Käytettynä mediaani: ${toriMed}` : ''}\n${location.href.split('#')[0]}`;
                     navigator.clipboard.writeText(report).then(() => {
-                        this.showToast('📋 Hintaraportti kopioitu leikepöydälle!');
+                        this.showToast(this.lang === 'en' ? 'Price report copied to clipboard!' : 'Hintaraportti kopioitu leikepöydälle!');
                     }).catch(() => {
-                        this.showToast('📋 Raportti kopioitu');
+                        this.showToast(this.lang === 'en' ? 'Report copied' : 'Raportti kopioitu');
                     });
                 });
             }

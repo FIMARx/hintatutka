@@ -2,10 +2,22 @@
 <html lang="fi">
 <head>
   <meta charset="UTF-8" />
-  <title>HintaTutka MV3</title>
+  <title>HintaTutka v10.0</title>
   <style>
     :root {
       color-scheme: dark;
+      --bg: #0b0e16;
+      --surface: rgba(255, 255, 255, 0.038);
+      --surface-hover: rgba(255, 255, 255, 0.07);
+      --well: rgba(0, 0, 0, 0.34);
+      --border: rgba(255, 255, 255, 0.085);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f8fafc;
+      --text-sec: #cbd5e1;
+      --text-muted: #94a3b8;
+      --text-faint: #64748b;
+      --accent: #10b981;
+      --accent-bright: #34d399;
     }
     * {
       box-sizing: border-box;
@@ -13,69 +25,152 @@
       padding: 0;
     }
     body {
-      width: 356px;
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #0b1120;
-      color: #f1f5f9;
+      width: 368px;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Inter, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(16, 185, 129, 0.11), transparent 55%),
+        radial-gradient(circle at bottom left, rgba(99, 102, 241, 0.08), transparent 50%),
+        var(--bg);
+      color: var(--text);
       padding: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .ico {
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
     }
     .head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-bottom: 10px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      gap: 8px;
+      padding-bottom: 11px;
+      border-bottom: 1px solid var(--border);
       margin-bottom: 11px;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       font-weight: 800;
       font-size: 14px;
-      color: #f8fafc;
+      letter-spacing: -0.02em;
+      color: var(--text);
     }
     .badge {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
       padding: 2px 7px;
       border-radius: 999px;
-      background: rgba(16, 185, 129, 0.18);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.4);
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--accent-bright);
+      border: 1px solid rgba(16, 185, 129, 0.34);
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
     }
     .head-right {
       display: flex;
       align-items: center;
       gap: 6px;
     }
-    .mini-btn {
-      padding: 3px 7px;
-      border-radius: 6px;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      background: #1e293b;
-      color: #cbd5e1;
+    .cache-pill {
       font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .mini-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-sec);
+      font-family: inherit;
+      font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.14s ease;
     }
     .mini-btn:hover {
-      background: #334155;
+      background: var(--surface-hover);
       color: #ffffff;
     }
+
+    /* Quick Hinta.fi Search Bar */
+    .quick-search {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 4px 4px 10px;
+      border-radius: 11px;
+      background: var(--well);
+      border: 1px solid var(--border);
+      margin-bottom: 11px;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .quick-search:focus-within {
+      border-color: rgba(16, 185, 129, 0.55);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.16);
+    }
+    .quick-search .ico {
+      color: var(--text-faint);
+    }
+    .quick-search:focus-within .ico {
+      color: var(--accent-bright);
+    }
+    .quick-search input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      padding: 4px 0;
+    }
+    .quick-search input::placeholder {
+      color: var(--text-faint);
+    }
+    .quick-search button {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--accent-bright);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+      white-space: nowrap;
+    }
+    .quick-search button:hover {
+      background: rgba(16, 185, 129, 0.28);
+      color: #a7f3d0;
+    }
+
+    /* Update Banner Card */
     .update-card {
       display: none;
-      background: linear-gradient(135deg, rgba(6, 78, 59, 0.55), rgba(15, 23, 42, 0.9));
-      border: 1px solid rgba(16, 185, 129, 0.55);
-      border-radius: 10px;
-      padding: 10px;
-      margin-bottom: 10px;
+      background: linear-gradient(145deg, rgba(6, 78, 59, 0.45), rgba(15, 23, 42, 0.85));
+      border: 1px solid rgba(16, 185, 129, 0.48);
+      border-radius: 12px;
+      padding: 10px 11px;
+      margin-bottom: 11px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
     }
     .update-card.is-visible {
       display: block;
     }
     .update-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
       font-size: 11.5px;
       font-weight: 800;
       color: #6ee7b7;
@@ -84,54 +179,236 @@
     .update-sub {
       font-size: 10.5px;
       color: #d1fae5;
-      line-height: 1.35;
+      line-height: 1.4;
       margin-bottom: 8px;
     }
     .update-cta {
       display: block;
       text-align: center;
       text-decoration: none;
-      padding: 6px 10px;
-      border-radius: 7px;
+      padding: 6.5px 10px;
+      border-radius: 8px;
       background: #10b981;
       color: #022c22;
       font-size: 11px;
       font-weight: 800;
+      transition: background 0.14s ease;
     }
     .update-cta:hover {
       background: #34d399;
     }
-    .section {
-      background: rgba(30, 41, 59, 0.5);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      border-radius: 10px;
-      padding: 10px;
+
+    /* Primary Cards & Watchlist Dashboard */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px;
       margin-bottom: 10px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
-    .section-title {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: #94a3b8;
-      margin-bottom: 6px;
+    .card-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .card-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+    .count-pill {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1.5px 7px;
+      border-radius: 999px;
+      background: var(--surface-hover);
+      color: var(--text-sec);
+      font-variant-numeric: tabular-nums;
+    }
+    .watch-list {
+      max-height: 196px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .watch-list::-webkit-scrollbar {
+      width: 4px;
+    }
+    .watch-list::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.24);
+      border-radius: 4px;
+    }
+    .watch-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 8px;
+      border-radius: 9px;
+      background: var(--well);
+      border: 1px solid var(--border);
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .watch-row:hover {
+      border-color: var(--border-strong);
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .watch-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+      text-decoration: none;
+      color: inherit;
+    }
+    .watch-meta-col {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+    .watch-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .watch-sub {
+      font-size: 9.5px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .watch-price-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 1px;
+      flex-shrink: 0;
+    }
+    .watch-price {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent-bright);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .watch-delta {
+      font-size: 9px;
+      font-weight: 700;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 0.5px 5px;
+      border-radius: 999px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .watch-del {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-faint);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.12s ease;
+    }
+    .watch-del:hover {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    /* Collapsible Advanced & Edge Proxy Drawer */
+    .adv-drawer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    .adv-drawer summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 11px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .adv-drawer summary::-webkit-details-marker {
+      display: none;
+    }
+    .adv-drawer summary:hover {
+      background: var(--surface-hover);
+      color: var(--text-sec);
+    }
+    .adv-summary-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .adv-summary-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-transform: none;
+      letter-spacing: 0;
+      font-weight: 700;
+      font-size: 10px;
+    }
+    .adv-chevron {
+      transition: transform 0.18s ease;
+    }
+    .adv-drawer[open] .adv-chevron {
+      transform: rotate(180deg);
+    }
+    .adv-body {
+      padding: 0 11px 11px 11px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
     }
     .input {
       width: 100%;
-      background: #0f172a;
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      border-radius: 7px;
+      background: var(--well);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
       padding: 7px 9px;
-      color: #f8fafc;
+      color: var(--text);
+      font-family: inherit;
       font-size: 11.5px;
       outline: none;
       margin-bottom: 7px;
+      transition: border-color 0.14s ease;
     }
     .input:focus {
-      border-color: #38bdf8;
+      border-color: rgba(16, 185, 129, 0.55);
     }
     .row-btns {
       display: flex;
@@ -139,72 +416,63 @@
     }
     .btn {
       flex: 1;
-      padding: 6px 9px;
-      border-radius: 7px;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      background: #1e293b;
-      color: #e2e8f0;
+      padding: 6.5px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-sec);
+      font-family: inherit;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.14s ease;
     }
     .btn:hover {
-      background: #334155;
+      background: var(--surface-hover);
       color: #ffffff;
     }
     .btn.primary {
-      background: rgba(16, 185, 129, 0.22);
-      border-color: rgba(16, 185, 129, 0.45);
-      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.42);
+      color: var(--accent-bright);
     }
     .btn.primary:hover {
-      background: rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.28);
+      color: #a7f3d0;
     }
     .hint {
-      font-size: 10px;
-      color: #94a3b8;
-      line-height: 1.35;
-      margin-top: 5px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      line-height: 1.42;
+      margin-top: 6px;
     }
-    .watch-list {
-      max-height: 155px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .watch-item {
+    .shortcuts-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 6px 8px;
-      border-radius: 7px;
-      background: rgba(15, 23, 42, 0.7);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      text-decoration: none;
-      color: #f1f5f9;
-      font-size: 11px;
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 10px;
+      color: var(--text-faint);
     }
-    .watch-item:hover {
-      border-color: rgba(56, 189, 248, 0.45);
-    }
-    .watch-name {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      font-weight: 600;
-    }
-    .watch-price {
-      font-weight: 800;
-      color: #6ee7b7;
-      white-space: nowrap;
+    .kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--well);
+      border: 1px solid var(--border-strong);
+      color: var(--text-sec);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 9.5px;
+      font-weight: 700;
     }
     .status-toast {
       font-size: 10.5px;
-      color: #6ee7b7;
-      min-height: 14px;
+      color: var(--accent-bright);
+      min-height: 15px;
       text-align: center;
       font-weight: 600;
     }
@@ -215,42 +483,68 @@
     <div class="brand">
       <img src="icons/icon48.png" width="22" height="22" alt="HintaTutka" style="display:block;flex-shrink:0;" />
       <span>HintaTutka</span>
-      <span id="ver-badge" class="badge">MV3 v9.4</span>
+      <span id="ver-badge" class="badge">v10.0.0</span>
     </div>
     <div class="head-right">
-      <span id="cache-stat" style="font-size:10px;color:#94a3b8;">0 cached</span>
-      <button id="check-update-btn" class="mini-btn" type="button" title="Check GitHub for new version &amp; hot-patch store selectors">↻ Update</button>
+      <span id="cache-stat" class="cache-pill">0 cached</span>
+      <button id="check-update-btn" class="mini-btn" type="button" title="Check GitHub for new version &amp; hot-patch store selectors">
+        <svg class="ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+        <span id="check-update-label">Sync</span>
+      </button>
     </div>
   </div>
+
+  <form id="quick-search-form" class="quick-search">
+    <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input id="quick-search-input" type="text" placeholder="Hae Hinta.fi:stä (esim. RTX 5070, iPhone 16)..." autocomplete="off" />
+    <button type="submit">Hae ↗</button>
+  </form>
 
   <div id="update-card" class="update-card">
-    <div id="update-title" class="update-title">🚀 New Update Available!</div>
-    <div class="update-sub">Run <b>update-extension.ps1</b> in your extension folder (or extract the new ZIP) and click ↻ in <code>chrome://extensions</code>.</div>
-    <a id="update-download-link" class="update-cta" href="https://github.com/FIMARx/hintatutka/releases/latest/download/HintaTutka-MV3-Extension.zip" target="_blank" rel="noopener noreferrer">⬇ Download Latest MV3 ZIP</a>
+    <div id="update-title" class="update-title">New Update Available</div>
+    <div class="update-sub">Run <b>update-extension.ps1</b> in your extension folder (or extract the new ZIP) and click reload in <code>chrome://extensions</code>.</div>
+    <a id="update-download-link" class="update-cta" href="https://github.com/FIMARx/hintatutka/releases/latest/download/HintaTutka-MV3-Extension.zip" target="_blank" rel="noopener noreferrer">Download Latest MV3 ZIP ↗</a>
   </div>
 
-  <div class="section">
-    <div class="section-title">
-      <span>☁️ Serverless Edge Proxy</span>
-      <span id="proxy-pill" style="color:#94a3b8;font-size:9.5px;">Direct</span>
-    </div>
-    <input id="proxy-input" class="input" type="url" placeholder="https://hintatutka-proxy.<account>.workers.dev" />
-    <div class="row-btns">
-      <button id="save-proxy-btn" class="btn primary" type="button">Save Proxy</button>
-      <button id="clear-cache-btn" class="btn" type="button">Clear Cache</button>
-    </div>
-    <div class="hint">Optional Cloudflare Worker URL to mask IP &amp; share 15m edge cache. Store selectors auto-hotpatch every 12h.</div>
-  </div>
-
-  <div class="section">
-    <div class="section-title">
-      <span>⭐ Price Watchlist</span>
-      <span id="watch-count">0</span>
+  <div class="card">
+    <div class="card-head">
+      <span class="card-title">
+        <svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        Price Watchlist
+      </span>
+      <span id="watch-count" class="count-pill">0</span>
     </div>
     <div id="watch-list" class="watch-list">
-      <div class="hint">Open any product on Verkkokauppa, Gigantti, Power, Prisma or Tori and click ⭐ to track it.</div>
+      <div class="hint">Open any product on Verkkokauppa, Jimm's, Gigantti, Power, Prisma or Tori and click the star icon to track it here.</div>
     </div>
   </div>
+
+  <details class="adv-drawer" id="adv-drawer">
+    <summary>
+      <span class="adv-summary-left">
+        <svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        Advanced &amp; Edge Proxy
+      </span>
+      <span class="adv-summary-right">
+        <span id="proxy-pill" style="color:#94a3b8;">Direct</span>
+        <svg class="ico adv-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </span>
+    </summary>
+    <div class="adv-body">
+      <input id="proxy-input" class="input" type="url" placeholder="https://hintatutka-proxy.&lt;account&gt;.workers.dev" />
+      <div class="row-btns">
+        <button id="save-proxy-btn" class="btn primary" type="button">Save Proxy</button>
+        <button id="clear-cache-btn" class="btn" type="button">Clear Cache</button>
+      </div>
+      <div class="hint">Optional Cloudflare Worker URL to mask IP &amp; share 15m edge cache. Store selectors auto-hotpatch every 12h.</div>
+      <div class="shortcuts-row">
+        <span><span class="kbd">Alt+H</span> Sidebar</span>
+        <span><span class="kbd">/</span> Search</span>
+        <span><span class="kbd">Alt+1-4</span> Tabs</span>
+        <span><span class="kbd">Esc</span> Close</span>
+      </div>
+    </div>
+  </details>
 
   <div id="status-msg" class="status-toast"></div>
   <script src="popup.js"></script>

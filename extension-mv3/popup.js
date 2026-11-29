@@ -7,9 +7,12 @@
 
     const verBadge = document.getElementById('ver-badge');
     const checkUpdateBtn = document.getElementById('check-update-btn');
+    const checkUpdateLabel = document.getElementById('check-update-label');
     const updateCard = document.getElementById('update-card');
     const updateTitle = document.getElementById('update-title');
     const updateDownloadLink = document.getElementById('update-download-link');
+    const quickSearchForm = document.getElementById('quick-search-form');
+    const quickSearchInput = document.getElementById('quick-search-input');
     const proxyInput = document.getElementById('proxy-input');
     const proxyPill = document.getElementById('proxy-pill');
     const saveProxyBtn = document.getElementById('save-proxy-btn');
@@ -19,6 +22,8 @@
     const watchCountEl = document.getElementById('watch-count');
     const statusMsg = document.getElementById('status-msg');
 
+    let currentWatchlist = [];
+
     function flashStatus(text) {
         statusMsg.textContent = text;
         setTimeout(() => {
@@ -26,12 +31,18 @@
         }, 3200);
     }
 
+    function formatPrice(val) {
+        const num = Number(val);
+        if (!Number.isFinite(num) || num <= 0) return '—';
+        return `${num.toFixed(2).replace('.', ',')} €`;
+    }
+
     function updateProxyBadge(url) {
         if (url) {
             proxyPill.textContent = 'Edge Proxy ON';
-            proxyPill.style.color = '#6ee7b7';
+            proxyPill.style.color = '#34d399';
         } else {
-            proxyPill.textContent = 'Direct Mode';
+            proxyPill.textContent = 'Direct';
             proxyPill.style.color = '#94a3b8';
         }
     }
@@ -41,45 +52,115 @@
             updateCard.classList.remove('is-visible');
             return;
         }
-        updateTitle.textContent = `🚀 Update Available (v${state.localVersion} → v${state.remoteVersion})`;
+        updateTitle.textContent = `Update Available (v${state.localVersion} → v${state.remoteVersion})`;
         if (state.downloadUrl) updateDownloadLink.href = state.downloadUrl;
         updateCard.classList.add('is-visible');
     }
 
-    function renderWatchlist(rawStr) {
+    function renderWatchlist(rawOrArray) {
         let items = [];
-        try {
-            items = JSON.parse(rawStr || '[]');
-            if (!Array.isArray(items)) items = [];
-        } catch (_) {
-            items = [];
+        if (Array.isArray(rawOrArray)) {
+            items = rawOrArray;
+        } else {
+            try {
+                items = JSON.parse(rawOrArray || '[]');
+                if (!Array.isArray(items)) items = [];
+            } catch (_) {
+                items = [];
+            }
         }
+        currentWatchlist = items;
         watchCountEl.textContent = String(items.length);
-        if (items.length === 0) return;
 
         watchListEl.innerHTML = '';
-        for (const item of items.slice(0, 20)) {
+        if (items.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'hint';
+            empty.textContent = 'Open any product on Verkkokauppa, Jimm\'s, Gigantti, Power, Prisma or Tori and click the star icon to track it here.';
+            watchListEl.appendChild(empty);
+            return;
+        }
+
+        items.slice(0, 20).forEach((item, idx) => {
+            const row = document.createElement('div');
+            row.className = 'watch-row';
+
             const a = document.createElement('a');
-            a.className = 'watch-item';
+            a.className = 'watch-link';
             a.href = item.url || '#';
             a.target = '_blank';
             a.rel = 'noopener noreferrer';
+
+            const metaCol = document.createElement('div');
+            metaCol.className = 'watch-meta-col';
 
             const nameSpan = document.createElement('span');
             nameSpan.className = 'watch-name';
             nameSpan.textContent = item.name || 'Product';
 
+            const subSpan = document.createElement('span');
+            subSpan.className = 'watch-sub';
+            const subParts = [item.store, item.dateAdded].filter(Boolean);
+            subSpan.textContent = subParts.join(' · ') || 'HintaTutka';
+
+            metaCol.appendChild(nameSpan);
+            metaCol.appendChild(subSpan);
+
+            const priceCol = document.createElement('div');
+            priceCol.className = 'watch-price-col';
+
             const priceSpan = document.createElement('span');
             priceSpan.className = 'watch-price';
-            const priceNum = Number(item.initialPrice);
-            priceSpan.textContent = Number.isFinite(priceNum) && priceNum > 0
-                ? `${priceNum.toFixed(2).replace('.', ',')} €`
-                : '—';
+            const initNum = Number(item.initialPrice);
+            const lowNum = Number(item.lowestPrice);
+            priceSpan.textContent = formatPrice(initNum);
+            priceCol.appendChild(priceSpan);
 
-            a.appendChild(nameSpan);
-            a.appendChild(priceSpan);
-            watchListEl.appendChild(a);
-        }
+            if (Number.isFinite(initNum) && Number.isFinite(lowNum) && lowNum > 0 && lowNum < initNum - 1) {
+                const delta = document.createElement('span');
+                delta.className = 'watch-delta';
+                delta.textContent = `-${Math.round(initNum - lowNum)} €`;
+                delta.title = item.lowestStore ? `Lowest: ${formatPrice(lowNum)} (${item.lowestStore})` : `Lowest: ${formatPrice(lowNum)}`;
+                priceCol.appendChild(delta);
+            }
+
+            a.appendChild(metaCol);
+            a.appendChild(priceCol);
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'watch-del';
+            delBtn.title = 'Remove from watchlist';
+            delBtn.innerHTML = '<svg class="ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+            delBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const updated = currentWatchlist.slice();
+                updated.splice(idx, 1);
+                chrome.storage.local.set({ [WATCHLIST_KEY]: JSON.stringify(updated) }, () => {
+                    renderWatchlist(updated);
+                    flashStatus('Removed from watchlist');
+                });
+            });
+
+            row.appendChild(a);
+            row.appendChild(delBtn);
+            watchListEl.appendChild(row);
+        });
+    }
+
+    if (quickSearchForm && quickSearchInput) {
+        quickSearchForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const q = quickSearchInput.value.trim();
+            if (!q) return;
+            const targetUrl = `https://hinta.fi/haku?q=${encodeURIComponent(q)}`;
+            if (typeof chrome !== 'undefined' && chrome.tabs && chrome.tabs.create) {
+                chrome.tabs.create({ url: targetUrl });
+            } else {
+                window.open(targetUrl, '_blank', 'noopener,noreferrer');
+            }
+        });
     }
 
     chrome.storage.local.get([PROXY_KEY, WATCHLIST_KEY, UPDATE_STATE_KEY], (res) => {
@@ -97,23 +178,23 @@
     chrome.runtime.sendMessage({ type: 'HT_GET_STATS' }, (res) => {
         if (res?.ok) {
             cacheStat.textContent = `${res.bgCachedUrls} cached`;
-            if (res.localVersion) verBadge.textContent = `MV3 v${res.localVersion}`;
+            if (res.localVersion) verBadge.textContent = `v${res.localVersion}`;
         }
     });
 
     checkUpdateBtn.addEventListener('click', () => {
-        checkUpdateBtn.textContent = '⏳...';
+        if (checkUpdateLabel) checkUpdateLabel.textContent = '...';
         chrome.runtime.sendMessage({ type: 'HT_CHECK_UPDATE', force: true }, (res) => {
-            checkUpdateBtn.textContent = '↻ Update';
+            if (checkUpdateLabel) checkUpdateLabel.textContent = 'Sync';
             if (res?.updateState) {
                 renderUpdateState(res.updateState);
                 if (res.updateState.hasUpdate) {
-                    flashStatus(`🚀 New version v${res.updateState.remoteVersion} found!`);
+                    flashStatus(`New version v${res.updateState.remoteVersion} found!`);
                 } else {
-                    flashStatus(`✓ Up to date (v${res.updateState.localVersion}) + selectors synced!`);
+                    flashStatus(`Up to date (v${res.updateState.localVersion}) + selectors synced`);
                 }
             } else {
-                flashStatus('✓ Selectors hot-patched!');
+                flashStatus('Selectors hot-patched');
             }
         });
     });
@@ -121,20 +202,20 @@
     saveProxyBtn.addEventListener('click', () => {
         const cleaned = proxyInput.value.trim().replace(/\/proxy\/?$/i, '').replace(/\/+$/, '');
         if (cleaned && !/^https?:\/\/[a-z0-9.-]+(?::\d+)?(?:\/[^\s]*)?$/i.test(cleaned)) {
-            flashStatus('⚠️ Invalid HTTPS URL');
+            flashStatus('Invalid HTTPS URL');
             return;
         }
         proxyInput.value = cleaned;
         chrome.storage.local.set({ [PROXY_KEY]: cleaned }, () => {
             updateProxyBadge(cleaned);
-            flashStatus(cleaned ? '☁️ Serverless Proxy saved!' : '⚡ Switched to Direct Mode');
+            flashStatus(cleaned ? 'Serverless Proxy saved' : 'Switched to Direct Mode');
         });
     });
 
     clearCacheBtn.addEventListener('click', () => {
         chrome.runtime.sendMessage({ type: 'HT_CLEAR_CACHE' }, () => {
             cacheStat.textContent = '0 cached';
-            flashStatus('🧹 Shared cache cleared!');
+            flashStatus('Shared cache cleared');
         });
     });
 })();
