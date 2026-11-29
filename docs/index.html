@@ -494,7 +494,7 @@
         <div class="brand">
             <span class="logo-icon">⚡</span>
             <div>
-                <div class="brand-title">HintaTutka <span class="badge-version">v10.1.0 Studio</span></div>
+                <div class="brand-title">HintaTutka <span class="badge-version">v10.2.0 Studio</span></div>
                 <div class="brand-subtitle">Retail DOM Skeleton Harvester & 98-Store Registry</div>
             </div>
         </div>
@@ -1165,11 +1165,12 @@ const REGISTERED_STORES = [
   },
   {
     "name": "CS MEGASTORE",
-    "match": "csmegastore.com",
+    "match": "csmegastore",
     "category": "electronics",
     "selectors": [
+      ".v-product-details__price",
+      ".v-product-details__price-wrap [itemprop=\"price\"]",
       ".product-price",
-      ".price",
       "[itemprop=\"price\"]"
     ]
   },

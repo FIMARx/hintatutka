@@ -10,10 +10,16 @@ const BG_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes raw HTTP cache in Service 
 const BG_CACHE_MAX_ENTRIES = 120;
 const UPDATE_CHECK_INTERVAL_MS = 4 * 60 * 60 * 1000; // Check GitHub every 4 hours lazily
 
+const extApi = typeof browser !== 'undefined' ? browser : chrome;
+const actionApi = extApi.action || extApi.browserAction;
+const IS_FIREFOX = typeof browser !== 'undefined' && typeof browser.runtime?.getBrowserInfo === 'function';
+
 const GITHUB_RAW_SCRIPT_URL = 'https://raw.githubusercontent.com/FIMARx/hintatutka/main/HintaTutka.user.js';
 const GITHUB_API_CONTENTS_URL = 'https://api.github.com/repos/FIMARx/hintatutka/contents/HintaTutka.user.js';
 const GITHUB_SELECTORS_URL = 'https://raw.githubusercontent.com/FIMARx/hintatutka/main/selectors.json';
 const GITHUB_LATEST_MV3_ZIP_URL = 'https://github.com/FIMARx/hintatutka/releases/latest/download/HintaTutka-MV3-Extension.zip';
+const GITHUB_LATEST_FIREFOX_XPI_URL = 'https://github.com/FIMARx/hintatutka/releases/latest/download/HintaTutka-Firefox-Extension.xpi';
+const LATEST_EXT_DOWNLOAD_URL = IS_FIREFOX ? GITHUB_LATEST_FIREFOX_XPI_URL : GITHUB_LATEST_MV3_ZIP_URL;
 const UPDATE_STATE_KEY = 'ufhpc_mv3_update_state_v91';
 const SELECTORS_STORAGE_KEY = 'ufhpc_remote_selectors_v81';
 
@@ -39,29 +45,29 @@ function isNewerSemver(remoteVer, localVer) {
 
 function getLocalCoreVersion() {
     try {
-        const raw = chrome.runtime.getManifest().version || '9.1.0';
+        const raw = extApi.runtime.getManifest().version || '10.2.0';
         const parts = raw.split('.');
         return (parts.length === 3 && parts[2] === '0') ? `${parts[0]}.${parts[1]}` : raw;
     } catch (_) {
-        return '9.1';
+        return '10.2.0';
     }
 }
 
 async function applyToolbarUpdateBadge(hasUpdate) {
     try {
-        if (!chrome.action?.setBadgeText) return;
+        if (!actionApi?.setBadgeText) return;
         if (hasUpdate) {
-            await chrome.action.setBadgeBackgroundColor({ color: '#10b981' });
-            await chrome.action.setBadgeText({ text: 'NEW' });
+            await actionApi.setBadgeBackgroundColor({ color: '#10b981' });
+            await actionApi.setBadgeText({ text: 'NEW' });
         } else {
-            await chrome.action.setBadgeText({ text: '' });
+            await actionApi.setBadgeText({ text: '' });
         }
     } catch (_) {}
 }
 
 async function getPersistedUpdateState() {
     try {
-        const res = await chrome.storage.local.get([UPDATE_STATE_KEY]);
+        const res = await extApi.storage.local.get([UPDATE_STATE_KEY]);
         return res?.[UPDATE_STATE_KEY] || null;
     } catch (_) {
         return null;
@@ -88,7 +94,7 @@ async function checkExtensionUpdateInBackground(force = false) {
     }
     lastUpdateCheckTs = now;
     try {
-        await chrome.storage.local.set({
+        await extApi.storage.local.set({
             [UPDATE_STATE_KEY]: {
                 ...(existingState && typeof existingState === 'object' ? existingState : {}),
                 lastAttemptAt: now
@@ -131,10 +137,10 @@ async function checkExtensionUpdateInBackground(force = false) {
         hasUpdate,
         checkedAt: now,
         lastAttemptAt: now,
-        downloadUrl: GITHUB_LATEST_MV3_ZIP_URL
+        downloadUrl: LATEST_EXT_DOWNLOAD_URL
     };
 
-    chrome.storage.local.set({ [UPDATE_STATE_KEY]: state });
+    await extApi.storage.local.set({ [UPDATE_STATE_KEY]: state });
     await applyToolbarUpdateBadge(hasUpdate);
     return state;
     } finally {
@@ -152,7 +158,7 @@ async function syncHotPatchSelectorsNow() {
         const json = await res.json();
         if (json && typeof json === 'object' && json.schemaVersion >= 1) {
             const payload = JSON.stringify({ ts: Date.now(), data: json });
-            await chrome.storage.local.set({ [SELECTORS_STORAGE_KEY]: payload });
+            await extApi.storage.local.set({ [SELECTORS_STORAGE_KEY]: payload });
             return { ok: true, updated: json.updated || 'latest' };
         }
         return { ok: false, error: 'Invalid schema' };
@@ -288,14 +294,16 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
 
     if (msg.type === 'HT_CLEAR_CACHE') {
         bgHttpCache.clear();
-        chrome.storage.local.remove([
+        Promise.resolve(extApi.storage.local.remove([
             'ufhpc_shared_cache_v94',
             'ufhpc_circuit_breakers_v94',
             'ufhpc_host_pacing_v94',
             'ufhpc_shared_cache_v81',
             'ufhpc_circuit_breakers_v81',
             'ufhpc_host_pacing_v81'
-        ], () => {
+        ])).then(() => {
+            sendResponse({ ok: true });
+        }).catch(() => {
             sendResponse({ ok: true });
         });
         return true;

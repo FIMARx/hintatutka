@@ -10,7 +10,16 @@
     const checkUpdateLabel = document.getElementById('check-update-label');
     const updateCard = document.getElementById('update-card');
     const updateTitle = document.getElementById('update-title');
+    const updateSub = updateCard?.querySelector('.update-sub');
     const updateDownloadLink = document.getElementById('update-download-link');
+    const isFirefox = typeof browser !== 'undefined' && typeof browser.runtime?.getBrowserInfo === 'function';
+    if (isFirefox && updateDownloadLink) {
+        updateDownloadLink.href = 'https://github.com/FIMARx/hintatutka/releases/latest/download/HintaTutka-Firefox-Extension.xpi';
+        updateDownloadLink.textContent = 'Download Latest Firefox / LibreWolf XPI ↗';
+        if (updateSub) {
+            updateSub.innerHTML = 'Open <code>about:addons</code> → gear icon → <b>Install Add-on From File...</b> and pick the new <code>.xpi</code>.';
+        }
+    }
     const quickSearchForm = document.getElementById('quick-search-form');
     const quickSearchInput = document.getElementById('quick-search-input');
     const proxyInput = document.getElementById('proxy-input');

@@ -182,12 +182,12 @@ test('v10 UI 7: purgeLegacyCaches preserves v10 theme and chart range preference
     assert.strictEqual(storage.getItem('ufhpc_v97_stale'), null);
 });
 
-test('v10 UI 8: MV3 Popup has Quick Search, Watchlist Dashboard with delete/delta, collapsible Advanced drawer & v10.1.0 badge', () => {
+test('v10 UI 8: MV3 Popup has Quick Search, Watchlist Dashboard with delete/delta, collapsible Advanced drawer & v10.2.0 badge', () => {
     const popupHtml = readFileSync(join(ROOT_DIR, 'extension-mv3/popup.html'), 'utf8');
     const popupJs = readFileSync(join(ROOT_DIR, 'extension-mv3/popup.js'), 'utf8');
 
     assert.ok(!popupHtml.includes('MV3 v9.4'), 'Stale MV3 v9.4 badge must be removed');
-    assert.ok(popupHtml.includes('v10.1.0'), 'Popup must display v10.1.0');
+    assert.ok(popupHtml.includes('v10.2.0'), 'Popup must display v10.2.0');
     assert.ok(popupHtml.includes('id="quick-search-form"'), 'Quick Hinta.fi search bar missing');
     assert.ok(popupHtml.includes('id="quick-search-input"'), 'Quick search input missing');
     assert.ok(popupHtml.includes('<details class="adv-drawer"'), 'Collapsible Advanced drawer missing');
@@ -202,15 +202,15 @@ test('v10 UI 8: MV3 Popup has Quick Search, Watchlist Dashboard with delete/delt
 test('v10.1 UI 9: Store logo resolver maps Finnish merchants & builds CSP-safe squircle tiles with monogram fallback', () => {
     const { exports: HT } = loadHintaTutka();
     assert.strictEqual(HT.getStoreDomain('Proshop'), 'proshop.fi');
-    assert.strictEqual(HT.getStoreDomain('CS MEGASTORE'), 'csmegastore.com');
+    assert.strictEqual(HT.getStoreDomain('CS MEGASTORE'), 'csmegastore.fi');
     assert.strictEqual(HT.getStoreDomain("Jimm's PC-Store"), 'jimms.fi');
     assert.strictEqual(HT.getStoreDomain('Verkkokauppa.com'), 'verkkokauppa.com');
     assert.strictEqual(HT.getStoreDomain('Unknown Shop', 'https://www.customshop.fi/item/1'), 'customshop.fi');
 
     const urls = HT.getStoreLogoUrls('CS MEGASTORE', 'https://hinta.fi/go/123');
-    assert.strictEqual(urls.domain, 'csmegastore.com');
-    assert.ok(urls.primary.includes('csmegastore.com'));
-    assert.ok(urls.fallback.includes('csmegastore.com'));
+    assert.strictEqual(urls.domain, 'csmegastore.fi');
+    assert.ok(urls.primary.includes('csmegastore.fi'));
+    assert.ok(urls.fallback.includes('csmegastore.fi'));
 
     const tile = HT.renderStoreLogoHtml('Proshop', 'https://www.proshop.fi/item/1', 'instock', '', 'row');
     assert.ok(tile.includes('ufhpc-store-logo-tile'));
@@ -218,6 +218,25 @@ test('v10.1 UI 9: Store logo resolver maps Finnish merchants & builds CSP-safe s
     assert.ok(tile.includes('ufhpc-store-logo-img'));
     assert.ok(tile.includes('ufhpc-stock-dot instock'));
     assert.ok(!tile.includes('onerror='));
+});
+
+test('csmegastore.fi support: matches both .fi and .com with live .v-product-details__price selector & manifest/userscript patterns', () => {
+    const fi = loadHintaTutka({
+        host: 'www.csmegastore.fi',
+        pathname: '/i/6249828/green-cell-hp163-ht03xl-kannettavan-akku-3400-mah-hp-240-245-250-255-g7'
+    }).exports;
+    const com = loadHintaTutka({ host: 'www.csmegastore.com', pathname: '/i/6249828/test' }).exports;
+
+    const detectedFi = fi.detectCurrentStore();
+    assert.strictEqual(detectedFi.name, 'CS MEGASTORE');
+    assert.ok(detectedFi.selectors.includes('.v-product-details__price'));
+    assert.strictEqual(fi.isNonProductPath('/i/6249828/green-cell-hp163-ht03xl-kannettavan-akku-3400-mah-hp-240-245-250-255-g7', 'www.csmegastore.fi'), false);
+    assert.strictEqual(com.detectCurrentStore().name, 'CS MEGASTORE');
+
+    const userJs = readFileSync(join(ROOT_DIR, 'HintaTutka.user.js'), 'utf8');
+    const manifest = JSON.parse(readFileSync(join(ROOT_DIR, 'extension-mv3/manifest.json'), 'utf8'));
+    assert.ok(userJs.includes('@match        https://*.csmegastore.fi/*'));
+    assert.ok(manifest.content_scripts[0].matches.includes('https://*.csmegastore.fi/*'));
 });
 
 test('v10.1 UI 10: Duotone SVG icons, vector flags, and Light Mode hover contrast safeguards', () => {

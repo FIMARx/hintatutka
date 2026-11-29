@@ -30,9 +30,9 @@
 
 <div align="center">
 
-| 📊 Live Download Telemetry | ⚡ Option A: Userscript (Recommended) | 🧩 Option B: Native MV3 Extension |
-| :---: | :---: | :---: |
-| [![Total Downloads](https://img.shields.io/github/downloads/FIMARx/hintatutka/total?style=for-the-badge&logo=github&label=ALL%20DOWNLOADS&labelColor=0f172a&color=10b981)](https://github.com/FIMARx/hintatutka/releases)<br />[![Latest Release Downloads](https://img.shields.io/github/downloads/FIMARx/hintatutka/latest/total?style=for-the-badge&label=LATEST%20RELEASE&labelColor=0f172a&color=38bdf8)](https://github.com/FIMARx/hintatutka/releases/latest)<br /><sub>Tracked live via GitHub Releases API</sub> | [![Install Userscript](https://img.shields.io/badge/INSTALL-HintaTutka.user.js-f43f5e?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://github.com/FIMARx/hintatutka/releases/latest/download/HintaTutka.user.js)<br />[![Userscript Downloads](https://img.shields.io/github/downloads/FIMARx/hintatutka/latest/HintaTutka.user.js?style=flat-square&label=installs&labelColor=0f172a&color=f43f5e)](https://github.com/FIMARx/hintatutka/releases/latest)<br /><sub>1-click install for <b>Tampermonkey</b> &amp; <b>Violentmonkey</b></sub> | [![Download MV3 ZIP](https://img.shields.io/badge/DOWNLOAD-MV3%20Extension%20(.zip)-8b5cf6?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/FIMARx/hintatutka/releases/latest/download/HintaTutka-MV3-Extension.zip)<br />[![MV3 Downloads](https://img.shields.io/github/downloads/FIMARx/hintatutka/latest/HintaTutka-MV3-Extension.zip?style=flat-square&label=downloads&labelColor=0f172a&color=8b5cf6)](https://github.com/FIMARx/hintatutka/releases/latest)<br /><sub>Off-main-thread Service Worker for <b>Chrome / Edge / Brave</b></sub> |
+| 📊 Live Download Telemetry | ⚡ Userscript (All Browsers) | 🧩 Chrome / Edge / Brave | 🦊 Firefox / LibreWolf |
+| :---: | :---: | :---: | :---: |
+| [![Total Downloads](https://img.shields.io/github/downloads/FIMARx/hintatutka/total?style=for-the-badge&logo=github&label=ALL%20DOWNLOADS&labelColor=0f172a&color=10b981)](https://github.com/FIMARx/hintatutka/releases)<br />[![Latest Release Downloads](https://img.shields.io/github/downloads/FIMARx/hintatutka/latest/total?style=for-the-badge&label=LATEST%20RELEASE&labelColor=0f172a&color=38bdf8)](https://github.com/FIMARx/hintatutka/releases/latest)<br /><sub>Tracked live via GitHub Releases API</sub> | [![Install Userscript](https://img.shields.io/badge/INSTALL-HintaTutka.user.js-f43f5e?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://github.com/FIMARx/hintatutka/releases/latest/download/HintaTutka.user.js)<br /><sub>1-click install for <b>Violentmonkey</b> &amp; <b>Tampermonkey</b></sub> | [![Download MV3 ZIP](https://img.shields.io/badge/DOWNLOAD-MV3%20Extension%20(.zip)-8b5cf6?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/FIMARx/hintatutka/releases/latest/download/HintaTutka-MV3-Extension.zip)<br /><sub>Off-main-thread Service Worker for <b>Chromium</b></sub> | [![Download Firefox XPI](https://img.shields.io/badge/DOWNLOAD-Firefox%20%2F%20LibreWolf%20(.xpi)-f97316?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://github.com/FIMARx/hintatutka/releases/latest/download/HintaTutka-Firefox-Extension.xpi)<br /><sub>Native WebExtension for <b>LibreWolf / Firefox / Floorp</b></sub> |
 
 </div>
 
@@ -43,13 +43,21 @@
    - Click **[Install `HintaTutka.user.js`](https://github.com/FIMARx/hintatutka/releases/latest/download/HintaTutka.user.js)** (or [Direct Raw Mirror](https://raw.githubusercontent.com/FIMARx/hintatutka/main/HintaTutka.user.js)) and confirm **Install**.
    - Open any product page on Verkkokauppa.com, Gigantti, Power, Jimm's, Prisma, XXL, Tori.fi, or 70+ other stores!
 
-2. **🧩 Native Manifest V3 Browser Extension (`extension-mv3/`)**
-   - Download **[`HintaTutka-MV3-Extension.zip`](https://github.com/FIMARx/hintatutka/releases/latest/download/HintaTutka-MV3-Extension.zip)** and extract it to a folder *(disable the Tampermonkey script first so you don't run two copies at once)*.
+2. **🧩 Native Chromium MV3 Extension (`extension-mv3/`)**
+   - Download **[`HintaTutka-MV3-Extension.zip`](https://github.com/FIMARx/hintatutka/releases/latest/download/HintaTutka-MV3-Extension.zip)** and extract it to a folder *(disable any userscript copy first so you don't run two copies at once)*.
    - Open `chrome://extensions` (or `edge://extensions` / `brave://extensions`) and toggle **Developer mode** ON.
    - Click **Load unpacked** and select the extracted folder.
    - **Auto-Updates & Hot-Patches**: Store CSS selectors ([`selectors.json`](selectors.json)) auto-update silently every 12h. When a new engine release ships, the toolbar icon lights up with a **`NEW`** badge — run the included `update-extension.ps1` (Windows) or `update-extension.sh` (macOS/Linux) script to update files in 1 click, then click `↻` in `chrome://extensions`.
 
-3. **☁️ Optional: Self-Hosted Cloudflare Worker Edge Proxy (`cloudflare-worker/`)**
+3. **🦊 Native Firefox / LibreWolf / Floorp Extension (`.xpi`)**
+   - Download **[`HintaTutka-Firefox-Extension.xpi`](https://github.com/FIMARx/hintatutka/releases/latest/download/HintaTutka-Firefox-Extension.xpi)** (or build locally with `npm run build:firefox`).
+   - **LibreWolf / Firefox Developer Edition / Nightly / ESR (permanent install)**:
+     1. Open `about:config`, search `xpinstall.signatures.required`, and toggle it to `false` (one-time setting for unsigned GitHub add-ons).
+     2. Open `about:addons` → gear icon (`⚙`) → **Install Add-on From File...** → select `HintaTutka-Firefox-Extension.xpi`.
+   - **Temporary test without changing `about:config`**: Open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on...** → select `HintaTutka-Firefox-Extension.xpi`.
+   - **Standard Firefox Release (zero config)**: Install [Violentmonkey](https://addons.mozilla.org/firefox/addon/violentmonkey/) from Mozilla Add-ons and click **[Install `HintaTutka.user.js`](https://github.com/FIMARx/hintatutka/releases/latest/download/HintaTutka.user.js)** for automatic updates across restarts.
+
+4. **☁️ Optional: Self-Hosted Cloudflare Worker Edge Proxy (`cloudflare-worker/`)**
    - Masks your client IP behind Cloudflare's global network, shares a **15-minute edge cache** (`caches.default`), and exposes `/proxy`, `/selectors`, and a custom SVG telemetry card at `/stats-card.svg`:
      ```bash
      cd cloudflare-worker

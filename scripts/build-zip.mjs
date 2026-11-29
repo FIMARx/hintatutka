@@ -1,10 +1,12 @@
 // Packages extension-mv3 into HintaTutka-MV3-Extension.zip
+// and extension-firefox into HintaTutka-Firefox-Extension.xpi.
 // Cross-platform: works on Windows, Linux, and macOS without extra dependencies.
 
 import { execSync } from 'node:child_process';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { existsSync, rmSync } from 'node:fs';
+import { buildFirefoxExtension } from './build-firefox.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -32,3 +34,4 @@ if (process.platform === 'win32') {
 }
 
 console.log(`✔ Extension packaged successfully: ${zipOut}`);
+buildFirefoxExtension();

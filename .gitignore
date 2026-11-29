@@ -4,6 +4,8 @@ package-lock.json
 
 # Built packages & archives
 *.zip
+*.xpi
+extension-firefox/
 dist/
 out/
 

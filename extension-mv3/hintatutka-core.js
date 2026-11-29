@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         HintaTutka
 // @namespace    https://github.com/FIMARx/hintatutka
-// @version      10.1.0
-// @description  Suomen älykkäin hintatutka (v10.1.0): Kauppojen oikeat logot, Duotone-ikonit, Glass UI, Apple Stocks -kaaviot & 98 kauppaa
+// @version      10.2.0
+// @description  Suomen älykkäin hintatutka (v10.2.0): Firefox & LibreWolf -tuki, kauppojen oikeat logot, CS Megastore .fi, Duotone-ikonit & 98 kauppaa
 // @author       FIMARx
 // @icon         https://raw.githubusercontent.com/FIMARx/hintatutka/main/extension-mv3/icons/icon128.png
 // @homepageURL  https://github.com/FIMARx/hintatutka
@@ -40,6 +40,7 @@
 // @match        https://*.mikromafia.fi/*
 // @match        https://*.terastore.fi/*
 // @match        https://*.digidreamer.fi/*
+// @match        https://*.csmegastore.fi/*
 // @match        https://*.csmegastore.com/*
 // @match        https://*.e-ville.com/*
 // @match        https://*.satshop.fi/*
@@ -167,7 +168,7 @@
     // =========================================================================
     // CONFIGURATION & THRESHOLDS
     // =========================================================================
-    const SCRIPT_VERSION = '10.1.0';
+    const SCRIPT_VERSION = '10.2.0';
     const BRAND_LOGO_SVG_MINI = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58 58" width="16" height="16" style="flex-shrink:0;display:block;"><defs><linearGradient id="htMiniBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#065f46"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="htMiniBolt" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect x="1.5" y="1.5" width="55" height="55" rx="14.5" fill="url(#htMiniBg)" stroke="#10b981" stroke-opacity="0.78" stroke-width="2.4"/><circle cx="29" cy="29" r="19.5" fill="none" stroke="#34d399" stroke-opacity="0.36" stroke-width="1.8" stroke-dasharray="4 3"/><path d="M32.5 11L18.5 31H29.5L25.5 47L40.5 26.5H29.5L32.5 11Z" fill="url(#htMiniBolt)"/></svg>`;
     const uiSvg = (paths, size = 14) => `<svg class="ufhpc-svg-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
     // Sculpted Apple SF Symbols / Linear Duotone SVG Icon System (translucent inner tint + precision stroke)
@@ -242,7 +243,7 @@
         prisma: 'prisma.fi', telia: 'telia.fi', elisa: 'elisa.fi', dna: 'dna.fi',
         hobbyhall: 'hobbyhall.fi', bigbox: 'bigbox.fi', kasuplan: 'kasuplan.fi',
         mikromafia: 'mikromafia.fi', terastore: 'terastore.fi', digidreamer: 'digidreamer.fi',
-        csmegastore: 'csmegastore.com', eville: 'e-ville.com', satshop: 'satshop.fi',
+        csmegastore: 'csmegastore.fi', eville: 'e-ville.com', satshop: 'satshop.fi',
         dustinhome: 'dustinhome.fi', dustin: 'dustin.fi', amazon: 'amazon.de',
         geizhals: 'geizhals.eu', idealo: 'idealo.de', tori: 'tori.fi', vinted: 'vinted.fi',
         huuto: 'huuto.net', swappie: 'swappie.com', taitonetti: 'taitonetti.fi', fonum: 'fonum.fi',
@@ -405,9 +406,18 @@
         globalThis.__HT_MV3_EXTENSION__ ||
         (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.id && typeof GM_info === 'undefined')
     );
+    const IS_FIREFOX_EXTENSION = Boolean(
+        IS_MV3_EXTENSION &&
+        typeof browser !== 'undefined' &&
+        typeof navigator !== 'undefined' &&
+        /firefox|librewolf|gecko\//i.test(navigator.userAgent || '')
+    );
     const GITHUB_RAW_SCRIPT_URL = 'https://raw.githubusercontent.com/FIMARx/hintatutka/main/HintaTutka.user.js';
     const GITHUB_LATEST_MV3_ZIP_URL = 'https://github.com/FIMARx/hintatutka/releases/latest/download/HintaTutka-MV3-Extension.zip';
-    const PRIMARY_UPDATE_URL = IS_MV3_EXTENSION ? GITHUB_LATEST_MV3_ZIP_URL : GITHUB_RAW_SCRIPT_URL;
+    const GITHUB_LATEST_FIREFOX_XPI_URL = 'https://github.com/FIMARx/hintatutka/releases/latest/download/HintaTutka-Firefox-Extension.xpi';
+    const PRIMARY_UPDATE_URL = IS_FIREFOX_EXTENSION
+        ? GITHUB_LATEST_FIREFOX_XPI_URL
+        : (IS_MV3_EXTENSION ? GITHUB_LATEST_MV3_ZIP_URL : GITHUB_RAW_SCRIPT_URL);
     const GITHUB_SELECTORS_URL = 'https://raw.githubusercontent.com/FIMARx/hintatutka/main/selectors.json';
     const GITHUB_API_CONTENTS_URL = 'https://api.github.com/repos/FIMARx/hintatutka/contents/HintaTutka.user.js';
     const GITHUB_REPO_URL = 'https://github.com/FIMARx/hintatutka';
@@ -490,7 +500,7 @@
         { match: 'mikromafia.fi', name: 'Mikromafia', selectors: ['.product-price', '.price', '[itemprop="price"]'] },
         { match: 'terastore.fi', name: 'TeraStore', selectors: ['.product-price', '.price', '[itemprop="price"]'] },
         { match: 'digidreamer.fi', name: 'DigiDreamer', selectors: ['.product-price', '.price', '[itemprop="price"]'] },
-        { match: 'csmegastore.com', name: 'CS MEGASTORE', selectors: ['.product-price', '.price', '[itemprop="price"]'] },
+        { match: 'csmegastore', name: 'CS MEGASTORE', selectors: ['.v-product-details__price', '.v-product-details__price-wrap [itemprop="price"]', '.product-price', '[itemprop="price"]'] },
         { match: 'e-ville.com', name: 'e-ville.com', selectors: ['.product-price', '.price', '[itemprop="price"]'] },
         { match: 'satshop.fi', name: 'SatShop.fi', selectors: ['.price-box .price', '.product-price', '[itemprop="price"]'] },
         { match: 'dustin', name: 'Dustin', selectors: ['[data-testid*="price"]', '.c-price', '[itemprop="price"]'] },

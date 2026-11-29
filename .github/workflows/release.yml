@@ -26,10 +26,12 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Package Manifest V3 Extension ZIP
+      - name: Package Chromium MV3 ZIP & Firefox/LibreWolf XPI
         run: |
           cd extension-mv3
           zip -r ../HintaTutka-MV3-Extension.zip . -x "*.DS_Store"
+          cd ..
+          node scripts/build-firefox.mjs
 
       - name: Create GitHub Release if new version
         env:
@@ -43,6 +45,7 @@ jobs:
             gh release create "$TAG" \
               HintaTutka.user.js \
               HintaTutka-MV3-Extension.zip \
+              HintaTutka-Firefox-Extension.xpi \
               --title "HintaTutka $TAG" \
-              --notes "Automated release of **HintaTutka $TAG** (Userscript + Native Manifest V3 Browser Extension)."
+              --notes "Automated release of **HintaTutka $TAG** (Userscript + Chromium MV3 Extension + Firefox & LibreWolf XPI)."
           fi
