@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         HintaTutka
 // @namespace    https://github.com/FIMARx/hintatutka
-// @version      10.2.0
-// @description  Suomen älykkäin hintatutka (v10.2.0): Firefox & LibreWolf -tuki, kauppojen oikeat logot, CS Megastore .fi, Duotone-ikonit & 98 kauppaa
+// @version      10.2.1
+// @description  Suomen älykkäin hintatutka (v10.2.1): Firefox & LibreWolf -tuki, kauppojen oikeat logot, CS Megastore .fi, Duotone-ikonit & 98 kauppaa
 // @author       FIMARx
 // @icon         https://raw.githubusercontent.com/FIMARx/hintatutka/main/extension-mv3/icons/icon128.png
 // @homepageURL  https://github.com/FIMARx/hintatutka
@@ -168,7 +168,7 @@
     // =========================================================================
     // CONFIGURATION & THRESHOLDS
     // =========================================================================
-    const SCRIPT_VERSION = '10.2.0';
+    const SCRIPT_VERSION = '10.2.1';
     const BRAND_LOGO_SVG_MINI = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58 58" width="16" height="16" style="flex-shrink:0;display:block;"><defs><linearGradient id="htMiniBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#065f46"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="htMiniBolt" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect x="1.5" y="1.5" width="55" height="55" rx="14.5" fill="url(#htMiniBg)" stroke="#10b981" stroke-opacity="0.78" stroke-width="2.4"/><circle cx="29" cy="29" r="19.5" fill="none" stroke="#34d399" stroke-opacity="0.36" stroke-width="1.8" stroke-dasharray="4 3"/><path d="M32.5 11L18.5 31H29.5L25.5 47L40.5 26.5H29.5L32.5 11Z" fill="url(#htMiniBolt)"/></svg>`;
     const uiSvg = (paths, size = 14) => `<svg class="ufhpc-svg-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
     // Sculpted Apple SF Symbols / Linear Duotone SVG Icon System (translucent inner tint + precision stroke)
@@ -9565,10 +9565,13 @@
             .ufhpc-tab-pane {
                 display: flex;
                 flex-direction: column;
-                gap: 8px;
-                max-height: 380px;
+                gap: 10px;
+                max-height: 410px;
                 overflow-y: auto;
                 padding-right: 2px;
+            }
+            .ufhpc-tab-pane > * {
+                flex-shrink: 0;
             }
             .ufhpc-tab-pane::-webkit-scrollbar {
                 width: 4px;
@@ -10107,6 +10110,7 @@
             .ufhpc-stores-list {
                 display: flex;
                 flex-direction: column;
+                flex-shrink: 0;
                 background: rgba(0, 0, 0, 0.28);
                 border: 1px solid rgba(255, 255, 255, 0.07);
                 border-radius: 12px;
@@ -10116,8 +10120,10 @@
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
+                flex-shrink: 0;
                 gap: 10px;
-                padding: 7.5px 11px;
+                padding: 9.5px 12px;
+                min-height: 46px;
                 border-bottom: 1px solid rgba(255, 255, 255, 0.04);
                 text-decoration: none;
                 color: #e5e7eb;
@@ -10132,12 +10138,12 @@
             .ufhpc-store-row.is-current-store {
                 background: rgba(99, 102, 241, 0.09);
                 border-left: 3px solid var(--status-bright, #818cf8);
-                padding-left: 9px;
+                padding-left: 10px;
             }
             .ufhpc-store-row.is-club-offer {
                 background: linear-gradient(90deg, rgba(168, 85, 247, 0.12), rgba(245, 158, 11, 0.05));
                 border-left: 3px solid #c084fc;
-                padding-left: 9px;
+                padding-left: 10px;
             }
             .ufhpc-here-tag {
                 display: inline-flex;
@@ -10199,7 +10205,7 @@
             .ufhpc-store-left {
                 display: flex;
                 align-items: center;
-                gap: 7px;
+                gap: 9px;
                 min-width: 0;
             }
             .ufhpc-stock-dot {
@@ -10229,11 +10235,13 @@
                 display: flex;
                 flex-direction: column;
                 align-items: flex-end;
+                gap: 2.5px;
                 flex-shrink: 0;
             }
             .ufhpc-store-price {
                 font-size: 13px;
                 font-weight: 700;
+                line-height: 1.2;
                 font-variant-numeric: tabular-nums;
                 color: #f9fafb;
             }
@@ -10244,8 +10252,8 @@
             }
             .ufhpc-store-ship {
                 font-size: 9.5px;
+                line-height: 1.2;
                 color: #94a3b8;
-                margin-top: 1px;
             }
 
             /* Second-Hand Tori/Vinted/Huuto Rows inside .ufhpc-stores-list */
@@ -10253,8 +10261,10 @@
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
-                gap: 9px;
-                padding: 7px 10px;
+                flex-shrink: 0;
+                gap: 10px;
+                padding: 9px 12px;
+                min-height: 46px;
                 border-bottom: 1px solid rgba(255, 255, 255, 0.04);
                 text-decoration: none;
                 color: #e5e7eb;
@@ -11980,8 +11990,14 @@
             .ufhpc-store-row {
                 position: relative;
                 overflow: hidden;
-                padding: 8px 11px;
+                padding: 9.5px 12px;
+                min-height: 46px;
+                flex-shrink: 0;
                 background: transparent;
+            }
+            .ufhpc-store-row.is-current-store,
+            .ufhpc-store-row.is-club-offer {
+                padding-left: 10px;
             }
             .ufhpc-store-bar {
                 position: absolute;
@@ -14864,7 +14880,8 @@
             logoImgs.forEach((img) => {
                 const tile = img.closest('.ufhpc-store-logo-tile');
                 const markLoaded = () => {
-                    if (img.naturalWidth > 1 && img.naturalHeight > 1) {
+                    const isGoogleDefaultGlobe = /google\.com\/s2\/favicons/i.test(img.src || '') && img.naturalWidth <= 16 && img.naturalHeight <= 16;
+                    if (img.naturalWidth > 1 && img.naturalHeight > 1 && !isGoogleDefaultGlobe) {
                         img.classList.add('is-loaded');
                         if (tile) tile.classList.add('has-logo');
                     } else {
