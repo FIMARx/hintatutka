@@ -108,7 +108,12 @@ globalThis.__HT_TEST_EXPORTS__ = {
     fetchKRautaDirectOffers,
     fetchMotonetDirectOffers,
     fetchClasOhlsonDirectOffers,
-    buildVariantSignature
+    buildVariantSignature,
+    hasChromaticOrPaintedBannerBg,
+    isCameraOrLensProduct,
+    fetchRajalaDirectOffers,
+    fetchFotoMonzaDirectOffers,
+    fetchTelefotoDirectOffers
 };
 `;
 

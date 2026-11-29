@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HintaTutka Studio — Retail DOM Skeleton Harvester & 98-Store Registry</title>
+    <title>HintaTutka Studio — Retail DOM Skeleton Harvester & 106-Store Registry</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#0a0e17">
@@ -494,15 +494,15 @@
         <div class="brand">
             <span class="logo-icon">⚡</span>
             <div>
-                <div class="brand-title">HintaTutka <span class="badge-version">v10.7.0 Studio</span></div>
-                <div class="brand-subtitle">Retail DOM Skeleton Harvester & 98-Store Registry</div>
+                <div class="brand-title">HintaTutka <span class="badge-version">v10.8.0 Studio</span></div>
+                <div class="brand-subtitle">Retail DOM Skeleton Harvester & 106-Store Registry</div>
             </div>
         </div>
 
         <nav class="nav-tabs">
             <button class="tab-btn active" data-tab="harvester" onclick="switchTab('harvester', this)">🌾 Harvester Studio</button>
             <button class="tab-btn" data-tab="tester" onclick="switchTab('tester', this)">🎯 Selector Playground</button>
-            <button class="tab-btn" data-tab="stores" onclick="switchTab('stores', this)">🏪 98-Store Directory</button>
+            <button class="tab-btn" data-tab="stores" onclick="switchTab('stores', this)">🏪 106-Store Directory</button>
             <button class="tab-btn" data-tab="guide" onclick="switchTab('guide', this)">📖 Integration Guide</button>
         </nav>
     </div>
@@ -755,19 +755,19 @@
     <div id="tab-stores" class="tab-content">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
             <div>
-                <h2 style="font-size: 1.5rem; font-weight: 700;">🏪 98 Supported Finnish & EU Stores</h2>
+                <h2 style="font-size: 1.5rem; font-weight: 700;">🏪 106 Supported Finnish & EU Stores</h2>
                 <p style="font-size: 0.85rem; color: var(--text-secondary);">Complete registry of live price scraping rules, category hints, and selector fallbacks.</p>
             </div>
 
             <div class="preset-bar" style="margin-bottom: 0;">
-                <button class="pill" onclick="filterStores('all')">All (98)</button>
-                <button class="pill" onclick="filterStores('electronics')">Electronics (51)</button>
+                <button class="pill" onclick="filterStores('all')">All (106)</button>
+                <button class="pill" onclick="filterStores('electronics')">Electronics (58)</button>
                 <button class="pill" onclick="filterStores('vehicles')">Vehicles (17)</button>
                 <button class="pill" onclick="filterStores('grocery')">Grocery (8)</button>
                 <button class="pill" onclick="filterStores('sports')">Sports (8)</button>
                 <button class="pill" onclick="filterStores('furniture')">Furniture (8)</button>
                 <button class="pill" onclick="filterStores('used')">Used (3)</button>
-                <button class="pill" onclick="filterStores('refurbished')">Refurbished (3)</button>
+                <button class="pill" onclick="filterStores('refurbished')">Refurbished (4)</button>
             </div>
         </div>
 
@@ -874,6 +874,18 @@ const REGISTERED_STORES = [
     "category": "refurbished",
     "selectors": [
       ".product-price",
+      ".price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Kamerastore (Kunnostettu)",
+    "match": "kamerastore.com",
+    "category": "refurbished",
+    "selectors": [
+      ".price__sale .price-item--sale",
+      ".price__regular .price-item--regular",
+      ".product__info-container .price-item",
       ".price",
       "[itemprop=\"price\"]"
     ]
@@ -1216,6 +1228,89 @@ const REGISTERED_STORES = [
       "#corePriceDisplay_desktop_feature_div .a-price:not(.a-text-price)",
       "#corePrice_feature_div .a-price:not(.a-text-price)",
       ".a-price.priceToPay"
+    ]
+  },
+  {
+    "name": "Rajala Pro Shop",
+    "match": "rajalacamera.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-price-type=\"finalPrice\"] .price",
+      ".price-final_price [data-price-type=\"finalPrice\"]",
+      ".product-info-price .price",
+      ".price-wrapper .price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Foto Nordic",
+    "match": "fotonordic.fi",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      ".price-final_price .price",
+      "[data-price-type=\"finalPrice\"]",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Kameraliike",
+    "match": "kameraliike.fi",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      "[itemprop=\"price\"]",
+      "[class*=\"product-price\"]",
+      ".price-current",
+      ".price"
+    ]
+  },
+  {
+    "name": "Foto Monza",
+    "match": "fotomonza.com",
+    "category": "electronics",
+    "selectors": [
+      ".summary .price ins .woocommerce-Price-amount",
+      ".summary .price > .woocommerce-Price-amount",
+      ".entry-summary .woocommerce-Price-amount",
+      ".woocommerce-Price-amount",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Scandinavian Photo",
+    "match": "scandinavianphoto.fi",
+    "category": "electronics",
+    "selectors": [
+      ".sp-pdp-product-price",
+      "[class*=\"sp-pdp-product-price\"]",
+      "[itemprop=\"price\"]",
+      ".product-price"
+    ]
+  },
+  {
+    "name": "JAS Kamerakauppa",
+    "match": "jaskamerakauppa.fi",
+    "category": "electronics",
+    "selectors": [
+      ".current-price [itemprop=\"price\"]",
+      ".current-price span",
+      ".product-price .current-price",
+      ".product-price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Telefoto",
+    "match": "telefoto.fi",
+    "category": "electronics",
+    "selectors": [
+      ".tf-pp-pricebox .woocommerce-Price-amount",
+      ".summary .price ins .woocommerce-Price-amount",
+      ".summary .price > .woocommerce-Price-amount",
+      ".woocommerce-Price-amount",
+      "[itemprop=\"price\"]"
     ]
   },
   {

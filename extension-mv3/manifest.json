@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "HintaTutka — Finnish & EU Price Intelligence",
   "short_name": "HintaTutka",
-  "version": "10.7.0",
-  "description": "Zero-CLS price intelligence across 98 Finnish stores + Amazon.de FI-VAT landed cost, Tori/Vinted/Huuto flip arbitrage & club deal audit.",
+  "version": "10.8.0",
+  "description": "Zero-CLS price intelligence across 106 Finnish stores (incl. cameras & lenses) + Amazon.de FI-VAT landed cost, Tori/Vinted/Huuto flip arbitrage & club deal audit.",
   "author": "FIMARx",
   "homepage_url": "https://github.com/FIMARx/hintatutka",
   "icons": {
@@ -13,7 +13,7 @@
     "128": "icons/icon128.png"
   },
   "action": {
-    "default_title": "HintaTutka v10.7.0",
+    "default_title": "HintaTutka v10.8.0",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon16.png",
@@ -64,7 +64,15 @@
     "https://*.nettimoto.com/*",
     "https://*.nettikaravaani.com/*",
     "https://*.nettivene.com/*",
-    "https://*.nettikone.com/*"
+    "https://*.nettikone.com/*",
+    "https://*.rajalacamera.fi/*",
+    "https://*.fotonordic.fi/*",
+    "https://*.kameraliike.fi/*",
+    "https://*.fotomonza.com/*",
+    "https://*.scandinavianphoto.fi/*",
+    "https://*.jaskamerakauppa.fi/*",
+    "https://*.telefoto.fi/*",
+    "https://*.kamerastore.com/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -171,7 +179,15 @@
         "https://*.nettimoto.com/*",
         "https://*.nettikaravaani.com/*",
         "https://*.nettivene.com/*",
-        "https://*.nettikone.com/*"
+        "https://*.nettikone.com/*",
+        "https://*.rajalacamera.fi/*",
+        "https://*.fotonordic.fi/*",
+        "https://*.kameraliike.fi/*",
+        "https://*.fotomonza.com/*",
+        "https://*.scandinavianphoto.fi/*",
+        "https://*.jaskamerakauppa.fi/*",
+        "https://*.telefoto.fi/*",
+        "https://*.kamerastore.com/*"
       ],
       "js": [
         "content-bridge.js",

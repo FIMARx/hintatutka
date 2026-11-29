@@ -20,7 +20,9 @@
     "power.fi": {
       "prependSelectors": [],
       "anchorSelectors": [
-        "pwr-price",
+        "pwr-product-price",
+        "[class*=\"campaign-price\"]",
+        "[class*=\"price-tag\"]",
         ".product-price"
       ]
     },

@@ -801,3 +801,287 @@ test('v10.7 Bulletproof 15: Direct retailers extract Prisma EAN, ignore unit/old
         'Rejected direct retailer URL must be excluded by fetchDirectFinnishRetailers'
     );
 });
+
+test('v10.8 Power.fi Banner Escape & Chromatic Contrast Guard: escapes red promo box and preserves white text', () => {
+    const { exports: HT, sandbox } = loadHintaTutka({ host: 'www.power.fi', pathname: '/some-product/p-123456/' });
+
+    const pageSection = { tagName: 'SECTION', className: 'pdp-main', parentElement: sandbox.document.body };
+    const redCampaignBanner = {
+        tagName: 'DIV',
+        className: 'campaign-price-banner',
+        parentElement: pageSection,
+        getBoundingClientRect: () => ({ width: 280, height: 86, top: 200, bottom: 286 })
+    };
+    const pwrPriceEl = {
+        tagName: 'PWR-PRICE',
+        className: 'price-val',
+        parentElement: redCampaignBanner,
+        closest: (sel) => (sel.includes('pwr-price') ? pwrPriceEl : null),
+        getBoundingClientRect: () => ({ width: 120, height: 48, top: 220, bottom: 268 })
+    };
+    redCampaignBanner.closest = () => null;
+
+    sandbox.window.getComputedStyle = (el) => {
+        if (el === redCampaignBanner) {
+            return {
+                display: 'flex',
+                flexDirection: 'column',
+                flexWrap: 'nowrap',
+                overflow: 'visible',
+                overflowY: 'visible',
+                position: 'relative',
+                backgroundColor: 'rgb(255, 60, 20)',
+                backgroundImage: 'none',
+                clipPath: 'none',
+                transform: 'skewX(-8deg)'
+            };
+        }
+        return {
+            display: 'block',
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            overflow: 'visible',
+            overflowY: 'visible',
+            position: 'static',
+            backgroundColor: 'rgba(0, 0, 0, 0)',
+            backgroundImage: 'none',
+            clipPath: 'none',
+            transform: 'none'
+        };
+    };
+
+    // Even if remote selectors.json returns inner pwr-price, findBestPriceAnchor must still step outside the painted red campaign banner!
+    HT.applyRemoteSelectorConfig({ storeOverrides: { 'power.fi': { anchorSelectors: ['pwr-price'] } } });
+    const anchor = HT.findBestPriceAnchor(pwrPriceEl);
+    assert.strictEqual(anchor, redCampaignBanner, 'Anchor on Power.fi must escape OUTSIDE the red skewed campaign banner');
+    assert.strictEqual(HT.hasChromaticOrPaintedBannerBg(pwrPriceEl), true, 'Chromatic red promo background must be detected so native white price text is NOT overwritten');
+});
+
+test('v10.8 Camera & Lens Precision Matrix: Mount, Focal Length, Aperture, Body vs Kit, Mark Gen & Third-Party Brand Isolation', () => {
+    const { exports: HT } = loadHintaTutka();
+
+    // 1. Lens Mount Parity (Sony E vs Nikon Z vs Canon RF vs L-Mount vs Canon EF vs Nikon F)
+    assert.strictEqual(
+        HT.evaluateSpecCompatibility('Sigma 24-70mm f/2.8 DG DN II Sony E', 'Sigma 24-70mm f/2.8 DG DN II L-Mount').hasHardConflict,
+        true,
+        'Sony E lens MUST conflict with L-Mount lens'
+    );
+    assert.strictEqual(
+        HT.evaluateSpecCompatibility('Tokina opera 50mm F1.4 FF, Canon EF', 'Tokina opera 50mm F1.4 FF, Nikon FX').hasHardConflict,
+        true,
+        'Canon EF mount lens MUST conflict with Nikon FX mount lens'
+    );
+    assert.strictEqual(
+        HT.evaluateSpecCompatibility('Tamron 28-75mm f/2.8 Di III VXD G2 Sony E', 'Tamron 28-75mm f/2.8 Di III VXD G2 Nikon Z').hasHardConflict,
+        true,
+        'Sony E Tamron MUST conflict with Nikon Z Tamron'
+    );
+
+    // 2. Third-party lens brand isolation: Sigma lens for Sony E MUST NEVER match native Sony FE lens!
+    const sigmaVsSony = HT.evaluateSpecCompatibility('Sigma 50mm f/1.4 DG DN Art Sony E', 'Sony FE 50mm f/1.4 GM');
+    assert.strictEqual(sigmaVsSony.hasHardConflict, true, 'Sigma 50mm Sony E must NOT match Sony FE 50mm GM');
+    assert.ok(sigmaVsSony.conflictReasons.includes('brand_mismatch'), 'Sigma vs Sony 50mm must trigger brand_mismatch');
+
+    // 3. Focal length & Maximum Aperture parity
+    assert.strictEqual(
+        HT.evaluateSpecCompatibility('Sony FE 50mm f/1.4 GM', 'Sony FE 35mm f/1.4 GM').hasHardConflict,
+        true,
+        '50mm lens must conflict with 35mm lens'
+    );
+    assert.strictEqual(
+        HT.evaluateSpecCompatibility('Sony FE 50mm f/1.2 GM', 'Sony FE 50mm f/1.4 GM').hasHardConflict,
+        true,
+        'f/1.2 lens must conflict with f/1.4 lens'
+    );
+    assert.strictEqual(
+        HT.evaluateSpecCompatibility('Sony FE 50mm f/1.4 GM', 'Sony FE 50mm f/1.8').hasHardConflict,
+        true,
+        'f/1.4 lens must conflict with f/1.8 lens'
+    );
+    assert.strictEqual(
+        HT.evaluateSpecCompatibility('Sony FE 70-200mm f/2.8 GM OSS II', 'Sony FE 70-200mm f/4 Macro G OSS II').hasHardConflict,
+        true,
+        'f/2.8 telephoto must conflict with f/4 telephoto'
+    );
+
+    // 4. Camera Body Only vs Camera+Lens Kit & Mark Generation parity
+    assert.strictEqual(
+        HT.evaluateSpecCompatibility('Sony Alpha 7 IV runko', 'Sony Alpha 7 IV + FE 28-70mm kit').hasHardConflict,
+        true,
+        'Camera body only (runko) MUST conflict with camera+lens kit'
+    );
+    assert.strictEqual(
+        HT.evaluateSpecCompatibility('Sony Alpha 7 IV + FE 28-70mm', 'Sony Alpha 7 IV 28-70mm kit').hasHardConflict,
+        false,
+        'Same camera+lens kit formatted with + vs "kit" must remain compatible'
+    );
+    assert.strictEqual(
+        HT.evaluateSpecCompatibility('Canon EOS R6 Mark II runko', 'Canon EOS R6 runko').hasHardConflict,
+        true,
+        'Canon R6 Mark II MUST conflict with Canon R6 Mark I'
+    );
+    assert.strictEqual(
+        HT.evaluateSpecCompatibility('Sony FE 24-70mm f/2.8 GM II', 'Sony FE 24-70mm f/2.8 GM').hasHardConflict,
+        true,
+        'GM II MUST conflict with GM I'
+    );
+    assert.strictEqual(
+        HT.evaluateSpecCompatibility('Sony FE 50mm f/1.4 GM -objektiivi', 'Sony FE 50mm f/1.4 GM -objektiivi - 200 € cashback').hasHardConflict,
+        false,
+        'Identical Sony FE 50mm f/1.4 GM with promotional cashback suffix must match cleanly'
+    );
+
+    // 5. Spec-table mount harvesting & Non-Desktop PC Parts shield for cameras/lenses
+    const mockLensDoc = {
+        querySelectorAll: (sel) => {
+            if (sel.includes('breadcrumb')) return [{ textContent: 'Etusivu / Objektiivit / Sony E -objektiivit' }];
+            if (sel.includes('table tr')) return [{ textContent: 'Objektiivikiinnitys: Sony E-mount' }];
+            return [];
+        }
+    };
+    const mountHint = HT.extractPageSpecHints(mockLensDoc, 'Sigma 24-70mm f/2.8 DG DN II');
+    assert.ok(mountHint.includes('Sony E'), `Expected Sony E mount hint harvested from spec table, got "${mountHint}"`);
+
+    const camBundle = HT.detectAndExtractBundleData(
+        { name: 'Sony Alpha 7 IV + FE 28-70mm järjestelmäkamera kit' },
+        { body: { innerText: 'Paketti sisältää: runko, objektiivi, akku, laturi', innerHTML: '<h3>Paketti sisältää</h3><ul><li>Runko</li><li>Objektiivi</li></ul>' } },
+        2499
+    );
+    assert.strictEqual(camBundle, null, 'Camera kits must NEVER trigger desktop PC Parts ("Osat") bundle tab');
+});
+
+test('v10.8 Camera Shops Registry, Route Gates, Store Logos & Used Trade-In Detection', () => {
+    const cameraShops = [
+        ['www.rajalacamera.fi', 'Rajala Pro Shop', '/tuotteet/kamerat', '/sony-fe-50mm-f-1-4-gm'],
+        ['www.fotonordic.fi', 'Foto Nordic', '/category/kamerat', '/product/sony-a7-iv'],
+        ['www.kameraliike.fi', 'Kameraliike', '/fi/category/jarjestelmakamerat/100', '/fi/product/sony-a7-iv/12345'],
+        ['www.fotomonza.com', 'Foto Monza', '/tuote-osasto/kamerat/', '/kauppa/sony-fe-50mm-f-1-4-gm/'],
+        ['www.scandinavianphoto.fi', 'Scandinavian Photo', '/kamerat/jarjestelmakamerat', '/kamerat/sony/a7-iv-1054284'],
+        ['jaskamerakauppa.fi', 'JAS Kamerakauppa', '/tuote-osasto/kamerat/', '/9313-sony-a7-iv.html'],
+        ['telefoto.fi', 'Telefoto', '/tuote-osasto/kamerat/', '/tuote/sony-fe-50mm-f-1-4-gm/'],
+        ['kamerastore.com', 'Kamerastore (Kunnostettu)', '/en-fi/collections/digital-cameras', '/en-fi/products/sony-a7-iv-t1234']
+    ];
+
+    for (const [host, expectedName, catPath, prodPath] of cameraShops) {
+        const { exports: HTcat } = loadHintaTutka({ host, pathname: catPath });
+        assert.strictEqual(HTcat.detectCurrentStore().name, expectedName, `${host} must resolve to ${expectedName}`);
+        assert.strictEqual(HTcat.isNonProductPath(), true, `${host}${catPath} must be gated as non-product category page`);
+
+        const { exports: HTprod } = loadHintaTutka({ host, pathname: prodPath });
+        assert.strictEqual(HTprod.isNonProductPath(), false, `${host}${prodPath} must be allowed as product page`);
+    }
+
+    // Verify Rajala Pro Shop & Foto Monza used/trade-in item automatically sets isUsedSite = true
+    const { exports: HTused } = loadHintaTutka({
+        host: 'www.fotomonza.com',
+        pathname: '/kauppa/sony-fe-50mm-f-1-8-kaytetty-22/',
+        document: {
+            querySelector: (sel) => (sel.includes('h1') ? { innerText: 'Sony FE 50mm f/1.8 - Käytetty', textContent: 'Sony FE 50mm f/1.8 - Käytetty' } : null),
+            querySelectorAll: () => []
+        }
+    });
+    const usedInfo = HTused.extractProductInfo();
+    assert.ok(usedInfo && usedInfo.isUsedSite === true, 'Used camera gear on Foto Monza must automatically activate used-deal mode');
+});
+
+test('v10.8 Direct Camera Store Scrapers: Rajala GraphQL, Foto Monza & Telefoto live-schema verification', async () => {
+    const rajalaGqlResp = JSON.stringify({
+        data: {
+            products: {
+                items: [
+                    {
+                        name: 'Sony FE 50mm f/1.4 GM -objektiivi - Käytetty',
+                        sku: '44USED50',
+                        url_key: 'sony-fe-50mm-kaytetty',
+                        stock_status: 'IN_STOCK',
+                        price_range: { minimum_price: { final_price: { value: 1190 }, regular_price: { value: 1190 } } }
+                    },
+                    {
+                        name: 'Sony FE 50mm f/1.4 GM -objektiivi',
+                        sku: '44SEL50F14GMSYX',
+                        url_key: 'sony-fe-50mm-f-1-4-gm',
+                        stock_status: 'IN_STOCK',
+                        price_range: { minimum_price: { final_price: { value: 1599 }, regular_price: { value: 1799 } } }
+                    }
+                ]
+            }
+        }
+    });
+    const fotoMonzaResp = JSON.stringify([
+        {
+            name: 'Sony FE 50mm f/1.4 GM - Käytetty',
+            slug: 'sony-fe-50mm-f-1-4-gm-kaytetty',
+            permalink: 'https://www.fotomonza.com/kauppa/sony-fe-50mm-kaytetty/',
+            sku: 'USED-1',
+            prices: { price: '115000', regular_price: '115000', currency_minor_unit: 2 },
+            is_in_stock: true
+        },
+        {
+            name: 'Sony FE 50mm f/1.4 GM -objektiivi - 200 € cashback',
+            slug: 'sony-fe-50mm-f-1-4-gm',
+            permalink: 'https://www.fotomonza.com/kauppa/sony-fe-50mm-f-1-4-gm/',
+            sku: 'SEL50F14GM.SYX',
+            prices: { price: '159890', regular_price: '179900', currency_minor_unit: 2 },
+            is_in_stock: true
+        }
+    ]);
+    const telefotoResp = JSON.stringify([
+        {
+            name: 'Tokina opera 50mm F1.4 FF, Nikon FX',
+            slug: 'tokina-opera-50mm-f1-4-ff-nikon-fx',
+            permalink: 'https://telefoto.fi/tuote/tokina-opera-50mm-f1-4-ff-nikon-fx/',
+            sku: 'T4150110',
+            prices: { price: '105900', regular_price: '105900', currency_minor_unit: 2 },
+            is_in_stock: true
+        },
+        {
+            name: 'Tokina opera 50mm F1.4 FF, Canon EF',
+            slug: 'tokina-opera-50mm-f1-4-ff-canon-ef',
+            permalink: 'https://telefoto.fi/tuote/tokina-opera-50mm-f1-4-ff-canon-ef/',
+            sku: 'T4150100',
+            prices: { price: '105900', regular_price: '105900', currency_minor_unit: 2 },
+            is_in_stock: true
+        }
+    ]);
+
+    const { exports: HT } = loadHintaTutka({
+        host: 'www.verkkokauppa.com',
+        pathname: '/fi/product/999000/sony-fe-50mm',
+        gmFetchHandler: (req) => {
+            setTimeout(() => {
+                if (req.url.includes('rajalacamera.fi/graphql')) {
+                    req.onload({ status: 200, finalUrl: req.url, responseText: rajalaGqlResp });
+                } else if (req.url.includes('fotomonza.com/wp-json')) {
+                    req.onload({ status: 200, finalUrl: req.url, responseText: fotoMonzaResp });
+                } else if (req.url.includes('telefoto.fi/wp-json')) {
+                    req.onload({ status: 200, finalUrl: req.url, responseText: telefotoResp });
+                } else {
+                    req.onload({ status: 200, finalUrl: req.url, responseText: '' });
+                }
+            }, 1);
+            return { abort() {} };
+        }
+    });
+
+    const rajOffers = await HT.fetchRajalaDirectOffers('Sony FE 50mm f/1.4 GM', 'Sony FE 50mm f/1.4 GM', null, 1699);
+    assert.strictEqual(rajOffers.length, 1, 'Rajala GraphQL must skip Käytetty and return brand-new 1599 € offer');
+    assert.strictEqual(rajOffers[0].store, 'Rajala Pro Shop');
+    assert.strictEqual(rajOffers[0].price, 1599);
+
+    const fmOffers = await HT.fetchFotoMonzaDirectOffers('Sony FE 50mm f/1.4 GM', 'Sony FE 50mm f/1.4 GM', null, 1699);
+    assert.strictEqual(fmOffers.length, 1, 'Foto Monza WC Store API must skip Käytetty and parse 1598.90 € minor units cleanly');
+    assert.strictEqual(fmOffers[0].store, 'Foto Monza');
+    assert.strictEqual(fmOffers[0].price, 1598.9);
+
+    const tfOffers = await HT.fetchTelefotoDirectOffers('Tokina opera 50mm F1.4 Canon EF', 'Tokina opera 50mm F1.4 FF, Canon EF', null, 1059);
+    assert.strictEqual(tfOffers.length, 1, 'Telefoto WC Store API must skip Nikon FX and return exact Canon EF mount');
+    assert.ok(tfOffers[0].url.includes('canon-ef'));
+
+    // End-to-end check inside fetchDirectFinnishRetailers
+    const allDirect = await HT.fetchDirectFinnishRetailers(
+        { name: 'Sony FE 50mm f/1.4 GM -objektiivi', currentPrice: 1699, isUsedSite: false },
+        null
+    );
+    assert.ok(allDirect.some(o => o.store === 'Rajala Pro Shop' && o.price === 1599), 'fetchDirectFinnishRetailers must include Rajala Pro Shop for cameras/lenses');
+    assert.ok(allDirect.some(o => o.store === 'Foto Monza' && o.price === 1598.9), 'fetchDirectFinnishRetailers must include Foto Monza for cameras/lenses');
+});

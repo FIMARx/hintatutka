@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         HintaTutka
 // @namespace    https://github.com/FIMARx/hintatutka
-// @version      10.7.0
-// @description  Suomen älykkäin hintatutka (v10.4.0): 100% puhdas Duotone-UI (ei emojeja), värikoodatut hintaerot, Pro-kaaviot, Firefox/LibreWolf & 98 kauppaa
+// @version      10.8.0
+// @description  Suomen älykkäin hintatutka (v10.8.0): 106 kauppaa sis. kamerat & objektiivit (Rajala, Foto Nordic, Kameraliike ym.), X-Ray-tunnistus & Firefox/LibreWolf
 // @author       FIMARx
 // @icon         https://raw.githubusercontent.com/FIMARx/hintatutka/main/extension-mv3/icons/icon128.png
 // @homepageURL  https://github.com/FIMARx/hintatutka
@@ -117,6 +117,22 @@
 // @match        https://*.nettikaravaani.com/*
 // @match        https://*.nettivene.com/*
 // @match        https://*.nettikone.com/*
+// @match        https://*.rajalacamera.fi/*
+// @match        https://rajalacamera.fi/*
+// @match        https://*.fotonordic.fi/*
+// @match        https://fotonordic.fi/*
+// @match        https://*.kameraliike.fi/*
+// @match        https://kameraliike.fi/*
+// @match        https://*.fotomonza.com/*
+// @match        https://fotomonza.com/*
+// @match        https://*.scandinavianphoto.fi/*
+// @match        https://scandinavianphoto.fi/*
+// @match        https://*.jaskamerakauppa.fi/*
+// @match        https://jaskamerakauppa.fi/*
+// @match        https://*.telefoto.fi/*
+// @match        https://telefoto.fi/*
+// @match        https://*.kamerastore.com/*
+// @match        https://kamerastore.com/*
 // @connect      hinta.fi
 // @connect      www.hinta.fi
 // @connect      hintaseuranta.fi
@@ -152,6 +168,17 @@
 // @connect      www.ruohonjuuri.fi
 // @connect      www.amazon.de
 // @connect      amazon.de
+// @connect      www.rajalacamera.fi
+// @connect      rajalacamera.fi
+// @connect      www.fotomonza.com
+// @connect      fotomonza.com
+// @connect      telefoto.fi
+// @connect      www.telefoto.fi
+// @connect      www.fotonordic.fi
+// @connect      www.kameraliike.fi
+// @connect      www.scandinavianphoto.fi
+// @connect      jaskamerakauppa.fi
+// @connect      kamerastore.com
 // @connect      workers.dev
 // @connect      raw.githubusercontent.com
 // @connect      api.github.com
@@ -168,7 +195,7 @@
     // =========================================================================
     // CONFIGURATION & THRESHOLDS
     // =========================================================================
-    const SCRIPT_VERSION = '10.7.0';
+    const SCRIPT_VERSION = '10.8.0';
     const BRAND_LOGO_SVG_MINI = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58 58" width="16" height="16" style="flex-shrink:0;display:block;"><defs><linearGradient id="htMiniBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#065f46"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="htMiniBolt" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect x="1.5" y="1.5" width="55" height="55" rx="14.5" fill="url(#htMiniBg)" stroke="#10b981" stroke-opacity="0.78" stroke-width="2.4"/><circle cx="29" cy="29" r="19.5" fill="none" stroke="#34d399" stroke-opacity="0.36" stroke-width="1.8" stroke-dasharray="4 3"/><path d="M32.5 11L18.5 31H29.5L25.5 47L40.5 26.5H29.5L32.5 11Z" fill="url(#htMiniBolt)"/></svg>`;
     const uiSvg = (paths, size = 14) => `<svg class="ufhpc-svg-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
     // Sculpted Apple SF Symbols / Linear Duotone SVG Icon System (translucent inner tint + precision stroke)
@@ -230,7 +257,9 @@
         karkkainen: '#3b82f6', hobbyhall: '#8b5cf6', euronics: '#0284c7', veikonkone: '#f59e0b',
         maxgaming: '#14b8a6', tietokonekauppa: '#6366f1', dustin: '#0ea5e9', swappie: '#10b981',
         csmegastore: '#0ea5e9', compusat: '#2563eb', beesting: '#f59e0b', komplett: '#eab308',
-        cdon: '#10b981', computersalg: '#2563eb', fcomputer: '#0284c7', goblini: '#16a34a'
+        cdon: '#10b981', computersalg: '#2563eb', fcomputer: '#0284c7', goblini: '#16a34a',
+        rajala: '#e30613', fotonordic: '#1d4ed8', kameraliike: '#0f766e', fotomonza: '#dc2626',
+        scandinavianphoto: '#111827', jaskamerakauppa: '#b91c1c', telefoto: '#0369a1', kamerastore: '#1e293b'
     };
 
     const STORE_DOMAIN_MAP = {
@@ -267,7 +296,11 @@
         rde: 'rde.fi', galaxus: 'galaxus.de', netonnet: 'netonnet.se', hinta: 'hinta.fi',
         hintaseuranta: 'hintaseuranta.fi', hintaopas: 'hintaopas.fi', mobilede: 'mobile.de',
         autoscout24: 'autoscout24.com', traficom: 'traficom.fi', '1a': '1a.fi',
-        rajaville: 'rajaville.fi', turatek: 'turatek.fi', tietokone: 'tietokonekauppa.fi'
+        rajaville: 'rajaville.fi', turatek: 'turatek.fi', tietokone: 'tietokonekauppa.fi',
+        rajala: 'rajalacamera.fi', rajalaproshop: 'rajalacamera.fi', rajalacamera: 'rajalacamera.fi',
+        fotonordic: 'fotonordic.fi', kameraliike: 'kameraliike.fi', fotomonza: 'fotomonza.com',
+        scandinavianphoto: 'scandinavianphoto.fi', jaskamerakauppa: 'jaskamerakauppa.fi',
+        jas: 'jaskamerakauppa.fi', telefoto: 'telefoto.fi', kamerastore: 'kamerastore.com'
     };
 
     function getStoreBrandColor(storeName) {
@@ -473,6 +506,7 @@
         { match: 'swappie.com', name: 'Swappie (Kunnostettu)', isRefurbishedSite: true, selectors: ['[data-testid*="price" i]', '.price', '[class*="Price" i]', '[itemprop="price"]'] },
         { match: 'taitonetti.fi', name: 'Taitonetti (Kunnostettu)', isRefurbishedSite: true, selectors: ['.product-price', '.price', '[itemprop="price"]'] },
         { match: 'fonum.fi', name: 'Fonum (Kunnostettu)', isRefurbishedSite: true, selectors: ['.product-price', '.price', '[itemprop="price"]'] },
+        { match: 'kamerastore.com', name: 'Kamerastore (Kunnostettu)', isRefurbishedSite: true, selectors: ['.price__sale .price-item--sale', '.price__regular .price-item--regular', '.product__info-container .price-item', '.price', '[itemprop="price"]'] },
         { match: 'hinta.fi', name: 'Hinta.fi', selectors: ['.hv-price-min', '[itemprop="lowPrice"]', '[itemprop="price"]'] },
         { match: 'verkkokauppa.com', name: 'Verkkokauppa.com', selectors: ['[data-price="current"]', 'ins[data-price]', '[class*="Price-sc"] ins', '[class*="ProductPrice"] [data-price]'] },
         { match: 'gigantti.fi', name: 'Gigantti', selectors: ['[data-testid="price-container"]', '[data-testid="price-container"] span', '[class*="price-box"] [class*="price"]', '.product-price-container'] },
@@ -518,6 +552,14 @@
                 '.a-price.priceToPay'
             ]
         },
+        // Cameras, Lenses, Optics & Video Specialists
+        { match: 'rajalacamera.fi', name: 'Rajala Pro Shop', selectors: ['[data-price-type="finalPrice"] .price', '.price-final_price [data-price-type="finalPrice"]', '.product-info-price .price', '.price-wrapper .price', '[itemprop="price"]'] },
+        { match: 'fotonordic.fi', name: 'Foto Nordic', selectors: ['.product-price', '.price-final_price .price', '[data-price-type="finalPrice"]', '[itemprop="price"]', '.price'] },
+        { match: 'kameraliike.fi', name: 'Kameraliike', selectors: ['.product-price', '[itemprop="price"]', '[class*="product-price"]', '.price-current', '.price'] },
+        { match: 'fotomonza.com', name: 'Foto Monza', selectors: ['.summary .price ins .woocommerce-Price-amount', '.summary .price > .woocommerce-Price-amount', '.entry-summary .woocommerce-Price-amount', '.woocommerce-Price-amount', '[itemprop="price"]'] },
+        { match: 'scandinavianphoto.fi', name: 'Scandinavian Photo', selectors: ['.sp-pdp-product-price', '[class*="sp-pdp-product-price"]', '[itemprop="price"]', '.product-price'] },
+        { match: 'jaskamerakauppa.fi', name: 'JAS Kamerakauppa', selectors: ['.current-price [itemprop="price"]', '.current-price span', '.product-price .current-price', '.product-price', '[itemprop="price"]'] },
+        { match: 'telefoto.fi', name: 'Telefoto', selectors: ['.tf-pp-pricebox .woocommerce-Price-amount', '.summary .price ins .woocommerce-Price-amount', '.summary .price > .woocommerce-Price-amount', '.woocommerce-Price-amount', '[itemprop="price"]'] },
         // Sports & Outdoor Equipment
         { match: 'xxl.fi', name: 'XXL', categoryHint: 'sports', selectors: ['[data-testid*="price" i]', '.price-item', '.product-price', '[itemprop="price"]'] },
         { match: 'varuste.net', name: 'Varuste.net', categoryHint: 'sports', selectors: ['.item_price', '.price', '[itemprop="price"]'] },
@@ -1359,7 +1401,7 @@
     function cleanTitle(str) {
         if (!str) return '';
         return normalizeSwappedModelOrder(str)
-            .replace(/(?:\s+[-–—]\s*|\s*[|•–—]\s*)(?:(?:Osta|Tilaa|Hae)\s+)?(?:www\.)?(?:Jula|Hinta(?:\.fi)?|CS(?:\s*MEGASTORE)?|Verkkokauppa(?:\.com)?|Gigantti(?:\.fi|\s+verkkokauppa)?|Power(?:\.fi)?|Proshop(?:\.fi)?|Jimm(?:'s|s)?(?:\.fi)?|Datatronic(?:\.fi)?|Multitronic(?:\.fi)?|Tietokonekauppa|Data-Systems|Komponenttikauppa|Cruzbroker|MaxGaming|VPD|Puolenkuun(?:\s+Pelit)?|Veikon(?:\s+Kone)?|Euronics|Kärkkäinen|Prisma|Telia(?:\.fi)?|Elisa(?:\.fi)?|DNA(?:\.fi)?|HobbyHall|Bigbox|Kasuplan|Mikromafia|TeraStore|DigiDreamer|MEGASTORE|e-ville|SatShop|Dustin|Amazon(?:\.de)?|Tori(?:\.fi)?(?:\s*\([^)]*\))?|Vinted(?:\s*\([^)]*\))?|Huuto(?:\.net)?(?:\s*\([^)]*\))?|Swappie(?:\s*\([^)]*\))?|Taitonetti(?:\s*\([^)]*\))?|Fonum(?:\s*\([^)]*\))?|XXL|Varuste(?:\.net)?|Intersport|Budget\s*Sport|Scandinavian\s*Outdoor|Stadium|Partioaitta|Haglöfs|Hintaseuranta|Yliopiston\s*Apteekki|Lyko|Kicks|Musti\s*ja\s*Mirri|Zooplus|Peten\s*Koiratarvike|Adlibris|Suomalainen(?:\s*Kirjakauppa)?|Taloon(?:\.com)?|Netrauta|S-kaupat|K-Ruoka|Fiksuruoka|Matsmart|Ruohonjuuri|Tokmanni(?:\.fi)?|Puuilo|IKEA(?:\.fi)?|JYSK|Sotka|Asko|Masku|Isku|Veke|Finnish\s*Design\s*Shop|K-Rauta|Bauhaus|Motonet(?:\.fi)?|Biltema|Clas\s*Ohlson|Rusta|Stockmann|Nettiauto|Kamux|Saka|Rinta-Jouppi|Autotie|K-Auto|Hedin(?:\s*Automotive)?|Bilar99e|VaihtoPlus|Autolle(?:\.com)?|Veho|Delta(?:\s*Auto)?|MS-Auto|Nettimoto|Nettikaravaani|Nettivene|Nettikone).*$/i, '')
+            .replace(/(?:\s+[-–—]\s*|\s*[|•–—]\s*)(?:(?:Osta|Tilaa|Hae)\s+)?(?:www\.)?(?:Jula|Hinta(?:\.fi)?|CS(?:\s*MEGASTORE)?|Verkkokauppa(?:\.com)?|Gigantti(?:\.fi|\s+verkkokauppa)?|Power(?:\.fi)?|Proshop(?:\.fi)?|Jimm(?:'s|s)?(?:\.fi)?|Datatronic(?:\.fi)?|Multitronic(?:\.fi)?|Tietokonekauppa|Data-Systems|Komponenttikauppa|Cruzbroker|MaxGaming|VPD|Puolenkuun(?:\s+Pelit)?|Veikon(?:\s+Kone)?|Euronics|Kärkkäinen|Prisma|Telia(?:\.fi)?|Elisa(?:\.fi)?|DNA(?:\.fi)?|HobbyHall|Bigbox|Kasuplan|Mikromafia|TeraStore|DigiDreamer|MEGASTORE|e-ville|SatShop|Dustin|Amazon(?:\.de)?|Tori(?:\.fi)?(?:\s*\([^)]*\))?|Vinted(?:\s*\([^)]*\))?|Huuto(?:\.net)?(?:\s*\([^)]*\))?|Swappie(?:\s*\([^)]*\))?|Taitonetti(?:\s*\([^)]*\))?|Fonum(?:\s*\([^)]*\))?|XXL|Varuste(?:\.net)?|Intersport|Budget\s*Sport|Scandinavian\s*Outdoor|Stadium|Partioaitta|Haglöfs|Hintaseuranta|Yliopiston\s*Apteekki|Lyko|Kicks|Musti\s*ja\s*Mirri|Zooplus|Peten\s*Koiratarvike|Adlibris|Suomalainen(?:\s*Kirjakauppa)?|Taloon(?:\.com)?|Netrauta|S-kaupat|K-Ruoka|Fiksuruoka|Matsmart|Ruohonjuuri|Tokmanni(?:\.fi)?|Puuilo|IKEA(?:\.fi)?|JYSK|Sotka|Asko|Masku|Isku|Veke|Finnish\s*Design\s*Shop|K-Rauta|Bauhaus|Motonet(?:\.fi)?|Biltema|Clas\s*Ohlson|Rusta|Stockmann|Nettiauto|Kamux|Saka|Rinta-Jouppi|Autotie|K-Auto|Hedin(?:\s*Automotive)?|Bilar99e|VaihtoPlus|Autolle(?:\.com)?|Veho|Delta(?:\s*Auto)?|MS-Auto|Nettimoto|Nettikaravaani|Nettivene|Nettikone|Rajala(?:\s+Pro\s+Shop|\s+Camera)?|Foto\s+Nordic|Kameraliike(?:\.fi)?|Foto\s+Monza|Scandinavian\s+Photo|JAS\s+Kamerakauppa|Telefoto|Kamerastore(?:\s*\([^)]*\))?).*$/i, '')
             .replace(/^(Myydään|M:|ALE)\s+/i, '')
             .replace(/\s+/g, ' ')
             .trim();
@@ -1506,10 +1548,11 @@
     function simplifyProductNameForSearch(name) {
         if (!name) return '';
         return normalizeSwappedModelOrder(name)
-            .replace(/\s+-\s*[^\s]*(näytönohjain|prosessori|suoritin|emolevy|muisti|keskusmuisti|kovalevy|kiintolevy|ssd|virtalähde|kotelo|jäähdytin|prosessorijäähdytin|pelinäyttö|näyttö|pelituoli|pelihiiri|hiiri|pelinäppäimistö|näppäimistö|pelikuulokkeet|vastamelukuulokkeet|nappikuulokkeet|kuulokkeet|kannettava|pelikannettava|puhelin|älypuhelin|tabletti|reititin|verkkokortti|äänikortti|webkamera|mikrofoni|kaiuttimet|kaiutin|soundbar|televisio|älytelevisio|älykello|urheilukello|pelikonsoli|drone|drooni|nelikopteri|kuvauskopteri|pyykinpesukone|pesukone|kuivausrumpu|astianpesukone|jääkaappi|pakastin|ilmanpuhdistin|ilmankuivain|ilmankostutin|sähköhammasharja|hammasvälipuhdistin|kahvinkeitin|espressokeitin|vedenkeitin|leivänpaahdin|kiertoilmakypsennin|robotti-imuri|varsi-imuri|pölynimuri|imuri|partakone|hiustenkuivaaja|akkuporakone|työvalaisin)(?![^+]*\+).*$/i, '')
-            .replace(/,\s*[^,]*(näytönohjain|prosessori|suoritin|emolevy|keskusmuisti|ssd-levy|virtalähde|kotelo|pelinäyttö|älypuhelin|puhelin|kannettava|pelikannettava|drone|drooni|pyykinpesukone|pesukone|kuivausrumpu|astianpesukone|ilmanpuhdistin|sähköhammasharja|robotti-imuri|varsi-imuri|kahvinkeitin|vastamelukuulokkeet)(?![^+]*\+).*$/i, '')
-            .replace(/\b(edestä\s+täytettävä|päältä\s+täytettävä|kuivaava\s+pyykinpesukone|pyykinpesukone|pesukone|kuivausrumpu|astianpesukone|jääkaappipakastin|ilmanpuhdistin|ilmankuivain|ilmankostutin|sähköhammasharja|hammasvälipuhdistin|robotti-imuri|varsi-imuri|pölynimuri|kiertoilmakypsennin|kahvinkeitin|espressokeitin|vedenkeitin|vastamelukuulokkeet|langattomat\s+kuulokkeet|nappikuulokkeet)\b/gi, ' ')
-            .replace(/\b(Graphics Card|Video Card|Processor|CPU|Motherboard|Mainboard|Gaming Monitor|Monitor|Internal SSD|Solid State Drive|Hard Drive|Power Supply|PSU|PC Case|Computer Case|Chassis|Liquid Cooler|CPU Cooler|Gaming Mouse|Wireless Mouse|Gaming Keyboard|Mechanical Keyboard|Gaming Headset|Noise[- ]Cancelling Headphones|Wireless Headphones|Wireless Earbuds|True Wireless|Headphones|Earbuds|Gaming Chair|Gaming Laptop|Laptop|Notebook|Smartphone|Mobile Phone|Tablet|Wi-?Fi Router|Mesh Router|Router|Smartwatch|Sports Watch|Quadcopter|Drone|Drooni|Kuvauskopteri|Nelikopteri|Air Purifier|Dehumidifier|Humidifier|Electric Toothbrush|Interdental Cleaner|Robot Vacuum Cleaner|Robot Vacuum|Cordless Vacuum Cleaner|Cordless Vacuum|Stick Vacuum|Vacuum Cleaner|Washing Machine|Tumble Dryer|Dishwasher|Coffee Maker|Espresso Machine|Air Fryer|Electric Kettle|Hair Dryer|Electric Shaver)\b/gi, ' ')
+            .replace(/\s+[-–—]\s*\d+\s*€\s*cashback\b.*$/i, '')
+            .replace(/\s+-\s*[^\s]*(näytönohjain|prosessori|suoritin|emolevy|muisti|keskusmuisti|kovalevy|kiintolevy|ssd|virtalähde|kotelo|jäähdytin|prosessorijäähdytin|pelinäyttö|näyttö|pelituoli|pelihiiri|hiiri|pelinäppäimistö|näppäimistö|pelikuulokkeet|vastamelukuulokkeet|nappikuulokkeet|kuulokkeet|kannettava|pelikannettava|puhelin|älypuhelin|tabletti|reititin|verkkokortti|äänikortti|webkamera|mikrofoni|kaiuttimet|kaiutin|soundbar|televisio|älytelevisio|älykello|urheilukello|pelikonsoli|drone|drooni|nelikopteri|kuvauskopteri|järjestelmäkamera|kompaktikamera|kamerarunko|objektiivi|teleobjektiivi|laajakulmaobjektiivi|makro-?objektiivi|zoom-?objektiivi|salamalaite|pyykinpesukone|pesukone|kuivausrumpu|astianpesukone|jääkaappi|pakastin|ilmanpuhdistin|ilmankuivain|ilmankostutin|sähköhammasharja|hammasvälipuhdistin|kahvinkeitin|espressokeitin|vedenkeitin|leivänpaahdin|kiertoilmakypsennin|robotti-imuri|varsi-imuri|pölynimuri|imuri|partakone|hiustenkuivaaja|akkuporakone|työvalaisin)(?![^+]*\+).*$/i, '')
+            .replace(/,\s*[^,]*(näytönohjain|prosessori|suoritin|emolevy|keskusmuisti|ssd-levy|virtalähde|kotelo|pelinäyttö|älypuhelin|puhelin|kannettava|pelikannettava|drone|drooni|järjestelmäkamera|kompaktikamera|objektiivi|pyykinpesukone|pesukone|kuivausrumpu|astianpesukone|ilmanpuhdistin|sähköhammasharja|robotti-imuri|varsi-imuri|kahvinkeitin|vastamelukuulokkeet)(?![^+]*\+).*$/i, '')
+            .replace(/\b(edestä\s+täytettävä|päältä\s+täytettävä|kuivaava\s+pyykinpesukone|pyykinpesukone|pesukone|kuivausrumpu|astianpesukone|jääkaappipakastin|ilmanpuhdistin|ilmankuivain|ilmankostutin|sähköhammasharja|hammasvälipuhdistin|robotti-imuri|varsi-imuri|pölynimuri|kiertoilmakypsennin|kahvinkeitin|espressokeitin|vedenkeitin|vastamelukuulokkeet|langattomat\s+kuulokkeet|nappikuulokkeet|peilitön\s+järjestelmäkamera|järjestelmäkamera|kompaktikamera|objektiivi)\b/gi, ' ')
+            .replace(/\b(Graphics Card|Video Card|Processor|CPU|Motherboard|Mainboard|Gaming Monitor|Monitor|Internal SSD|Solid State Drive|Hard Drive|Power Supply|PSU|PC Case|Computer Case|Chassis|Liquid Cooler|CPU Cooler|Gaming Mouse|Wireless Mouse|Gaming Keyboard|Mechanical Keyboard|Gaming Headset|Noise[- ]Cancelling Headphones|Wireless Headphones|Wireless Earbuds|True Wireless|Headphones|Earbuds|Gaming Chair|Gaming Laptop|Laptop|Notebook|Smartphone|Mobile Phone|Tablet|Wi-?Fi Router|Mesh Router|Router|Smartwatch|Sports Watch|Quadcopter|Drone|Drooni|Kuvauskopteri|Nelikopteri|Mirrorless Camera|Digital Camera|Camera Lens|Zoom Lens|Prime Lens|Air Purifier|Dehumidifier|Humidifier|Electric Toothbrush|Interdental Cleaner|Robot Vacuum Cleaner|Robot Vacuum|Cordless Vacuum Cleaner|Cordless Vacuum|Stick Vacuum|Vacuum Cleaner|Washing Machine|Tumble Dryer|Dishwasher|Coffee Maker|Espresso Machine|Air Fryer|Electric Kettle|Hair Dryer|Electric Shaver)\b/gi, ' ')
             .replace(/\b(Grafikkort|Processor|Moderkort|Bildskärm|Gamingskärm|Nätaggregat|Chassi|Datorchassi|Processorkylare|Gamingmus|Tangentbord|Hörlurar|Bärbar dator|Mobiltelefon|Surfplatta|Smartklocka|Drönare|Luftrenare|Eltandborste|Robotdammsugare|Skaftdammsugare|Dammsugare|Tvättmaskin|Torktumlare|Diskmaskin|Kaffebryggare)\b/gi, ' ')
             .replace(/\((?:Boxed|Tray|WOF|Bulk|Retail)\)/gi, '')
             .replace(/[-–,|]+\s*$/g, '')
@@ -1548,7 +1591,11 @@
         ['prosessori', 'processor', 'cpu', 'prozessor'],
         ['virtalähde', 'power supply', 'psu', 'netzteil', 'nätaggregat'],
         ['kotelo', 'case', 'chassis', 'gehäuse', 'datorchassi'],
-        ['hiiri', 'pelihiiri', 'mouse', 'maus', 'gamingmus']
+        ['hiiri', 'pelihiiri', 'mouse', 'maus', 'gamingmus'],
+        ['objektiivi', 'lens', 'objektiv', 'linssi'],
+        ['järjestelmäkamera', 'kamera', 'camera', 'kamerarunko', 'runko', 'body'],
+        ['jalusta', 'kolmijalka', 'tripod', 'stativ'],
+        ['salama', 'salamalaite', 'flash', 'speedlight', 'speedlite', 'blitz']
     ];
 
     const BILINGUAL_SYNONYM_LOOKUP = (() => {
@@ -1589,7 +1636,7 @@
             .replace(/^(?:Myydään|M|O|Ostetaan|Tuote|ALE)\s*:\s*/i, '');
 
         // Strip store name suffix (e.g. " - Verkkokauppa.com", " | Jimm's", " - Tori.fi (Käytetty)")
-        s = s.replace(/\s+[-|•–]\s*(?:Jula|Hinta(?:\.fi)?|CS(?:\s*MEGASTORE)?|Verkkokauppa(?:\.com)?|Gigantti(?:\.fi|\s+verkkokauppa)?|Power(?:\.fi)?|Proshop(?:\.fi)?|Jimm(?:'s|s)?(?:\.fi)?|Datatronic(?:\.fi)?|Multitronic(?:\.fi)?|Tietokonekauppa|Data-Systems|Komponenttikauppa|Cruzbroker|MaxGaming|VPD|Puolenkuun(?:\s+Pelit)?|Veikon(?:\s+Kone)?|Euronics|Kärkkäinen|Prisma|Telia(?:\.fi)?|Elisa(?:\.fi)?|DNA(?:\.fi)?|HobbyHall|Bigbox|Kasuplan|Mikromafia|TeraStore|DigiDreamer|MEGASTORE|e-ville|SatShop|Dustin|Amazon(?:\.de)?|Tori(?:\.fi)?(?:\s*\([^)]*\))?|Vinted(?:\s*\([^)]*\))?|Huuto(?:\.net)?(?:\s*\([^)]*\))?|Swappie(?:\s*\([^)]*\))?|Taitonetti(?:\s*\([^)]*\))?|Fonum(?:\s*\([^)]*\))?|XXL|Varuste(?:\.net)?|Intersport|Budget\s*Sport|Scandinavian\s*Outdoor|Stadium|Partioaitta|Haglöfs|Hintaseuranta|Yliopiston\s*Apteekki|Lyko|Kicks|Musti\s*ja\s*Mirri|Zooplus|Peten\s*Koiratarvike|Adlibris|Suomalainen(?:\s*Kirjakauppa)?|Taloon(?:\.com)?|Netrauta|S-kaupat|K-Ruoka|Fiksuruoka|Matsmart|Ruohonjuuri|Tokmanni(?:\.fi)?|Puuilo|IKEA(?:\.fi)?|JYSK|Sotka|Asko|Masku|Isku|Veke|Finnish\s*Design\s*Shop|K-Rauta|Bauhaus|Motonet(?:\.fi)?|Biltema|Clas\s*Ohlson|Rusta|Stockmann|Nettiauto|Kamux|Saka|Rinta-Jouppi|Autotie|K-Auto|Hedin(?:\s*Automotive)?|Bilar99e|VaihtoPlus|Autolle(?:\.com)?|Veho|Delta(?:\s*Auto)?|MS-Auto|Nettimoto|Nettikaravaani|Nettivene|Nettikone).*$/i, '');
+        s = s.replace(/\s+[-|•–]\s*(?:Jula|Hinta(?:\.fi)?|CS(?:\s*MEGASTORE)?|Verkkokauppa(?:\.com)?|Gigantti(?:\.fi|\s+verkkokauppa)?|Power(?:\.fi)?|Proshop(?:\.fi)?|Jimm(?:'s|s)?(?:\.fi)?|Datatronic(?:\.fi)?|Multitronic(?:\.fi)?|Tietokonekauppa|Data-Systems|Komponenttikauppa|Cruzbroker|MaxGaming|VPD|Puolenkuun(?:\s+Pelit)?|Veikon(?:\s+Kone)?|Euronics|Kärkkäinen|Prisma|Telia(?:\.fi)?|Elisa(?:\.fi)?|DNA(?:\.fi)?|HobbyHall|Bigbox|Kasuplan|Mikromafia|TeraStore|DigiDreamer|MEGASTORE|e-ville|SatShop|Dustin|Amazon(?:\.de)?|Tori(?:\.fi)?(?:\s*\([^)]*\))?|Vinted(?:\s*\([^)]*\))?|Huuto(?:\.net)?(?:\s*\([^)]*\))?|Swappie(?:\s*\([^)]*\))?|Taitonetti(?:\s*\([^)]*\))?|Fonum(?:\s*\([^)]*\))?|XXL|Varuste(?:\.net)?|Intersport|Budget\s*Sport|Scandinavian\s*Outdoor|Stadium|Partioaitta|Haglöfs|Hintaseuranta|Yliopiston\s*Apteekki|Lyko|Kicks|Musti\s*ja\s*Mirri|Zooplus|Peten\s*Koiratarvike|Adlibris|Suomalainen(?:\s*Kirjakauppa)?|Taloon(?:\.com)?|Netrauta|S-kaupat|K-Ruoka|Fiksuruoka|Matsmart|Ruohonjuuri|Tokmanni(?:\.fi)?|Puuilo|IKEA(?:\.fi)?|JYSK|Sotka|Asko|Masku|Isku|Veke|Finnish\s*Design\s*Shop|K-Rauta|Bauhaus|Motonet(?:\.fi)?|Biltema|Clas\s*Ohlson|Rusta|Stockmann|Nettiauto|Kamux|Saka|Rinta-Jouppi|Autotie|K-Auto|Hedin(?:\s*Automotive)?|Bilar99e|VaihtoPlus|Autolle(?:\.com)?|Veho|Delta(?:\s*Auto)?|MS-Auto|Nettimoto|Nettikaravaani|Nettivene|Nettikone|Rajala(?:\s+Pro\s+Shop|\s+Camera)?|Foto\s+Nordic|Kameraliike(?:\.fi)?|Foto\s+Monza|Scandinavian\s+Photo|JAS\s+Kamerakauppa|Telefoto|Kamerastore(?:\s*\([^)]*\))?).*$/i, '');
 
         // Strip Amazon / marketplace marketing description clauses after ':' or ';' when prefix has >= 2 words
         const colonIdx = s.search(/\s*[:;]\s*/);
@@ -1677,9 +1724,38 @@
         ['suunto', /\bsuunto\b/i],
         ['dji', /\bdji\b/i],
         ['gopro', /\bgopro\b/i],
+        ['insta360', /\binsta360\b/i],
         ['canon', /\bcanon\b/i],
-        ['nikon', /\bnikon\b/i],
-        ['fujifilm', /\bfujifilm\b/i],
+        ['nikon', /\b(?:nikon|nikkor)\b/i],
+        ['fujifilm', /\b(?:fujifilm|fuji\s*(?:x|gfx))\b/i],
+        ['om system', /\b(?:om\s*system|olympus|m\.?zuiko)\b/i],
+        ['leica', /\bleica\b/i],
+        ['hasselblad', /\bhasselblad\b/i],
+        ['pentax', /\b(?:pentax|ricoh)\b/i],
+        ['sigma', /\bsigma\b/i],
+        ['tamron', /\btamron\b/i],
+        ['samyang', /\b(?:samyang|rokinon)\b/i],
+        ['viltrox', /\bviltrox\b/i],
+        ['laowa', /\b(?:laowa|venus\s*optics)\b/i],
+        ['zeiss', /\bzeiss\b/i],
+        ['voigtlander', /\bvoigtl[äa]nder\b/i],
+        ['ttartisan', /\bttartisan\b/i],
+        ['7artisans', /\b7artisans\b/i],
+        ['tokina', /\btokina\b/i],
+        ['sirui', /\bsirui\b/i],
+        ['blackmagic', /\bblackmagic\b/i],
+        ['godox', /\bgodox\b/i],
+        ['profoto', /\bprofoto\b/i],
+        ['manfrotto', /\bmanfrotto\b/i],
+        ['peak design', /\bpeak\s*design\b/i],
+        ['smallrig', /\bsmallrig\b/i],
+        ['zhiyun', /\bzhiyun\b/i],
+        ['aputure', /\baputure\b/i],
+        ['nanlite', /\bnanlite\b/i],
+        ['angelbird', /\bangelbird\b/i],
+        ['prograde', /\bprograde\b/i],
+        ['hoya', /\bhoya\b/i],
+        ['nisi', /\bnisi\b/i],
         ['nintendo', /\bnintendo\b/i],
         ['xbox', /\bxbox\b/i],
         ['tefal', /\btefal\b/i],
@@ -1743,8 +1819,11 @@
         ['eizo', /\beizo\b/i],
         ['hisense', /\bhisense\b/i],
         ['tcl', /\btcl\b/i],
-        ['panasonic', /\bpanasonic\b/i]
+        ['panasonic', /\b(?:panasonic|lumix)\b/i]
     ];
+
+    const THIRD_PARTY_LENS_MAKERS = new Set(['sigma', 'tamron', 'samyang', 'viltrox', 'laowa', 'zeiss', 'voigtlander', 'ttartisan', '7artisans', 'tokina', 'sirui']);
+    const CAMERA_MOUNT_HOST_BRANDS = new Set(['sony', 'canon', 'nikon', 'fujifilm', 'leica', 'panasonic', 'pentax', 'om system']);
 
     function extractKnownBrands(str) {
         const brands = new Set();
@@ -1753,6 +1832,14 @@
         if (!s) return { brands, chipMakers };
         for (const [canonical, rx] of KNOWN_BRAND_ALIASES) {
             if (rx.test(s)) brands.add(canonical);
+        }
+        // For third-party lenses (e.g. "Sigma 24-70mm f/2.8 DG DN II Sony E" or "Tokina 50mm Canon EF"),
+        // strip mount-host camera brands from the brand set so a Sigma lens for Sony E NEVER overlaps with a native Sony lens!
+        const hasThirdPartyLensMaker = [...brands].some(b => THIRD_PARTY_LENS_MAKERS.has(b));
+        if (hasThirdPartyLensMaker && /\b(?:\d{1,3}(?:-\d{1,3})?\s*mm|f\/?\s*\d|1:\d|objektiivi|lens|dg\s+dn|di\s+iii|mount|bajonetti|kiinnitys)\b/i.test(s)) {
+            for (const hostB of CAMERA_MOUNT_HOST_BRANDS) {
+                brands.delete(hostB);
+            }
         }
         if (/\b(?:nvidia|geforce|rtx\s*\d|gtx\s*\d)\b/i.test(s)) chipMakers.add('nvidia');
         if (/\b(?:amd|ryzen|radeon|threadripper)\b/i.test(s)) chipMakers.add('amd');
@@ -1880,11 +1967,92 @@
         const isTabletOrWatch = /\b(?:ipad|galaxy\s*tab|lenovo\s*tab|xiaomi\s*pad|tabletti|tablet|apple\s*watch|galaxy\s*watch|pixel\s*watch|älykello)\b/i.test(norm);
         const isCellular = isTabletOrWatch && /\b(?:cellular|lte|5g|4g|esim|gps\s*\+\s*cellular)\b/i.test(norm);
 
+        // --- Camera & Lens Optics Attributes (Mount, Focal Length, Max Aperture, Body-Only vs Kit, Mark Generation) ---
+        const isCameraOrLensContext = /\b(?:objektiivi|järjestelmäkamera|peilitön|kompaktikamera|kamerarunko|teleobjektiivi|laajakulma|makro-?objektiivi|zoom-?objektiivi|mirrorless|dslr|camera|lens|objektiv|nikkor|lumix|zuiko|nokton|eos\s*r\d|alpha\s*\d|a7\s*(?:ii|iii|iv|r|s|c)|a6[0-9]{3}|zv-[e1]|fx30?|x-t\d|x-s\d|x100v|gfx\d|g\s*master|dg\s+dn|di\s+iii|sel\d{2}[a-z0-9]{2,}|rf-?s?\s+\d{2,3}|fe\s+\d{2,3}(?:-\d{2,3})?\s*mm|ef-?[sm]?\s+\d{2,3}|\bxf\s+\d{2,3}(?:-\d{2,3})?\s*mm|sigma|tamron|samyang|viltrox|laowa|voigtl[äa]nder|ttartisan|7artisans|tokina|leica|hasselblad|pentax|ricoh|om\s*system|olympus|canon|nikon|fujifilm)\b/i.test(norm) &&
+            !/\b(?:tulostin|printer|monitoimitulostin|skanneri|scanner|mustekasetti|värikasetti|toner|webkamera|webcam|valvontakamera|riistakamera|kojelautakamera|dashcam|älypuhelin|puhelin|smartphone|iphone|galaxy\s*s\d)\b/i.test(norm);
+
+        let cameraMount = null;
+        let lensFocalMm = null;
+        let lensAperture = null;
+        let isCameraBodyOnly = false;
+        let isCameraLensKit = false;
+        let cameraMark = null;
+
+        if (isCameraOrLensContext) {
+            if (/\b(?:sony\s*f?e(?:-?mount)?|fe\s+\d{1,3}(?:-\d{1,3})?\s*mm|e-?mount|e-(?:kiinnitys|bajonetti)|sony\s+e\b|sel\d{2}[a-z0-9]{2,})\b/i.test(norm)) {
+                cameraMount = 'sony-e';
+            } else if (/\b(?:canon\s*rf(?:-?s)?|rf(?:-?s)?\s+\d{1,3}(?:-\d{1,3})?\s*mm|rf-?mount|rf-(?:kiinnitys|bajonetti)|eos\s*r\d)\b/i.test(norm)) {
+                cameraMount = 'canon-rf';
+            } else if (/\b(?:canon\s*ef(?:-?[sm])?|ef(?:-?[sm])?\s+\d{1,3}(?:-\d{1,3})?\s*mm|ef-?mount|ef-(?:kiinnitys|bajonetti))\b/i.test(norm)) {
+                cameraMount = 'canon-ef';
+            } else if (/\b(?:nikon\s*z(?:-?mount)?|nikkor\s*z\b|z-?mount|z-(?:kiinnitys|bajonetti))\b/i.test(norm)) {
+                cameraMount = 'nikon-z';
+            } else if (/\b(?:nikon\s*f[x]?(?:-?mount)?|f-?mount|f-(?:kiinnitys|bajonetti)|af-?s\s+nikkor)\b/i.test(norm)) {
+                cameraMount = 'nikon-f';
+            } else if (/\b(?:fuji(?:film)?\s*gfx|\bgfx\b|\bgf\s+\d{1,3}(?:-\d{1,3})?\s*mm|g-?mount)\b/i.test(norm)) {
+                cameraMount = 'fuji-gfx';
+            } else if (/\b(?:fuji(?:film)?\s*x(?:-?mount)?|\bxf\s+\d{1,3}(?:-\d{1,3})?\s*mm|\bxc\s+\d{1,3}(?:-\d{1,3})?\s*mm|x-?mount|x-(?:kiinnitys|bajonetti))\b/i.test(norm)) {
+                cameraMount = 'fuji-x';
+            } else if (/\b(?:l-?mount|leica\s*l\b|panasonic\s*l\b|lumix\s*s\s+\d{1,3}(?:-\d{1,3})?\s*mm|l-(?:kiinnitys|bajonetti))\b/i.test(norm)) {
+                cameraMount = 'l-mount';
+            } else if (/\b(?:micro\s*(?:four\s*thirds|4\/3)|\bmft\b|\bm4\/3\b|m\.?zuiko)\b/i.test(norm)) {
+                cameraMount = 'mft';
+            } else if (/\b(?:leica\s*m\b|m-?mount|\bvm[,\s]+leica\s*m)\b/i.test(norm)) {
+                cameraMount = 'leica-m';
+            } else if (/\b(?:pentax\s*k\b|k-?mount)\b/i.test(norm)) {
+                cameraMount = 'pentax-k';
+            }
+
+            const focalM = norm.match(/\b(\d{1,3}(?:\s*-\s*\d{1,3})?)\s*mm\b/i);
+            if (focalM) {
+                const rawFocal = focalM[1].replace(/\s+/g, '');
+                const firstNum = parseInt(rawFocal.split('-')[0], 10);
+                if (firstNum >= 4 && firstNum <= 1200) {
+                    lensFocalMm = `${rawFocal}mm`;
+                }
+            }
+
+            const apM = norm.match(/(?:\bf\s*\/?\s*|1:)(\d(?:[.,]\d)?(?:\s*-\s*\d(?:[.,]\d)?)?)(?!\d)/i);
+            if (apM) {
+                const normAp = apM[1]
+                    .replace(/,/g, '.')
+                    .replace(/\s+/g, '')
+                    .replace(/\.0\b/g, '');
+                const firstAp = parseFloat(normAp.split('-')[0]);
+                if (firstAp >= 0.9 && firstAp <= 11) {
+                    lensAperture = normAp;
+                }
+            }
+
+            const isStandaloneLens = /\b(?:objektiivi|teleobjektiivi|laajakulma|makro-?objektiivi|zoom-?objektiivi|\blens\b|\bobjektiv\b|g\s*master|dg\s+dn|di\s+iii|nokton|sel\d{2}[a-z0-9]{2,})\b/i.test(norm) &&
+                !/\b(?:järjestelmäkamera|peilitön|kamerarunko|mirrorless\s+camera|camera\s+body|\bkit\b|\bkitti\b|objektiivilla|objektiivipaketti)\b/i.test(norm);
+
+            if (!isStandaloneLens) {
+                const hasKitMarker = /\b(?:kit|kitti|objektiivipaketti|objektiivilla|tuplakitti|double\s*zoom)\b/i.test(norm) ||
+                    (Boolean(lensFocalMm) && /\b(?:järjestelmäkamera|peilitön|kamera|camera|eos\s*r\d|alpha|a7|a6\d{3}|z[56789]|z50|zfc|x-t\d|x-s\d|s5|gh\d|om-1|\+)/i.test(norm));
+                const hasBodyWord = /\b(?:runko|kamerarunko|pelkkä\s+runko|body(?:\s+only)?|gehäuse)\b/i.test(norm);
+                if (hasKitMarker) {
+                    isCameraLensKit = true;
+                } else if (hasBodyWord) {
+                    isCameraBodyOnly = true;
+                }
+            }
+
+            const romanToInt = { ii: 2, iii: 3, iv: 4, v: 5, vi: 6 };
+            const markM = coreNorm.match(/\b(?:mark|mk\.?)\s*(ii|iii|iv|v|vi|[2-6])\b/i)
+                || coreNorm.match(/\b(?:gm|dn|usm|stm|oss|vr|is|a7[rsc]?|a9|a1|z[56789]|r[135678]|x-t\d|x-s\d|x-h\d|s5|gh\d|om-1|alpha\s*7[rsc]?)\s+(ii|iii|iv|v|vi)\b/i)
+                || coreNorm.match(/\bg([23])\b/i);
+            if (markM) {
+                const rawM = markM[1].toLowerCase();
+                cameraMark = romanToInt[rawM] || parseInt(rawM, 10) || null;
+            }
+        }
+
         // --- Power Tools Bare Tool (Runko/Solo) vs Battery Kit ---
-        const isPowerToolContext = /\b(?:ryobi|makita|bosch|dewalt|milwaukee|hikoki|einhell|metabo|festool|worx|stihl|husqvarna|porakone|ruuvinväännin|pyörösaha|pistosaha|kulmahiomakone|lehtipuhallin|ruohonleikkuri|trimmeri|moottorisaha|työvalaisin|18v|36v|40v)\b/i.test(norm);
-        const isBareTool = /\b(?:runko|runkoversio|ilman\s+akkua|solo|bare\s*tool|body\s*only|ei\s+sisällä\s+akkua)\b/i.test(norm);
-        const isBatteryKit = /\b(?:sis\.?\s*(?:akku|laturi)|akku\s*(?:ja|\+)\s*laturi|with\s+battery|\d\s*[x×]\s*\d(?:[.,]\d)?\s*ah|laturilla|akulla)\b/i.test(norm) ||
-            (isPowerToolContext && !isBareTool && /\b\d(?:[.,]\d)?\s*ah\b/i.test(norm));
+        const isPowerToolContext = !isCameraOrLensContext && /\b(?:ryobi|makita|bosch|dewalt|milwaukee|hikoki|einhell|metabo|festool|worx|stihl|husqvarna|porakone|ruuvinväännin|pyörösaha|pistosaha|kulmahiomakone|lehtipuhallin|ruohonleikkuri|trimmeri|moottorisaha|työvalaisin|18v|36v|40v)\b/i.test(norm);
+        const isBareTool = !isCameraOrLensContext && /\b(?:runko|runkoversio|ilman\s+akkua|solo|bare\s*tool|body\s*only|ei\s+sisällä\s+akkua)\b/i.test(norm);
+        const isBatteryKit = !isCameraOrLensContext && (/\b(?:sis\.?\s*(?:akku|laturi)|akku\s*(?:ja|\+)\s*laturi|with\s+battery|\d\s*[x×]\s*\d(?:[.,]\d)?\s*ah|laturilla|akulla)\b/i.test(norm) ||
+            (isPowerToolContext && !isBareTool && /\b\d(?:[.,]\d)?\s*ah\b/i.test(norm)));
 
         // --- Wired vs Wireless Peripherals ---
         const isPeripheralContext = /\b(?:hiiri|pelihiiri|mouse|näppäimistö|keyboard|kuulokkeet|pelikuulokkeet|headset|headphones|ohjain|controller)\b/i.test(norm);
@@ -1936,6 +2104,9 @@
 
         // Extract clean model/generation identifiers (e.g. "18" vs "17" vs "17e", "9" vs "9a", "s25" vs "s24", "5080" vs "4080", "9800x3d" vs "7800x3d")
         const genScanStr = tierScanStr
+            .replace(/\b\d+\s*€\s*cashback\b/gi, ' ')
+            .replace(/\b\d{1,3}\s*-\s*\d{1,3}\s*mm\b/gi, ' ')
+            .replace(/(?:\bf\s*\/?\s*|1:)\d(?:[.,]\d)?(?:\s*-\s*\d(?:[.,]\d)?)?/gi, ' ')
             .replace(/\b\d{1,2}\s*\/\s*\d{2,4}\s*(?:gb|tb)\b/gi, ' ')
             .replace(/\b\d{1,2}\s*[x×*]\s*\d+(?:[.,]\d+)?\s*(?:gb|tb|mb|kg|g|l|dl|cl|ml|cm|mm|m|kpl|w)\b/gi, ' ')
             .replace(/\b\d{2,3}\s*[x×]\s*\d{2,3}(?:\s*[x×]\s*\d{2,3})?\s*(?:cm|mm)?\b/gi, ' ')
@@ -1979,6 +2150,7 @@
             moboFormFactor, cpuSocket,
             isTabletOrWatch, isCellular,
             isPowerToolContext, isBareTool, isBatteryKit,
+            isCameraOrLensContext, cameraMount, lensFocalMm, lensAperture, isCameraBodyOnly, isCameraLensKit, cameraMark,
             isPeripheralContext, isWireless, isWired,
             isRefurb
         };
@@ -2098,6 +2270,27 @@
             addConflict('tool_bare_vs_kit', 130);
         }
 
+        // 1f-cam. Camera & Lens Optics Parity (Mount, Focal Length, Max Aperture, Body vs Kit, Mark II/III/IV Generation)
+        if (t.cameraMount && c.cameraMount && t.cameraMount !== c.cameraMount) {
+            addConflict('camera_mount_mismatch', 160);
+        }
+        if (t.lensFocalMm && c.lensFocalMm && t.lensFocalMm !== c.lensFocalMm) {
+            addConflict('lens_focal_mismatch', 150);
+        }
+        if (t.lensAperture && c.lensAperture && t.lensAperture !== c.lensAperture) {
+            addConflict('lens_aperture_mismatch', 140);
+        }
+        if ((t.isCameraBodyOnly && c.isCameraLensKit) || (t.isCameraLensKit && c.isCameraBodyOnly)) {
+            addConflict('camera_body_vs_kit', 145);
+        }
+        if (!sharesExactMpn && (t.isCameraOrLensContext || c.isCameraOrLensContext) && (t.cameraMark || c.cameraMark)) {
+            const tMark = t.cameraMark || 1;
+            const cMark = c.cameraMark || 1;
+            if (tMark !== cMark) {
+                addConflict('camera_mark_mismatch', 135);
+            }
+        }
+
         // 1g. Wired vs Wireless Peripherals (e.g. G502 wired vs G502 Lightspeed wireless)
         if (!sharesExactMpn) {
             if ((t.isWireless && c.isWired) || (t.isWired && c.isWireless)) {
@@ -2134,7 +2327,7 @@
         }
 
         // 4. Multi-device / Hardware Bundle / Prebuilt PC vs standalone device conflict
-        if (t.isComboBundle !== c.isComboBundle) {
+        if (t.isComboBundle !== c.isComboBundle && !(t.isCameraLensKit && c.isCameraLensKit)) {
             addConflict('combo_bundle_mismatch', 160);
         } else if (t.isComboBundle && c.isComboBundle) {
             delta += 25;
@@ -2642,9 +2835,27 @@
         if (host.includes('hintaseuranta.fi')) {
             return !/\/tuote\//i.test(p);
         }
+        if (host.includes('rajalacamera.fi')) {
+            return /^\/(?:tuotteet|kaytetyt|vaihtolaitteet|outlet|tuotemerkit|kampanjat|palvelut|myymalat|blogi|swap-it|b2b|black-friday|catalogsearch|asiakaspalvelu|yhteystiedot)(?:\/|$)/i.test(p);
+        }
+        if (host.includes('kameraliike.fi')) {
+            return !/\/(?:fi|en|sv)?\/?product\//i.test(p);
+        }
+        if (host.includes('fotomonza.com')) {
+            return !/\/(?:kauppa|tuote)\/[^/]+/i.test(p);
+        }
+        if (host.includes('telefoto.fi')) {
+            return !/\/tuote\/[^/]+/i.test(p);
+        }
+        if (host.includes('kamerastore.com')) {
+            return !/\/products\/[^/]+/i.test(p);
+        }
+        if (host.includes('scandinavianphoto.fi')) {
+            return !/-\d{5,}(?:\/|$)/i.test(p);
+        }
 
         if (p === '/' || /^\/(fi|en|sv)\/?$/.test(p)) return true;
-        if (/\/(cart|ostoskori|varukorg|checkout|kassa|search|haku|sok|login|account|asiakastili|customer|wishlist|vertailu|compare|category|kategoriat?|list|tuotelista|collection|collections|osasto|osastot|valikoima|brand|brands|merkit|campaign|kampanja|kampanjat|tarjoukset|club|klubi|asiakaspalvelu|info|oppaat|contact|yhteystiedot)\b/i.test(p)) {
+        if (/\/(cart|ostoskori|varukorg|checkout|kassa|search|haku|sok|login|account|asiakastili|customer|wishlist|vertailu|compare|category|kategoriat?|list|tuotelista|collection|collections|osasto|osastot|tuote-osasto|valikoima|brand|brands|merkit|tuotemerkit|catalogsearch|campaign|kampanja|kampanjat|tarjoukset|club|klubi|asiakaspalvelu|info|oppaat|contact|yhteystiedot)\b/i.test(p)) {
             return true;
         }
         return false;
@@ -2675,7 +2886,7 @@
 
         // 2. Targeted technical spec rows (first 45 rows max, only high-signal hardware/variant keys)
         const specChunks = [];
-        const wantedKeyRx = /(?:muistityyppi|muistimoduuli|muoto|form\s*factor|rakenne|kannettava|muistiasettelu|moduulien|layout|kanta|socket|liitäntä|interface|väylä|pcie|jäähdytyssiil|heatsink|yhteydet|matkapuhelinverkko|cellular|toimitussisältö|pakkauksen\s*sisältö|akku)/i;
+        const wantedKeyRx = /(?:muistityyppi|muistimoduuli|muoto|form\s*factor|rakenne|kannettava|muistiasettelu|moduulien|layout|kanta|socket|liitäntä|interface|väylä|pcie|jäähdytyssiil|heatsink|yhteydet|matkapuhelinverkko|cellular|toimitussisältö|pakkauksen\s*sisältö|akku|bajonetti|kiinnitys|mount|objektiivikiinnitys|polttoväli|aukko|valovoima)/i;
         try {
             const rows = doc.querySelectorAll('table tr, dl');
             let count = 0;
@@ -2732,6 +2943,24 @@
         if (/\b(?:runkokone|runkoversio|ilman\s+akkua|bare\s*tool|ei\s+sisällä\s+akkua)\b/i.test(contextText) &&
             !/\b(?:runko|ilman\s+akkua|solo|sis\.\s*akku|akku\s*ja\s*laturi)\b/i.test(titleLow)) {
             addHint('runko');
+        }
+
+        const isCameraHintCtx = /\b(?:objektiivi|järjestelmäkamera|peilitön|kamera|lens|camera|sigma|tamron|samyang|viltrox|laowa|tokina|voigtl[äa]nder|nikkor|lumix|zuiko|\d{1,3}(?:-\d{1,3})?\s*mm)\b/i.test(`${titleLow} ${crumbText.toLowerCase()}`);
+        if (isCameraHintCtx) {
+            const titleSpecs = extractStructuredSpecs(titleLow);
+            if (!titleSpecs.cameraMount) {
+                if (/\b(?:sony\s*f?e|e-?mount|e-(?:kiinnitys|bajonetti))\b/i.test(contextText)) addHint('Sony E');
+                else if (/\b(?:canon\s*rf|rf-?mount|rf-(?:kiinnitys|bajonetti))\b/i.test(contextText)) addHint('Canon RF');
+                else if (/\b(?:canon\s*ef|ef-?mount|ef-(?:kiinnitys|bajonetti))\b/i.test(contextText)) addHint('Canon EF');
+                else if (/\b(?:nikon\s*z|z-?mount|z-(?:kiinnitys|bajonetti))\b/i.test(contextText)) addHint('Nikon Z');
+                else if (/\b(?:nikon\s*f[x]?|f-?mount|f-(?:kiinnitys|bajonetti))\b/i.test(contextText)) addHint('Nikon F');
+                else if (/\b(?:fuji(?:film)?\s*gfx|g-?mount)\b/i.test(contextText)) addHint('Fujifilm GFX');
+                else if (/\b(?:fuji(?:film)?\s*x|x-?mount|x-(?:kiinnitys|bajonetti))\b/i.test(contextText)) addHint('Fujifilm X');
+                else if (/\b(?:l-?mount|leica\s*l|panasonic\s*l|l-(?:kiinnitys|bajonetti))\b/i.test(contextText)) addHint('L-Mount');
+                else if (/\b(?:micro\s*(?:four\s*thirds|4\/3)|\bmft\b|\bm4\/3\b)\b/i.test(contextText)) addHint('MFT');
+                else if (/\b(?:leica\s*m|m-?mount)\b/i.test(contextText)) addHint('Leica M');
+                else if (/\b(?:pentax\s*k|k-?mount)\b/i.test(contextText)) addHint('Pentax K');
+            }
         }
 
         return hints.join(' ');
@@ -2916,11 +3145,13 @@
             }
         }
 
+        const isCameraStoreHost = /^(?:rajalacamera\.fi|fotonordic\.fi|kameraliike\.fi|fotomonza\.com|scandinavianphoto\.fi|jaskamerakauppa\.fi|telefoto\.fi|kamerastore\.com)$/i.test(currentStore.match);
         const hasProductUrlPattern = /\/(product|products|tuote|tuotteet|produkt|produkter|dp|gp\/product|p|recommerce\/forsale\/item|items|kohteet|varuste|mallit|item)\b/i.test(location.pathname) ||
             /\/Product\/Show\//i.test(location.pathname) ||
             /\.html$/i.test(location.pathname) ||
             Boolean(currentStore?.categoryHint === 'vehicles') ||
-            /\/(auto|vaihtoauto|vaihtoautot|ajoneuvo|ajoneuvot)\b/i.test(location.pathname);
+            /\/(auto|vaihtoauto|vaihtoautot|ajoneuvo|ajoneuvot)\b/i.test(location.pathname) ||
+            (isCameraStoreHost && (/\/kauppa\/[^/]+/i.test(location.pathname) || /^\/[a-z0-9][a-z0-9-]{4,}\/?$/i.test(location.pathname) || /-\d{5,}(?:\/|$)/i.test(location.pathname)));
         const hasProductMeta = Boolean(
             document.querySelector('meta[property="og:type"][content*="product" i], meta[property="product:price:amount"], [itemtype*="schema.org/Product"]')
         );
@@ -2937,6 +3168,14 @@
             } else if (docTitle) {
                 info.name = cleanTitle(docTitle);
             }
+        }
+
+        // Treat certified used/trade-in camera gear (Kamerastore or Rajala/Foto Monza/Kameraliike "Käytetty"/"Vaihtolaite") as used for accurate vs-new verdicts
+        if (isCameraStoreHost && (
+            currentStore.match === 'kamerastore.com' ||
+            /\b(?:käytetty|kaytetty|vaihtolaite|second[\s-]?hand)\b/i.test(`${info.name || ''} ${location.pathname || ''}`)
+        )) {
+            info.isUsedSite = true;
         }
 
         // If brand was found (e.g. "Haglöfs"), ensure it is prepended to info.name if missing from title!
@@ -3920,9 +4159,9 @@
         const isPcTitle = /(?:pelitietokone|pöytätietokone|konepaketti|pöytäkone|pelipöytäkone|gaming pc|gaming desktop|desktop tower|pelikone|tietokonekonepaketti|gaming computer|desktop computer)/i.test(title);
 
         // Non-Desktop Device Shield: Smartphones, tablets, laptops, watches, consoles, handhelds & appliances must NEVER be deconstructed into desktop PC parts!
-        const nonDesktopTitleRx = /\b(?:älypuhelin|matkapuhelin|puhelin|smartphone|iphone|galaxy\s*(?:s\d|a\d|z\b|fold|flip|xcover|m\d)|google\s*pixel|pixel\s*\d|oneplus\s*(?:\d|nord|open)|xiaomi\s*\d|redmi|poco\s*[xfmc]|honor\s*(?:magic|\d{2,3})|motorola|moto\s*[ge]|razr|nothing\s*phone|cmf\s*phone|xperia|nokia\s*[cgx\d]|fairphone|rog\s*phone|zenfone|oppo\s*(?:find|reno|a\d)|vivo\s*[xv]|realme|tabletti|tablet|ipad|galaxy\s*tab|lenovo\s*tab|xiaomi\s*pad|oneplus\s*pad|surface\s*(?:go|pro|laptop)|kannettava|pelikannettava|laptop|notebook|ultrabook|chromebook|macbook|thinkpad|ideapad|zenbook|vivobook|expertbook|elitebook|probook|pavilion|omnibook|spectre|zephyrus|rog\s*flow|rog\s*strix\s*(?:g\d|scar)|tuf\s*gaming\s*[af]\d|legion\s*(?:slim|pro\s*[57]|[579]i?\b)|loq\s*\d|nitro\s*[v5]|predator\s*(?:helios|triton)|swift\s*(?:go|\d)|aspire\s*\d|katana\s*\d|cyborg\s*\d|stealth\s*\d|victus\s*\d|omen\s*(?:1[4-8]|transcend)|dell\s*xps|inspiron|latitude|vostro|alienware\s*[mx]\d|razer\s*blade|älykello|urheilukello|smartwatch|apple\s*watch|galaxy\s*watch|pixel\s*watch|steam\s*deck|rog\s*ally|legion\s*go|playstation\s*\d|ps[45]\b|xbox\s*(?:series|one)|nintendo\s*switch|kuulokkeet|airpods|televisio|monitori|vaatehöyrystin|pölynimuri|robotti-imuri|kahvinkeitin|pesukone|jääkaappi)\b/i;
+        const nonDesktopTitleRx = /\b(?:älypuhelin|matkapuhelin|puhelin|smartphone|iphone|galaxy\s*(?:s\d|a\d|z\b|fold|flip|xcover|m\d)|google\s*pixel|pixel\s*\d|oneplus\s*(?:\d|nord|open)|xiaomi\s*\d|redmi|poco\s*[xfmc]|honor\s*(?:magic|\d{2,3})|motorola|moto\s*[ge]|razr|nothing\s*phone|cmf\s*phone|xperia|nokia\s*[cgx\d]|fairphone|rog\s*phone|zenfone|oppo\s*(?:find|reno|a\d)|vivo\s*[xv]|realme|tabletti|tablet|ipad|galaxy\s*tab|lenovo\s*tab|xiaomi\s*pad|oneplus\s*pad|surface\s*(?:go|pro|laptop)|kannettava|pelikannettava|laptop|notebook|ultrabook|chromebook|macbook|thinkpad|ideapad|zenbook|vivobook|expertbook|elitebook|probook|pavilion|omnibook|spectre|zephyrus|rog\s*flow|rog\s*strix\s*(?:g\d|scar)|tuf\s*gaming\s*[af]\d|legion\s*(?:slim|pro\s*[57]|[579]i?\b)|loq\s*\d|nitro\s*[v5]|predator\s*(?:helios|triton)|swift\s*(?:go|\d)|aspire\s*\d|katana\s*\d|cyborg\s*\d|stealth\s*\d|victus\s*\d|omen\s*(?:1[4-8]|transcend)|dell\s*xps|inspiron|latitude|vostro|alienware\s*[mx]\d|razer\s*blade|älykello|urheilukello|smartwatch|apple\s*watch|galaxy\s*watch|pixel\s*watch|steam\s*deck|rog\s*ally|legion\s*go|playstation\s*\d|ps[45]\b|xbox\s*(?:series|one)|nintendo\s*switch|kuulokkeet|airpods|televisio|monitori|järjestelmäkamera|peilitön|kompaktikamera|kamerarunko|objektiivi|mirrorless|camera|lens|vaatehöyrystin|pölynimuri|robotti-imuri|kahvinkeitin|pesukone|jääkaappi)\b/i;
         const pagePath = (typeof location !== 'undefined' && location.pathname) ? location.pathname.toLowerCase() : '';
-        const isNonDesktopPath = /\/(?:puhelimet|alypuhelimet|matkapuhelimet|phones|smartphones|kannettavat|pelikannettavat|laptops|tabletit|tablets|alykellot|smartwatches|kuulokkeet|pelikonsolit)\b/i.test(pagePath);
+        const isNonDesktopPath = /\/(?:puhelimet|alypuhelimet|matkapuhelimet|phones|smartphones|kannettavat|pelikannettavat|laptops|tabletit|tablets|alykellot|smartwatches|kuulokkeet|pelikonsolit|kamerat|objektiivit|cameras|lenses)\b/i.test(pagePath);
         const hasLaptopScreenInTitle = !isPcTitle && /(?:^|\s)1[1-8](?:[.,]\d)?\s*(?:"|''|”|tuuma)/i.test(title);
         const isExplicitHardwarePlusBundle = isBundleTitle && /\+/.test(title) && /\b(?:emolevy|motherboard|ryzen|core|ddr[45]|rtx|radeon|b\d{3}|x\d{3}|z\d{3})\b/i.test(title);
 
@@ -6114,6 +6353,12 @@
         if (sp.isCellular) parts.push('cell');
         if (sp.isBareTool) parts.push('bare');
         else if (sp.isBatteryKit) parts.push('kit');
+        if (sp.cameraMount) parts.push(sp.cameraMount);
+        if (sp.lensFocalMm) parts.push(sp.lensFocalMm);
+        if (sp.lensAperture) parts.push(`f${sp.lensAperture}`);
+        if (sp.cameraMark) parts.push(`mk${sp.cameraMark}`);
+        if (sp.isCameraBodyOnly) parts.push('body');
+        else if (sp.isCameraLensKit) parts.push('camkit');
         if (sp.isRefurb) parts.push('refurb');
         if (sp.packCount > 1) parts.push(`x${sp.packCount}`);
         return parts.length > 0 ? `__sp_${parts.join('_')}` : '';
@@ -7166,7 +7411,7 @@
             '2IN1', '3IN1', '4IN1', '5IN1', '6IN1', '7IN1', '8IN1', '9IN1', '10IN1', '12IN1',
             '2-IN-1', '3-IN-1', '4-IN-1', '5-IN-1', 'ALL-IN-1', 'ALLIN1', '80PLUS'
         ]);
-        const nonModelRx = /^(?:\d+[-/]?IN[-/]?\d+|ALL[-/]?IN[-]?\d+|\d+(?:IN\d+)?-[A-Z]{2,}|(?:LP)?DDR[345]X?[-/]?\d{4}|\d+(?:[.,]\d+)?(?:V|W|KW|MW|HZ|KHZ|MHZ|GHZ|GB|GT|TB|TT|MB|KB|KG|G|MG|MM|CM|DM|M|KM|ML|CL|DL|L|MAH|AH|WH|KWH|LM|LUX|DB|DBA|RPM|FPS|MP|MPX|NIT|NITS|BIT|BITS|CH|SIM|ESIM|GEN|P|K|NM|BAR|PSI|XL|XXL|XXXL|KPL|PACK|PK|PCS|PC|SET|ST|STK|H|HR|HRS|MIN|SEC|SEK|PV|VK|KK|MO|YR|YRS|DEG|DPI|CPI|MS|NS|CFM|OHM|AMP|AMPS|VOLT|WATT|INCH|FT|OZ|LB|LBS|WAY|TIER|PLY|PIN|PORT|ZONE|CELL|CORE)|\d+[X×]\d+(?:[.,]\d+)?(?:[X×]\d+(?:[.,]\d+)?)?(?:GB|GT|TB|TT|MB|MM|CM|M|ML|L|G|KG|W|V|AH|MAH|KPL|PACK|PCS)?|4K\d{2,3}|8K\d{2,3}|2K\d{2,3}|1080[PI]|1440P|2160P|720P|480P|CL\d{1,2}|CAS\d{1,2}|IPX?\d{1,2}[A-Z]?|IK\d{2}|WIFI-?\d[A-Z]?|BT-?\d(?:\.\d)?|HDMI-?\d(?:\.\d)?|DP-?\d(?:\.\d)?|USB-?\d(?:\.\d)?[A-Z]?|PCIE?-?\d(?:\.\d)?|DDR\dX?|LPDDR\dX?|GDDR\dX?|ATX-?\d(?:\.\d)?|SATA-?\d|CAT-?\d[A-Z]?|GEN-?\d|HDR\d{1,2}|EU\d{2}|UK\d{1,2}|US\d{1,2}|20[1-3]\d)$/;
+        const nonModelRx = /^(?:\d+[-/]?IN[-/]?\d+|ALL[-/]?IN[-]?\d+|\d+(?:IN\d+)?-[A-Z]{2,}|(?:LP)?DDR[345]X?[-/]?\d{4}|\d{1,3}-\d{1,3}MM|F\/?\d(?:[.,]\d)?(?:-\d(?:[.,]\d)?)?|\d+(?:[.,]\d+)?(?:V|W|KW|MW|HZ|KHZ|MHZ|GHZ|GB|GT|TB|TT|MB|KB|KG|G|MG|MM|CM|DM|M|KM|ML|CL|DL|L|MAH|AH|WH|KWH|LM|LUX|DB|DBA|RPM|FPS|MP|MPX|NIT|NITS|BIT|BITS|CH|SIM|ESIM|GEN|P|K|NM|BAR|PSI|XL|XXL|XXXL|KPL|PACK|PK|PCS|PC|SET|ST|STK|H|HR|HRS|MIN|SEC|SEK|PV|VK|KK|MO|YR|YRS|DEG|DPI|CPI|MS|NS|CFM|OHM|AMP|AMPS|VOLT|WATT|INCH|FT|OZ|LB|LBS|WAY|TIER|PLY|PIN|PORT|ZONE|CELL|CORE)|\d+[X×]\d+(?:[.,]\d+)?(?:[X×]\d+(?:[.,]\d+)?)?(?:GB|GT|TB|TT|MB|MM|CM|M|ML|L|G|KG|W|V|AH|MAH|KPL|PACK|PCS)?|4K\d{2,3}|8K\d{2,3}|2K\d{2,3}|1080[PI]|1440P|2160P|720P|480P|CL\d{1,2}|CAS\d{1,2}|IPX?\d{1,2}[A-Z]?|IK\d{2}|WIFI-?\d[A-Z]?|BT-?\d(?:\.\d)?|HDMI-?\d(?:\.\d)?|DP-?\d(?:\.\d)?|USB-?\d(?:\.\d)?[A-Z]?|PCIE?-?\d(?:\.\d)?|DDR\dX?|LPDDR\dX?|GDDR\dX?|ATX-?\d(?:\.\d)?|SATA-?\d|CAT-?\d[A-Z]?|GEN-?\d|HDR\d{1,2}|EU\d{2}|UK\d{1,2}|US\d{1,2}|20[1-3]\d)$/;
 
         const isValidModelToken = (tok) => {
             if (!tok || tok.length < 4 || tok.length > 24) return false;
@@ -7754,6 +7999,123 @@
         }
     }
 
+    function isCameraOrLensProduct(title, store = detectCurrentStore()) {
+        if (store?.match && /^(?:rajalacamera\.fi|fotonordic\.fi|kameraliike\.fi|fotomonza\.com|scandinavianphoto\.fi|jaskamerakauppa\.fi|telefoto\.fi|kamerastore\.com)$/i.test(store.match)) {
+            return true;
+        }
+        const s = String(title || '').toLowerCase();
+        return /\b(?:objektiivi|järjestelmäkamera|peilitön|kompaktikamera|kamerarunko|runko|teleobjektiivi|laajakulma|makro-?objektiivi|zoom-?objektiivi|mirrorless|dslr|camera\s+body|lens|nikkor|lumix|eos\s*r\d|alpha\s*\d|a7\s*(?:iii|iv|r|s|c)|a6[0-9]{3}|zv-[e1]|fx30?|x-t\d|x-s\d|x100v|gfx\d|g\s*master|dg\s+dn|di\s+iii|f\/?\s*\d(?:[.,]\d)?|\d{2,3}(?:-\d{2,3})?\s*mm\s+(?:f\/?|1:))\b/i.test(s);
+    }
+
+    async function fetchRajalaDirectOffers(query, targetName, targetEan, refPrice) {
+        if (!query || query.length < 3) return [];
+        try {
+            const safeQ = String(query).replace(/["\\]/g, ' ').replace(/\s+/g, ' ').trim();
+            const gql = `{products(search:"${safeQ}",pageSize:6){items{name sku url_key stock_status price_range{minimum_price{final_price{value} regular_price{value}}}}}}`;
+            const url = `https://www.rajalacamera.fi/graphql?query=${encodeURIComponent(gql)}`;
+            const { text } = await gmFetch(url, 'application/json', 4200);
+            const data = JSON.parse(text);
+            const items = data?.data?.products?.items || [];
+            const targetIsUsed = /\b(?:käytetty|kaytetty|vaihtolaite|used|refurb|kunnostettu)\b/i.test(targetName || '');
+            const offers = [];
+
+            for (const it of items) {
+                const name = String(it?.name || '').trim();
+                const price = Number(it?.price_range?.minimum_price?.final_price?.value);
+                if (!name || !Number.isFinite(price) || price <= 0) continue;
+                if (!targetIsUsed && /\b(?:käytetty|kaytetty|vaihtolaite|demo|esittelylaite)\b/i.test(name)) continue;
+
+                const prodUrl = it.url_key
+                    ? `https://www.rajalacamera.fi/${String(it.url_key).replace(/^\/+/, '')}`
+                    : `https://www.rajalacamera.fi/catalogsearch/result/?q=${encodeURIComponent(safeQ)}`;
+                const rawSku = String(it.sku || '');
+                const cleanSku = rawSku.replace(/^44(?=[A-Z])/i, '');
+                const cand = {
+                    name,
+                    sku: `${rawSku} ${cleanSku}`.trim(),
+                    ean: isValidBarcodeChecksum(rawSku) ? rawSku : null,
+                    price,
+                    url: prodUrl
+                };
+                if (!isSameExactProduct(cand, targetName, targetEan, refPrice)) continue;
+
+                const regPrice = Number(it?.price_range?.minimum_price?.regular_price?.value) || null;
+                offers.push({
+                    store: 'Rajala Pro Shop',
+                    price,
+                    totalPrice: price,
+                    deliveryFee: 0,
+                    url: prodUrl,
+                    stockStatus: it.stock_status === 'IN_STOCK' ? 'instock' : 'outofstock',
+                    stockLabel: name,
+                    normalPrice: (regPrice && regPrice > price) ? regPrice : null
+                });
+                break;
+            }
+            return offers;
+        } catch (_) {
+            return [];
+        }
+    }
+
+    async function fetchWooCameraStoreDirectOffers(baseUrl, storeName, query, targetName, targetEan, refPrice) {
+        if (!query || query.length < 3) return [];
+        try {
+            const url = `${baseUrl}/wp-json/wc/store/v1/products?search=${encodeURIComponent(query)}&per_page=6`;
+            const { text } = await gmFetch(url, 'application/json', 4200);
+            const items = JSON.parse(text);
+            if (!Array.isArray(items)) return [];
+            const targetIsUsed = /\b(?:käytetty|kaytetty|vaihtolaite|used|refurb|kunnostettu)\b/i.test(targetName || '');
+            const offers = [];
+
+            for (const p of items) {
+                const name = decodeBasicHtmlEntities(String(p?.name || '')).trim();
+                const minor = Number(p?.prices?.currency_minor_unit ?? 2);
+                const rawVal = Number(p?.prices?.price);
+                const price = Number.isFinite(rawVal) && rawVal > 0 ? Number((rawVal / Math.pow(10, minor)).toFixed(2)) : null;
+                if (!name || !price || price <= 0) continue;
+                const slug = String(p?.slug || '');
+                if (!targetIsUsed && /\b(?:käytetty|kaytetty|vaihtolaite|demo|esittelylaite)\b/i.test(`${name} ${slug}`)) continue;
+
+                const prodUrl = p.permalink || `${baseUrl}/?s=${encodeURIComponent(query)}&post_type=product`;
+                const rawSku = String(p.sku || '');
+                const cand = {
+                    name,
+                    sku: rawSku,
+                    ean: isValidBarcodeChecksum(rawSku) ? rawSku : null,
+                    price,
+                    url: prodUrl
+                };
+                if (!isSameExactProduct(cand, targetName, targetEan, refPrice)) continue;
+
+                const rawReg = Number(p?.prices?.regular_price);
+                const regPrice = Number.isFinite(rawReg) && rawReg > 0 ? Number((rawReg / Math.pow(10, minor)).toFixed(2)) : null;
+                offers.push({
+                    store: storeName,
+                    price,
+                    totalPrice: price,
+                    deliveryFee: 0,
+                    url: prodUrl,
+                    stockStatus: p.is_in_stock === false ? 'outofstock' : 'instock',
+                    stockLabel: name,
+                    normalPrice: (regPrice && regPrice > price) ? regPrice : null
+                });
+                break;
+            }
+            return offers;
+        } catch (_) {
+            return [];
+        }
+    }
+
+    async function fetchFotoMonzaDirectOffers(query, targetName, targetEan, refPrice) {
+        return fetchWooCameraStoreDirectOffers('https://www.fotomonza.com', 'Foto Monza', query, targetName, targetEan, refPrice);
+    }
+
+    async function fetchTelefotoDirectOffers(query, targetName, targetEan, refPrice) {
+        return fetchWooCameraStoreDirectOffers('https://telefoto.fi', 'Telefoto', query, targetName, targetEan, refPrice);
+    }
+
     async function fetchDirectFinnishRetailers(productInfo, marketProduct, customQuery = null) {
         if (isScraperDisabled('direct_fi')) return [];
         const baseName = customQuery || productInfo?.enrichedTargetName || productInfo?.name || marketProduct?.title || '';
@@ -7772,6 +8134,8 @@
         const conciseQuery = extractConciseModelQuery(targetName) || targetName;
         const primaryQuery = targetEan || highEntropyCode || conciseQuery;
         const modelOrNameQuery = highEntropyCode || conciseQuery || primaryQuery;
+        const cameraQuery = conciseQuery || modelOrNameQuery;
+        const isCameraGear = isCameraOrLensProduct(targetName, detectCurrentStore());
 
         if (!primaryQuery || primaryQuery.length < 3) return [];
         const rejectedDirectUrls = customQuery ? new Set() : getRejectedUrlsForProduct(productInfo);
@@ -7779,13 +8143,13 @@
             ? (list || []).filter(o => !o?.url || !rejectedDirectUrls.has(String(o.url).split('#')[0].trim()))
             : (list || []));
         const specSuffix = getSpecCacheKeySuffix(targetName);
-        const cacheKey = `direct_fi_v4_${primaryQuery.toLowerCase()}_${(modelOrNameQuery || '').toLowerCase()}${specSuffix}`;
+        const cacheKey = `direct_fi_v5_${primaryQuery.toLowerCase()}_${(modelOrNameQuery || '').toLowerCase()}${isCameraGear ? '_cam' : ''}${specSuffix}`;
         const cached = getCached(cacheKey);
         if (cached) return filterRejectedDirect(cached);
 
         const host = location.hostname.toLowerCase();
         try {
-            const [prismaOffers, krautaOffers, clasOffers, motonetOffers, puuiloOffers, tokmanniOffers] = await Promise.all([
+            const [prismaOffers, krautaOffers, clasOffers, motonetOffers, puuiloOffers, tokmanniOffers, rajalaOffers, fotoMonzaOffers, telefotoOffers] = await Promise.all([
                 !host.includes('prisma.fi')
                     ? fetchPrismaDirectOffers(primaryQuery, targetName, targetEan, refPrice).then(res =>
                         (res.length === 0 && modelOrNameQuery && modelOrNameQuery !== primaryQuery)
@@ -7815,11 +8179,35 @@
                             ? fetchTokmanniDirectOffers(modelOrNameQuery, targetName, targetEan, refPrice)
                             : res
                     )
+                    : Promise.resolve([]),
+                (isCameraGear && !host.includes('rajalacamera.fi'))
+                    ? fetchRajalaDirectOffers(cameraQuery, targetName, targetEan, refPrice).then(res =>
+                        (res.length === 0 && highEntropyCode && highEntropyCode !== cameraQuery)
+                            ? fetchRajalaDirectOffers(highEntropyCode, targetName, targetEan, refPrice)
+                            : res
+                    )
+                    : Promise.resolve([]),
+                (isCameraGear && !host.includes('fotomonza.com'))
+                    ? fetchFotoMonzaDirectOffers(cameraQuery, targetName, targetEan, refPrice).then(res =>
+                        (res.length === 0 && highEntropyCode && highEntropyCode !== cameraQuery)
+                            ? fetchFotoMonzaDirectOffers(highEntropyCode, targetName, targetEan, refPrice)
+                            : res
+                    )
+                    : Promise.resolve([]),
+                (isCameraGear && !host.includes('telefoto.fi'))
+                    ? fetchTelefotoDirectOffers(cameraQuery, targetName, targetEan, refPrice).then(res =>
+                        (res.length === 0 && highEntropyCode && highEntropyCode !== cameraQuery)
+                            ? fetchTelefotoDirectOffers(highEntropyCode, targetName, targetEan, refPrice)
+                            : res
+                    )
                     : Promise.resolve([])
             ]);
 
             const observedOffers = getObservedStoreOffers(targetName, targetEan, refPrice);
             const rawList = [
+                ...rajalaOffers,
+                ...fotoMonzaOffers,
+                ...telefotoOffers,
                 ...prismaOffers,
                 ...krautaOffers,
                 ...clasOffers,
@@ -9977,6 +10365,42 @@
         return wrapper;
     }
 
+    function parseCssRgba(colorStr) {
+        const m = String(colorStr || '').match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*[,/]\s*([0-9.]+))?\s*\)/i);
+        if (!m) return null;
+        return {
+            r: Number(m[1]),
+            g: Number(m[2]),
+            b: Number(m[3]),
+            a: m[4] !== undefined ? Number(m[4]) : 1
+        };
+    }
+
+    function hasChromaticOrPaintedBannerBg(el) {
+        if (!el || typeof window.getComputedStyle !== 'function') return false;
+        let node = el;
+        for (let i = 0; i < 4 && node && node !== document.body && node !== document.documentElement; i++) {
+            try {
+                const st = window.getComputedStyle(node);
+                if (st) {
+                    const bgImg = st.backgroundImage || '';
+                    if (bgImg && bgImg !== 'none' && /gradient|url/i.test(bgImg)) return true;
+                    const rgba = parseCssRgba(st.backgroundColor);
+                    if (rgba && rgba.a >= 0.25) {
+                        const chroma = Math.max(rgba.r, rgba.g, rgba.b) - Math.min(rgba.r, rgba.g, rgba.b);
+                        if (chroma >= 45) return true;
+                    }
+                    const clip = st.clipPath || '';
+                    if (clip && clip !== 'none') return true;
+                    const tf = st.transform || '';
+                    if (tf && tf !== 'none' && /skew|matrix\([^,]+,\s*-?0\.[1-9]/i.test(tf)) return true;
+                }
+            } catch (_) {}
+            node = node.parentElement;
+        }
+        return false;
+    }
+
     function findBestPriceAnchor(priceElement) {
         if (!priceElement || !priceElement.parentElement) return priceElement;
 
@@ -9988,11 +10412,12 @@
             ...(Array.isArray(remoteSelectorConfig?.globalAnchorSelectors) ? remoteSelectorConfig.globalAnchorSelectors : [])
         ].filter(s => typeof s === 'string' && s.trim());
 
+        let remoteAnchor = null;
         if (dynamicAnchorSels.length > 0) {
             try {
-                const remoteAnchor = priceElement.closest(dynamicAnchorSels.join(', '));
-                if (remoteAnchor && remoteAnchor.parentElement && remoteAnchor !== document.body && remoteAnchor !== document.documentElement) {
-                    return remoteAnchor;
+                const candRemote = priceElement.closest(dynamicAnchorSels.join(', '));
+                if (candRemote && candRemote.parentElement && candRemote !== document.body && candRemote !== document.documentElement) {
+                    remoteAnchor = candRemote;
                 }
             } catch (_) {}
         }
@@ -10012,18 +10437,24 @@
             '[class*="product-price-wrapper"], ' +
             '[class*="product-box-price"], ' +
             '[class*="price-box"], ' +
+            '[class*="campaign-price"], ' +
+            '[class*="price-tag"], ' +
+            '[class*="price-banner"], ' +
             '.price--pdp, ' +
             '[itemprop="offers"], ' +
             '#site-product-price'
         );
-        const knownContainer = knownOuterContainer || priceElement.closest('pwr-price');
+        const knownContainer = remoteAnchor || knownOuterContainer || priceElement.closest('pwr-price');
 
         let current = (knownContainer && knownContainer.parentElement && knownContainer !== document.body && knownContainer !== document.documentElement)
             ? knownContainer
             : priceElement;
 
-        // 2. Geometry & CSS Heuristic: step up out of inline nodes, tight horizontal flex rows, or clipped overflow:hidden boxes
-        for (let depth = 0; depth < 3; depth++) {
+        const isPowerStore = Boolean(currentStore?.match === 'power.fi');
+
+        // 2. Geometry & CSS Heuristic: step up out of inline nodes, tight horizontal flex rows, clipped boxes,
+        // and painted/skewed campaign banners (e.g. Power.fi red skewed "SÄÄSTÄ" price tag) so our badge never shifts the price inside a banner!
+        for (let depth = 0; depth < 5; depth++) {
             const parent = current.parentElement;
             if (!parent || parent === document.body || parent === document.documentElement) break;
 
@@ -10035,9 +10466,25 @@
             const isRowFlex = disp.includes('flex') && (style.flexDirection || '').includes('row') && (style.flexWrap || '') === 'nowrap';
             const isInline = disp === 'inline' || disp === 'inline-block' || disp === 'inline-flex';
             const pRect = parent.getBoundingClientRect?.();
-            const isTightClipped = (style.overflow === 'hidden' || style.overflowY === 'hidden') && pRect && pRect.height > 0 && pRect.height < 68;
+            const isCompactBox = !pRect || (pRect.height > 0 && pRect.height < 165 && (pRect.width === 0 || pRect.width < 680));
+            const isTightClipped = (style.overflow === 'hidden' || style.overflowY === 'hidden') && pRect && pRect.height > 0 && pRect.height < 82;
 
-            if (( !knownContainer && (isRowFlex || isInline) ) || isTightClipped) {
+            // Detect painted/skewed/clipped campaign price boxes (e.g. Power.fi red campaign banner with yellow SÄÄSTÄ ribbon)
+            const bgRgba = parseCssRgba(style.backgroundColor);
+            const hasChromaticBg = Boolean(bgRgba && bgRgba.a >= 0.25 && (Math.max(bgRgba.r, bgRgba.g, bgRgba.b) - Math.min(bgRgba.r, bgRgba.g, bgRgba.b)) >= 45);
+            const hasBgGraphic = Boolean(style.backgroundImage && style.backgroundImage !== 'none' && /gradient|url/i.test(style.backgroundImage));
+            const hasStyledShape = Boolean((style.clipPath && style.clipPath !== 'none') || (style.transform && style.transform !== 'none' && /skew|rotate|matrix\([^,]+,\s*-?0\.[1-9]/i.test(style.transform)));
+            const isPaintedPromoBox = isCompactBox && (hasChromaticBg || hasBgGraphic || hasStyledShape);
+
+            // On Power.fi, also step out of compact price/campaign/splash wrappers (often wrapping <pwr-price> + SÄÄSTÄ ribbon)
+            const parentCls = String(parent.className || '');
+            const isPowerCompactPriceWrap = isPowerStore && isCompactBox && (
+                /price|campaign|splash|tag|badge|saving|discount|promo|offer/i.test(parentCls) ||
+                /^pwr-/.test(tag) ||
+                (style.position === 'relative' && pRect && pRect.height > 0 && pRect.height < 140)
+            );
+
+            if ((!knownContainer && (isRowFlex || isInline)) || isTightClipped || isPaintedPromoBox || isPowerCompactPriceWrap) {
                 current = parent;
             } else {
                 break;
@@ -10055,6 +10502,9 @@
         const parentBeforeRect = anchor.parentElement?.getBoundingClientRect?.();
         const beforeWidth = parentBeforeRect ? parentBeforeRect.width : 0;
 
+        if (hasChromaticOrPaintedBannerBg(priceElement) || detectCurrentStore()?.match === 'power.fi') {
+            wrapper.style.setProperty('margin', '10px 0 6px 0', 'important');
+        }
         anchor.insertAdjacentElement('afterend', wrapper);
 
         // Post-insert vertical overlap guard (e.g. Power.fi Black Week slanted campaign price banners)
@@ -10175,9 +10625,11 @@
             const clubEl = clubOffer.clubElement;
             const normEl = clubOffer.normalElement;
 
-            clubEl.style.setProperty('color', theme.color, 'important');
-            clubEl.style.setProperty('transition', 'color 0.25s ease, text-shadow 0.25s ease', 'important');
-            clubEl.style.setProperty('text-shadow', `0 0 18px ${theme.bgSoft}`, 'important');
+            if (!hasChromaticOrPaintedBannerBg(clubEl)) {
+                clubEl.style.setProperty('color', theme.color, 'important');
+                clubEl.style.setProperty('transition', 'color 0.25s ease, text-shadow 0.25s ease', 'important');
+                clubEl.style.setProperty('text-shadow', `0 0 18px ${theme.bgSoft}`, 'important');
+            }
 
             const clubBadgeText = t.inlineClubCheapest(
                 clubOffer.clubLabel,
@@ -10208,9 +10660,12 @@
             return;
         }
 
-        priceElement.style.setProperty('color', theme.color, 'important');
-        priceElement.style.setProperty('transition', 'color 0.25s ease, text-shadow 0.25s ease', 'important');
-        priceElement.style.setProperty('text-shadow', `0 0 18px ${theme.bgSoft}`, 'important');
+        // Preserve native text contrast on saturated campaign banners (e.g. Power.fi red promo tag where green/red text clashes or disappears!)
+        if (!hasChromaticOrPaintedBannerBg(priceElement)) {
+            priceElement.style.setProperty('color', theme.color, 'important');
+            priceElement.style.setProperty('transition', 'color 0.25s ease, text-shadow 0.25s ease', 'important');
+            priceElement.style.setProperty('text-shadow', `0 0 18px ${theme.bgSoft}`, 'important');
+        }
 
         let badgeText = '';
         if (isUsedSite) {
