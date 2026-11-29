@@ -1367,7 +1367,7 @@ test('v10.9 Vehicle Verdict & Redesigned Sidebar GUI (No Fake EDULLINEN, No ~HAK
     const html = sidebar.wrapperEl.innerHTML;
 
     assert.ok(!html.includes('~Haku') && !html.includes('~Match'), 'Vehicle header must NEVER show misleading ~Haku pill');
-    assert.ok(html.includes('Auto · 2 vastaavaa'), 'Vehicle header must display clean verified Auto comparable count pill');
+    assert.ok(html.includes('Auto · 2'), 'Vehicle header must display clean compact verified Auto count pill');
     assert.ok(!html.includes('data-main-tab="used"'), 'Empty Käytetyt 0 tab must be hidden for vehicles');
     assert.ok(html.includes('Vastaavat') && html.includes('Arvonalenema'), 'Vehicle tabs must show Vastaavat and Arvonalenema');
     assert.ok(html.includes('MARKKINAMEDIAANI'), 'Hero card must show real MARKKINAMEDIAANI when comparables exist');
@@ -1537,9 +1537,87 @@ test('v10.10 Motorbike Support: Finnish Bike Plates (44-CCV), Nettimoto Parser, 
         tori: { query: 'Yamaha MT-07', items: [], stats: null }
     }, verdict);
     const html = sidebar.wrapperEl.innerHTML;
-    assert.ok(html.includes('MP · 2 vastaavaa'), 'Header pill must show MP · 2 vastaavaa for motorbikes');
+    assert.ok(html.includes('MP · 2'), 'Header pill must show compact MP · 2 for motorbikes');
     assert.ok(html.includes('TÄMÄ PYÖRÄ'), 'Hero card must say TÄMÄ PYÖRÄ');
     assert.ok(html.includes('0 €/v vero'), 'Motorbike cost bar must display 0 €/v vero');
     assert.ok(html.includes('Motored') && html.includes('R.M. Heino') && html.includes('Bike World'), 'Quick-search grid must show Finnish motorbike dealers');
     assert.ok(!html.includes('Kamux') && !html.includes('Hedin'), 'Motorbike quick-search grid must NOT show car-only dealers');
+});
+
+test('v10.11 Vehicle Sort & Filter Engine: All 7 Sort Modes, Quick Filters, Accurate Halvin Trophy & Show-All UI', () => {
+    const { exports: HT } = loadHintaTutka({ host: 'www.nettiauto.com', pathname: '/polestar/4/12345678' });
+
+    const sampleCars = [
+        { store: 'Dealer A', price: 45400, year: 2024, mileage: 19000, fuel: 'Sähkö', transmission: 'Automaatti', regPlate: 'GRS-939', source: 'Autotie', url: 'https://a' },
+        { store: 'Dealer B', price: 46699, year: 2025, mileage: 21000, fuel: 'Sähkö', transmission: 'Automaatti', regPlate: 'YMY-108', source: 'Autotie', url: 'https://b' },
+        { store: 'Dealer C', price: 47890, year: 2025, mileage: 52000, fuel: 'Sähkö', transmission: 'Automaatti', regPlate: 'GRX-583', source: 'Autotie', url: 'https://c' },
+        { store: 'Dealer D', price: 79900, year: 2026, mileage: 2000, fuel: 'Sähkö', transmission: 'Automaatti', regPlate: 'NEW-001', source: 'Autotalli', url: 'https://d' },
+        { store: 'Dealer E', price: 35500, year: 2023, mileage: 185000, fuel: 'Diesel', transmission: 'Manuaali', regPlate: 'OLD-999', source: 'Autotalli', url: 'https://e' },
+        { store: 'Dealer F', price: 51000, year: 2024, mileage: null, fuel: 'Sähkö', transmission: 'Automaatti', regPlate: 'NKM-111', source: 'Autotalli', url: 'https://f' }
+    ];
+    const targetCar = { brand: 'Polestar', model: '4', makeModel: 'Polestar 4', year: 2024, mileage: 50000, fuel: 'Sähkö', transmission: 'Automaatti', regPlate: 'CRZ-134', vehicleKind: 'car' };
+
+    // 1. All 7 sort modes
+    assert.strictEqual(HT.applyVehicleComparablesFilterAndSort(sampleCars, { sortBy: 'price_asc' }, targetCar, 37890).items[0].price, 35500, 'price_asc must put cheapest first');
+    assert.strictEqual(HT.applyVehicleComparablesFilterAndSort(sampleCars, { sortBy: 'price_desc' }, targetCar, 37890).items[0].price, 79900, 'price_desc must put most expensive first');
+    const kmAsc = HT.applyVehicleComparablesFilterAndSort(sampleCars, { sortBy: 'km_asc' }, targetCar, 37890);
+    assert.strictEqual(kmAsc.items[0].mileage, 2000, 'km_asc must put lowest mileage first');
+    assert.strictEqual(kmAsc.items[kmAsc.items.length - 1].mileage, null, 'km_asc must push null mileage to end');
+    const kmDesc = HT.applyVehicleComparablesFilterAndSort(sampleCars, { sortBy: 'km_desc' }, targetCar, 37890);
+    assert.strictEqual(kmDesc.items[0].mileage, 185000, 'km_desc must put highest mileage first');
+    assert.strictEqual(kmDesc.items[kmDesc.items.length - 1].mileage, null, 'km_desc must push null mileage to end');
+    assert.strictEqual(HT.applyVehicleComparablesFilterAndSort(sampleCars, { sortBy: 'year_desc' }, targetCar, 37890).items[0].year, 2026, 'year_desc must put newest first');
+    assert.strictEqual(HT.applyVehicleComparablesFilterAndSort(sampleCars, { sortBy: 'year_asc' }, targetCar, 37890).items[0].year, 2023, 'year_asc must put oldest first');
+    assert.strictEqual(HT.applyVehicleComparablesFilterAndSort(sampleCars, { sortBy: 'best_match' }, targetCar, 37890).items[0].regPlate, 'GRS-939', 'best_match must prioritize same year + close mileage + same fuel/gearbox');
+
+    // 2. Filters: lowerKmOnly, cheaperOnly, transmission, fuel
+    const lowerKm = HT.applyVehicleComparablesFilterAndSort(sampleCars, { lowerKmOnly: true }, targetCar, 37890);
+    assert.strictEqual(lowerKm.items.length, 3, 'lowerKmOnly (<= 50,000 km) must keep 2k, 19k, 21k only');
+    const cheaper = HT.applyVehicleComparablesFilterAndSort(sampleCars, { cheaperOnly: true }, targetCar, 37890);
+    assert.strictEqual(cheaper.items.length, 1);
+    assert.strictEqual(cheaper.items[0].price, 35500);
+    const manualOnly = HT.applyVehicleComparablesFilterAndSort(sampleCars, { transmission: 'manual' }, targetCar, 37890);
+    assert.strictEqual(manualOnly.items.length, 1);
+    assert.strictEqual(manualOnly.items[0].regPlate, 'OLD-999');
+    const electricOnly = HT.applyVehicleComparablesFilterAndSort(sampleCars, { fuel: 'electric' }, targetCar, 37890);
+    assert.strictEqual(electricOnly.items.length, 5);
+
+    // 3. Sidebar toolbar rendering + accurate Halvin trophy when sorted price_desc + Show-All expander for > 12 cars
+    const bigList = Array.from({ length: 15 }, (_, i) => ({
+        store: `Autoliike ${i + 1}`,
+        price: 45000 + i * 1500,
+        totalPrice: 45000 + i * 1500,
+        year: 2024 + (i % 2),
+        mileage: 10000 + i * 12000,
+        fuel: 'Sähkö',
+        transmission: i % 2 === 0 ? 'Automaatti' : 'Manuaali',
+        regPlate: `POL-${100 + i}`,
+        source: 'Autotie',
+        url: `https://www.autotie.fi/vaihtoautot/polestar/4/${i}`
+    }));
+    const sidebar = new HT.PriceCheckerSidebar();
+    sidebar.isCollapsed = false;
+    sidebar.vehSortBy = 'price_desc';
+    sidebar.wrapperEl = { innerHTML: '', style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove() {} } };
+    sidebar.shadow = { activeElement: null, getElementById: () => null, querySelector: () => null, querySelectorAll: () => [] };
+    const prodInfo = { name: 'Polestar 4', currentPrice: 48000, isUsedSite: false, category: 'vehicles', isVehicle: true, vehicleData: targetCar };
+    const vStats = { count: 15, minPrice: 45000, medianPrice: 55500, maxPrice: 66000, samePlateFilteredCount: 1, vehicleKind: 'car' };
+    const verdict = HT.evaluatePriceVerdict(48000, 45000, 'fi', false, null, null, null, prodInfo, null, vStats);
+    sidebar.renderResult(prodInfo, {
+        matchedQuery: { type: 'Ajoneuvo', value: 'Polestar 4' },
+        matchConfidence: 'vehicle_market',
+        product: { title: 'Polestar 4', url: 'https://www.nettiauto.com/polestar/4/12345678', isVehicle: true, vehicleData: targetCar, vehicleMarketStats: vStats, marketLinks: HT.buildAutomotiveMarketLinks('Polestar 4', 'CRZ-134'), lowestPrice: 45000, offers: bigList },
+        tori: { query: 'Polestar 4', items: [], stats: null }
+    }, verdict);
+    const html = sidebar.wrapperEl.innerHTML;
+    assert.ok(html.includes('id="ufhpc-veh-sort-select"'), 'Sort dropdown must render');
+    assert.ok(html.includes('id="ufhpc-veh-flip-price"'), 'Quick Hinta flip button must render');
+    assert.ok(html.includes('id="ufhpc-veh-flip-km"'), 'Quick km flip button must render');
+    assert.ok(html.includes('id="ufhpc-veh-filter-km"'), 'Lower-mileage quick filter chip must render');
+    assert.ok(html.includes('data-veh-trans="auto"') && html.includes('data-veh-trans="manual"'), 'Automaatti/Manuaali filter chips must render when both exist');
+    assert.ok(html.includes('id="ufhpc-veh-show-all-btn"') && html.includes('Näytä kaikki 15 vastaavaa'), 'Show-all expander must render when > 12 comparable vehicles');
+    // When sorted price_desc, the first card is 66 000 € — it must NOT have the Halvin trophy!
+    const firstCard = html.match(/<a class="ufhpc-veh-comp-row[\s\S]*?<\/a>/)?.[0] || '';
+    assert.ok(firstCard.includes('66'), 'First card in price_desc sort must be the 66 000 € car');
+    assert.ok(!firstCard.includes('Halvin'), 'Most expensive card in price_desc sort must NOT wear the Halvin badge');
 });

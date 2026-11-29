@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         HintaTutka
 // @namespace    https://github.com/FIMARx/hintatutka
-// @version      10.10.0
-// @description  Suomen älykkäin hintatutka (v10.10.0): 107 kauppaa, reaaliaikainen auto- & moottoripyörävertailu (Autotie, Autotalli & Nettimoto), kamerat & Firefox/LibreWolf
+// @version      10.11.0
+// @description  Suomen älykkäin hintatutka (v10.11.0): 107 kauppaa, auto- & mp-vertailu suodatuksella (hinta, km, vuosimalli, vaihteisto), kamerat & Firefox/LibreWolf
 // @author       FIMARx
 // @icon         https://raw.githubusercontent.com/FIMARx/hintatutka/main/extension-mv3/icons/icon128.png
 // @homepageURL  https://github.com/FIMARx/hintatutka
@@ -202,7 +202,7 @@
     // =========================================================================
     // CONFIGURATION & THRESHOLDS
     // =========================================================================
-    const SCRIPT_VERSION = '10.10.0';
+    const SCRIPT_VERSION = '10.11.0';
     const BRAND_LOGO_SVG_MINI = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58 58" width="16" height="16" style="flex-shrink:0;display:block;"><defs><linearGradient id="htMiniBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#065f46"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="htMiniBolt" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect x="1.5" y="1.5" width="55" height="55" rx="14.5" fill="url(#htMiniBg)" stroke="#10b981" stroke-opacity="0.78" stroke-width="2.4"/><circle cx="29" cy="29" r="19.5" fill="none" stroke="#34d399" stroke-opacity="0.36" stroke-width="1.8" stroke-dasharray="4 3"/><path d="M32.5 11L18.5 31H29.5L25.5 47L40.5 26.5H29.5L32.5 11Z" fill="url(#htMiniBolt)"/></svg>`;
     const uiSvg = (paths, size = 14) => `<svg class="ufhpc-svg-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
     // Sculpted Apple SF Symbols / Linear Duotone SVG Icon System (translucent inner tint + precision stroke)
@@ -4478,6 +4478,126 @@
                 sameFuelFiltered,
                 yearWindow,
                 vehicleKind: isMoto ? 'motorcycle' : 'car'
+            }
+        };
+    }
+
+    function applyVehicleComparablesFilterAndSort(offers, opts = {}, targetVehicle = null, currentPrice = null) {
+        const rawList = Array.isArray(offers) ? offers : [];
+        const sortBy = opts.sortBy || 'price_asc';
+        const transFilter = opts.transmission || 'all';
+        const fuelFilter = opts.fuel || 'all';
+        const lowerKmOnly = Boolean(opts.lowerKmOnly);
+        const cheaperOnly = Boolean(opts.cheaperOnly);
+        const maxKm = (opts.maxKm !== null && opts.maxKm !== undefined && Number.isFinite(Number(opts.maxKm))) ? Number(opts.maxKm) : null;
+
+        const classifyTrans = (t) => {
+            const s = String(t || '').toLowerCase();
+            if (!s) return null;
+            if (/automaat|dsg|dct|cvt|tronic|tiptronic|geartronic|pdk/i.test(s)) return 'auto';
+            if (/manuaal|käsivalint/i.test(s)) return 'manual';
+            return null;
+        };
+
+        const transSet = new Set();
+        const fuelSet = new Set();
+        let lowerKmCount = 0;
+        let higherKmCount = 0;
+        let cheaperCount = 0;
+        const targetKm = (targetVehicle?.mileage !== null && targetVehicle?.mileage !== undefined && Number.isFinite(Number(targetVehicle.mileage)))
+            ? Number(targetVehicle.mileage)
+            : null;
+        const targetYear = (targetVehicle?.year && Number.isFinite(Number(targetVehicle.year)))
+            ? Number(targetVehicle.year)
+            : null;
+        const targetTrans = classifyTrans(targetVehicle?.transmission);
+        const targetFuel = normalizeVehicleFuelFamily(`${targetVehicle?.fuel || ''} ${targetVehicle?.engine || ''}`);
+
+        for (const o of rawList) {
+            const tr = classifyTrans(o.transmission);
+            if (tr) transSet.add(tr);
+            const fl = normalizeVehicleFuelFamily(`${o.fuel || ''} ${o.title || ''}`);
+            if (fl) fuelSet.add(fl);
+            if (targetKm !== null && o.mileage !== null && o.mileage !== undefined) {
+                if (o.mileage <= targetKm) lowerKmCount++;
+                else higherKmCount++;
+            }
+            if (currentPrice && currentPrice > 0 && o.price < currentPrice) {
+                cheaperCount++;
+            }
+        }
+
+        const filtered = rawList.filter(o => {
+            if (transFilter !== 'all' && classifyTrans(o.transmission) !== transFilter) return false;
+            if (fuelFilter !== 'all' && normalizeVehicleFuelFamily(`${o.fuel || ''} ${o.title || ''}`) !== fuelFilter) return false;
+            if (lowerKmOnly) {
+                if (targetKm === null || o.mileage === null || o.mileage === undefined || o.mileage > targetKm) return false;
+            }
+            if (maxKm !== null) {
+                if (o.mileage === null || o.mileage === undefined || o.mileage > maxKm) return false;
+            }
+            if (cheaperOnly) {
+                if (!currentPrice || o.price >= currentPrice) return false;
+            }
+            return true;
+        });
+
+        const sorted = [...filtered];
+        const safeNumAsc = (a, b) => {
+            const av = (a !== null && a !== undefined && Number.isFinite(Number(a))) ? Number(a) : Infinity;
+            const bv = (b !== null && b !== undefined && Number.isFinite(Number(b))) ? Number(b) : Infinity;
+            return av - bv;
+        };
+        const safeNumDesc = (a, b) => {
+            const av = (a !== null && a !== undefined && Number.isFinite(Number(a))) ? Number(a) : -Infinity;
+            const bv = (b !== null && b !== undefined && Number.isFinite(Number(b))) ? Number(b) : -Infinity;
+            return bv - av;
+        };
+
+        if (sortBy === 'price_desc') {
+            sorted.sort((a, b) => (b.price - a.price) || safeNumAsc(a.mileage, b.mileage));
+        } else if (sortBy === 'km_asc') {
+            sorted.sort((a, b) => safeNumAsc(a.mileage, b.mileage) || (a.price - b.price));
+        } else if (sortBy === 'km_desc') {
+            sorted.sort((a, b) => safeNumDesc(a.mileage, b.mileage) || (a.price - b.price));
+        } else if (sortBy === 'year_desc') {
+            sorted.sort((a, b) => safeNumDesc(a.year, b.year) || (a.price - b.price));
+        } else if (sortBy === 'year_asc') {
+            sorted.sort((a, b) => safeNumAsc(a.year, b.year) || (a.price - b.price));
+        } else if (sortBy === 'best_match') {
+            const matchDist = (o) => {
+                let d = 0;
+                if (targetYear && o.year) d += Math.abs(o.year - targetYear) * 30000;
+                else if (targetYear) d += 60000;
+                if (targetKm !== null && o.mileage !== null && o.mileage !== undefined) d += Math.abs(o.mileage - targetKm);
+                else if (targetKm !== null) d += 80000;
+                if (targetTrans && classifyTrans(o.transmission) && classifyTrans(o.transmission) !== targetTrans) d += 25000;
+                if (targetFuel && normalizeVehicleFuelFamily(`${o.fuel || ''} ${o.title || ''}`) && normalizeVehicleFuelFamily(`${o.fuel || ''} ${o.title || ''}`) !== targetFuel) d += 40000;
+                return d;
+            };
+            sorted.sort((a, b) => (matchDist(a) - matchDist(b)) || (a.price - b.price));
+        } else {
+            // Default: price_asc (cheapest first)
+            sorted.sort((a, b) => (a.price - b.price) || safeNumAsc(a.mileage, b.mileage));
+        }
+
+        const minPriceInFiltered = sorted.length > 0 ? Math.min(...sorted.map(o => o.price)) : null;
+        const maxPriceInFiltered = sorted.length > 0 ? Math.max(...sorted.map(o => o.price)) : null;
+        const hasActiveFilter = transFilter !== 'all' || fuelFilter !== 'all' || lowerKmOnly || cheaperOnly || maxKm !== null;
+
+        return {
+            items: sorted,
+            totalCount: rawList.length,
+            filteredCount: sorted.length,
+            minPrice: minPriceInFiltered,
+            maxPrice: maxPriceInFiltered,
+            hasActiveFilter,
+            meta: {
+                availableTransmissions: Array.from(transSet),
+                availableFuels: Array.from(fuelSet),
+                lowerKmCount,
+                higherKmCount,
+                cheaperCount
             }
         };
     }
@@ -14793,6 +14913,131 @@
                 gap: 5px;
                 margin-top: 6px;
             }
+            .ufhpc-veh-toolbar {
+                display: flex;
+                flex-direction: column;
+                gap: 5px;
+                margin-top: 6px;
+                padding: 7px 8px;
+                background: rgba(15, 23, 42, 0.55);
+                border: 1px solid rgba(255, 255, 255, 0.08);
+                border-radius: 9px;
+            }
+            .ufhpc-veh-sort-row {
+                display: flex;
+                align-items: center;
+                gap: 5px;
+            }
+            .ufhpc-veh-sort-select {
+                flex: 1;
+                min-width: 0;
+                appearance: none;
+                -webkit-appearance: none;
+                background: rgba(30, 41, 59, 0.9);
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                border-radius: 7px;
+                color: #f1f5f9;
+                font-family: inherit;
+                font-size: 10.5px;
+                font-weight: 600;
+                padding: 4.5px 22px 4.5px 8px;
+                cursor: pointer;
+                outline: none;
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+                background-repeat: no-repeat;
+                background-position: right 6px center;
+                transition: border-color 0.14s ease, background-color 0.14s ease;
+            }
+            .ufhpc-veh-sort-select:hover,
+            .ufhpc-veh-sort-select:focus {
+                border-color: rgba(56, 189, 248, 0.5);
+            }
+            .ufhpc-veh-sort-pill {
+                display: inline-flex;
+                align-items: center;
+                gap: 3px;
+                padding: 4.5px 7px;
+                border-radius: 7px;
+                background: rgba(30, 41, 59, 0.75);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                color: #cbd5e1;
+                font-family: inherit;
+                font-size: 10px;
+                font-weight: 700;
+                cursor: pointer;
+                white-space: nowrap;
+                flex-shrink: 0;
+                transition: all 0.14s ease;
+            }
+            .ufhpc-veh-sort-pill:hover {
+                border-color: rgba(56, 189, 248, 0.45);
+                color: #f8fafc;
+            }
+            .ufhpc-veh-sort-pill.is-active {
+                background: rgba(56, 189, 248, 0.18);
+                border-color: rgba(56, 189, 248, 0.5);
+                color: #7dd3fc;
+            }
+            .ufhpc-veh-filter-row {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 4px;
+            }
+            .ufhpc-veh-filter-chip {
+                display: inline-flex;
+                align-items: center;
+                gap: 3px;
+                padding: 3px 7px;
+                border-radius: 999px;
+                background: rgba(255, 255, 255, 0.05);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                color: #94a3b8;
+                font-family: inherit;
+                font-size: 9.5px;
+                font-weight: 600;
+                cursor: pointer;
+                white-space: nowrap;
+                transition: all 0.14s ease;
+            }
+            .ufhpc-veh-filter-chip:hover {
+                color: #f1f5f9;
+                border-color: rgba(56, 189, 248, 0.4);
+            }
+            .ufhpc-veh-filter-chip.is-active {
+                background: rgba(16, 185, 129, 0.16);
+                border-color: rgba(16, 185, 129, 0.48);
+                color: #34d399;
+                font-weight: 700;
+            }
+            .ufhpc-veh-filter-chip.is-reset {
+                background: transparent;
+                border-color: rgba(244, 63, 94, 0.3);
+                color: #fda4af;
+            }
+            .ufhpc-veh-filter-chip.is-reset:hover {
+                background: rgba(244, 63, 94, 0.14);
+                border-color: rgba(244, 63, 94, 0.5);
+            }
+            .ufhpc-veh-show-all-btn {
+                width: 100%;
+                margin-top: 6px;
+                padding: 6.5px 10px;
+                border-radius: 8px;
+                background: rgba(56, 189, 248, 0.1);
+                border: 1px solid rgba(56, 189, 248, 0.28);
+                color: #7dd3fc;
+                font-family: inherit;
+                font-size: 10.5px;
+                font-weight: 700;
+                cursor: pointer;
+                transition: all 0.15s ease;
+            }
+            .ufhpc-veh-show-all-btn:hover {
+                background: rgba(56, 189, 248, 0.2);
+                border-color: rgba(56, 189, 248, 0.5);
+                color: #e0f2fe;
+            }
             .ufhpc-veh-comp-row {
                 position: relative;
                 display: flex;
@@ -15236,20 +15481,28 @@
                 overflow: hidden;
                 text-overflow: ellipsis;
                 white-space: nowrap;
-                gap: 6px;
+                gap: 5px;
+                min-width: 0;
+                flex: 1;
             }
             .ufhpc-brand-store {
                 display: inline-flex;
                 align-items: center;
-                gap: 6px;
+                gap: 5px;
                 color: var(--ht-text-sec);
                 font-size: 11px;
                 font-weight: 700;
                 letter-spacing: 0.04em;
                 text-transform: uppercase;
+                min-width: 0;
+                overflow: hidden;
+                white-space: nowrap;
+            }
+            .ufhpc-brand-store-name {
                 overflow: hidden;
                 text-overflow: ellipsis;
                 white-space: nowrap;
+                min-width: 0;
             }
             .ufhpc-brand-dot {
                 opacity: 0.4;
@@ -16259,6 +16512,7 @@
             .ufhpc-wrapper.is-light .ufhpc-veh-stat,
             .ufhpc-wrapper.is-light .ufhpc-veh-dealer-row,
             .ufhpc-wrapper.is-light .ufhpc-veh-comp-row,
+            .ufhpc-wrapper.is-light .ufhpc-veh-toolbar,
             .ufhpc-wrapper.is-light .ufhpc-veh-quick-chip,
             .ufhpc-wrapper.is-light .ufhpc-veh-util-btn,
             .ufhpc-wrapper.is-light .ufhpc-forecast-card {
@@ -16354,6 +16608,57 @@
             .ufhpc-wrapper.is-light .ufhpc-veh-table-row.is-current {
                 background: rgba(16, 185, 129, 0.12);
                 color: #047857;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-sort-select {
+                background-color: #ffffff;
+                border-color: rgba(15, 23, 42, 0.14);
+                color: #0f172a;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-sort-select:hover,
+            .ufhpc-wrapper.is-light .ufhpc-veh-sort-select:focus {
+                border-color: rgba(2, 132, 199, 0.5);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-sort-pill {
+                background: #ffffff;
+                border-color: rgba(15, 23, 42, 0.13);
+                color: #334155;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-sort-pill:hover {
+                border-color: rgba(2, 132, 199, 0.45);
+                color: #0f172a;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-sort-pill.is-active {
+                background: rgba(2, 132, 199, 0.1);
+                border-color: rgba(2, 132, 199, 0.42);
+                color: #0369a1;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-filter-chip {
+                background: rgba(15, 23, 42, 0.04);
+                border-color: rgba(15, 23, 42, 0.12);
+                color: #475569;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-filter-chip:hover {
+                color: #0f172a;
+                border-color: rgba(2, 132, 199, 0.38);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-filter-chip.is-active {
+                background: rgba(5, 150, 105, 0.12);
+                border-color: rgba(5, 150, 105, 0.4);
+                color: #047857;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-filter-chip.is-reset {
+                border-color: rgba(225, 29, 72, 0.3);
+                color: #be123c;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-show-all-btn {
+                background: rgba(2, 132, 199, 0.08);
+                border-color: rgba(2, 132, 199, 0.28);
+                color: #0369a1;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-show-all-btn:hover {
+                background: rgba(2, 132, 199, 0.16);
+                border-color: rgba(2, 132, 199, 0.48);
+                color: #0c4a6e;
             }
             .ufhpc-wrapper.is-light .ufhpc-tab-pane::-webkit-scrollbar-thumb {
                 background: rgba(15, 23, 42, 0.16);
@@ -16826,6 +17131,12 @@
             this._panelNeedsHydration = false;
             this._stage2Running = false;
             this.bundleHistoryFilter = 'all';
+            this.vehSortBy = 'price_asc';
+            this.vehTransFilter = 'all';
+            this.vehFuelFilter = 'all';
+            this.vehLowerKmOnly = false;
+            this.vehCheaperOnly = false;
+            this.vehShowAll = false;
             this._fetchingCompHistories = false;
             this._onWindowFocus = null;
             this._onKeyDown = null;
@@ -17676,15 +17987,91 @@
                     { name: 'Hedin', url: vLinks.hedinUrl }
                 ];
 
-                const compOffers = offers.slice(0, 12);
+                const vehView = applyVehicleComparablesFilterAndSort(
+                    offers,
+                    {
+                        sortBy: this.vehSortBy,
+                        transmission: this.vehTransFilter,
+                        fuel: this.vehFuelFilter,
+                        lowerKmOnly: this.vehLowerKmOnly,
+                        cheaperOnly: this.vehCheaperOnly
+                    },
+                    vData,
+                    productInfo.currentPrice
+                );
+                const visibleLimit = this.vehShowAll ? vehView.items.length : 12;
+                const compOffers = vehView.items.slice(0, visibleLimit);
                 const maxCompPrice = compOffers.length > 0 ? Math.max(...compOffers.map(o => o.price)) : 0;
+                const cheapestCompPrice = vehView.minPrice;
                 const samePlateBadgeHtml = (vStats && vStats.samePlateFilteredCount > 0)
                     ? `<span class="ufhpc-veh-filtered-pill" title="${escapeHtml(
                         this.lang === 'en'
                             ? `Excluded ${vStats.samePlateFilteredCount} duplicate listing(s) of this same car${vData?.regPlate ? ` (${vData.regPlate})` : ''}`
-                            : `Suodatettu ${vStats.samePlateFilteredCount} saman auton rinnakkaisilmoitus${vData?.regPlate ? ` (${vData.regPlate})` : ''}`
+                            : `Suodatettu ${vStats.samePlateFilteredCount} saman ajoneuvon rinnakkaisilmoitus${vData?.regPlate ? ` (${vData.regPlate})` : ''}`
                     )}">${UI_ICONS.shield} ${vData?.regPlate ? escapeHtml(vData.regPlate) : (this.lang === 'en' ? 'Self' : 'Sama')} ${this.lang === 'en' ? 'excluded' : 'suodatettu'}</span>`
                     : '';
+
+                const sortOptions = this.lang === 'en' ? [
+                    { v: 'price_asc', l: 'Lowest price (€ ↑)' },
+                    { v: 'price_desc', l: 'Highest price (€ ↓)' },
+                    { v: 'km_asc', l: 'Lowest mileage (km ↑)' },
+                    { v: 'km_desc', l: 'Highest mileage (km ↓)' },
+                    { v: 'year_desc', l: 'Newest first (yr ↓)' },
+                    { v: 'year_asc', l: 'Oldest first (yr ↑)' },
+                    { v: 'best_match', l: 'Closest match' }
+                ] : [
+                    { v: 'price_asc', l: 'Halvin ensin (€ ↑)' },
+                    { v: 'price_desc', l: 'Kallein ensin (€ ↓)' },
+                    { v: 'km_asc', l: 'Vähiten ajettu (km ↑)' },
+                    { v: 'km_desc', l: 'Eniten ajettu (km ↓)' },
+                    { v: 'year_desc', l: 'Uusin ensin (vuosi ↓)' },
+                    { v: 'year_asc', l: 'Vanhin ensin (vuosi ↑)' },
+                    { v: 'best_match', l: 'Lähin vastaava' }
+                ];
+
+                const isPriceSort = this.vehSortBy === 'price_asc' || this.vehSortBy === 'price_desc';
+                const isKmSort = this.vehSortBy === 'km_asc' || this.vehSortBy === 'km_desc';
+                const fuelLabelNice = {
+                    diesel: 'Diesel',
+                    petrol: this.lang === 'en' ? 'Petrol' : 'Bensiini',
+                    electric: this.lang === 'en' ? 'Electric' : 'Sähkö',
+                    hybrid: this.lang === 'en' ? 'Hybrid' : 'Hybridi',
+                    phev: 'PHEV',
+                    gas: this.lang === 'en' ? 'Gas' : 'Kaasu'
+                };
+
+                const filterChips = [];
+                if (vData?.mileage > 0 && ((vehView.meta.lowerKmCount > 0 && vehView.meta.higherKmCount > 0) || this.vehLowerKmOnly)) {
+                    filterChips.push(`<button type="button" class="ufhpc-veh-filter-chip ${this.vehLowerKmOnly ? 'is-active' : ''}" id="ufhpc-veh-filter-km" title="${this.lang === 'en' ? 'Only show vehicles with equal or lower mileage than this one' : 'Näytä vain vähemmän tai saman verran ajetut'}">≤ ${formatKm(vData.mileage)}</button>`);
+                }
+                if ((vehView.meta.cheaperCount > 0 && vehView.meta.cheaperCount < offers.length) || this.vehCheaperOnly) {
+                    filterChips.push(`<button type="button" class="ufhpc-veh-filter-chip ${this.vehCheaperOnly ? 'is-active' : ''}" id="ufhpc-veh-filter-cheaper">${this.lang === 'en' ? 'Cheaper' : 'Halvemmat'} (${vehView.meta.cheaperCount})</button>`);
+                }
+                if (!isMotorcycle && (vehView.meta.availableTransmissions.length >= 2 || this.vehTransFilter !== 'all')) {
+                    filterChips.push(`<button type="button" class="ufhpc-veh-filter-chip ${this.vehTransFilter === 'auto' ? 'is-active' : ''}" data-veh-trans="auto">${this.lang === 'en' ? 'Auto' : 'Automaatti'}</button>`);
+                    filterChips.push(`<button type="button" class="ufhpc-veh-filter-chip ${this.vehTransFilter === 'manual' ? 'is-active' : ''}" data-veh-trans="manual">${this.lang === 'en' ? 'Manual' : 'Manuaali'}</button>`);
+                }
+                if (!isMotorcycle && (vehView.meta.availableFuels.length >= 2 || this.vehFuelFilter !== 'all')) {
+                    for (const fKey of vehView.meta.availableFuels) {
+                        filterChips.push(`<button type="button" class="ufhpc-veh-filter-chip ${this.vehFuelFilter === fKey ? 'is-active' : ''}" data-veh-fuel="${escapeHtml(fKey)}">${escapeHtml(fuelLabelNice[fKey] || fKey)}</button>`);
+                    }
+                }
+                if (vehView.hasActiveFilter || this.vehSortBy !== 'price_asc') {
+                    filterChips.push(`<button type="button" class="ufhpc-veh-filter-chip is-reset" id="ufhpc-veh-filter-reset">${this.lang === 'en' ? 'Reset' : 'Tyhjennä'}</button>`);
+                }
+
+                const vehToolbarHtml = (!comparison?.isPartialStage && offers.length >= 2) ? `
+                    <div class="ufhpc-veh-toolbar">
+                        <div class="ufhpc-veh-sort-row">
+                            <select class="ufhpc-veh-sort-select" id="ufhpc-veh-sort-select" aria-label="${this.lang === 'en' ? 'Sort vehicles' : 'Järjestä vastaavat'}">
+                                ${sortOptions.map(o => `<option value="${o.v}" ${this.vehSortBy === o.v ? 'selected' : ''}>${escapeHtml(o.l)}</option>`).join('')}
+                            </select>
+                            <button type="button" class="ufhpc-veh-sort-pill ${isPriceSort ? 'is-active' : ''}" id="ufhpc-veh-flip-price" title="${this.lang === 'en' ? 'Flip price order (cheapest / most expensive)' : 'Vaihda hintajärjestys (halvin / kallein)'}">${this.lang === 'en' ? 'Price' : 'Hinta'} ${this.vehSortBy === 'price_desc' ? '↓' : '↑'}</button>
+                            <button type="button" class="ufhpc-veh-sort-pill ${isKmSort ? 'is-active' : ''}" id="ufhpc-veh-flip-km" title="${this.lang === 'en' ? 'Flip mileage order (lowest / highest km)' : 'Vaihda mittarilukema (vähiten / eniten ajettu)'}">km ${this.vehSortBy === 'km_desc' ? '↓' : '↑'}</button>
+                        </div>
+                        ${filterChips.length > 0 ? `<div class="ufhpc-veh-filter-row">${filterChips.join('')}</div>` : ''}
+                    </div>
+                ` : '';
 
                 let comparableListHtml = '';
                 if (comparison?.isPartialStage) {
@@ -17696,10 +18083,17 @@
                         </div>
                     `;
                 } else if (compOffers.length > 0) {
+                    const showMoreBtnHtml = vehView.items.length > 12 ? `
+                        <button type="button" class="ufhpc-veh-show-all-btn" id="ufhpc-veh-show-all-btn">
+                            ${this.vehShowAll
+                                ? (this.lang === 'en' ? 'Show fewer ↑' : 'Näytä vähemmän ↑')
+                                : (this.lang === 'en' ? `Show all ${vehView.items.length} listings ↓` : `Näytä kaikki ${vehView.items.length} vastaavaa ↓`)}
+                        </button>
+                    ` : '';
                     comparableListHtml = `
                         <div class="ufhpc-veh-comp-list">
-                            ${compOffers.map((car, idx) => {
-                                const isCheapestCar = idx === 0;
+                            ${compOffers.map((car) => {
+                                const isCheapestCar = cheapestCompPrice !== null && car.price === cheapestCompPrice;
                                 const barPct = maxCompPrice > 0 ? Math.max(16, Math.min(100, Math.round((car.price / maxCompPrice) * 100))) : 0;
                                 const diffVsThis = (productInfo.currentPrice && productInfo.currentPrice > 0)
                                     ? (car.price - productInfo.currentPrice)
@@ -17745,6 +18139,15 @@
                                 `;
                             }).join('')}
                         </div>
+                        ${showMoreBtnHtml}
+                    `;
+                } else if (offers.length > 0 && vehView.hasActiveFilter) {
+                    comparableListHtml = `
+                        <div class="ufhpc-empty" style="margin-top:6px;">
+                            ${this.lang === 'en'
+                                ? 'No comparable listings match the active filters. Click Reset above to see all.'
+                                : 'Yksikään vastaava ei täsmää valittuihin suodattimiin. Paina Tyhjennä nähdäksesi kaikki.'}
+                        </div>
                     `;
                 } else {
                     comparableListHtml = `
@@ -17757,6 +18160,10 @@
                         </div>
                     `;
                 }
+
+                const sectionCountStr = vehView.hasActiveFilter
+                    ? `${vehView.filteredCount}/${offers.length}`
+                    : `${offers.length}`;
 
                 const showFuelSeparately = Boolean(vData?.fuel && (!vData?.engine || !vData.engine.toLowerCase().includes(vData.fuel.toLowerCase())));
                 const plateUtilsHtml = vData?.regPlate ? `
@@ -17794,9 +18201,10 @@
                     </div>
 
                     <div class="ufhpc-section-bar" style="margin-top: 8px;">
-                        <span class="ufhpc-section-title">${UI_ICONS.car} ${this.lang === 'en' ? `Similar for Sale (${offers.length})` : `Vastaavat myynnissä (${offers.length})`}</span>
+                        <span class="ufhpc-section-title">${UI_ICONS.car} ${this.lang === 'en' ? `Similar for Sale (${sectionCountStr})` : `Vastaavat myynnissä (${sectionCountStr})`}</span>
                         ${samePlateBadgeHtml}
                     </div>
+                    ${vehToolbarHtml}
                     ${comparableListHtml}
 
                     <div class="ufhpc-section-bar" style="margin-top: 10px;">
@@ -18734,7 +19142,7 @@
                         ? (this.lang === 'en' ? 'Moto' : 'MP')
                         : (this.lang === 'en' ? 'Car' : 'Auto');
                     const label = hasComps
-                        ? (this.lang === 'en' ? `${kindLabel} · ${compCount} comps` : `${kindLabel} · ${compCount} vastaavaa`)
+                        ? `${kindLabel} · ${compCount}`
                         : (isMotorcycle ? kindLabel : (this.lang === 'en' ? 'Vehicle' : 'Auto'));
                     const tip = hasComps
                         ? (isMotorcycle
@@ -18784,7 +19192,7 @@
                     ${updateBannerHtml}
                     <div class="ufhpc-header-bar">
                         <div class="ufhpc-brand-top">
-                            <span class="ufhpc-brand-store">${BRAND_LOGO_SVG_MINI}<span class="ufhpc-brand-dot">·</span>${renderStoreLogoHtml(storeName, location.href, '', '', 'header')}${escapeHtml(storeName)}</span>
+                            <span class="ufhpc-brand-store" title="${escapeHtml(storeName)}">${BRAND_LOGO_SVG_MINI}<span class="ufhpc-brand-dot">·</span>${renderStoreLogoHtml(storeName, location.href, '', '', 'header')}<span class="ufhpc-brand-store-name">${escapeHtml(storeName)}</span></span>
                             ${matchConfidenceBadgeHtml ? `<span class="ufhpc-brand-dot">·</span>${matchConfidenceBadgeHtml}` : ''}
                             ${canRejectMatch ? `<button type="button" class="ufhpc-wrong-match-btn" id="ufhpc-wrong-match-btn" title="${this.lang === 'en' ? 'Wrong product? Reject this match & try next' : 'Väärä tuote? Hylkää tämä osuma ja etsi seuraava'}">${this.lang === 'en' ? 'Wrong?' : 'Väärä?'}</button>` : ''}
                             ${comparison?.isLearnedMatch ? `
@@ -19168,6 +19576,77 @@
             const stockBtn = this.shadow.getElementById('ufhpc-btn-stock');
             const toriDiiliBtn = this.shadow.getElementById('ufhpc-btn-toridiili');
             const variantSelect = this.shadow.getElementById('ufhpc-variant-select');
+
+            // Vehicle Comparable Sort & Filter Controls
+            const vehSortSelect = this.shadow.getElementById('ufhpc-veh-sort-select');
+            if (vehSortSelect) {
+                vehSortSelect.addEventListener('change', (e) => {
+                    this.vehSortBy = e.target.value || 'price_asc';
+                    this.refreshView();
+                });
+            }
+            const vehFlipPriceBtn = this.shadow.getElementById('ufhpc-veh-flip-price');
+            if (vehFlipPriceBtn) {
+                vehFlipPriceBtn.addEventListener('click', () => {
+                    this.vehSortBy = this.vehSortBy === 'price_asc' ? 'price_desc' : 'price_asc';
+                    this.refreshView();
+                });
+            }
+            const vehFlipKmBtn = this.shadow.getElementById('ufhpc-veh-flip-km');
+            if (vehFlipKmBtn) {
+                vehFlipKmBtn.addEventListener('click', () => {
+                    this.vehSortBy = this.vehSortBy === 'km_asc' ? 'km_desc' : 'km_asc';
+                    this.refreshView();
+                });
+            }
+            const vehFilterKmBtn = this.shadow.getElementById('ufhpc-veh-filter-km');
+            if (vehFilterKmBtn) {
+                vehFilterKmBtn.addEventListener('click', () => {
+                    this.vehLowerKmOnly = !this.vehLowerKmOnly;
+                    this.refreshView();
+                });
+            }
+            const vehFilterCheaperBtn = this.shadow.getElementById('ufhpc-veh-filter-cheaper');
+            if (vehFilterCheaperBtn) {
+                vehFilterCheaperBtn.addEventListener('click', () => {
+                    this.vehCheaperOnly = !this.vehCheaperOnly;
+                    this.refreshView();
+                });
+            }
+            const vehTransBtns = this.shadow.querySelectorAll('[data-veh-trans]');
+            vehTransBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const val = btn.getAttribute('data-veh-trans');
+                    this.vehTransFilter = this.vehTransFilter === val ? 'all' : val;
+                    this.refreshView();
+                });
+            });
+            const vehFuelBtns = this.shadow.querySelectorAll('[data-veh-fuel]');
+            vehFuelBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const val = btn.getAttribute('data-veh-fuel');
+                    this.vehFuelFilter = this.vehFuelFilter === val ? 'all' : val;
+                    this.refreshView();
+                });
+            });
+            const vehResetBtn = this.shadow.getElementById('ufhpc-veh-filter-reset');
+            if (vehResetBtn) {
+                vehResetBtn.addEventListener('click', () => {
+                    this.vehSortBy = 'price_asc';
+                    this.vehTransFilter = 'all';
+                    this.vehFuelFilter = 'all';
+                    this.vehLowerKmOnly = false;
+                    this.vehCheaperOnly = false;
+                    this.refreshView();
+                });
+            }
+            const vehShowAllBtn = this.shadow.getElementById('ufhpc-veh-show-all-btn');
+            if (vehShowAllBtn) {
+                vehShowAllBtn.addEventListener('click', () => {
+                    this.vehShowAll = !this.vehShowAll;
+                    this.refreshView();
+                });
+            }
             const searchForm = this.shadow.getElementById('ufhpc-custom-search-form');
             const compareForm = this.shadow.getElementById('ufhpc-compare-search-form');
             const suggestChips = this.shadow.querySelectorAll('.ufhpc-chip[data-suggest]');
