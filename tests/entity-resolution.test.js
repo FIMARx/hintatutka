@@ -1085,3 +1085,296 @@ test('v10.8 Direct Camera Store Scrapers: Rajala GraphQL, Foto Monza & Telefoto 
     assert.ok(allDirect.some(o => o.store === 'Rajala Pro Shop' && o.price === 1599), 'fetchDirectFinnishRetailers must include Rajala Pro Shop for cameras/lenses');
     assert.ok(allDirect.some(o => o.store === 'Foto Monza' && o.price === 1598.9), 'fetchDirectFinnishRetailers must include Foto Monza for cameras/lenses');
 });
+
+test('v10.9 Vehicle Comparable Parsers (Autotie.fi + Autotalli.com) & Strict Same-Rekkari / Cross-Portal Dedup', async () => {
+    const mockAutotieHtml = `
+        <html><body>
+        <a data-robot="vaihtoautoLinkki" href="/vaihtoautot/hyundai/i40/self123%3d?leasing=0"><img data-src="https://img/ILX895_1.jpg"></a>
+        <a data-robot="vaihtoautoLinkki" href="/vaihtoautot/hyundai/i40/auct456%3d?leasing=0"><img data-src="https://img/TZG168_1.jpg"></a>
+        <a data-robot="vaihtoautoLinkki" href="/vaihtoautot/hyundai/i40/comp789%3d?leasing=0"><img data-src="https://img/NJI817_1.jpg"></a>
+        <a data-robot="vaihtoautoLinkki" href="/vaihtoautot/hyundai/i40/dup000%3d?leasing=0"><img data-src="https://img/ZKX857_1.jpg"></a>
+        <script>
+        window.autot = ${JSON.stringify([
+            { Hinta: 4900, Vuosimalli: 2015, Mittarilukema: 276000, Tunniste: 'ILX895', TunnisteValiviivalla: 'ILX-895', Valmistenumero: 'KMHLC81UAFU000001', YritysNimi: 'Kamux Pori', Sijainti: 'Pori', KayttovoimaSelite: 'Diesel', VaihteistoSelite: 'Manuaali', MerkkiMalliTyyppi: 'HYUNDAI I40 1,7 CRDi Classic' },
+            { Hinta: 8900, Vuosimalli: 2014, Mittarilukema: 263000, Tunniste: 'TZG168', TunnisteValiviivalla: 'TZG-168', Valmistenumero: 'KMHLC81UADU075612', YritysNimi: 'SAKA Tuusula', Sijainti: 'Tuusula', KayttovoimaSelite: 'Diesel', VaihteistoSelite: 'Manuaali', MerkkiMalliTyyppi: 'HYUNDAI I40 Wagon 1,7 CRDi ** MYYDÄÄN HUUTOKAUPAT.COM **' },
+            { Hinta: 6800, Vuosimalli: 2015, Mittarilukema: 215000, Tunniste: 'NJI817', TunnisteValiviivalla: 'NJI-817', Valmistenumero: 'KMHLC81UAFU000002', YritysNimi: 'Kamux Espoo', Sijainti: 'Espoo', KayttovoimaSelite: 'Diesel', VaihteistoSelite: 'Manuaali', MerkkiMalliTyyppi: 'HYUNDAI I40 1,7 CRDi Comfort' },
+            { Hinta: 7900, Vuosimalli: 2016, Mittarilukema: 192000, Tunniste: 'ZKX857', TunnisteValiviivalla: 'ZKX-857', Valmistenumero: 'KMHLC81UAGU000003', YritysNimi: 'KIESI Espoo Koskelo', Sijainti: 'Espoo', KayttovoimaSelite: 'Diesel', VaihteistoSelite: 'Automaatti', MerkkiMalliTyyppi: 'HYUNDAI I40 1,7 CRDi Style' }
+        ])};
+        </script>
+        </body></html>
+    `;
+
+    const mockAutotalliHtml = `
+        <html><head><script type="application/ld+json">${JSON.stringify([
+            { '@type': 'BreadcrumbList', itemListElement: [] },
+            {
+                '@type': 'CollectionPage',
+                mainEntity: {
+                    '@type': 'ItemList',
+                    itemListElement: [
+                        {
+                            '@type': 'ListItem',
+                            item: {
+                                '@type': ['Product', 'Car'],
+                                name: 'Hyundai i40 1,7 CRDi Classic (2015)',
+                                url: 'https://www.autotalli.com/vaihtoauto/40500001/hyundai/i40/2015/pori',
+                                image: 'https://cdn.example/used_cars2/kamux/ILX-895/00.jpg',
+                                fuelType: 'Diesel',
+                                vehicleTransmission: 'Manuaali',
+                                mileageFromOdometer: { value: 276000 },
+                                offers: { price: 4900, seller: { name: 'Kamux Pori' } }
+                            }
+                        },
+                        {
+                            '@type': 'ListItem',
+                            item: {
+                                '@type': ['Product', 'Car'],
+                                name: 'Hyundai i40 1,7 CRDi Style (2016)',
+                                url: 'https://www.autotalli.com/vaihtoauto/40556866/hyundai/i40/2016/espoo',
+                                image: 'https://cdn.example/used_cars2/kiesi/ZKX-857/00.jpg',
+                                fuelType: 'Diesel',
+                                vehicleTransmission: 'Automaatti',
+                                mileageFromOdometer: { value: 192000 },
+                                offers: { price: 7850, seller: { name: 'KIESI Espoo Koskelo' } }
+                            }
+                        },
+                        {
+                            '@type': 'ListItem',
+                            item: {
+                                '@type': ['Product', 'Car'],
+                                name: 'Hyundai i40 1,7 CRDi Wagon (2015)',
+                                url: 'https://www.autotalli.com/vaihtoauto/40533309/hyundai/i40/2015/raisio',
+                                image: 'https://cdn.example/used_cars2/alkali/OTK-379/00.jpg',
+                                fuelType: 'Diesel',
+                                vehicleTransmission: 'Manuaali',
+                                mileageFromOdometer: { value: 198000 },
+                                offers: { price: 6900, seller: { name: 'J. Rinta-Jouppi Raisio' } }
+                            }
+                        },
+                        {
+                            '@type': 'ListItem',
+                            item: {
+                                '@type': ['Product', 'Car'],
+                                name: 'Hyundai i40 1,7 CRDi Wagon (2014)',
+                                url: 'https://www.autotalli.com/vaihtoauto/40533310/hyundai/i40/2014/vantaa',
+                                image: 'https://cdn.example/used_cars2/kamux/RRA-751/00.jpg',
+                                fuelType: 'Diesel',
+                                vehicleTransmission: 'Manuaali',
+                                mileageFromOdometer: { value: 240000 },
+                                offers: { price: 6400, seller: { name: 'Kamux Vantaa' } }
+                            }
+                        }
+                    ]
+                }
+            }
+        ])}</script></head><body></body></html>
+    `;
+
+    const { exports: HT } = loadHintaTutka({
+        host: 'www.nettiauto.com',
+        pathname: '/hyundai/i40/16011494',
+        gmFetchHandler: (req) => {
+            setTimeout(() => {
+                if (req.url.includes('autotie.fi')) {
+                    req.onload({ status: 200, finalUrl: req.url, responseText: mockAutotieHtml });
+                } else if (req.url.includes('autotalli.com')) {
+                    req.onload({ status: 200, finalUrl: req.url, responseText: mockAutotalliHtml });
+                } else {
+                    req.onload({ status: 200, finalUrl: req.url, responseText: '' });
+                }
+            }, 1);
+            return { abort() {} };
+        }
+    });
+
+    const autotieParsed = HT.parseAutotieListingsHtml(mockAutotieHtml);
+    assert.strictEqual(autotieParsed.length, 4);
+    assert.strictEqual(autotieParsed[0].url, 'https://www.autotie.fi/vaihtoautot/hyundai/i40/self123%3d?leasing=0');
+    assert.strictEqual(autotieParsed[1].isAuction, true, 'Huutokaupat.com listing must be flagged as auction');
+
+    const autotalliParsed = HT.parseAutotalliListingsHtml(mockAutotalliHtml);
+    assert.strictEqual(autotalliParsed.length, 4);
+    assert.strictEqual(autotalliParsed[2].regPlate, 'OTK-379');
+    assert.strictEqual(autotalliParsed[2].dealer, 'J. Rinta-Jouppi Raisio');
+
+    const currentCar = {
+        brand: 'Hyundai',
+        model: 'i40',
+        makeModel: 'Hyundai i40',
+        year: 2015,
+        mileage: 276000,
+        fuel: 'Diesel',
+        regPlate: 'ILX-895',
+        seller: 'Kamux Pori'
+    };
+
+    const cmp = await HT.fetchComparableVehicles(currentCar, 4900, true);
+    assert.strictEqual(cmp.offers.length, 4, 'Must exclude ILX-895 (on both portals), exclude TZG-168 auction, and deduplicate ZKX-857 across Autotie+Autotalli');
+    assert.ok(!cmp.offers.some(o => o.regPlate === 'ILX-895'), 'Same rekkari ILX-895 MUST NEVER appear in comparables');
+    assert.ok(!cmp.offers.some(o => o.regPlate === 'TZG-168'), 'Huutokaupat.com auction dummy must be excluded');
+    assert.strictEqual(cmp.offers.filter(o => o.regPlate === 'ZKX-857').length, 1, 'ZKX-857 cross-listed on Autotie & Autotalli must appear only once');
+    assert.strictEqual(cmp.offers.find(o => o.regPlate === 'ZKX-857').price, 7850, 'Cross-portal dedup must keep the lower price (7850 €)');
+    assert.strictEqual(cmp.stats.samePlateFilteredCount, 2, 'Must count both ILX-895 exclusions across Autotie & Autotalli');
+    assert.strictEqual(cmp.stats.minPrice, 6400);
+    assert.strictEqual(cmp.stats.medianPrice, 6850); // sorted [6400, 6800, 6900, 7850] -> avg(6800, 6900) = 6850
+
+    // Verify getFilteredOffersAndLowest preserves BOTH Kamux Espoo & Kamux Vantaa (distinct cars!) and NEVER injects Nettiauto/4900
+    const filtered = HT.getFilteredOffersAndLowest(
+        { isVehicle: true, offers: cmp.offers, lowestPrice: cmp.stats.minPrice, vehicleMarketStats: cmp.stats },
+        false,
+        false,
+        { category: 'vehicles', isVehicle: true, currentPrice: 4900, vehicleData: currentCar }
+    );
+    assert.strictEqual(filtered.offers.length, 4, 'Vehicle getFilteredOffersAndLowest must NOT collapse Kamux Espoo + Kamux Vantaa and must NOT inject self');
+    assert.strictEqual(filtered.lowestPrice, 6400, 'Vehicle lowestPrice must be cheapest comparable (6400 €), NEVER current car (4900 €)');
+});
+
+test('v10.9 Nettiauto Fuel vs Polttoaineen kulutus Fix, Depreciation 0 km New Math & Non-Overlapping SVG Ticks', () => {
+    const makeBox = (k, v) => ({
+        querySelector: (sel) => {
+            if (sel.includes('vehicle-info-box__vehicle-info')) return { textContent: k };
+            if (sel.includes('vehicle-info-box__vehicle-det')) return { textContent: v };
+            return null;
+        }
+    });
+    const mockDoc = {
+        title: 'Hyundai i40 1,7 CRDi 85kW 6MT ISG Classic Farmari 2015 - Nettiauto',
+        body: { innerText: 'Myydään huutokaupalla kohdenumero:6737367 Rekisterinumero: ILX-895' },
+        querySelector: () => null,
+        querySelectorAll: (sel) => {
+            if (sel.includes('.vehicle-info-box')) {
+                return [
+                    makeBox('Vuosimalli', '2015'),
+                    makeBox('Mittarilukema', '276 000 km'),
+                    makeBox('Moottori', '1,7 l, Diesel'),
+                    makeBox('Polttoaineen kulutus', 'Kaupunki: 5,3Maantie: 3,7Yhdistetty: 4,3'),
+                    makeBox('Vaihteisto', 'Manuaali'),
+                    makeBox('Vetotapa', 'Etuveto'),
+                    makeBox('Teho', '85 kW / 116 Hv'),
+                    makeBox('Rekisterinumero', 'ILX-895')
+                ];
+            }
+            return [];
+        }
+    };
+
+    const { exports: HT } = loadHintaTutka({ host: 'www.nettiauto.com', pathname: '/hyundai/i40/16011494' });
+    const vData = HT.detectAndExtractVehicleData({ name: mockDoc.title, category: 'vehicles' }, mockDoc, 4900);
+
+    assert.strictEqual(vData.fuel, 'Diesel', 'vData.fuel must resolve cleanly to Diesel — NEVER Polttoaineen kulutus text');
+    assert.strictEqual(vData.consumption, '4,3 l/100km', 'Polttoaineen kulutus must extract combined consumption cleanly');
+    assert.strictEqual(vData.regPlate, 'ILX-895');
+    assert.strictEqual(vData.isAuctionListing, true, 'Must detect Myydään huutokaupalla notice');
+
+    // Depreciation mileage trajectory: 0 km when new (2015), monotonically rising to 276,000 km at current year!
+    const dep = HT.calculateVehicleDepreciation(4900, 2015, 276000);
+    const newPt = dep.points.find(p => p.year === 2015);
+    const curPt = dep.points.find(p => p.isCurrent);
+    assert.strictEqual(newPt.mileage, 0, 'A brand-new 2015 car must start at 0 km, NEVER 78 000 km');
+    assert.strictEqual(curPt.mileage, 276000, 'Current year mileage must equal exact 276 000 km');
+    for (let i = 1; i < dep.points.length; i++) {
+        assert.ok(dep.points[i].mileage >= dep.points[i - 1].mileage, `Mileage must never decrease (${dep.points[i - 1].year} -> ${dep.points[i].year})`);
+    }
+
+    // Depreciation SVG chart: non-overlapping X-axis year labels + non-wrapping header pill + scrollable table body
+    const chartHtml = HT.buildVehicleDepreciationChartHtml(vData, 4900, {}, 'fi');
+    const axisLabels = chartHtml.match(/class="ufhpc-veh-axis-lbl/g) || [];
+    assert.ok(axisLabels.length >= 3 && axisLabels.length <= 7, `Expected 3..7 non-overlapping X-axis year ticks over 16 yrs, got ${axisLabels.length}`);
+    assert.ok(chartHtml.includes('class="ufhpc-veh-chart-head"'), 'Chart header must use flexbox .ufhpc-veh-chart-head');
+    assert.ok(chartHtml.includes('class="ufhpc-veh-new-pill"'), 'As-new price pill must prevent orphan € wrapping');
+    assert.ok(chartHtml.includes('class="ufhpc-veh-table-body"'), 'Depreciation table must have scrollable .ufhpc-veh-table-body');
+});
+
+test('v10.9 Vehicle Verdict & Redesigned Sidebar GUI (No Fake EDULLINEN, No ~HAKU, No Empty Käytetyt 0 Tab)', () => {
+    const { exports: HT } = loadHintaTutka({ host: 'www.nettiauto.com', pathname: '/hyundai/i40/16011494' });
+
+    const vData = {
+        brand: 'Hyundai',
+        model: 'i40',
+        makeModel: 'Hyundai i40',
+        year: 2015,
+        mileage: 276000,
+        engine: '1,7 l, Diesel',
+        fuel: 'Diesel',
+        consumption: '4,3 l/100km',
+        transmission: 'Manuaali',
+        driveType: 'Etuveto',
+        regPlate: 'ILX-895',
+        seller: 'Kamux Pori',
+        depreciation: HT.calculateVehicleDepreciation(4900, 2015, 276000)
+    };
+    const productInfo = {
+        name: 'Hyundai i40 1,7 CRDi 85kW 6MT ISG Classic Farmari 2015',
+        currentPrice: 4900,
+        isUsedSite: false,
+        category: 'vehicles',
+        isVehicle: true,
+        vehicleData: vData
+    };
+
+    // 1. With 0 comparables -> MUST be neutral (NEVER fake green EDULLINEN!)
+    const zeroVerdict = HT.evaluatePriceVerdict(4900, null, 'fi', false, null, null, null, productInfo, null, { count: 0, medianPrice: null, minPrice: null });
+    assert.strictEqual(zeroVerdict.theme.id, 'neutral', 'Vehicle with 0 comparables must be neutral, NEVER fake EDULLINEN');
+    assert.strictEqual(zeroVerdict.isVehicleVerdict, true);
+
+    // 2. With real comparables (median 6850 €) -> 4900 € is -28.5% -> green EDULLINEN with concrete median sublabel
+    const vStats = { count: 4, minPrice: 6400, medianPrice: 6850, maxPrice: 7850, samePlateFilteredCount: 1 };
+    const goodVerdict = HT.evaluatePriceVerdict(4900, 6400, 'fi', false, null, null, null, productInfo, null, vStats);
+    assert.strictEqual(goodVerdict.theme.id, 'green');
+    assert.ok(goodVerdict.theme.sublabel.includes('4 vastaavaan'), 'Sublabel must reference real comparable car count');
+
+    const okVerdict = HT.evaluatePriceVerdict(6900, 6400, 'fi', false, null, null, null, productInfo, null, vStats);
+    assert.strictEqual(okVerdict.theme.id, 'yellow', '6900 € vs 6850 € median must be OK HINTA (yellow)');
+
+    const priceyVerdict = HT.evaluatePriceVerdict(8500, 6400, 'fi', false, null, null, null, productInfo, null, vStats);
+    assert.strictEqual(priceyVerdict.theme.id, 'red', '8500 € vs 6850 € median must be KALLIS (red)');
+
+    // 3. Sidebar rendering audit
+    const sidebar = new HT.PriceCheckerSidebar();
+    sidebar.isCollapsed = false;
+    sidebar.wrapperEl = {
+        innerHTML: '',
+        style: { setProperty() {} },
+        classList: { toggle() {}, add() {}, remove() {} }
+    };
+    sidebar.shadow = {
+        activeElement: null,
+        getElementById: () => null,
+        querySelector: () => null,
+        querySelectorAll: () => []
+    };
+
+    const comparison = {
+        matchedQuery: { type: 'Ajoneuvo', value: 'Hyundai i40' },
+        matchConfidence: 'vehicle_market',
+        product: {
+            title: productInfo.name,
+            url: 'https://www.nettiauto.com/hyundai/i40/16011494',
+            isVehicle: true,
+            vehicleData: vData,
+            vehicleMarketStats: vStats,
+            marketLinks: HT.buildAutomotiveMarketLinks('Hyundai i40', 'ILX-895'),
+            lowestPrice: 6400,
+            offers: [
+                { store: 'Kamux Vantaa', price: 6400, totalPrice: 6400, year: 2014, mileage: 240000, fuel: 'Diesel', transmission: 'Manuaali', regPlate: 'RRA-751', source: 'Autotalli', url: 'https://www.autotalli.com/vaihtoauto/1' },
+                { store: 'J. Rinta-Jouppi Raisio', price: 6900, totalPrice: 6900, year: 2015, mileage: 198000, fuel: 'Diesel', transmission: 'Manuaali', regPlate: 'OTK-379', source: 'Autotalli', url: 'https://www.autotalli.com/vaihtoauto/2' }
+            ]
+        },
+        tori: { query: 'Hyundai i40', items: [], stats: null }
+    };
+
+    sidebar.renderResult(productInfo, comparison, goodVerdict);
+    const html = sidebar.wrapperEl.innerHTML;
+
+    assert.ok(!html.includes('~Haku') && !html.includes('~Match'), 'Vehicle header must NEVER show misleading ~Haku pill');
+    assert.ok(html.includes('Auto · 2 vastaavaa'), 'Vehicle header must display clean verified Auto comparable count pill');
+    assert.ok(!html.includes('data-main-tab="used"'), 'Empty Käytetyt 0 tab must be hidden for vehicles');
+    assert.ok(html.includes('Vastaavat') && html.includes('Arvonalenema'), 'Vehicle tabs must show Vastaavat and Arvonalenema');
+    assert.ok(html.includes('MARKKINAMEDIAANI'), 'Hero card must show real MARKKINAMEDIAANI when comparables exist');
+    assert.ok(html.includes('class="ufhpc-spectrum"'), 'Hero card must display Market Price Spectrum Gauge for comparable cars');
+    assert.ok(html.includes('class="ufhpc-veh-comp-row'), 'Live comparable dealer car cards must be rendered');
+    assert.ok(html.includes('RRA-751') && html.includes('OTK-379'), 'Comparable car plates must be visible so user verifies different cars');
+    assert.ok(html.includes('ILX-895 suodatettu'), 'Must show shield badge indicating current car plate was excluded');
+    assert.ok(html.includes('class="ufhpc-veh-quick-grid"'), 'Compact 2-column dealer quick-search grid must be rendered');
+    assert.ok(!html.includes('class="ufhpc-actions"'), 'Must not render redundant duplicate bottom action buttons for vehicles');
+});

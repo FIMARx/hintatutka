@@ -113,7 +113,15 @@ globalThis.__HT_TEST_EXPORTS__ = {
     isCameraOrLensProduct,
     fetchRajalaDirectOffers,
     fetchFotoMonzaDirectOffers,
-    fetchTelefotoDirectOffers
+    fetchTelefotoDirectOffers,
+    normalizeRegPlate,
+    formatRegPlate,
+    normalizeVehicleFuelFamily,
+    buildVehiclePortalSlugs,
+    parseAutotieListingsHtml,
+    parseAutotalliListingsHtml,
+    filterAndRankComparableVehicles,
+    fetchComparableVehicles
 };
 `;
 

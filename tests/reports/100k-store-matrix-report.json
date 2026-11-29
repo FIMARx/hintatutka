@@ -1,21 +1,21 @@
 {
   "meta": {
-    "timestamp": "2026-11-10T18:22:12.238Z",
+    "timestamp": "2026-11-29T18:47:59.313Z",
     "totalProductsTested": 100000,
-    "storesCount": 98,
-    "durationMs": 3811,
-    "itemsPerSec": 26240,
+    "storesCount": 107,
+    "durationMs": 4496,
+    "itemsPerSec": 22242,
     "failuresCount": 0
   },
   "categoryStats": {
-    "tech_hardware": 20803,
-    "mobile_audio": 20804,
-    "automotive": 16738,
-    "grocery": 7354,
-    "furniture": 8632,
-    "sports": 8636,
-    "diy_tools": 9274,
-    "recommerce": 7759
+    "tech_hardware": 21953,
+    "mobile_audio": 21953,
+    "automotive": 16272,
+    "grocery": 6742,
+    "furniture": 8226,
+    "sports": 8228,
+    "diy_tools": 8969,
+    "recommerce": 7657
   },
   "storeBreakdown": [
     {
@@ -1222,8 +1222,8 @@
       "storeName": "Fonum (Kunnostettu)",
       "domain": "fonum.fi",
       "categoryHint": "general/tech",
-      "itemsTested": 759,
-      "itemsPassed": 759,
+      "itemsTested": 657,
+      "itemsPassed": 657,
       "samples": [
         {
           "title": "Apple iPhone 14 Pro 128GB Tähtipöly (Uudenveroinen) - Fonum (Kunnostettu)",
@@ -1249,28 +1249,28 @@
       ]
     },
     {
-      "storeName": "Hinta.fi",
-      "domain": "hinta.fi",
+      "storeName": "Kamerastore (Kunnostettu)",
+      "domain": "kamerastore.com",
       "categoryHint": "general/tech",
-      "itemsTested": 759,
-      "itemsPassed": 759,
+      "itemsTested": 657,
+      "itemsPassed": 657,
       "samples": [
         {
-          "title": "AirPods Pro 2 USB-C | Hinta.fi",
+          "title": "AirPods Pro 2 USB-C | Kamerastore (Kunnostettu)",
           "price": "Vain 309,00 €!",
           "parsedPrice": 309,
           "conciseQ": "AirPods Pro 2 USB-C",
           "category": "mobile_audio"
         },
         {
-          "title": "Western Digital 870 EVO SATA SSD 2TB - Hinta.fi",
+          "title": "Western Digital 870 EVO SATA SSD 2TB - Kamerastore (Kunnostettu)",
           "price": "245,00 €",
           "parsedPrice": 245,
           "conciseQ": "Western Digital 870 EVO SATA SSD",
           "category": "tech_hardware"
         },
         {
-          "title": "OnePlus 13 256GB Rose | Hinta.fi",
+          "title": "OnePlus 13 256GB Rose | Kamerastore (Kunnostettu)",
           "price": "824,00 € sis. ALV",
           "parsedPrice": 824,
           "conciseQ": "OnePlus 13 256GB Rose",
@@ -1279,28 +1279,28 @@
       ]
     },
     {
-      "storeName": "Tietokonekauppa.fi",
-      "domain": "tietokonekauppa.fi",
+      "storeName": "Hinta.fi",
+      "domain": "hinta.fi",
       "categoryHint": "general/tech",
-      "itemsTested": 759,
-      "itemsPassed": 759,
+      "itemsTested": 657,
+      "itemsPassed": 657,
       "samples": [
         {
-          "title": "Corsair GeForce RTX 4070 Ti Super 16GB Varastontyhjennys - Tietokonekauppa.fi",
+          "title": "Corsair GeForce RTX 4070 Ti Super 16GB Varastontyhjennys - Hinta.fi",
           "price": "2 189 €",
           "parsedPrice": 2189,
           "conciseQ": "Corsair GeForce RTX 4070 Ti Super",
           "category": "tech_hardware"
         },
         {
-          "title": "AirPods Pro 2 USB-C | Tietokonekauppa.fi",
+          "title": "AirPods Pro 2 USB-C | Hinta.fi",
           "price": "Vain 429,00 €!",
           "parsedPrice": 429,
           "conciseQ": "AirPods Pro 2 USB-C",
           "category": "mobile_audio"
         },
         {
-          "title": "G.Skill NM790 M.2 2280 NVMe SSD 4TB - Tietokonekauppa.fi",
+          "title": "G.Skill NM790 M.2 2280 NVMe SSD 4TB - Hinta.fi",
           "price": "341,00 €",
           "parsedPrice": 341,
           "conciseQ": "G.Skill NM790 M.2 2280 NVMe SSD",
@@ -1309,28 +1309,28 @@
       ]
     },
     {
-      "storeName": "Data-Systems",
-      "domain": "data-systems.fi",
+      "storeName": "Tietokonekauppa.fi",
+      "domain": "tietokonekauppa.fi",
       "categoryHint": "general/tech",
-      "itemsTested": 759,
-      "itemsPassed": 759,
+      "itemsTested": 657,
+      "itemsPassed": 657,
       "samples": [
         {
-          "title": "OLED77G4 77\" 4K OLED evo TV | Data-Systems",
+          "title": "OLED77G4 77\" 4K OLED evo TV | Tietokonekauppa.fi",
           "price": "539.00 € sis. alv 25,5%",
           "parsedPrice": 539,
           "conciseQ": "OLED77G4 77\" 4K OLED evo TV",
           "category": "mobile_audio"
         },
         {
-          "title": "Gigabyte Radeon RX 7800 XT 16GB Hyväkuntoinen - Data-Systems",
+          "title": "Gigabyte Radeon RX 7800 XT 16GB Hyväkuntoinen - Tietokonekauppa.fi",
           "price": "719 €",
           "parsedPrice": 719,
           "conciseQ": "Gigabyte Radeon RX 7800 XT 16GB",
           "category": "tech_hardware"
         },
         {
-          "title": "AirPods Pro 2 USB-C | Data-Systems",
+          "title": "AirPods Pro 2 USB-C | Tietokonekauppa.fi",
           "price": "Vain 174,00 €!",
           "parsedPrice": 174,
           "conciseQ": "AirPods Pro 2 USB-C",
@@ -1339,28 +1339,28 @@
       ]
     },
     {
-      "storeName": "Komponenttikauppa.fi",
-      "domain": "komponenttikauppa.fi",
+      "storeName": "Data-Systems",
+      "domain": "data-systems.fi",
       "categoryHint": "general/tech",
-      "itemsTested": 759,
-      "itemsPassed": 759,
+      "itemsTested": 657,
+      "itemsPassed": 657,
       "samples": [
         {
-          "title": "Inno3D B650M Pro RS WiFi mATX - Komponenttikauppa.fi",
+          "title": "Inno3D B650M Pro RS WiFi mATX - Data-Systems",
           "price": "239,-",
           "parsedPrice": 239,
           "conciseQ": "Inno3D B650M Pro RS",
           "category": "tech_hardware"
         },
         {
-          "title": "OLED77G4 77\" 4K OLED evo TV | Komponenttikauppa.fi",
+          "title": "OLED77G4 77\" 4K OLED evo TV | Data-Systems",
           "price": "859.00 € sis. alv 25,5%",
           "parsedPrice": 859,
           "conciseQ": "OLED77G4 77\" 4K OLED evo TV",
           "category": "mobile_audio"
         },
         {
-          "title": "ASUS GeForce RTX 4070 Ti Super 16GB Uutuus! - Komponenttikauppa.fi",
+          "title": "ASUS GeForce RTX 4070 Ti Super 16GB Uutuus! - Data-Systems",
           "price": "999 €",
           "parsedPrice": 999,
           "conciseQ": "ASUS GeForce RTX 4070 Ti Super",
@@ -1369,28 +1369,28 @@
       ]
     },
     {
-      "storeName": "Cruzbroker",
-      "domain": "cruzbroker.fi",
+      "storeName": "Komponenttikauppa.fi",
+      "domain": "komponenttikauppa.fi",
       "categoryHint": "general/tech",
-      "itemsTested": 759,
-      "itemsPassed": 759,
+      "itemsTested": 657,
+      "itemsPassed": 657,
       "samples": [
         {
-          "title": "Galaxy S24 Ultra 1TB Black Titanium | Cruzbroker",
+          "title": "Galaxy S24 Ultra 1TB Black Titanium | Komponenttikauppa.fi",
           "price": "1 474,- €",
           "parsedPrice": 1474,
           "conciseQ": "Galaxy S24 Ultra 1TB",
           "category": "mobile_audio"
         },
         {
-          "title": "Gainward B650M Pro RS WiFi mATX - Cruzbroker",
+          "title": "Gainward B650M Pro RS WiFi mATX - Komponenttikauppa.fi",
           "price": "319,-",
           "parsedPrice": 319,
           "conciseQ": "Gainward B650M Pro RS",
           "category": "tech_hardware"
         },
         {
-          "title": "OLED77G4 77\" 4K OLED evo TV | Cruzbroker",
+          "title": "OLED77G4 77\" 4K OLED evo TV | Komponenttikauppa.fi",
           "price": "1 179.00 € sis. alv 25,5%",
           "parsedPrice": 1179,
           "conciseQ": "OLED77G4 77\" 4K OLED evo TV",
@@ -1399,28 +1399,28 @@
       ]
     },
     {
-      "storeName": "MaxGaming",
-      "domain": "maxgaming.fi",
+      "storeName": "Cruzbroker",
+      "domain": "cruzbroker.fi",
       "categoryHint": "general/tech",
-      "itemsTested": 759,
-      "itemsPassed": 759,
+      "itemsTested": 657,
+      "itemsPassed": 657,
       "samples": [
         {
-          "title": "Zotac Black SN850X NVMe SSD 4TB - MaxGaming",
+          "title": "Zotac Black SN850X NVMe SSD 4TB - Cruzbroker",
           "price": "353,00 EUR",
           "parsedPrice": 353,
           "conciseQ": "Zotac SN850X NVMe SSD 4TB",
           "category": "tech_hardware"
         },
         {
-          "title": "Galaxy S24 Ultra 1TB Black Titanium | MaxGaming",
+          "title": "Galaxy S24 Ultra 1TB Black Titanium | Cruzbroker",
           "price": "674,- €",
           "parsedPrice": 674,
           "conciseQ": "Galaxy S24 Ultra 1TB",
           "category": "mobile_audio"
         },
         {
-          "title": "XFX B650M Pro RS WiFi mATX - MaxGaming",
+          "title": "XFX B650M Pro RS WiFi mATX - Cruzbroker",
           "price": "399,-",
           "parsedPrice": 399,
           "conciseQ": "XFX B650M Pro RS",
@@ -1429,28 +1429,28 @@
       ]
     },
     {
-      "storeName": "VPD Pelikauppa",
-      "domain": "vpd.fi",
+      "storeName": "MaxGaming",
+      "domain": "maxgaming.fi",
       "categoryHint": "general/tech",
-      "itemsTested": 759,
-      "itemsPassed": 759,
+      "itemsTested": 657,
+      "itemsPassed": 657,
       "samples": [
         {
-          "title": "Major IV Bluetooth-kuulokkeet | VPD Pelikauppa",
+          "title": "Major IV Bluetooth-kuulokkeet | MaxGaming",
           "price": "189,00 € sis. ALV",
           "parsedPrice": 189,
           "conciseQ": "Major IV Bluetooth-kuulokkeet",
           "category": "mobile_audio"
         },
         {
-          "title": "Crucial KC3000 PCIe 4.0 NVMe M.2 SSD 2TB - VPD Pelikauppa",
+          "title": "Crucial KC3000 PCIe 4.0 NVMe M.2 SSD 2TB - MaxGaming",
           "price": "149,00 EUR",
           "parsedPrice": 149,
           "conciseQ": "Crucial KC3000 4.0 NVMe M.2 SSD",
           "category": "tech_hardware"
         },
         {
-          "title": "Galaxy S24 Ultra 1TB Black Titanium | VPD Pelikauppa",
+          "title": "Galaxy S24 Ultra 1TB Black Titanium | MaxGaming",
           "price": "874,- €",
           "parsedPrice": 874,
           "conciseQ": "Galaxy S24 Ultra 1TB",
@@ -1459,28 +1459,28 @@
       ]
     },
     {
-      "storeName": "Puolenkuun Pelit",
-      "domain": "puolenkuunpelit.com",
+      "storeName": "VPD Pelikauppa",
+      "domain": "vpd.fi",
       "categoryHint": "general/tech",
-      "itemsTested": 759,
-      "itemsPassed": 759,
+      "itemsTested": 657,
+      "itemsPassed": 657,
       "samples": [
         {
-          "title": "Lian Li GeForce RTX 5090 32GB Superale - Puolenkuun Pelit",
+          "title": "Lian Li GeForce RTX 5090 32GB Superale - VPD Pelikauppa",
           "price": "1 909,00 €",
           "parsedPrice": 1909,
           "conciseQ": "Lian Li GeForce RTX 5090 32GB",
           "category": "tech_hardware"
         },
         {
-          "title": "Major IV Bluetooth-kuulokkeet | Puolenkuun Pelit",
+          "title": "Major IV Bluetooth-kuulokkeet | VPD Pelikauppa",
           "price": "309,00 € sis. ALV",
           "parsedPrice": 309,
           "conciseQ": "Major IV Bluetooth-kuulokkeet",
           "category": "mobile_audio"
         },
         {
-          "title": "be quiet! 990 PRO NVMe M.2 SSD 4TB - Puolenkuun Pelit",
+          "title": "be quiet! 990 PRO NVMe M.2 SSD 4TB - VPD Pelikauppa",
           "price": "245,00 EUR",
           "parsedPrice": 245,
           "conciseQ": "be quiet! 990 PRO NVMe M.2",
@@ -1489,28 +1489,28 @@
       ]
     },
     {
-      "storeName": "Veikon Kone",
-      "domain": "veikonkone.fi",
+      "storeName": "Puolenkuun Pelit",
+      "domain": "puolenkuunpelit.com",
       "categoryHint": "general/tech",
-      "itemsTested": 759,
-      "itemsPassed": 759,
+      "itemsTested": 657,
+      "itemsPassed": 657,
       "samples": [
         {
-          "title": "ROG Swift PG32UCDM 32\" QD-OLED | Veikon Kone",
+          "title": "ROG Swift PG32UCDM 32\" QD-OLED | Puolenkuun Pelit",
           "price": "Vain 2 219,00 €!",
           "parsedPrice": 2219,
           "conciseQ": "ROG Swift PG32UCDM 32\" QD-OLED",
           "category": "mobile_audio"
         },
         {
-          "title": "Thermalright GeForce RTX 4060 Ti 8GB Varastontyhjennys - Veikon Kone",
+          "title": "Thermalright GeForce RTX 4060 Ti 8GB Varastontyhjennys - Puolenkuun Pelit",
           "price": "2 189,00 €",
           "parsedPrice": 2189,
           "conciseQ": "Thermalright GeForce RTX 4060 Ti 8GB",
           "category": "tech_hardware"
         },
         {
-          "title": "Major IV Bluetooth-kuulokkeet | Veikon Kone",
+          "title": "Major IV Bluetooth-kuulokkeet | Puolenkuun Pelit",
           "price": "429,00 € sis. ALV",
           "parsedPrice": 429,
           "conciseQ": "Major IV Bluetooth-kuulokkeet",
@@ -1519,28 +1519,28 @@
       ]
     },
     {
-      "storeName": "Euronics",
-      "domain": "euronics.fi",
+      "storeName": "Veikon Kone",
+      "domain": "veikonkone.fi",
       "categoryHint": "general/tech",
-      "itemsTested": 759,
-      "itemsPassed": 759,
+      "itemsTested": 657,
+      "itemsPassed": 657,
       "samples": [
         {
-          "title": "G.Skill MAG Z790 TOMAHAWK MAX WIFI - Euronics",
+          "title": "G.Skill MAG Z790 TOMAHAWK MAX WIFI - Veikon Kone",
           "price": "159 €",
           "parsedPrice": 159,
           "conciseQ": "G.Skill MAG Z790 TOMAHAWK MAX",
           "category": "tech_hardware"
         },
         {
-          "title": "ROG Swift PG32UCDM 32\" QD-OLED | Euronics",
+          "title": "ROG Swift PG32UCDM 32\" QD-OLED | Veikon Kone",
           "price": "Vain 539,00 €!",
           "parsedPrice": 539,
           "conciseQ": "ROG Swift PG32UCDM 32\" QD-OLED",
           "category": "mobile_audio"
         },
         {
-          "title": "Western Digital GeForce RTX 5090 32GB Hyväkuntoinen - Euronics",
+          "title": "Western Digital GeForce RTX 5090 32GB Hyväkuntoinen - Veikon Kone",
           "price": "719,00 €",
           "parsedPrice": 719,
           "conciseQ": "Western Digital GeForce RTX 5090 32GB",
@@ -1549,28 +1549,28 @@
       ]
     },
     {
-      "storeName": "HobbyHall",
-      "domain": "hobbyhall.fi",
+      "storeName": "Euronics",
+      "domain": "euronics.fi",
       "categoryHint": "general/tech",
-      "itemsTested": 759,
-      "itemsPassed": 759,
+      "itemsTested": 657,
+      "itemsPassed": 657,
       "samples": [
         {
-          "title": "iPhone 16 Plus 256GB Rose | HobbyHall",
+          "title": "iPhone 16 Plus 256GB Rose | Euronics",
           "price": "1 524.00 € sis. alv 25,5%",
           "parsedPrice": 1524,
           "conciseQ": "iPhone 16 Plus 256GB Rose",
           "category": "mobile_audio"
         },
         {
-          "title": "Corsair MAG Z790 TOMAHAWK MAX WIFI - HobbyHall",
+          "title": "Corsair MAG Z790 TOMAHAWK MAX WIFI - Euronics",
           "price": "239 €",
           "parsedPrice": 239,
           "conciseQ": "Corsair MAG Z790 TOMAHAWK MAX",
           "category": "tech_hardware"
         },
         {
-          "title": "ROG Swift PG32UCDM 32\" QD-OLED | HobbyHall",
+          "title": "ROG Swift PG32UCDM 32\" QD-OLED | Euronics",
           "price": "Vain 859,00 €!",
           "parsedPrice": 859,
           "conciseQ": "ROG Swift PG32UCDM 32\" QD-OLED",
@@ -1579,28 +1579,28 @@
       ]
     },
     {
-      "storeName": "Bigbox",
-      "domain": "bigbox.fi",
+      "storeName": "HobbyHall",
+      "domain": "hobbyhall.fi",
       "categoryHint": "general/tech",
-      "itemsTested": 759,
-      "itemsPassed": 759,
+      "itemsTested": 657,
+      "itemsPassed": 657,
       "samples": [
         {
-          "title": "ASUS 870 EVO SATA SSD 1TB - Bigbox",
+          "title": "ASUS 870 EVO SATA SSD 1TB - HobbyHall",
           "price": "257,-",
           "parsedPrice": 257,
           "conciseQ": "ASUS 870 EVO SATA SSD 1TB",
           "category": "tech_hardware"
         },
         {
-          "title": "iPhone 16 Plus 256GB Rose | Bigbox",
+          "title": "iPhone 16 Plus 256GB Rose | HobbyHall",
           "price": "724.00 € sis. alv 25,5%",
           "parsedPrice": 724,
           "conciseQ": "iPhone 16 Plus 256GB Rose",
           "category": "mobile_audio"
         },
         {
-          "title": "Gigabyte MAG Z790 TOMAHAWK MAX WIFI - Bigbox",
+          "title": "Gigabyte MAG Z790 TOMAHAWK MAX WIFI - HobbyHall",
           "price": "319 €",
           "parsedPrice": 319,
           "conciseQ": "Gigabyte MAG Z790 TOMAHAWK MAX",
@@ -1609,28 +1609,28 @@
       ]
     },
     {
-      "storeName": "Kasuplan",
-      "domain": "kasuplan.fi",
+      "storeName": "Bigbox",
+      "domain": "bigbox.fi",
       "categoryHint": "general/tech",
-      "itemsTested": 759,
-      "itemsPassed": 759,
+      "itemsTested": 657,
+      "itemsPassed": 657,
       "samples": [
         {
-          "title": "WH-1000XM4 Vastamelukuulokkeet | Kasuplan",
+          "title": "WH-1000XM4 Vastamelukuulokkeet | Bigbox",
           "price": "444,- €",
           "parsedPrice": 444,
           "conciseQ": "WH-1000XM4",
           "category": "mobile_audio"
         },
         {
-          "title": "Inno3D NM790 M.2 2280 NVMe SSD 2TB - Kasuplan",
+          "title": "Inno3D NM790 M.2 2280 NVMe SSD 2TB - Bigbox",
           "price": "353,-",
           "parsedPrice": 353,
           "conciseQ": "Inno3D NM790 M.2 2280 NVMe SSD",
           "category": "tech_hardware"
         },
         {
-          "title": "iPhone 16 Plus 256GB Rose | Kasuplan",
+          "title": "iPhone 16 Plus 256GB Rose | Bigbox",
           "price": "924.00 € sis. alv 25,5%",
           "parsedPrice": 924,
           "conciseQ": "iPhone 16 Plus 256GB Rose",
@@ -1639,28 +1639,28 @@
       ]
     },
     {
-      "storeName": "Mikromafia",
-      "domain": "mikromafia.fi",
+      "storeName": "Kasuplan",
+      "domain": "kasuplan.fi",
       "categoryHint": "general/tech",
-      "itemsTested": 759,
-      "itemsPassed": 759,
+      "itemsTested": 657,
+      "itemsPassed": 657,
       "samples": [
         {
-          "title": "XFX Radeon RX 9070 XT 16GB Tarjouksessa - Mikromafia",
+          "title": "XFX Radeon RX 9070 XT 16GB Tarjouksessa - Kasuplan",
           "price": "1 629,00 EUR",
           "parsedPrice": 1629,
           "conciseQ": "XFX Radeon RX 9070 XT 16GB",
           "category": "tech_hardware"
         },
         {
-          "title": "WH-1000XM4 Vastamelukuulokkeet | Mikromafia",
+          "title": "WH-1000XM4 Vastamelukuulokkeet | Kasuplan",
           "price": "189,- €",
           "parsedPrice": 189,
           "conciseQ": "WH-1000XM4",
           "category": "mobile_audio"
         },
         {
-          "title": "Gainward Black SN850X NVMe SSD 4TB - Mikromafia",
+          "title": "Gainward Black SN850X NVMe SSD 4TB - Kasuplan",
           "price": "149,-",
           "parsedPrice": 149,
           "conciseQ": "Gainward SN850X NVMe SSD 4TB",
@@ -1669,28 +1669,28 @@
       ]
     },
     {
-      "storeName": "TeraStore",
-      "domain": "terastore.fi",
+      "storeName": "Mikromafia",
+      "domain": "mikromafia.fi",
       "categoryHint": "general/tech",
-      "itemsTested": 759,
-      "itemsPassed": 759,
+      "itemsTested": 657,
+      "itemsPassed": 657,
       "samples": [
         {
-          "title": "Alienware AW3423DWF 34\" Curved QD-OLED | TeraStore",
+          "title": "Alienware AW3423DWF 34\" Curved QD-OLED | Mikromafia",
           "price": "1 899,00 € sis. ALV",
           "parsedPrice": 1899,
           "conciseQ": "Alienware AW3423DWF 34\" Curved QD-OLED",
           "category": "mobile_audio"
         },
         {
-          "title": "Zotac GeForce RTX 5070 Ti 16GB Superale - TeraStore",
+          "title": "Zotac GeForce RTX 5070 Ti 16GB Superale - Mikromafia",
           "price": "1 909,00 EUR",
           "parsedPrice": 1909,
           "conciseQ": "Zotac GeForce RTX 5070 Ti 16GB",
           "category": "tech_hardware"
         },
         {
-          "title": "WH-1000XM4 Vastamelukuulokkeet | TeraStore",
+          "title": "WH-1000XM4 Vastamelukuulokkeet | Mikromafia",
           "price": "309,- €",
           "parsedPrice": 309,
           "conciseQ": "WH-1000XM4",
@@ -1699,28 +1699,28 @@
       ]
     },
     {
-      "storeName": "DigiDreamer",
-      "domain": "digidreamer.fi",
+      "storeName": "TeraStore",
+      "domain": "terastore.fi",
       "categoryHint": "general/tech",
-      "itemsTested": 759,
-      "itemsPassed": 759,
+      "itemsTested": 657,
+      "itemsPassed": 657,
       "samples": [
         {
-          "title": "be quiet! TUF GAMING B650-PLUS WIFI ATX - DigiDreamer",
+          "title": "be quiet! TUF GAMING B650-PLUS WIFI ATX - TeraStore",
           "price": "329,00 €",
           "parsedPrice": 329,
           "conciseQ": "be quiet! TUF B650-PLUS",
           "category": "tech_hardware"
         },
         {
-          "title": "Alienware AW3423DWF 34\" Curved QD-OLED | DigiDreamer",
+          "title": "Alienware AW3423DWF 34\" Curved QD-OLED | TeraStore",
           "price": "2 219,00 € sis. ALV",
           "parsedPrice": 2219,
           "conciseQ": "Alienware AW3423DWF 34\" Curved QD-OLED",
           "category": "mobile_audio"
         },
         {
-          "title": "Crucial Radeon RX 9070 XT 16GB Varastontyhjennys - DigiDreamer",
+          "title": "Crucial Radeon RX 9070 XT 16GB Varastontyhjennys - TeraStore",
           "price": "2 189,00 EUR",
           "parsedPrice": 2189,
           "conciseQ": "Crucial Radeon RX 9070 XT 16GB",
@@ -1729,28 +1729,28 @@
       ]
     },
     {
-      "storeName": "CS MEGASTORE",
-      "domain": "csmegastore.com",
+      "storeName": "DigiDreamer",
+      "domain": "digidreamer.fi",
       "categoryHint": "general/tech",
-      "itemsTested": 759,
-      "itemsPassed": 759,
+      "itemsTested": 657,
+      "itemsPassed": 657,
       "samples": [
         {
-          "title": "OnePlus 13 1TB Black Titanium | CS MEGASTORE",
+          "title": "OnePlus 13 1TB Black Titanium | DigiDreamer",
           "price": "Vain 1 574,00 €!",
           "parsedPrice": 1574,
           "conciseQ": "OnePlus 13 1TB",
           "category": "mobile_audio"
         },
         {
-          "title": "Lian Li TUF GAMING B650-PLUS WIFI ATX - CS MEGASTORE",
+          "title": "Lian Li TUF GAMING B650-PLUS WIFI ATX - DigiDreamer",
           "price": "159,00 €",
           "parsedPrice": 159,
           "conciseQ": "Lian Li TUF B650-PLUS",
           "category": "tech_hardware"
         },
         {
-          "title": "Alienware AW3423DWF 34\" Curved QD-OLED | CS MEGASTORE",
+          "title": "Alienware AW3423DWF 34\" Curved QD-OLED | DigiDreamer",
           "price": "539,00 € sis. ALV",
           "parsedPrice": 539,
           "conciseQ": "Alienware AW3423DWF 34\" Curved QD-OLED",
@@ -1759,28 +1759,28 @@
       ]
     },
     {
-      "storeName": "e-ville.com",
-      "domain": "e-ville.com",
+      "storeName": "CS MEGASTORE",
+      "domain": "csmegastore",
       "categoryHint": "general/tech",
-      "itemsTested": 759,
-      "itemsPassed": 759,
+      "itemsTested": 657,
+      "itemsPassed": 657,
       "samples": [
         {
-          "title": "Western Digital 990 PRO NVMe M.2 SSD 1TB - e-ville.com",
+          "title": "Western Digital 990 PRO NVMe M.2 SSD 1TB - CS MEGASTORE",
           "price": "161 €",
           "parsedPrice": 161,
           "conciseQ": "Western Digital 990 PRO NVMe M.2",
           "category": "tech_hardware"
         },
         {
-          "title": "OnePlus 13 1TB Black Titanium | e-ville.com",
+          "title": "OnePlus 13 1TB Black Titanium | CS MEGASTORE",
           "price": "Vain 774,00 €!",
           "parsedPrice": 774,
           "conciseQ": "OnePlus 13 1TB",
           "category": "mobile_audio"
         },
         {
-          "title": "Thermalright TUF GAMING B650-PLUS WIFI ATX - e-ville.com",
+          "title": "Thermalright TUF GAMING B650-PLUS WIFI ATX - CS MEGASTORE",
           "price": "239,00 €",
           "parsedPrice": 239,
           "conciseQ": "Thermalright TUF B650-PLUS",
@@ -1789,28 +1789,28 @@
       ]
     },
     {
-      "storeName": "SatShop.fi",
-      "domain": "satshop.fi",
+      "storeName": "e-ville.com",
+      "domain": "e-ville.com",
       "categoryHint": "general/tech",
-      "itemsTested": 759,
-      "itemsPassed": 759,
+      "itemsTested": 657,
+      "itemsPassed": 657,
       "samples": [
         {
-          "title": "AirPods Pro 2 USB-C | SatShop.fi",
+          "title": "AirPods Pro 2 USB-C | e-ville.com",
           "price": "324.00 € sis. alv 25,5%",
           "parsedPrice": 324,
           "conciseQ": "AirPods Pro 2 USB-C",
           "category": "mobile_audio"
         },
         {
-          "title": "G.Skill 990 PRO NVMe M.2 SSD 2TB - SatShop.fi",
+          "title": "G.Skill 990 PRO NVMe M.2 SSD 2TB - e-ville.com",
           "price": "257 €",
           "parsedPrice": 257,
           "conciseQ": "G.Skill 990 PRO NVMe M.2 SSD",
           "category": "tech_hardware"
         },
         {
-          "title": "OnePlus 13 1TB Black Titanium | SatShop.fi",
+          "title": "OnePlus 13 1TB Black Titanium | e-ville.com",
           "price": "Vain 974,00 €!",
           "parsedPrice": 974,
           "conciseQ": "OnePlus 13 1TB",
@@ -1819,28 +1819,28 @@
       ]
     },
     {
-      "storeName": "Dustin",
-      "domain": "dustin",
+      "storeName": "SatShop.fi",
+      "domain": "satshop.fi",
       "categoryHint": "general/tech",
-      "itemsTested": 759,
-      "itemsPassed": 759,
+      "itemsTested": 657,
+      "itemsPassed": 657,
       "samples": [
         {
-          "title": "Gigabyte GeForce RTX 4090 24GB Uutuus! - Dustin",
+          "title": "Gigabyte GeForce RTX 4090 24GB Uutuus! - SatShop.fi",
           "price": "1 349,-",
           "parsedPrice": 1349,
           "conciseQ": "Gigabyte GeForce RTX 4090 24GB",
           "category": "tech_hardware"
         },
         {
-          "title": "AirPods Pro 2 USB-C | Dustin",
+          "title": "AirPods Pro 2 USB-C | SatShop.fi",
           "price": "444.00 € sis. alv 25,5%",
           "parsedPrice": 444,
           "conciseQ": "AirPods Pro 2 USB-C",
           "category": "mobile_audio"
         },
         {
-          "title": "Corsair 870 EVO SATA SSD 1TB - Dustin",
+          "title": "Corsair 870 EVO SATA SSD 1TB - SatShop.fi",
           "price": "353 €",
           "parsedPrice": 353,
           "conciseQ": "Corsair 870 EVO SATA SSD 1TB",
@@ -1849,11 +1849,251 @@
       ]
     },
     {
+      "storeName": "Dustin",
+      "domain": "dustin",
+      "categoryHint": "general/tech",
+      "itemsTested": 657,
+      "itemsPassed": 657,
+      "samples": [
+        {
+          "title": "OLED77G4 77\" 4K OLED evo TV | Dustin",
+          "price": "1 579,- €",
+          "parsedPrice": 1579,
+          "conciseQ": "OLED77G4 77\" 4K OLED evo TV",
+          "category": "mobile_audio"
+        },
+        {
+          "title": "ASUS Radeon RX 7900 XTX 24GB Tarjouksessa - Dustin",
+          "price": "1 629,-",
+          "parsedPrice": 1629,
+          "conciseQ": "ASUS Radeon RX 7900 XTX 24GB",
+          "category": "tech_hardware"
+        },
+        {
+          "title": "AirPods Pro 2 USB-C | Dustin",
+          "price": "189.00 € sis. alv 25,5%",
+          "parsedPrice": 189,
+          "conciseQ": "AirPods Pro 2 USB-C",
+          "category": "mobile_audio"
+        }
+      ]
+    },
+    {
+      "storeName": "Rajala Pro Shop",
+      "domain": "rajalacamera.fi",
+      "categoryHint": "general/tech",
+      "itemsTested": 657,
+      "itemsPassed": 657,
+      "samples": [
+        {
+          "title": "Gainward MAG B650 TOMAHAWK WIFI - Rajala Pro Shop",
+          "price": "249,00 EUR",
+          "parsedPrice": 249,
+          "conciseQ": "Gainward MAG B650 TOMAHAWK",
+          "category": "tech_hardware"
+        },
+        {
+          "title": "OLED77G4 77\" 4K OLED evo TV | Rajala Pro Shop",
+          "price": "1 899,- €",
+          "parsedPrice": 1899,
+          "conciseQ": "OLED77G4 77\" 4K OLED evo TV",
+          "category": "mobile_audio"
+        },
+        {
+          "title": "Inno3D GeForce RTX 4090 24GB Superale - Rajala Pro Shop",
+          "price": "1 909,-",
+          "parsedPrice": 1909,
+          "conciseQ": "Inno3D GeForce RTX 4090 24GB Superale",
+          "category": "tech_hardware"
+        }
+      ]
+    },
+    {
+      "storeName": "Foto Nordic",
+      "domain": "fotonordic.fi",
+      "categoryHint": "general/tech",
+      "itemsTested": 657,
+      "itemsPassed": 657,
+      "samples": [
+        {
+          "title": "Galaxy S24 Ultra 256GB Rose | Foto Nordic",
+          "price": "624,00 € sis. ALV",
+          "parsedPrice": 624,
+          "conciseQ": "Galaxy S24 Ultra 256GB Rose",
+          "category": "mobile_audio"
+        },
+        {
+          "title": "XFX MAG B650 TOMAHAWK WIFI - Foto Nordic",
+          "price": "329,00 EUR",
+          "parsedPrice": 329,
+          "conciseQ": "XFX MAG B650 TOMAHAWK",
+          "category": "tech_hardware"
+        },
+        {
+          "title": "OLED77G4 77\" 4K OLED evo TV | Foto Nordic",
+          "price": "2 219,- €",
+          "parsedPrice": 2219,
+          "conciseQ": "OLED77G4 77\" 4K OLED evo TV",
+          "category": "mobile_audio"
+        }
+      ]
+    },
+    {
+      "storeName": "Kameraliike",
+      "domain": "kameraliike.fi",
+      "categoryHint": "general/tech",
+      "itemsTested": 657,
+      "itemsPassed": 657,
+      "samples": [
+        {
+          "title": "Crucial T700 PCIe 5.0 NVMe SSD 2TB - Kameraliike",
+          "price": "365,00 €",
+          "parsedPrice": 365,
+          "conciseQ": "Crucial T700 5.0 NVMe SSD 2TB",
+          "category": "tech_hardware"
+        },
+        {
+          "title": "Galaxy S24 Ultra 256GB Rose | Kameraliike",
+          "price": "824,00 € sis. ALV",
+          "parsedPrice": 824,
+          "conciseQ": "Galaxy S24 Ultra 256GB Rose",
+          "category": "mobile_audio"
+        },
+        {
+          "title": "Zotac MAG B650 TOMAHAWK WIFI - Kameraliike",
+          "price": "159,00 EUR",
+          "parsedPrice": 159,
+          "conciseQ": "Zotac MAG B650 TOMAHAWK",
+          "category": "tech_hardware"
+        }
+      ]
+    },
+    {
+      "storeName": "Foto Monza",
+      "domain": "fotomonza.com",
+      "categoryHint": "general/tech",
+      "itemsTested": 657,
+      "itemsPassed": 657,
+      "samples": [
+        {
+          "title": "Major IV Bluetooth-kuulokkeet | Foto Monza",
+          "price": "Vain 204,00 €!",
+          "parsedPrice": 204,
+          "conciseQ": "Major IV Bluetooth-kuulokkeet",
+          "category": "mobile_audio"
+        },
+        {
+          "title": "be quiet! Black SN850X NVMe SSD 2TB - Foto Monza",
+          "price": "161,00 €",
+          "parsedPrice": 161,
+          "conciseQ": "be quiet! SN850X NVMe SSD 2TB",
+          "category": "tech_hardware"
+        },
+        {
+          "title": "Galaxy S24 Ultra 256GB Rose | Foto Monza",
+          "price": "1 024,00 € sis. ALV",
+          "parsedPrice": 1024,
+          "conciseQ": "Galaxy S24 Ultra 256GB Rose",
+          "category": "mobile_audio"
+        }
+      ]
+    },
+    {
+      "storeName": "Scandinavian Photo",
+      "domain": "scandinavianphoto.fi",
+      "categoryHint": "general/tech",
+      "itemsTested": 657,
+      "itemsPassed": 657,
+      "samples": [
+        {
+          "title": "Thermalright Radeon RX 7800 XT 16GB Hyväkuntoinen - Scandinavian Photo",
+          "price": "1 069 €",
+          "parsedPrice": 1069,
+          "conciseQ": "Thermalright Radeon RX 7800 XT 16GB",
+          "category": "tech_hardware"
+        },
+        {
+          "title": "Major IV Bluetooth-kuulokkeet | Scandinavian Photo",
+          "price": "Vain 324,00 €!",
+          "parsedPrice": 324,
+          "conciseQ": "Major IV Bluetooth-kuulokkeet",
+          "category": "mobile_audio"
+        },
+        {
+          "title": "Lian Li 990 PRO NVMe M.2 SSD 1TB - Scandinavian Photo",
+          "price": "257,00 €",
+          "parsedPrice": 257,
+          "conciseQ": "Lian Li 990 PRO NVMe M.2",
+          "category": "tech_hardware"
+        }
+      ]
+    },
+    {
+      "storeName": "JAS Kamerakauppa",
+      "domain": "jaskamerakauppa.fi",
+      "categoryHint": "general/tech",
+      "itemsTested": 657,
+      "itemsPassed": 657,
+      "samples": [
+        {
+          "title": "ROG Swift PG32UCDM 32\" QD-OLED | JAS Kamerakauppa",
+          "price": "1 259.00 € sis. alv 25,5%",
+          "parsedPrice": 1259,
+          "conciseQ": "ROG Swift PG32UCDM 32\" QD-OLED",
+          "category": "mobile_audio"
+        },
+        {
+          "title": "Western Digital GeForce RTX 4070 Ti Super 16GB Uutuus! - JAS Kamerakauppa",
+          "price": "1 349 €",
+          "parsedPrice": 1349,
+          "conciseQ": "Western Digital GeForce RTX 4070 Ti",
+          "category": "tech_hardware"
+        },
+        {
+          "title": "Major IV Bluetooth-kuulokkeet | JAS Kamerakauppa",
+          "price": "Vain 444,00 €!",
+          "parsedPrice": 444,
+          "conciseQ": "Major IV Bluetooth-kuulokkeet",
+          "category": "mobile_audio"
+        }
+      ]
+    },
+    {
+      "storeName": "Telefoto",
+      "domain": "telefoto.fi",
+      "categoryHint": "general/tech",
+      "itemsTested": 657,
+      "itemsPassed": 657,
+      "samples": [
+        {
+          "title": "Corsair B650M Pro RS WiFi mATX - Telefoto",
+          "price": "169,-",
+          "parsedPrice": 169,
+          "conciseQ": "Corsair B650M Pro RS",
+          "category": "tech_hardware"
+        },
+        {
+          "title": "ROG Swift PG32UCDM 32\" QD-OLED | Telefoto",
+          "price": "1 579.00 € sis. alv 25,5%",
+          "parsedPrice": 1579,
+          "conciseQ": "ROG Swift PG32UCDM 32\" QD-OLED",
+          "category": "mobile_audio"
+        },
+        {
+          "title": "G.Skill Radeon RX 7800 XT 16GB Tarjouksessa - Telefoto",
+          "price": "1 629 €",
+          "parsedPrice": 1629,
+          "conciseQ": "G.Skill Radeon RX 7800 XT 16GB",
+          "category": "tech_hardware"
+        }
+      ]
+    },
+    {
       "storeName": "Varuste.net",
       "domain": "varuste.net",
       "categoryHint": "sports",
-      "itemsTested": 759,
-      "itemsPassed": 759,
+      "itemsTested": 657,
+      "itemsPassed": 657,
       "samples": [
         {
           "title": "Haglöfs Astral GTX Takki Gore-Tex kuoritakki - Varuste.net",
@@ -1882,8 +2122,8 @@
       "storeName": "Scandinavian Outdoor",
       "domain": "scandinavianoutdoor.fi",
       "categoryHint": "sports",
-      "itemsTested": 759,
-      "itemsPassed": 759,
+      "itemsTested": 657,
+      "itemsPassed": 657,
       "samples": [
         {
           "title": "Salomon Speedcross 6 GTX Polkujuoksukengät - Scandinavian Outdoor",
@@ -1912,8 +2152,8 @@
       "storeName": "Partioaitta",
       "domain": "partioaitta.fi",
       "categoryHint": "sports",
-      "itemsTested": 759,
-      "itemsPassed": 759,
+      "itemsTested": 657,
+      "itemsPassed": 657,
       "samples": [
         {
           "title": "Asics Gel-Nimbus 26 Miesten juoksujalkineet - Partioaitta",
@@ -1942,8 +2182,8 @@
       "storeName": "Haglöfs",
       "domain": "haglofs.com",
       "categoryHint": "sports",
-      "itemsTested": 759,
-      "itemsPassed": 759,
+      "itemsTested": 657,
+      "itemsPassed": 657,
       "samples": [
         {
           "title": "Hoka Bondi 8 Juoksukengät Miesten juoksukengät - Haglöfs",
@@ -1972,265 +2212,25 @@
       "storeName": "Hintaseuranta",
       "domain": "hintaseuranta.fi",
       "categoryHint": "general/tech",
-      "itemsTested": 759,
-      "itemsPassed": 759,
+      "itemsTested": 657,
+      "itemsPassed": 657,
       "samples": [
         {
-          "title": "Major IV Bluetooth-kuulokkeet | Hintaseuranta",
-          "price": "Vain 204,00 €!",
-          "parsedPrice": 204,
-          "conciseQ": "Major IV Bluetooth-kuulokkeet",
-          "category": "mobile_audio"
-        },
-        {
-          "title": "be quiet! Black SN850X NVMe SSD 2TB - Hintaseuranta",
-          "price": "161,00 €",
-          "parsedPrice": 161,
-          "conciseQ": "be quiet! SN850X NVMe SSD 2TB",
-          "category": "tech_hardware"
-        },
-        {
-          "title": "Galaxy S24 Ultra 256GB Rose | Hintaseuranta",
-          "price": "1 024,00 € sis. ALV",
-          "parsedPrice": 1024,
-          "conciseQ": "Galaxy S24 Ultra 256GB Rose",
-          "category": "mobile_audio"
-        }
-      ]
-    },
-    {
-      "storeName": "Yliopiston Apteekki",
-      "domain": "ya.fi",
-      "categoryHint": "grocery",
-      "itemsTested": 759,
-      "itemsPassed": 759,
-      "samples": [
-        {
-          "title": "Hartwall Original Long Drink Gin 24 x 0,33 l - Yliopiston Apteekki",
-          "price": "34 €",
-          "parsedPrice": 34,
-          "conciseQ": "Hartwall Original Long Drink Gin 24",
-          "category": "grocery"
-        },
-        {
-          "title": "Olvi Vichy Kivennäisvesi 6 x 0,5 l - Yliopiston Apteekki",
-          "price": "Vain 6,49 €!",
-          "parsedPrice": 6.49,
-          "conciseQ": "Olvi Vichy Kivennäisvesi 6 0 5",
-          "category": "grocery"
-        },
-        {
-          "title": "Red Bull Energy Drink Sokeriton 4 x 250 ml - Yliopiston Apteekki",
-          "price": "6,99 €",
-          "parsedPrice": 6.99,
-          "conciseQ": "Bull Energy Drink Sokeriton 4 250",
-          "category": "grocery"
-        }
-      ]
-    },
-    {
-      "storeName": "Lyko",
-      "domain": "lyko.com",
-      "categoryHint": "general/tech",
-      "itemsTested": 759,
-      "itemsPassed": 759,
-      "samples": [
-        {
-          "title": "ROG Swift PG32UCDM 32\" QD-OLED | Lyko",
-          "price": "1 259.00 € sis. alv 25,5%",
-          "parsedPrice": 1259,
-          "conciseQ": "ROG Swift PG32UCDM 32\" QD-OLED",
-          "category": "mobile_audio"
-        },
-        {
-          "title": "Western Digital GeForce RTX 4070 Ti Super 16GB Uutuus! - Lyko",
-          "price": "1 349 €",
-          "parsedPrice": 1349,
-          "conciseQ": "Western Digital GeForce RTX 4070 Ti",
-          "category": "tech_hardware"
-        },
-        {
-          "title": "Major IV Bluetooth-kuulokkeet | Lyko",
-          "price": "Vain 444,00 €!",
-          "parsedPrice": 444,
-          "conciseQ": "Major IV Bluetooth-kuulokkeet",
-          "category": "mobile_audio"
-        }
-      ]
-    },
-    {
-      "storeName": "Kicks",
-      "domain": "kicks.fi",
-      "categoryHint": "general/tech",
-      "itemsTested": 759,
-      "itemsPassed": 759,
-      "samples": [
-        {
-          "title": "Corsair B650M Pro RS WiFi mATX - Kicks",
-          "price": "169,-",
-          "parsedPrice": 169,
-          "conciseQ": "Corsair B650M Pro RS",
-          "category": "tech_hardware"
-        },
-        {
-          "title": "ROG Swift PG32UCDM 32\" QD-OLED | Kicks",
-          "price": "1 579.00 € sis. alv 25,5%",
-          "parsedPrice": 1579,
-          "conciseQ": "ROG Swift PG32UCDM 32\" QD-OLED",
-          "category": "mobile_audio"
-        },
-        {
-          "title": "G.Skill Radeon RX 7800 XT 16GB Tarjouksessa - Kicks",
-          "price": "1 629 €",
-          "parsedPrice": 1629,
-          "conciseQ": "G.Skill Radeon RX 7800 XT 16GB",
-          "category": "tech_hardware"
-        }
-      ]
-    },
-    {
-      "storeName": "Musti ja Mirri",
-      "domain": "mustijamirri.fi",
-      "categoryHint": "grocery",
-      "itemsTested": 759,
-      "itemsPassed": 759,
-      "samples": [
-        {
-          "title": "Coca-Cola Zero Sokeriton Virvoitusjuoma 24 x 0,33 l - Musti ja Mirri",
-          "price": "18,99 €",
-          "parsedPrice": 18.99,
-          "conciseQ": "Coca-Cola Zero Sokeriton Virvoitusjuoma 24 0",
-          "category": "grocery"
-        },
-        {
-          "title": "Hartwall Original Long Drink Gin 24 x 0,33 l - Musti ja Mirri",
-          "price": "34.90 €",
-          "parsedPrice": 34.9,
-          "conciseQ": "Hartwall Original Long Drink Gin 24",
-          "category": "grocery"
-        },
-        {
-          "title": "Olvi Vichy Kivennäisvesi 6 x 0,5 l - Musti ja Mirri",
-          "price": "6.49 € sis. alv 25,5%",
-          "parsedPrice": 6.49,
-          "conciseQ": "Olvi Vichy Kivennäisvesi 6 0 5",
-          "category": "grocery"
-        }
-      ]
-    },
-    {
-      "storeName": "Zooplus",
-      "domain": "zooplus.fi",
-      "categoryHint": "grocery",
-      "itemsTested": 759,
-      "itemsPassed": 759,
-      "samples": [
-        {
-          "title": "Valio Oivariini Perinteinen Levite 400g - Zooplus",
-          "price": "3,29 EUR",
-          "parsedPrice": 3.29,
-          "conciseQ": "Valio Oivariini Perinteinen Levite 400g",
-          "category": "grocery"
-        },
-        {
-          "title": "Oatly Barista Kaurajuoma 1 l - Zooplus",
-          "price": "2,29 €",
-          "parsedPrice": 2.29,
-          "conciseQ": "Oatly Barista Kaurajuoma 1",
-          "category": "grocery"
-        },
-        {
-          "title": "Valio Oltermanni Kermajuusto 1 kg - Zooplus",
-          "price": "7.99 €",
-          "parsedPrice": 7.99,
-          "conciseQ": "Valio Oltermanni Kermajuusto 1 kg",
-          "category": "grocery"
-        }
-      ]
-    },
-    {
-      "storeName": "Peten Koiratarvike",
-      "domain": "petenkoiratarvike.com",
-      "categoryHint": "grocery",
-      "itemsTested": 759,
-      "itemsPassed": 759,
-      "samples": [
-        {
-          "title": "Royal Canin Medium Adult Koiranruoka 15 kg - Peten Koiratarvike",
-          "price": "64,90 € sis. ALV",
-          "parsedPrice": 64.9,
-          "conciseQ": "Royal Canin Medium Adult Koiranruoka 15",
-          "category": "grocery"
-        },
-        {
-          "title": "Juhla Mokka Kahvi Paahdettu 500g - Peten Koiratarvike",
-          "price": "4,99 EUR",
-          "parsedPrice": 4.99,
-          "conciseQ": "Juhla Mokka Kahvi Paahdettu 500g",
-          "category": "grocery"
-        },
-        {
-          "title": "Presidentti Tumma Paahto Kahvi 500g - Peten Koiratarvike",
-          "price": "5,49 €",
-          "parsedPrice": 5.49,
-          "conciseQ": "Presidentti Tumma Paahto Kahvi 500g",
-          "category": "grocery"
-        }
-      ]
-    },
-    {
-      "storeName": "Adlibris",
-      "domain": "adlibris.com",
-      "categoryHint": "general/tech",
-      "itemsTested": 759,
-      "itemsPassed": 759,
-      "samples": [
-        {
-          "title": "Zotac GeForce RTX 4060 Ti 8GB Varastontyhjennys - Adlibris",
-          "price": "789,00 €",
-          "parsedPrice": 789,
-          "conciseQ": "Zotac GeForce RTX 4060 Ti 8GB",
-          "category": "tech_hardware"
-        },
-        {
-          "title": "WH-1000XM4 Vastamelukuulokkeet | Adlibris",
-          "price": "204,00 € sis. ALV",
-          "parsedPrice": 204,
-          "conciseQ": "WH-1000XM4",
-          "category": "mobile_audio"
-        },
-        {
-          "title": "XFX T700 PCIe 5.0 NVMe SSD 2TB - Adlibris",
-          "price": "161,00 EUR",
-          "parsedPrice": 161,
-          "conciseQ": "XFX T700 5.0 NVMe SSD 2TB",
-          "category": "tech_hardware"
-        }
-      ]
-    },
-    {
-      "storeName": "Suomalainen Kirjakauppa",
-      "domain": "suomalainen.com",
-      "categoryHint": "general/tech",
-      "itemsTested": 759,
-      "itemsPassed": 759,
-      "samples": [
-        {
-          "title": "Alienware AW3423DWF 34\" Curved QD-OLED | Suomalainen Kirjakauppa",
+          "title": "Alienware AW3423DWF 34\" Curved QD-OLED | Hintaseuranta",
           "price": "Vain 939,00 €!",
           "parsedPrice": 939,
           "conciseQ": "Alienware AW3423DWF 34\" Curved QD-OLED",
           "category": "mobile_audio"
         },
         {
-          "title": "Crucial GeForce RTX 5090 32GB Hyväkuntoinen - Suomalainen Kirjakauppa",
+          "title": "Crucial GeForce RTX 5090 32GB Hyväkuntoinen - Hintaseuranta",
           "price": "1 069,00 €",
           "parsedPrice": 1069,
           "conciseQ": "Crucial GeForce RTX 5090 32GB",
           "category": "tech_hardware"
         },
         {
-          "title": "WH-1000XM4 Vastamelukuulokkeet | Suomalainen Kirjakauppa",
+          "title": "WH-1000XM4 Vastamelukuulokkeet | Hintaseuranta",
           "price": "324,00 € sis. ALV",
           "parsedPrice": 324,
           "conciseQ": "WH-1000XM4",
@@ -2239,28 +2239,28 @@
       ]
     },
     {
-      "storeName": "Fiksuruoka",
-      "domain": "fiksuruoka.fi",
+      "storeName": "Yliopiston Apteekki",
+      "domain": "ya.fi",
       "categoryHint": "grocery",
-      "itemsTested": 759,
-      "itemsPassed": 759,
+      "itemsTested": 657,
+      "itemsPassed": 657,
       "samples": [
         {
-          "title": "Hau-Hau Champion Kana-riisi Täysravinto 12 kg - Fiksuruoka",
+          "title": "Hau-Hau Champion Kana-riisi Täysravinto 12 kg - Yliopiston Apteekki",
           "price": "24 €",
           "parsedPrice": 24,
           "conciseQ": "Hau-Hau Champion Kana-riisi Täysravinto 12 kg",
           "category": "grocery"
         },
         {
-          "title": "Royal Canin Medium Adult Koiranruoka 15 kg - Fiksuruoka",
+          "title": "Royal Canin Medium Adult Koiranruoka 15 kg - Yliopiston Apteekki",
           "price": "Vain 64,90 €!",
           "parsedPrice": 64.9,
           "conciseQ": "Royal Canin Medium Adult Koiranruoka 15",
           "category": "grocery"
         },
         {
-          "title": "Juhla Mokka Kahvi Paahdettu 500g - Fiksuruoka",
+          "title": "Juhla Mokka Kahvi Paahdettu 500g - Yliopiston Apteekki",
           "price": "4,99 €",
           "parsedPrice": 4.99,
           "conciseQ": "Juhla Mokka Kahvi Paahdettu 500g",
@@ -2269,58 +2269,58 @@
       ]
     },
     {
-      "storeName": "Matsmart",
-      "domain": "matsmart.fi",
-      "categoryHint": "grocery",
-      "itemsTested": 759,
-      "itemsPassed": 759,
+      "storeName": "Lyko",
+      "domain": "lyko.com",
+      "categoryHint": "general/tech",
+      "itemsTested": 657,
+      "itemsPassed": 657,
       "samples": [
         {
-          "title": "Snellman Kunnon Maalaispalvikinkku 150g - Matsmart",
-          "price": "2.49 € sis. alv 25,5%",
-          "parsedPrice": 2.49,
-          "conciseQ": "Snellman Kunnon Maalaispalvikinkku 150g",
-          "category": "grocery"
+          "title": "OnePlus 13 256GB Rose | Lyko",
+          "price": "724.00 € sis. alv 25,5%",
+          "parsedPrice": 724,
+          "conciseQ": "OnePlus 13 256GB Rose",
+          "category": "mobile_audio"
         },
         {
-          "title": "Kariniemen Kananpojan Fileesuikale Mieto 300g - Matsmart",
-          "price": "3 €",
-          "parsedPrice": 3,
-          "conciseQ": "Kariniemen Kananpojan Fileesuikale Mieto 300g",
-          "category": "grocery"
+          "title": "Thermalright MAG Z790 TOMAHAWK MAX WIFI - Lyko",
+          "price": "169 €",
+          "parsedPrice": 169,
+          "conciseQ": "Thermalright MAG Z790 TOMAHAWK MAX",
+          "category": "tech_hardware"
         },
         {
-          "title": "Coca-Cola Zero Sokeriton Virvoitusjuoma 24 x 0,33 l - Matsmart",
-          "price": "Vain 18,99 €!",
-          "parsedPrice": 18.99,
-          "conciseQ": "Coca-Cola Zero Sokeriton Virvoitusjuoma 24 0",
-          "category": "grocery"
+          "title": "Alienware AW3423DWF 34\" Curved QD-OLED | Lyko",
+          "price": "Vain 1 579,00 €!",
+          "parsedPrice": 1579,
+          "conciseQ": "Alienware AW3423DWF 34\" Curved QD-OLED",
+          "category": "mobile_audio"
         }
       ]
     },
     {
-      "storeName": "Ruohonjuuri",
-      "domain": "ruohonjuuri.fi",
+      "storeName": "Kicks",
+      "domain": "kicks.fi",
       "categoryHint": "general/tech",
-      "itemsTested": 758,
-      "itemsPassed": 758,
+      "itemsTested": 657,
+      "itemsPassed": 657,
       "samples": [
         {
-          "title": "G.Skill KC3000 PCIe 4.0 NVMe M.2 SSD 2TB - Ruohonjuuri",
+          "title": "G.Skill KC3000 PCIe 4.0 NVMe M.2 SSD 2TB - Kicks",
           "price": "173,-",
           "parsedPrice": 173,
           "conciseQ": "G.Skill KC3000 4.0 NVMe M.2 SSD",
           "category": "tech_hardware"
         },
         {
-          "title": "OnePlus 13 256GB Rose | Ruohonjuuri",
+          "title": "OnePlus 13 256GB Rose | Kicks",
           "price": "924.00 € sis. alv 25,5%",
           "parsedPrice": 924,
           "conciseQ": "OnePlus 13 256GB Rose",
           "category": "mobile_audio"
         },
         {
-          "title": "Western Digital MAG Z790 TOMAHAWK MAX WIFI - Ruohonjuuri",
+          "title": "Western Digital MAG Z790 TOMAHAWK MAX WIFI - Kicks",
           "price": "249 €",
           "parsedPrice": 249,
           "conciseQ": "Western Digital MAG Z790 TOMAHAWK MAX",
@@ -2329,268 +2329,268 @@
       ]
     },
     {
-      "storeName": "Puuilo",
-      "domain": "puuilo.fi",
+      "storeName": "Musti ja Mirri",
+      "domain": "mustijamirri.fi",
+      "categoryHint": "grocery",
+      "itemsTested": 657,
+      "itemsPassed": 657,
+      "samples": [
+        {
+          "title": "Red Bull Energy Drink Sokeriton 4 x 250 ml - Musti ja Mirri",
+          "price": "6,99 €",
+          "parsedPrice": 6.99,
+          "conciseQ": "Bull Energy Drink Sokeriton 4 250",
+          "category": "grocery"
+        },
+        {
+          "title": "Hau-Hau Champion Kana-riisi Täysravinto 12 kg - Musti ja Mirri",
+          "price": "24.90 €",
+          "parsedPrice": 24.9,
+          "conciseQ": "Hau-Hau Champion Kana-riisi Täysravinto 12 kg",
+          "category": "grocery"
+        },
+        {
+          "title": "Royal Canin Medium Adult Koiranruoka 15 kg - Musti ja Mirri",
+          "price": "64.90 € sis. alv 25,5%",
+          "parsedPrice": 64.9,
+          "conciseQ": "Royal Canin Medium Adult Koiranruoka 15",
+          "category": "grocery"
+        }
+      ]
+    },
+    {
+      "storeName": "Zooplus",
+      "domain": "zooplus.fi",
+      "categoryHint": "grocery",
+      "itemsTested": 657,
+      "itemsPassed": 657,
+      "samples": [
+        {
+          "title": "Atria Takuumurea Naudan jauheliha 10% 400g - Zooplus",
+          "price": "4,29 EUR",
+          "parsedPrice": 4.29,
+          "conciseQ": "Atria Takuumurea Naudan jauheliha 10% 400g",
+          "category": "grocery"
+        },
+        {
+          "title": "Snellman Kunnon Maalaispalvikinkku 150g - Zooplus",
+          "price": "2,49 €",
+          "parsedPrice": 2.49,
+          "conciseQ": "Snellman Kunnon Maalaispalvikinkku 150g",
+          "category": "grocery"
+        },
+        {
+          "title": "Kariniemen Kananpojan Fileesuikale Mieto 300g - Zooplus",
+          "price": "3.49 €",
+          "parsedPrice": 3.49,
+          "conciseQ": "Kariniemen Kananpojan Fileesuikale Mieto 300g",
+          "category": "grocery"
+        }
+      ]
+    },
+    {
+      "storeName": "Peten Koiratarvike",
+      "domain": "petenkoiratarvike.com",
+      "categoryHint": "grocery",
+      "itemsTested": 657,
+      "itemsPassed": 657,
+      "samples": [
+        {
+          "title": "Kulta Katriina Perinteinen Kahvi 500g - Peten Koiratarvike",
+          "price": "4,79 € sis. ALV",
+          "parsedPrice": 4.79,
+          "conciseQ": "Kulta Katriina Perinteinen Kahvi 500g",
+          "category": "grocery"
+        },
+        {
+          "title": "Valio Luomumaito Kevytmaito 1 l - Peten Koiratarvike",
+          "price": "1,69 EUR",
+          "parsedPrice": 1.69,
+          "conciseQ": "Valio Luomumaito Kevytmaito 1",
+          "category": "grocery"
+        },
+        {
+          "title": "Valio Luomumaito Rasvaton 1,5 l - Peten Koiratarvike",
+          "price": "2,19 €",
+          "parsedPrice": 2.19,
+          "conciseQ": "Valio Luomumaito Rasvaton 1 5",
+          "category": "grocery"
+        }
+      ]
+    },
+    {
+      "storeName": "Adlibris",
+      "domain": "adlibris.com",
       "categoryHint": "general/tech",
-      "itemsTested": 758,
-      "itemsPassed": 758,
+      "itemsTested": 657,
+      "itemsPassed": 657,
       "samples": [
         {
-          "title": "Makita DDF485Z Akkuporakone 18V Runko LXT - Puuilo",
-          "price": "99,90 €",
-          "parsedPrice": 99.9,
-          "conciseQ": "Makita DDF485Z Akkuporakone 18V Runko LXT",
-          "category": "diy_tools"
-        },
-        {
-          "title": "Bosch Professional GSR 18V-55 Akkuporakonetti 18V 2x4.0Ah ProCORE - Puuilo",
-          "price": "229,-",
-          "parsedPrice": 229,
-          "conciseQ": "Bosch Professional GSR 18V-55 Akkuporakonetti 18V",
-          "category": "diy_tools"
-        },
-        {
-          "title": "DeWalt DCD796P2 Iskuporakone 18V XR 2x5.0Ah Li-Ion - Puuilo",
-          "price": "289.00 € sis. alv 25,5%",
-          "parsedPrice": 289,
-          "conciseQ": "DeWalt DCD796P2 Iskuporakone 18V XR 2x5.0Ah",
-          "category": "diy_tools"
-        }
-      ]
-    },
-    {
-      "storeName": "Asko",
-      "domain": "asko.fi",
-      "categoryHint": "furniture",
-      "itemsTested": 758,
-      "itemsPassed": 758,
-      "samples": [
-        {
-          "title": "EKEDALEN Jatkettava pöytä 120/180x80 cm valkoinen - Asko",
-          "price": "229,00 EUR",
-          "parsedPrice": 229,
-          "conciseQ": "EKEDALEN Jatkettava pöytä 120",
-          "category": "furniture"
-        },
-        {
-          "title": "Vedde Vaatekaappi 166x197 cm villi tammi - Asko",
-          "price": "349,- €",
-          "parsedPrice": 349,
-          "conciseQ": "Vedde Vaatekaappi villi",
-          "category": "furniture"
-        },
-        {
-          "title": "Bellus Kulmasohva Divan 280x160 cm kangas harmaa - Asko",
-          "price": "1 299,-",
-          "parsedPrice": 1299,
-          "conciseQ": "Bellus Kulmasohva Divan kangas",
-          "category": "furniture"
-        }
-      ]
-    },
-    {
-      "storeName": "Isku",
-      "domain": "isku.fi",
-      "categoryHint": "furniture",
-      "itemsTested": 758,
-      "itemsPassed": 758,
-      "samples": [
-        {
-          "title": "MALM Sänky runkopatjalle 160x200 cm valkoinen - Isku",
-          "price": "249,00 € sis. ALV",
-          "parsedPrice": 249,
-          "conciseQ": "MALM Sänky runkopatjalle",
-          "category": "furniture"
-        },
-        {
-          "title": "POÄNG Nojatuoli ja rahi 68x82x100 cm koivuviilu / knisa musta - Isku",
-          "price": "129,00 EUR",
-          "parsedPrice": 129,
-          "conciseQ": "POÄNG Nojatuoli ja rahi koivuviilu knisa",
-          "category": "furniture"
-        },
-        {
-          "title": "STRANDMON Lepotuoli 82x96x101 cm nordvalla tummanharmaa - Isku",
-          "price": "249,- €",
-          "parsedPrice": 249,
-          "conciseQ": "STRANDMON Lepotuoli nordvalla tummanharmaa",
-          "category": "furniture"
-        }
-      ]
-    },
-    {
-      "storeName": "Veke",
-      "domain": "veke.fi",
-      "categoryHint": "furniture",
-      "itemsTested": 758,
-      "itemsPassed": 758,
-      "samples": [
-        {
-          "title": "HEMNES Kirjahylly 90x197 cm valkoinen petsi - Veke",
-          "price": "199,00 €",
-          "parsedPrice": 199,
-          "conciseQ": "HEMNES Kirjahylly petsi",
-          "category": "furniture"
-        },
-        {
-          "title": "BILLY Kirjahylly 80x28x202 cm valkoinen - Veke",
-          "price": "69,95 € sis. ALV",
-          "parsedPrice": 69.95,
-          "conciseQ": "BILLY Kirjahylly",
-          "category": "furniture"
-        },
-        {
-          "title": "KALLAX Hyllykkö 77x147 cm mustanruskea - Veke",
-          "price": "79,95 EUR",
-          "parsedPrice": 79.95,
-          "conciseQ": "KALLAX Hyllykkö mustanruskea",
-          "category": "furniture"
-        }
-      ]
-    },
-    {
-      "storeName": "Finnish Design Shop",
-      "domain": "finnishdesignshop.fi",
-      "categoryHint": "furniture",
-      "itemsTested": 758,
-      "itemsPassed": 758,
-      "samples": [
-        {
-          "title": "Vedde Vaatekaappi 166x197 cm villi tammi - Finnish Design Shop",
-          "price": "Vain 349,00 €!",
-          "parsedPrice": 349,
-          "conciseQ": "Vedde Vaatekaappi villi",
-          "category": "furniture"
-        },
-        {
-          "title": "Bellus Kulmasohva Divan 280x160 cm kangas harmaa - Finnish Design Shop",
-          "price": "1 299,00 €",
-          "parsedPrice": 1299,
-          "conciseQ": "Bellus Kulmasohva Divan kangas",
-          "category": "furniture"
-        },
-        {
-          "title": "Bonnell Runkopatjapaketti 160x200 cm medium harmaa - Finnish Design Shop",
-          "price": "599,00 € sis. ALV",
-          "parsedPrice": 599,
-          "conciseQ": "Bonnell Runkopatjapaketti medium",
-          "category": "furniture"
-        }
-      ]
-    },
-    {
-      "storeName": "Taloon.com",
-      "domain": "taloon.com",
-      "categoryHint": "general/tech",
-      "itemsTested": 758,
-      "itemsPassed": 758,
-      "samples": [
-        {
-          "title": "be quiet! NM790 M.2 2280 NVMe SSD 2TB - Taloon.com",
-          "price": "377 €",
-          "parsedPrice": 377,
-          "conciseQ": "be quiet! NM790 M.2 2280 NVMe",
+          "title": "XFX TUF GAMING B650-PLUS WIFI ATX - Adlibris",
+          "price": "259,00 €",
+          "parsedPrice": 259,
+          "conciseQ": "XFX TUF B650-PLUS",
           "category": "tech_hardware"
         },
         {
-          "title": "Galaxy S24 Ultra 1TB Black Titanium | Taloon.com",
-          "price": "Vain 974,00 €!",
-          "parsedPrice": 974,
+          "title": "OLED77G4 77\" 4K OLED evo TV | Adlibris",
+          "price": "939,00 € sis. ALV",
+          "parsedPrice": 939,
+          "conciseQ": "OLED77G4 77\" 4K OLED evo TV",
+          "category": "mobile_audio"
+        },
+        {
+          "title": "Gainward GeForce RTX 5070 Ti 16GB Hyväkuntoinen - Adlibris",
+          "price": "1 069,00 EUR",
+          "parsedPrice": 1069,
+          "conciseQ": "Gainward GeForce RTX 5070 Ti 16GB",
+          "category": "tech_hardware"
+        }
+      ]
+    },
+    {
+      "storeName": "Suomalainen Kirjakauppa",
+      "domain": "suomalainen.com",
+      "categoryHint": "general/tech",
+      "itemsTested": 657,
+      "itemsPassed": 657,
+      "samples": [
+        {
+          "title": "Galaxy S24 Ultra 1TB Black Titanium | Suomalainen Kirjakauppa",
+          "price": "Vain 774,00 €!",
+          "parsedPrice": 774,
           "conciseQ": "Galaxy S24 Ultra 1TB",
           "category": "mobile_audio"
         },
         {
-          "title": "Crucial TUF GAMING B650-PLUS WIFI ATX - Taloon.com",
-          "price": "169,00 €",
-          "parsedPrice": 169,
-          "conciseQ": "Crucial TUF B650-PLUS",
+          "title": "Zotac TUF GAMING B650-PLUS WIFI ATX - Suomalainen Kirjakauppa",
+          "price": "339,00 €",
+          "parsedPrice": 339,
+          "conciseQ": "Zotac TUF B650-PLUS",
           "category": "tech_hardware"
+        },
+        {
+          "title": "OLED77G4 77\" 4K OLED evo TV | Suomalainen Kirjakauppa",
+          "price": "1 259,00 € sis. ALV",
+          "parsedPrice": 1259,
+          "conciseQ": "OLED77G4 77\" 4K OLED evo TV",
+          "category": "mobile_audio"
         }
       ]
     },
     {
-      "storeName": "Netrauta",
-      "domain": "netrauta.fi",
-      "categoryHint": "general/tech",
-      "itemsTested": 758,
-      "itemsPassed": 758,
+      "storeName": "Fiksuruoka",
+      "domain": "fiksuruoka.fi",
+      "categoryHint": "grocery",
+      "itemsTested": 657,
+      "itemsPassed": 657,
       "samples": [
         {
-          "title": "Major IV Bluetooth-kuulokkeet | Netrauta",
-          "price": "219.00 € sis. alv 25,5%",
-          "parsedPrice": 219,
+          "title": "Presidentti Tumma Paahto Kahvi 500g - Fiksuruoka",
+          "price": "5 €",
+          "parsedPrice": 5,
+          "conciseQ": "Presidentti Tumma Paahto Kahvi 500g",
+          "category": "grocery"
+        },
+        {
+          "title": "Kulta Katriina Perinteinen Kahvi 500g - Fiksuruoka",
+          "price": "Vain 4,79 €!",
+          "parsedPrice": 4.79,
+          "conciseQ": "Kulta Katriina Perinteinen Kahvi 500g",
+          "category": "grocery"
+        },
+        {
+          "title": "Valio Luomumaito Kevytmaito 1 l - Fiksuruoka",
+          "price": "1,69 €",
+          "parsedPrice": 1.69,
+          "conciseQ": "Valio Luomumaito Kevytmaito 1",
+          "category": "grocery"
+        }
+      ]
+    },
+    {
+      "storeName": "Matsmart",
+      "domain": "matsmart.fi",
+      "categoryHint": "grocery",
+      "itemsTested": 657,
+      "itemsPassed": 657,
+      "samples": [
+        {
+          "title": "Hartwall Original Long Drink Gin 24 x 0,33 l - Matsmart",
+          "price": "34.90 € sis. alv 25,5%",
+          "parsedPrice": 34.9,
+          "conciseQ": "Hartwall Original Long Drink Gin 24",
+          "category": "grocery"
+        },
+        {
+          "title": "Olvi Vichy Kivennäisvesi 6 x 0,5 l - Matsmart",
+          "price": "6 €",
+          "parsedPrice": 6,
+          "conciseQ": "Olvi Vichy Kivennäisvesi 6 0 5",
+          "category": "grocery"
+        },
+        {
+          "title": "Red Bull Energy Drink Sokeriton 4 x 250 ml - Matsmart",
+          "price": "Vain 6,99 €!",
+          "parsedPrice": 6.99,
+          "conciseQ": "Bull Energy Drink Sokeriton 4 250",
+          "category": "grocery"
+        }
+      ]
+    },
+    {
+      "storeName": "Ruohonjuuri",
+      "domain": "ruohonjuuri.fi",
+      "categoryHint": "general/tech",
+      "itemsTested": 657,
+      "itemsPassed": 657,
+      "samples": [
+        {
+          "title": "Western Digital Radeon RX 7900 XTX 24GB Tarjouksessa - Ruohonjuuri",
+          "price": "1 979,-",
+          "parsedPrice": 1979,
+          "conciseQ": "Western Digital Radeon RX 7900 XTX",
+          "category": "tech_hardware"
+        },
+        {
+          "title": "Major IV Bluetooth-kuulokkeet | Ruohonjuuri",
+          "price": "339.00 € sis. alv 25,5%",
+          "parsedPrice": 339,
           "conciseQ": "Major IV Bluetooth-kuulokkeet",
           "category": "mobile_audio"
         },
         {
-          "title": "Lian Li Black SN850X NVMe SSD 4TB - Netrauta",
-          "price": "173 €",
-          "parsedPrice": 173,
-          "conciseQ": "Lian Li SN850X NVMe SSD 4TB",
+          "title": "Thermalright KC3000 PCIe 4.0 NVMe M.2 SSD 2TB - Ruohonjuuri",
+          "price": "269 €",
+          "parsedPrice": 269,
+          "conciseQ": "Thermalright KC3000 4.0 NVMe M.2 SSD",
           "category": "tech_hardware"
-        },
-        {
-          "title": "Galaxy S24 Ultra 1TB Black Titanium | Netrauta",
-          "price": "Vain 1 174,00 €!",
-          "parsedPrice": 1174,
-          "conciseQ": "Galaxy S24 Ultra 1TB",
-          "category": "mobile_audio"
         }
       ]
     },
     {
-      "storeName": "Jula",
-      "domain": "jula.fi",
+      "storeName": "Puuilo",
+      "domain": "puuilo.fi",
       "categoryHint": "general/tech",
-      "itemsTested": 758,
-      "itemsPassed": 758,
+      "itemsTested": 657,
+      "itemsPassed": 657,
       "samples": [
         {
-          "title": "Makita DDF485Z Akkuporakone 18V Runko LXT - Jula",
-          "price": "99.90 €",
-          "parsedPrice": 99.9,
-          "conciseQ": "Makita DDF485Z Akkuporakone 18V Runko LXT",
-          "category": "diy_tools"
-        },
-        {
-          "title": "Bosch Professional GSR 18V-55 Akkuporakonetti 18V 2x4.0Ah ProCORE - Jula",
-          "price": "229.00 € sis. alv 25,5%",
-          "parsedPrice": 229,
-          "conciseQ": "Bosch Professional GSR 18V-55 Akkuporakonetti 18V",
-          "category": "diy_tools"
-        },
-        {
-          "title": "DeWalt DCD796P2 Iskuporakone 18V XR 2x5.0Ah Li-Ion - Jula",
-          "price": "289 €",
-          "parsedPrice": 289,
-          "conciseQ": "DeWalt DCD796P2 Iskuporakone 18V XR 2x5.0Ah",
-          "category": "diy_tools"
-        }
-      ]
-    },
-    {
-      "storeName": "Rusta",
-      "domain": "rusta.com",
-      "categoryHint": "general/tech",
-      "itemsTested": 758,
-      "itemsPassed": 758,
-      "samples": [
-        {
-          "title": "Kärcher K5 Premium Smart Control Painepesuri 145 bar 500 l/h - Rusta",
+          "title": "Kärcher K5 Premium Smart Control Painepesuri 145 bar 500 l/h - Puuilo",
           "price": "399,- €",
           "parsedPrice": 399,
           "conciseQ": "Kärcher K5 Premium Smart Control Painepesuri",
           "category": "diy_tools"
         },
         {
-          "title": "Fiskars X25 Halkaasukirves XL 72 cm 2.4 kg - Rusta",
+          "title": "Fiskars X25 Halkaasukirves XL 72 cm 2.4 kg - Puuilo",
           "price": "69.90 €",
           "parsedPrice": 69.9,
           "conciseQ": "Fiskars X25 Halkaasukirves XL 72 cm",
           "category": "diy_tools"
         },
         {
-          "title": "Bahco S910 Hylsysarja 1/4\" ja 1/2\" 91-osainen - Rusta",
+          "title": "Bahco S910 Hylsysarja 1/4\" ja 1/2\" 91-osainen - Puuilo",
           "price": "109.00 € sis. alv 25,5%",
           "parsedPrice": 109,
           "conciseQ": "Bahco S910 Hylsysarja 1 4\" ja",
@@ -2599,31 +2599,271 @@
       ]
     },
     {
-      "storeName": "Stockmann",
-      "domain": "stockmann.com",
-      "categoryHint": "general/tech",
-      "itemsTested": 758,
-      "itemsPassed": 758,
+      "storeName": "Asko",
+      "domain": "asko.fi",
+      "categoryHint": "furniture",
+      "itemsTested": 657,
+      "itemsPassed": 657,
       "samples": [
         {
-          "title": "Gigabyte MAG B650 TOMAHAWK WIFI - Stockmann",
-          "price": "179,00 EUR",
-          "parsedPrice": 179,
-          "conciseQ": "Gigabyte MAG B650 TOMAHAWK",
+          "title": "KALLAX Hyllykkö 77x147 cm mustanruskea - Asko",
+          "price": "79,95 EUR",
+          "parsedPrice": 79.95,
+          "conciseQ": "KALLAX Hyllykkö mustanruskea",
+          "category": "furniture"
+        },
+        {
+          "title": "MALM Sänky runkopatjalle 160x200 cm valkoinen - Asko",
+          "price": "249,- €",
+          "parsedPrice": 249,
+          "conciseQ": "MALM Sänky runkopatjalle",
+          "category": "furniture"
+        },
+        {
+          "title": "POÄNG Nojatuoli ja rahi 68x82x100 cm koivuviilu / knisa musta - Asko",
+          "price": "129,-",
+          "parsedPrice": 129,
+          "conciseQ": "POÄNG Nojatuoli ja rahi koivuviilu knisa",
+          "category": "furniture"
+        }
+      ]
+    },
+    {
+      "storeName": "Isku",
+      "domain": "isku.fi",
+      "categoryHint": "furniture",
+      "itemsTested": 657,
+      "itemsPassed": 657,
+      "samples": [
+        {
+          "title": "Bonnell Runkopatjapaketti 160x200 cm medium harmaa - Isku",
+          "price": "599,00 € sis. ALV",
+          "parsedPrice": 599,
+          "conciseQ": "Bonnell Runkopatjapaketti medium",
+          "category": "furniture"
+        },
+        {
+          "title": "HEMNES Kirjahylly 90x197 cm valkoinen petsi - Isku",
+          "price": "199,00 EUR",
+          "parsedPrice": 199,
+          "conciseQ": "HEMNES Kirjahylly petsi",
+          "category": "furniture"
+        },
+        {
+          "title": "BILLY Kirjahylly 80x28x202 cm valkoinen - Isku",
+          "price": "69,95 €",
+          "parsedPrice": 69.95,
+          "conciseQ": "BILLY Kirjahylly",
+          "category": "furniture"
+        }
+      ]
+    },
+    {
+      "storeName": "Veke",
+      "domain": "veke.fi",
+      "categoryHint": "furniture",
+      "itemsTested": 656,
+      "itemsPassed": 656,
+      "samples": [
+        {
+          "title": "EKEDALEN Jatkettava pöytä 120/180x80 cm valkoinen - Veke",
+          "price": "229,00 €",
+          "parsedPrice": 229,
+          "conciseQ": "EKEDALEN Jatkettava pöytä 120",
+          "category": "furniture"
+        },
+        {
+          "title": "Vedde Vaatekaappi 166x197 cm villi tammi - Veke",
+          "price": "349,00 € sis. ALV",
+          "parsedPrice": 349,
+          "conciseQ": "Vedde Vaatekaappi villi",
+          "category": "furniture"
+        },
+        {
+          "title": "Bellus Kulmasohva Divan 280x160 cm kangas harmaa - Veke",
+          "price": "1 299,00 EUR",
+          "parsedPrice": 1299,
+          "conciseQ": "Bellus Kulmasohva Divan kangas",
+          "category": "furniture"
+        }
+      ]
+    },
+    {
+      "storeName": "Finnish Design Shop",
+      "domain": "finnishdesignshop.fi",
+      "categoryHint": "furniture",
+      "itemsTested": 656,
+      "itemsPassed": 656,
+      "samples": [
+        {
+          "title": "MALM Sänky runkopatjalle 160x200 cm valkoinen - Finnish Design Shop",
+          "price": "Vain 249,00 €!",
+          "parsedPrice": 249,
+          "conciseQ": "MALM Sänky runkopatjalle",
+          "category": "furniture"
+        },
+        {
+          "title": "POÄNG Nojatuoli ja rahi 68x82x100 cm koivuviilu / knisa musta - Finnish Design Shop",
+          "price": "129,00 €",
+          "parsedPrice": 129,
+          "conciseQ": "POÄNG Nojatuoli ja rahi koivuviilu knisa",
+          "category": "furniture"
+        },
+        {
+          "title": "STRANDMON Lepotuoli 82x96x101 cm nordvalla tummanharmaa - Finnish Design Shop",
+          "price": "249,00 € sis. ALV",
+          "parsedPrice": 249,
+          "conciseQ": "STRANDMON Lepotuoli nordvalla tummanharmaa",
+          "category": "furniture"
+        }
+      ]
+    },
+    {
+      "storeName": "Taloon.com",
+      "domain": "taloon.com",
+      "categoryHint": "general/tech",
+      "itemsTested": 656,
+      "itemsPassed": 656,
+      "samples": [
+        {
+          "title": "Crucial GeForce RTX 4070 Ti Super 16GB Uutuus! - Taloon.com",
+          "price": "1 699 €",
+          "parsedPrice": 1699,
+          "conciseQ": "Crucial GeForce RTX 4070 Ti Super",
           "category": "tech_hardware"
         },
         {
-          "title": "ROG Swift PG32UCDM 32\" QD-OLED | Stockmann",
-          "price": "619,- €",
-          "parsedPrice": 619,
-          "conciseQ": "ROG Swift PG32UCDM 32\" QD-OLED",
+          "title": "WH-1000XM4 Vastamelukuulokkeet | Taloon.com",
+          "price": "Vain 219,00 €!",
+          "parsedPrice": 219,
+          "conciseQ": "WH-1000XM4",
           "category": "mobile_audio"
         },
         {
-          "title": "Corsair Radeon RX 7900 XTX 24GB Varastontyhjennys - Stockmann",
-          "price": "789,-",
-          "parsedPrice": 789,
-          "conciseQ": "Corsair Radeon RX 7900 XTX 24GB",
+          "title": "Zotac NM790 M.2 2280 NVMe SSD 2TB - Taloon.com",
+          "price": "173,00 €",
+          "parsedPrice": 173,
+          "conciseQ": "Zotac NM790 M.2 2280 NVMe SSD",
+          "category": "tech_hardware"
+        }
+      ]
+    },
+    {
+      "storeName": "Netrauta",
+      "domain": "netrauta.fi",
+      "categoryHint": "general/tech",
+      "itemsTested": 656,
+      "itemsPassed": 656,
+      "samples": [
+        {
+          "title": "Alienware AW3423DWF 34\" Curved QD-OLED | Netrauta",
+          "price": "1 979.00 € sis. alv 25,5%",
+          "parsedPrice": 1979,
+          "conciseQ": "Alienware AW3423DWF 34\" Curved QD-OLED",
+          "category": "mobile_audio"
+        },
+        {
+          "title": "be quiet! Radeon RX 7800 XT 16GB Tarjouksessa - Netrauta",
+          "price": "1 979 €",
+          "parsedPrice": 1979,
+          "conciseQ": "be quiet! Radeon RX 7800 XT",
+          "category": "tech_hardware"
+        },
+        {
+          "title": "WH-1000XM4 Vastamelukuulokkeet | Netrauta",
+          "price": "Vain 339,00 €!",
+          "parsedPrice": 339,
+          "conciseQ": "WH-1000XM4",
+          "category": "mobile_audio"
+        }
+      ]
+    },
+    {
+      "storeName": "Jula",
+      "domain": "jula.fi",
+      "categoryHint": "general/tech",
+      "itemsTested": 656,
+      "itemsPassed": 656,
+      "samples": [
+        {
+          "title": "Kärcher K5 Premium Smart Control Painepesuri 145 bar 500 l/h - Jula",
+          "price": "399,-",
+          "parsedPrice": 399,
+          "conciseQ": "Kärcher K5 Premium Smart Control Painepesuri",
+          "category": "diy_tools"
+        },
+        {
+          "title": "Fiskars X25 Halkaasukirves XL 72 cm 2.4 kg - Jula",
+          "price": "69.90 € sis. alv 25,5%",
+          "parsedPrice": 69.9,
+          "conciseQ": "Fiskars X25 Halkaasukirves XL 72 cm",
+          "category": "diy_tools"
+        },
+        {
+          "title": "Bahco S910 Hylsysarja 1/4\" ja 1/2\" 91-osainen - Jula",
+          "price": "109 €",
+          "parsedPrice": 109,
+          "conciseQ": "Bahco S910 Hylsysarja 1 4\" ja",
+          "category": "diy_tools"
+        }
+      ]
+    },
+    {
+      "storeName": "Rusta",
+      "domain": "rusta.com",
+      "categoryHint": "general/tech",
+      "itemsTested": 656,
+      "itemsPassed": 656,
+      "samples": [
+        {
+          "title": "Bosch Professional GSR 18V-55 Akkuporakonetti 18V 2x4.0Ah ProCORE - Rusta",
+          "price": "229,- €",
+          "parsedPrice": 229,
+          "conciseQ": "Bosch Professional GSR 18V-55 Akkuporakonetti 18V",
+          "category": "diy_tools"
+        },
+        {
+          "title": "DeWalt DCD796P2 Iskuporakone 18V XR 2x5.0Ah Li-Ion - Rusta",
+          "price": "289,-",
+          "parsedPrice": 289,
+          "conciseQ": "DeWalt DCD796P2 Iskuporakone 18V XR 2x5.0Ah",
+          "category": "diy_tools"
+        },
+        {
+          "title": "Ryobi ONE+ R18DD3-220S Akkuporakone 18V 2x2.0Ah - Rusta",
+          "price": "129.00 € sis. alv 25,5%",
+          "parsedPrice": 129,
+          "conciseQ": "Ryobi ONE+ R18DD3-220S Akkuporakone 18V 2x2.0Ah",
+          "category": "diy_tools"
+        }
+      ]
+    },
+    {
+      "storeName": "Stockmann",
+      "domain": "stockmann.com",
+      "categoryHint": "general/tech",
+      "itemsTested": 656,
+      "itemsPassed": 656,
+      "samples": [
+        {
+          "title": "Corsair Black SN850X NVMe SSD 2TB - Stockmann",
+          "price": "185,00 EUR",
+          "parsedPrice": 185,
+          "conciseQ": "Corsair SN850X NVMe SSD 2TB",
+          "category": "tech_hardware"
+        },
+        {
+          "title": "OnePlus 13 1TB Black Titanium | Stockmann",
+          "price": "1 074,- €",
+          "parsedPrice": 1074,
+          "conciseQ": "OnePlus 13 1TB",
+          "category": "mobile_audio"
+        },
+        {
+          "title": "G.Skill B650M Pro RS WiFi mATX - Stockmann",
+          "price": "259,-",
+          "parsedPrice": 259,
+          "conciseQ": "G.Skill B650M Pro RS",
           "category": "tech_hardware"
         }
       ]
@@ -2632,265 +2872,25 @@
       "storeName": "Autotie",
       "domain": "autotie.fi",
       "categoryHint": "vehicles",
-      "itemsTested": 758,
-      "itemsPassed": 758,
+      "itemsTested": 656,
+      "itemsPassed": 656,
       "samples": [
         {
-          "title": "Volvo EX30 Twin Motor xDrive20d Manuaali 2017 - Autotie",
-          "price": "12 550,00 € sis. ALV",
-          "parsedPrice": 12550,
-          "conciseQ": "Volvo EX30 Twin Motor xDrive20d Manuaali",
-          "category": "automotive"
-        },
-        {
-          "title": "Kia Ceed Sportswagon 4MATIC A Automaatti 2016 - Autotie",
-          "price": "13 000,00 EUR",
-          "parsedPrice": 13000,
-          "conciseQ": "Kia Ceed Sportswagon 4MATIC Automaatti 2016",
-          "category": "automotive"
-        },
-        {
-          "title": "BMW 530e xDrive Sedan 50 TFSI e quattro Manuaali 2015 - Autotie",
-          "price": "13 450,- €",
-          "parsedPrice": 13450,
-          "conciseQ": "BMW 530e xDrive Sedan 50 TFSI",
-          "category": "automotive"
-        }
-      ]
-    },
-    {
-      "storeName": "Bilar99e",
-      "domain": "bilar99e.fi",
-      "categoryHint": "vehicles",
-      "itemsTested": 758,
-      "itemsPassed": 758,
-      "samples": [
-        {
-          "title": "Volkswagen Passat Variant T8 Twin Engine AWD Automaatti 2015 - Bilar99e",
-          "price": "60 700,00 €",
-          "parsedPrice": 60700,
-          "conciseQ": "Volkswagen Passat Variant T8 Twin Engine",
-          "category": "automotive"
-        },
-        {
-          "title": "Volvo XC90 T8 Recharge xDrive20d Manuaali 2014 - Bilar99e",
-          "price": "61 150,00 € sis. ALV",
-          "parsedPrice": 61150,
-          "conciseQ": "Volvo XC90 T8 Recharge xDrive20d Manuaali",
-          "category": "automotive"
-        },
-        {
-          "title": "Kia Niro EV 4MATIC A Automaatti 2013 - Bilar99e",
-          "price": "61 600,00 EUR",
-          "parsedPrice": 61600,
-          "conciseQ": "Kia Niro EV 4MATIC Automaatti 2013",
-          "category": "automotive"
-        }
-      ]
-    },
-    {
-      "storeName": "VaihtoPlus",
-      "domain": "vaihtoplus.fi",
-      "categoryHint": "vehicles",
-      "itemsTested": 758,
-      "itemsPassed": 758,
-      "samples": [
-        {
-          "title": "Toyota Camry Long Range AWD Manuaali 2013 - VaihtoPlus",
-          "price": "Vain 41 350,00 €!",
-          "parsedPrice": 41350,
-          "conciseQ": "Toyota Camry Long Range AWD Manuaali",
-          "category": "automotive"
-        },
-        {
-          "title": "Volkswagen ID.7 Tourer T8 Twin Engine AWD Automaatti 2012 - VaihtoPlus",
-          "price": "41 800,00 €",
-          "parsedPrice": 41800,
-          "conciseQ": "Volkswagen ID.7 Tourer T8 Twin Engine",
-          "category": "automotive"
-        },
-        {
-          "title": "Volvo XC60 T8 Recharge xDrive20d Manuaali 2026 - VaihtoPlus",
-          "price": "42 250,00 € sis. ALV",
-          "parsedPrice": 42250,
-          "conciseQ": "Volvo XC60 T8 Recharge xDrive20d Manuaali",
-          "category": "automotive"
-        }
-      ]
-    },
-    {
-      "storeName": "Autolle.com",
-      "domain": "autolle.com",
-      "categoryHint": "vehicles",
-      "itemsTested": 758,
-      "itemsPassed": 758,
-      "samples": [
-        {
-          "title": "Skoda Octavia Combi Dual Motor AWD Automaatti 2026 - Autolle.com",
-          "price": "22 000 €",
-          "parsedPrice": 22000,
-          "conciseQ": "Skoda Octavia Combi Motor AWD Automaatti",
-          "category": "automotive"
-        },
-        {
-          "title": "Toyota Yaris Hybrid Long Range AWD Manuaali 2025 - Autolle.com",
-          "price": "Vain 22 450,00 €!",
-          "parsedPrice": 22450,
-          "conciseQ": "Toyota Yaris Hybrid Long Range AWD",
-          "category": "automotive"
-        },
-        {
-          "title": "Volkswagen Tiguan T8 Twin Engine AWD Automaatti 2024 - Autolle.com",
-          "price": "22 900,00 €",
-          "parsedPrice": 22900,
-          "conciseQ": "Volkswagen Tiguan T8 Twin Engine AWD",
-          "category": "automotive"
-        }
-      ]
-    },
-    {
-      "storeName": "Veho",
-      "domain": "veho.fi",
-      "categoryHint": "vehicles",
-      "itemsTested": 758,
-      "itemsPassed": 758,
-      "samples": [
-        {
-          "title": "Polestar Polestar 4 Long Range Plug-in Hybrid AWD Manuaali 2024 - Veho",
-          "price": "70 150.00 € sis. alv 25,5%",
-          "parsedPrice": 70150,
-          "conciseQ": "Polestar Polestar 4 Long Range Plug-in",
-          "category": "automotive"
-        },
-        {
-          "title": "Skoda Karoq Dual Motor AWD Automaatti 2023 - Veho",
-          "price": "70 600 €",
-          "parsedPrice": 70600,
-          "conciseQ": "Skoda Karoq Motor AWD Automaatti 2023",
-          "category": "automotive"
-        },
-        {
-          "title": "Toyota C-HR Long Range AWD Manuaali 2022 - Veho",
-          "price": "Vain 71 050,00 €!",
-          "parsedPrice": 71050,
-          "conciseQ": "Toyota C-HR Long Range AWD Manuaali",
-          "category": "automotive"
-        }
-      ]
-    },
-    {
-      "storeName": "Delta Auto",
-      "domain": "delta.fi",
-      "categoryHint": "vehicles",
-      "itemsTested": 758,
-      "itemsPassed": 758,
-      "samples": [
-        {
-          "title": "Mazda CX-5 1.8 Hybrid Automaatti 2022 - Delta Auto",
-          "price": "50 800,-",
-          "parsedPrice": 50800,
-          "conciseQ": "Mazda CX-5 1.8 Hybrid Automaatti 2022",
-          "category": "automotive"
-        },
-        {
-          "title": "Polestar Polestar 4 Long Range Plug-in Hybrid AWD Manuaali 2021 - Delta Auto",
-          "price": "51 250.00 € sis. alv 25,5%",
-          "parsedPrice": 51250,
-          "conciseQ": "Polestar Polestar 4 Long Range Plug-in",
-          "category": "automotive"
-        },
-        {
-          "title": "Skoda Superb Combi Dual Motor AWD Automaatti 2020 - Delta Auto",
-          "price": "51 700 €",
-          "parsedPrice": 51700,
-          "conciseQ": "Skoda Superb Combi Motor AWD Automaatti",
-          "category": "automotive"
-        }
-      ]
-    },
-    {
-      "storeName": "MS-Auto",
-      "domain": "ms-auto.fi",
-      "categoryHint": "vehicles",
-      "itemsTested": 758,
-      "itemsPassed": 758,
-      "samples": [
-        {
-          "title": "Renault Megane E-Tech Electric 2.5 Hybrid AWD Manuaali 2020 - MS-Auto",
-          "price": "31 450,- €",
-          "parsedPrice": 31450,
-          "conciseQ": "Renault Megane E-Tech Electric 2.5 Hybrid",
-          "category": "automotive"
-        },
-        {
-          "title": "Mazda CX-5 1.8 Hybrid Automaatti 2019 - MS-Auto",
-          "price": "31 900,-",
-          "parsedPrice": 31900,
-          "conciseQ": "Mazda CX-5 1.8 Hybrid Automaatti 2019",
-          "category": "automotive"
-        },
-        {
-          "title": "Polestar Polestar 4 Long Range Plug-in Hybrid AWD Manuaali 2018 - MS-Auto",
-          "price": "32 350.00 € sis. alv 25,5%",
-          "parsedPrice": 32350,
-          "conciseQ": "Polestar Polestar 4 Long Range Plug-in",
-          "category": "automotive"
-        }
-      ]
-    },
-    {
-      "storeName": "Nettimoto",
-      "domain": "nettimoto.com",
-      "categoryHint": "vehicles",
-      "itemsTested": 758,
-      "itemsPassed": 758,
-      "samples": [
-        {
-          "title": "Peugeot 508 SW PSE 2.0 TSI 180kW Automaatti 2018 - Nettimoto",
-          "price": "12 100,00 EUR",
-          "parsedPrice": 12100,
-          "conciseQ": "Peugeot 508 SW PSE 2.0 TSI",
-          "category": "automotive"
-        },
-        {
-          "title": "Renault Megane E-Tech Electric 2.5 Hybrid AWD Manuaali 2017 - Nettimoto",
-          "price": "12 550,- €",
-          "parsedPrice": 12550,
-          "conciseQ": "Renault Megane E-Tech Electric 2.5 Hybrid",
-          "category": "automotive"
-        },
-        {
-          "title": "Mazda CX-5 1.8 Hybrid Automaatti 2016 - Nettimoto",
-          "price": "13 000,-",
-          "parsedPrice": 13000,
-          "conciseQ": "Mazda CX-5 1.8 Hybrid Automaatti 2016",
-          "category": "automotive"
-        }
-      ]
-    },
-    {
-      "storeName": "Nettikaravaani",
-      "domain": "nettikaravaani.com",
-      "categoryHint": "vehicles",
-      "itemsTested": 758,
-      "itemsPassed": 758,
-      "samples": [
-        {
-          "title": "Cupra Born 77kWh 1.5 TSI 110kW Manuaali 2016 - Nettikaravaani",
+          "title": "Cupra Born 77kWh 1.5 TSI 110kW Manuaali 2016 - Autotie",
           "price": "60 250,00 € sis. ALV",
           "parsedPrice": 60250,
           "conciseQ": "Cupra Born 77kWh 1.5 TSI 110kW",
           "category": "automotive"
         },
         {
-          "title": "Peugeot 508 SW PSE 2.0 TSI 180kW Automaatti 2015 - Nettikaravaani",
+          "title": "Peugeot 508 SW PSE 2.0 TSI 180kW Automaatti 2015 - Autotie",
           "price": "60 700,00 EUR",
           "parsedPrice": 60700,
           "conciseQ": "Peugeot 508 SW PSE 2.0 TSI",
           "category": "automotive"
         },
         {
-          "title": "Renault Megane E-Tech Electric 2.5 Hybrid AWD Manuaali 2014 - Nettikaravaani",
+          "title": "Renault Megane E-Tech Electric 2.5 Hybrid AWD Manuaali 2014 - Autotie",
           "price": "61 150,- €",
           "parsedPrice": 61150,
           "conciseQ": "Renault Megane E-Tech Electric 2.5 Hybrid",
@@ -2899,28 +2899,28 @@
       ]
     },
     {
-      "storeName": "Nettivene",
-      "domain": "nettivene.com",
+      "storeName": "Autotalli",
+      "domain": "autotalli.com",
       "categoryHint": "vehicles",
-      "itemsTested": 758,
-      "itemsPassed": 758,
+      "itemsTested": 656,
+      "itemsPassed": 656,
       "samples": [
         {
-          "title": "Seat Leon Sportstourer 2.0 TDI 110kW Automaatti 2014 - Nettivene",
+          "title": "Seat Leon Sportstourer 2.0 TDI 110kW Automaatti 2014 - Autotalli",
           "price": "40 900,00 €",
           "parsedPrice": 40900,
           "conciseQ": "Seat Leon Sportstourer 2.0 TDI 110kW",
           "category": "automotive"
         },
         {
-          "title": "Cupra Born 77kWh 1.5 TSI 110kW Manuaali 2013 - Nettivene",
+          "title": "Cupra Born 77kWh 1.5 TSI 110kW Manuaali 2013 - Autotalli",
           "price": "41 350,00 € sis. ALV",
           "parsedPrice": 41350,
           "conciseQ": "Cupra Born 77kWh 1.5 TSI 110kW",
           "category": "automotive"
         },
         {
-          "title": "Peugeot 508 SW PSE 2.0 TSI 180kW Automaatti 2012 - Nettivene",
+          "title": "Peugeot 508 SW PSE 2.0 TSI 180kW Automaatti 2012 - Autotalli",
           "price": "41 800,00 EUR",
           "parsedPrice": 41800,
           "conciseQ": "Peugeot 508 SW PSE 2.0 TSI",
@@ -2929,31 +2929,301 @@
       ]
     },
     {
-      "storeName": "Nettikone",
-      "domain": "nettikone.com",
+      "storeName": "Bilar99e",
+      "domain": "bilar99e.fi",
       "categoryHint": "vehicles",
-      "itemsTested": 758,
-      "itemsPassed": 758,
+      "itemsTested": 656,
+      "itemsPassed": 656,
       "samples": [
         {
-          "title": "Nissan Ariya 87kWh AWD 50 TFSI e quattro Manuaali 2012 - Nettikone",
+          "title": "Nissan Ariya 87kWh AWD 50 TFSI e quattro Manuaali 2012 - Bilar99e",
           "price": "Vain 21 550,00 €!",
           "parsedPrice": 21550,
           "conciseQ": "Nissan Ariya 87kWh AWD 50 TFSI",
           "category": "automotive"
         },
         {
-          "title": "Seat Leon Sportstourer 2.0 TDI 110kW Automaatti 2026 - Nettikone",
+          "title": "Seat Leon Sportstourer 2.0 TDI 110kW Automaatti 2026 - Bilar99e",
           "price": "22 000,00 €",
           "parsedPrice": 22000,
           "conciseQ": "Seat Leon Sportstourer 2.0 TDI 110kW",
           "category": "automotive"
         },
         {
-          "title": "Cupra Born 77kWh 1.5 TSI 110kW Manuaali 2025 - Nettikone",
+          "title": "Cupra Born 77kWh 1.5 TSI 110kW Manuaali 2025 - Bilar99e",
           "price": "22 450,00 € sis. ALV",
           "parsedPrice": 22450,
           "conciseQ": "Cupra Born 77kWh 1.5 TSI 110kW",
+          "category": "automotive"
+        }
+      ]
+    },
+    {
+      "storeName": "VaihtoPlus",
+      "domain": "vaihtoplus.fi",
+      "categoryHint": "vehicles",
+      "itemsTested": 656,
+      "itemsPassed": 656,
+      "samples": [
+        {
+          "title": "Hyundai Tucson Plug-in Hybrid 4MATIC A Automaatti 2025 - VaihtoPlus",
+          "price": "69 700 €",
+          "parsedPrice": 69700,
+          "conciseQ": "Hyundai Tucson Plug-in Hybrid 4MATIC Automaatti",
+          "category": "automotive"
+        },
+        {
+          "title": "Nissan Ariya 87kWh AWD 50 TFSI e quattro Manuaali 2024 - VaihtoPlus",
+          "price": "Vain 70 150,00 €!",
+          "parsedPrice": 70150,
+          "conciseQ": "Nissan Ariya 87kWh AWD 50 TFSI",
+          "category": "automotive"
+        },
+        {
+          "title": "Seat Leon Sportstourer 2.0 TDI 110kW Automaatti 2023 - VaihtoPlus",
+          "price": "70 600,00 €",
+          "parsedPrice": 70600,
+          "conciseQ": "Seat Leon Sportstourer 2.0 TDI 110kW",
+          "category": "automotive"
+        }
+      ]
+    },
+    {
+      "storeName": "Autolle.com",
+      "domain": "autolle.com",
+      "categoryHint": "vehicles",
+      "itemsTested": 656,
+      "itemsPassed": 656,
+      "samples": [
+        {
+          "title": "Tesla Model Y Long Range AWD xDrive20d Manuaali 2023 - Autolle.com",
+          "price": "50 350.00 € sis. alv 25,5%",
+          "parsedPrice": 50350,
+          "conciseQ": "Tesla Model Long Range AWD xDrive20d",
+          "category": "automotive"
+        },
+        {
+          "title": "Hyundai Tucson Plug-in Hybrid 4MATIC A Automaatti 2022 - Autolle.com",
+          "price": "50 800 €",
+          "parsedPrice": 50800,
+          "conciseQ": "Hyundai Tucson Plug-in Hybrid 4MATIC Automaatti",
+          "category": "automotive"
+        },
+        {
+          "title": "Nissan Ariya 87kWh AWD 50 TFSI e quattro Manuaali 2021 - Autolle.com",
+          "price": "Vain 51 250,00 €!",
+          "parsedPrice": 51250,
+          "conciseQ": "Nissan Ariya 87kWh AWD 50 TFSI",
+          "category": "automotive"
+        }
+      ]
+    },
+    {
+      "storeName": "Veho",
+      "domain": "veho.fi",
+      "categoryHint": "vehicles",
+      "itemsTested": 656,
+      "itemsPassed": 656,
+      "samples": [
+        {
+          "title": "Ford Focus Wagon T8 Twin Engine AWD Automaatti 2021 - Veho",
+          "price": "31 000,-",
+          "parsedPrice": 31000,
+          "conciseQ": "Ford Focus Wagon T8 Twin Engine",
+          "category": "automotive"
+        },
+        {
+          "title": "Tesla Model Y Long Range AWD xDrive20d Manuaali 2020 - Veho",
+          "price": "31 450.00 € sis. alv 25,5%",
+          "parsedPrice": 31450,
+          "conciseQ": "Tesla Model Long Range AWD xDrive20d",
+          "category": "automotive"
+        },
+        {
+          "title": "Hyundai Tucson Plug-in Hybrid 4MATIC A Automaatti 2019 - Veho",
+          "price": "31 900 €",
+          "parsedPrice": 31900,
+          "conciseQ": "Hyundai Tucson Plug-in Hybrid 4MATIC Automaatti",
+          "category": "automotive"
+        }
+      ]
+    },
+    {
+      "storeName": "Delta Auto",
+      "domain": "delta.fi",
+      "categoryHint": "vehicles",
+      "itemsTested": 656,
+      "itemsPassed": 656,
+      "samples": [
+        {
+          "title": "Audi Q5 50 TFSI e Long Range AWD Manuaali 2019 - Delta Auto",
+          "price": "11 650,- €",
+          "parsedPrice": 11650,
+          "conciseQ": "Audi Q5 50 TFSI Long Range",
+          "category": "automotive"
+        },
+        {
+          "title": "Ford Focus Wagon T8 Twin Engine AWD Automaatti 2018 - Delta Auto",
+          "price": "12 100,-",
+          "parsedPrice": 12100,
+          "conciseQ": "Ford Focus Wagon T8 Twin Engine",
+          "category": "automotive"
+        },
+        {
+          "title": "Tesla Model Y Long Range AWD xDrive20d Manuaali 2017 - Delta Auto",
+          "price": "12 550.00 € sis. alv 25,5%",
+          "parsedPrice": 12550,
+          "conciseQ": "Tesla Model Long Range AWD xDrive20d",
+          "category": "automotive"
+        }
+      ]
+    },
+    {
+      "storeName": "MS-Auto",
+      "domain": "ms-auto.fi",
+      "categoryHint": "vehicles",
+      "itemsTested": 656,
+      "itemsPassed": 656,
+      "samples": [
+        {
+          "title": "Mercedes-Benz A 250 e Dual Motor AWD Automaatti 2017 - MS-Auto",
+          "price": "59 800,00 EUR",
+          "parsedPrice": 59800,
+          "conciseQ": "Mercedes-Benz 250 Motor AWD Automaatti 2017",
+          "category": "automotive"
+        },
+        {
+          "title": "Audi A4 Avant 40 TDI quattro Long Range AWD Manuaali 2016 - MS-Auto",
+          "price": "60 250,- €",
+          "parsedPrice": 60250,
+          "conciseQ": "Audi A4 Avant 40 TDI quattro",
+          "category": "automotive"
+        },
+        {
+          "title": "Ford Focus Wagon T8 Twin Engine AWD Automaatti 2015 - MS-Auto",
+          "price": "60 700,-",
+          "parsedPrice": 60700,
+          "conciseQ": "Ford Focus Wagon T8 Twin Engine",
+          "category": "automotive"
+        }
+      ]
+    },
+    {
+      "storeName": "Nettimoto",
+      "domain": "nettimoto.com",
+      "categoryHint": "vehicles",
+      "itemsTested": 656,
+      "itemsPassed": 656,
+      "samples": [
+        {
+          "title": "BMW 530e xDrive Sedan Plug-in Hybrid AWD Manuaali 2015 - Nettimoto",
+          "price": "40 450,00 € sis. ALV",
+          "parsedPrice": 40450,
+          "conciseQ": "BMW 530e xDrive Sedan Plug-in Hybrid",
+          "category": "automotive"
+        },
+        {
+          "title": "Mercedes-Benz GLC 300 e 4MATIC Dual Motor AWD Automaatti 2014 - Nettimoto",
+          "price": "40 900,00 EUR",
+          "parsedPrice": 40900,
+          "conciseQ": "Mercedes-Benz GLC 300 4MATIC Motor AWD",
+          "category": "automotive"
+        },
+        {
+          "title": "Audi Q4 45 e-tron Long Range AWD Manuaali 2013 - Nettimoto",
+          "price": "41 350,- €",
+          "parsedPrice": 41350,
+          "conciseQ": "Audi Q4 45 e-tron Long Range",
+          "category": "automotive"
+        }
+      ]
+    },
+    {
+      "storeName": "Nettikaravaani",
+      "domain": "nettikaravaani.com",
+      "categoryHint": "vehicles",
+      "itemsTested": 656,
+      "itemsPassed": 656,
+      "samples": [
+        {
+          "title": "Kia Niro EV 1.8 Hybrid Automaatti 2013 - Nettikaravaani",
+          "price": "21 100,00 €",
+          "parsedPrice": 21100,
+          "conciseQ": "Kia Niro EV 1.8 Hybrid Automaatti",
+          "category": "automotive"
+        },
+        {
+          "title": "BMW X5 xDrive45e Plug-in Hybrid AWD Manuaali 2012 - Nettikaravaani",
+          "price": "21 550,00 € sis. ALV",
+          "parsedPrice": 21550,
+          "conciseQ": "BMW X5 xDrive45e Plug-in Hybrid AWD",
+          "category": "automotive"
+        },
+        {
+          "title": "Mercedes-Benz C 200 4MATIC A T-Malli Dual Motor AWD Automaatti 2026 - Nettikaravaani",
+          "price": "22 000,00 EUR",
+          "parsedPrice": 22000,
+          "conciseQ": "Mercedes-Benz 200 4MATIC T-Malli Motor AWD",
+          "category": "automotive"
+        }
+      ]
+    },
+    {
+      "storeName": "Nettivene",
+      "domain": "nettivene.com",
+      "categoryHint": "vehicles",
+      "itemsTested": 656,
+      "itemsPassed": 656,
+      "samples": [
+        {
+          "title": "Volvo XC60 T8 Recharge 2.5 Hybrid AWD Manuaali 2026 - Nettivene",
+          "price": "Vain 69 250,00 €!",
+          "parsedPrice": 69250,
+          "conciseQ": "Volvo XC60 T8 Recharge 2.5 Hybrid",
+          "category": "automotive"
+        },
+        {
+          "title": "Kia Sportage Plug-in Hybrid 1.8 Hybrid Automaatti 2025 - Nettivene",
+          "price": "69 700,00 €",
+          "parsedPrice": 69700,
+          "conciseQ": "Kia Sportage Plug-in Hybrid 1.8 Hybrid",
+          "category": "automotive"
+        },
+        {
+          "title": "BMW i4 eDrive40 Plug-in Hybrid AWD Manuaali 2024 - Nettivene",
+          "price": "70 150,00 € sis. ALV",
+          "parsedPrice": 70150,
+          "conciseQ": "BMW i4 eDrive40 Plug-in Hybrid AWD",
+          "category": "automotive"
+        }
+      ]
+    },
+    {
+      "storeName": "Nettikone",
+      "domain": "nettikone.com",
+      "categoryHint": "vehicles",
+      "itemsTested": 656,
+      "itemsPassed": 656,
+      "samples": [
+        {
+          "title": "Volkswagen Tiguan 2.0 TSI 180kW Automaatti 2024 - Nettikone",
+          "price": "49 900 €",
+          "parsedPrice": 49900,
+          "conciseQ": "Volkswagen Tiguan 2.0 TSI 180kW Automaatti",
+          "category": "automotive"
+        },
+        {
+          "title": "Volvo V90 Cross Country 2.5 Hybrid AWD Manuaali 2023 - Nettikone",
+          "price": "Vain 50 350,00 €!",
+          "parsedPrice": 50350,
+          "conciseQ": "Volvo V90 Cross Country 2.5 Hybrid",
+          "category": "automotive"
+        },
+        {
+          "title": "Kia Sorento 1.8 Hybrid Automaatti 2022 - Nettikone",
+          "price": "50 800,00 €",
+          "parsedPrice": 50800,
+          "conciseQ": "Kia Sorento 1.8 Hybrid Automaatti 2022",
           "category": "automotive"
         }
       ]

@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         HintaTutka
 // @namespace    https://github.com/FIMARx/hintatutka
-// @version      10.8.0
-// @description  Suomen älykkäin hintatutka (v10.8.0): 106 kauppaa sis. kamerat & objektiivit (Rajala, Foto Nordic, Kameraliike ym.), X-Ray-tunnistus & Firefox/LibreWolf
+// @version      10.9.0
+// @description  Suomen älykkäin hintatutka (v10.9.0): 107 kauppaa, reaaliaikainen autovertailu rekkarisuodatuksella (Autotie & Autotalli), kamerat & Firefox/LibreWolf
 // @author       FIMARx
 // @icon         https://raw.githubusercontent.com/FIMARx/hintatutka/main/extension-mv3/icons/icon128.png
 // @homepageURL  https://github.com/FIMARx/hintatutka
@@ -105,6 +105,7 @@
 // @match        https://*.saka.fi/*
 // @match        https://*.rinta-jouppi.com/*
 // @match        https://*.autotie.fi/*
+// @match        https://*.autotalli.com/*
 // @match        https://*.k-auto.fi/*
 // @match        https://*.hedinautomotive.fi/*
 // @match        https://*.bilar99e.fi/*
@@ -179,6 +180,10 @@
 // @connect      www.scandinavianphoto.fi
 // @connect      jaskamerakauppa.fi
 // @connect      kamerastore.com
+// @connect      www.autotie.fi
+// @connect      autotie.fi
+// @connect      www.autotalli.com
+// @connect      autotalli.com
 // @connect      workers.dev
 // @connect      raw.githubusercontent.com
 // @connect      api.github.com
@@ -195,7 +200,7 @@
     // =========================================================================
     // CONFIGURATION & THRESHOLDS
     // =========================================================================
-    const SCRIPT_VERSION = '10.8.0';
+    const SCRIPT_VERSION = '10.9.0';
     const BRAND_LOGO_SVG_MINI = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58 58" width="16" height="16" style="flex-shrink:0;display:block;"><defs><linearGradient id="htMiniBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#065f46"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="htMiniBolt" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect x="1.5" y="1.5" width="55" height="55" rx="14.5" fill="url(#htMiniBg)" stroke="#10b981" stroke-opacity="0.78" stroke-width="2.4"/><circle cx="29" cy="29" r="19.5" fill="none" stroke="#34d399" stroke-opacity="0.36" stroke-width="1.8" stroke-dasharray="4 3"/><path d="M32.5 11L18.5 31H29.5L25.5 47L40.5 26.5H29.5L32.5 11Z" fill="url(#htMiniBolt)"/></svg>`;
     const uiSvg = (paths, size = 14) => `<svg class="ufhpc-svg-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
     // Sculpted Apple SF Symbols / Linear Duotone SVG Icon System (translucent inner tint + precision stroke)
@@ -259,7 +264,10 @@
         csmegastore: '#0ea5e9', compusat: '#2563eb', beesting: '#f59e0b', komplett: '#eab308',
         cdon: '#10b981', computersalg: '#2563eb', fcomputer: '#0284c7', goblini: '#16a34a',
         rajala: '#e30613', fotonordic: '#1d4ed8', kameraliike: '#0f766e', fotomonza: '#dc2626',
-        scandinavianphoto: '#111827', jaskamerakauppa: '#b91c1c', telefoto: '#0369a1', kamerastore: '#1e293b'
+        scandinavianphoto: '#111827', jaskamerakauppa: '#b91c1c', telefoto: '#0369a1', kamerastore: '#1e293b',
+        nettiauto: '#dc2626', kamux: '#65a30d', saka: '#f59e0b', rintajouppi: '#1d4ed8',
+        autotie: '#0ea5e9', autotalli: '#f97316', kauto: '#0284c7', hedin: '#0f172a',
+        kiesi: '#0891b2', vaihtokaara: '#7c3aed', bilar99e: '#dc2626', autolle: '#2563eb', veho: '#1e293b'
     };
 
     const STORE_DOMAIN_MAP = {
@@ -288,9 +296,12 @@
         finnishdesignshop: 'finnishdesignshop.fi', krauta: 'k-rauta.fi', bauhaus: 'bauhaus.fi',
         motonet: 'motonet.fi', biltema: 'biltema.fi', clasohlson: 'clasohlson.com', jula: 'jula.fi',
         rusta: 'rusta.com', stockmann: 'stockmann.com', nettiauto: 'nettiauto.com', kamux: 'kamux.fi',
-        saka: 'saka.fi', rintajouppi: 'rinta-jouppi.com', autotie: 'autotie.fi', kauto: 'k-auto.fi',
-        hedin: 'hedinautomotive.fi', bilar99e: 'bilar99e.fi', vaihtoplus: 'vaihtoplus.fi',
+        saka: 'saka.fi', rintajouppi: 'rinta-jouppi.com', jrintajouppi: 'rintajouppi.fi',
+        rintajoupinautoliike: 'rinta-jouppi.com', autotie: 'autotie.fi', autotalli: 'autotalli.com',
+        kauto: 'k-auto.fi', hedin: 'hedinautomotive.fi', bilar99e: 'bilar99e.fi', vaihtoplus: 'vaihtoplus.fi',
         autolle: 'autolle.com', veho: 'veho.fi', delta: 'delta.fi', msauto: 'ms-auto.fi',
+        kiesi: 'kiesi.fi', vaihtokaara: 'vaihtokaara.fi', kymppiplus: '10plus.fi',
+        pelttari: 'pelttari.fi', wetteri: 'wetteri.fi', porho: 'porho.fi',
         compusat: 'compusat.fi', beesting: 'beesting.fi', komplett: 'komplett.fi', cdon: 'cdon.fi',
         computersalg: 'computersalg.fi', fcomputer: 'fcomputer.fi', goblini: 'goblini.fi',
         rde: 'rde.fi', galaxus: 'galaxus.de', netonnet: 'netonnet.se', hinta: 'hinta.fi',
@@ -613,6 +624,7 @@
         { match: 'saka.fi', name: 'Saka', categoryHint: 'vehicles', selectors: ['.car-price', '.price-tag', '[data-price]'] },
         { match: 'rinta-jouppi.com', name: 'Rinta-Jouppi', categoryHint: 'vehicles', selectors: ['.vehicle-price__value', '.vehicle-price', '[data-price]'] },
         { match: 'autotie.fi', name: 'Autotie', categoryHint: 'vehicles', selectors: ['.vehicle-price', '.price', '[data-price]'] },
+        { match: 'autotalli.com', name: 'Autotalli', categoryHint: 'vehicles', selectors: ['[itemprop="price"]', '[data-testid*="price"]', '.vehicle-price', '.price'] },
         { match: 'k-auto.fi', name: 'K-Auto', categoryHint: 'vehicles', selectors: ['.price__amount', '[data-testid*="price"]', '.vehicle-price', '.price'] },
         { match: 'hedinautomotive.fi', name: 'Hedin Automotive', categoryHint: 'vehicles', selectors: ['.price-current', '.car-price', '.vehicle-price', '.price'] },
         { match: 'bilar99e.fi', name: 'Bilar99e', categoryHint: 'vehicles', selectors: ['.car-price', '[data-price]', '.price-current', '.price'] },
@@ -1401,7 +1413,7 @@
     function cleanTitle(str) {
         if (!str) return '';
         return normalizeSwappedModelOrder(str)
-            .replace(/(?:\s+[-–—]\s*|\s*[|•–—]\s*)(?:(?:Osta|Tilaa|Hae)\s+)?(?:www\.)?(?:Jula|Hinta(?:\.fi)?|CS(?:\s*MEGASTORE)?|Verkkokauppa(?:\.com)?|Gigantti(?:\.fi|\s+verkkokauppa)?|Power(?:\.fi)?|Proshop(?:\.fi)?|Jimm(?:'s|s)?(?:\.fi)?|Datatronic(?:\.fi)?|Multitronic(?:\.fi)?|Tietokonekauppa|Data-Systems|Komponenttikauppa|Cruzbroker|MaxGaming|VPD|Puolenkuun(?:\s+Pelit)?|Veikon(?:\s+Kone)?|Euronics|Kärkkäinen|Prisma|Telia(?:\.fi)?|Elisa(?:\.fi)?|DNA(?:\.fi)?|HobbyHall|Bigbox|Kasuplan|Mikromafia|TeraStore|DigiDreamer|MEGASTORE|e-ville|SatShop|Dustin|Amazon(?:\.de)?|Tori(?:\.fi)?(?:\s*\([^)]*\))?|Vinted(?:\s*\([^)]*\))?|Huuto(?:\.net)?(?:\s*\([^)]*\))?|Swappie(?:\s*\([^)]*\))?|Taitonetti(?:\s*\([^)]*\))?|Fonum(?:\s*\([^)]*\))?|XXL|Varuste(?:\.net)?|Intersport|Budget\s*Sport|Scandinavian\s*Outdoor|Stadium|Partioaitta|Haglöfs|Hintaseuranta|Yliopiston\s*Apteekki|Lyko|Kicks|Musti\s*ja\s*Mirri|Zooplus|Peten\s*Koiratarvike|Adlibris|Suomalainen(?:\s*Kirjakauppa)?|Taloon(?:\.com)?|Netrauta|S-kaupat|K-Ruoka|Fiksuruoka|Matsmart|Ruohonjuuri|Tokmanni(?:\.fi)?|Puuilo|IKEA(?:\.fi)?|JYSK|Sotka|Asko|Masku|Isku|Veke|Finnish\s*Design\s*Shop|K-Rauta|Bauhaus|Motonet(?:\.fi)?|Biltema|Clas\s*Ohlson|Rusta|Stockmann|Nettiauto|Kamux|Saka|Rinta-Jouppi|Autotie|K-Auto|Hedin(?:\s*Automotive)?|Bilar99e|VaihtoPlus|Autolle(?:\.com)?|Veho|Delta(?:\s*Auto)?|MS-Auto|Nettimoto|Nettikaravaani|Nettivene|Nettikone|Rajala(?:\s+Pro\s+Shop|\s+Camera)?|Foto\s+Nordic|Kameraliike(?:\.fi)?|Foto\s+Monza|Scandinavian\s+Photo|JAS\s+Kamerakauppa|Telefoto|Kamerastore(?:\s*\([^)]*\))?).*$/i, '')
+            .replace(/(?:\s+[-–—]\s*|\s*[|•–—]\s*)(?:(?:Osta|Tilaa|Hae)\s+)?(?:www\.)?(?:Jula|Hinta(?:\.fi)?|CS(?:\s*MEGASTORE)?|Verkkokauppa(?:\.com)?|Gigantti(?:\.fi|\s+verkkokauppa)?|Power(?:\.fi)?|Proshop(?:\.fi)?|Jimm(?:'s|s)?(?:\.fi)?|Datatronic(?:\.fi)?|Multitronic(?:\.fi)?|Tietokonekauppa|Data-Systems|Komponenttikauppa|Cruzbroker|MaxGaming|VPD|Puolenkuun(?:\s+Pelit)?|Veikon(?:\s+Kone)?|Euronics|Kärkkäinen|Prisma|Telia(?:\.fi)?|Elisa(?:\.fi)?|DNA(?:\.fi)?|HobbyHall|Bigbox|Kasuplan|Mikromafia|TeraStore|DigiDreamer|MEGASTORE|e-ville|SatShop|Dustin|Amazon(?:\.de)?|Tori(?:\.fi)?(?:\s*\([^)]*\))?|Vinted(?:\s*\([^)]*\))?|Huuto(?:\.net)?(?:\s*\([^)]*\))?|Swappie(?:\s*\([^)]*\))?|Taitonetti(?:\s*\([^)]*\))?|Fonum(?:\s*\([^)]*\))?|XXL|Varuste(?:\.net)?|Intersport|Budget\s*Sport|Scandinavian\s*Outdoor|Stadium|Partioaitta|Haglöfs|Hintaseuranta|Yliopiston\s*Apteekki|Lyko|Kicks|Musti\s*ja\s*Mirri|Zooplus|Peten\s*Koiratarvike|Adlibris|Suomalainen(?:\s*Kirjakauppa)?|Taloon(?:\.com)?|Netrauta|S-kaupat|K-Ruoka|Fiksuruoka|Matsmart|Ruohonjuuri|Tokmanni(?:\.fi)?|Puuilo|IKEA(?:\.fi)?|JYSK|Sotka|Asko|Masku|Isku|Veke|Finnish\s*Design\s*Shop|K-Rauta|Bauhaus|Motonet(?:\.fi)?|Biltema|Clas\s*Ohlson|Rusta|Stockmann|Nettiauto|Kamux|Saka|Rinta-Jouppi|Autotie|Autotalli(?:\.com)?|K-Auto|Hedin(?:\s*Automotive)?|Bilar99e|VaihtoPlus|Autolle(?:\.com)?|Veho|Delta(?:\s*Auto)?|MS-Auto|Nettimoto|Nettikaravaani|Nettivene|Nettikone|Rajala(?:\s+Pro\s+Shop|\s+Camera)?|Foto\s+Nordic|Kameraliike(?:\.fi)?|Foto\s+Monza|Scandinavian\s+Photo|JAS\s+Kamerakauppa|Telefoto|Kamerastore(?:\s*\([^)]*\))?).*$/i, '')
             .replace(/^(Myydään|M:|ALE)\s+/i, '')
             .replace(/\s+/g, ' ')
             .trim();
@@ -1636,7 +1648,7 @@
             .replace(/^(?:Myydään|M|O|Ostetaan|Tuote|ALE)\s*:\s*/i, '');
 
         // Strip store name suffix (e.g. " - Verkkokauppa.com", " | Jimm's", " - Tori.fi (Käytetty)")
-        s = s.replace(/\s+[-|•–]\s*(?:Jula|Hinta(?:\.fi)?|CS(?:\s*MEGASTORE)?|Verkkokauppa(?:\.com)?|Gigantti(?:\.fi|\s+verkkokauppa)?|Power(?:\.fi)?|Proshop(?:\.fi)?|Jimm(?:'s|s)?(?:\.fi)?|Datatronic(?:\.fi)?|Multitronic(?:\.fi)?|Tietokonekauppa|Data-Systems|Komponenttikauppa|Cruzbroker|MaxGaming|VPD|Puolenkuun(?:\s+Pelit)?|Veikon(?:\s+Kone)?|Euronics|Kärkkäinen|Prisma|Telia(?:\.fi)?|Elisa(?:\.fi)?|DNA(?:\.fi)?|HobbyHall|Bigbox|Kasuplan|Mikromafia|TeraStore|DigiDreamer|MEGASTORE|e-ville|SatShop|Dustin|Amazon(?:\.de)?|Tori(?:\.fi)?(?:\s*\([^)]*\))?|Vinted(?:\s*\([^)]*\))?|Huuto(?:\.net)?(?:\s*\([^)]*\))?|Swappie(?:\s*\([^)]*\))?|Taitonetti(?:\s*\([^)]*\))?|Fonum(?:\s*\([^)]*\))?|XXL|Varuste(?:\.net)?|Intersport|Budget\s*Sport|Scandinavian\s*Outdoor|Stadium|Partioaitta|Haglöfs|Hintaseuranta|Yliopiston\s*Apteekki|Lyko|Kicks|Musti\s*ja\s*Mirri|Zooplus|Peten\s*Koiratarvike|Adlibris|Suomalainen(?:\s*Kirjakauppa)?|Taloon(?:\.com)?|Netrauta|S-kaupat|K-Ruoka|Fiksuruoka|Matsmart|Ruohonjuuri|Tokmanni(?:\.fi)?|Puuilo|IKEA(?:\.fi)?|JYSK|Sotka|Asko|Masku|Isku|Veke|Finnish\s*Design\s*Shop|K-Rauta|Bauhaus|Motonet(?:\.fi)?|Biltema|Clas\s*Ohlson|Rusta|Stockmann|Nettiauto|Kamux|Saka|Rinta-Jouppi|Autotie|K-Auto|Hedin(?:\s*Automotive)?|Bilar99e|VaihtoPlus|Autolle(?:\.com)?|Veho|Delta(?:\s*Auto)?|MS-Auto|Nettimoto|Nettikaravaani|Nettivene|Nettikone|Rajala(?:\s+Pro\s+Shop|\s+Camera)?|Foto\s+Nordic|Kameraliike(?:\.fi)?|Foto\s+Monza|Scandinavian\s+Photo|JAS\s+Kamerakauppa|Telefoto|Kamerastore(?:\s*\([^)]*\))?).*$/i, '');
+        s = s.replace(/\s+[-|•–]\s*(?:Jula|Hinta(?:\.fi)?|CS(?:\s*MEGASTORE)?|Verkkokauppa(?:\.com)?|Gigantti(?:\.fi|\s+verkkokauppa)?|Power(?:\.fi)?|Proshop(?:\.fi)?|Jimm(?:'s|s)?(?:\.fi)?|Datatronic(?:\.fi)?|Multitronic(?:\.fi)?|Tietokonekauppa|Data-Systems|Komponenttikauppa|Cruzbroker|MaxGaming|VPD|Puolenkuun(?:\s+Pelit)?|Veikon(?:\s+Kone)?|Euronics|Kärkkäinen|Prisma|Telia(?:\.fi)?|Elisa(?:\.fi)?|DNA(?:\.fi)?|HobbyHall|Bigbox|Kasuplan|Mikromafia|TeraStore|DigiDreamer|MEGASTORE|e-ville|SatShop|Dustin|Amazon(?:\.de)?|Tori(?:\.fi)?(?:\s*\([^)]*\))?|Vinted(?:\s*\([^)]*\))?|Huuto(?:\.net)?(?:\s*\([^)]*\))?|Swappie(?:\s*\([^)]*\))?|Taitonetti(?:\s*\([^)]*\))?|Fonum(?:\s*\([^)]*\))?|XXL|Varuste(?:\.net)?|Intersport|Budget\s*Sport|Scandinavian\s*Outdoor|Stadium|Partioaitta|Haglöfs|Hintaseuranta|Yliopiston\s*Apteekki|Lyko|Kicks|Musti\s*ja\s*Mirri|Zooplus|Peten\s*Koiratarvike|Adlibris|Suomalainen(?:\s*Kirjakauppa)?|Taloon(?:\.com)?|Netrauta|S-kaupat|K-Ruoka|Fiksuruoka|Matsmart|Ruohonjuuri|Tokmanni(?:\.fi)?|Puuilo|IKEA(?:\.fi)?|JYSK|Sotka|Asko|Masku|Isku|Veke|Finnish\s*Design\s*Shop|K-Rauta|Bauhaus|Motonet(?:\.fi)?|Biltema|Clas\s*Ohlson|Rusta|Stockmann|Nettiauto|Kamux|Saka|Rinta-Jouppi|Autotie|Autotalli(?:\.com)?|K-Auto|Hedin(?:\s*Automotive)?|Bilar99e|VaihtoPlus|Autolle(?:\.com)?|Veho|Delta(?:\s*Auto)?|MS-Auto|Nettimoto|Nettikaravaani|Nettivene|Nettikone|Rajala(?:\s+Pro\s+Shop|\s+Camera)?|Foto\s+Nordic|Kameraliike(?:\.fi)?|Foto\s+Monza|Scandinavian\s+Photo|JAS\s+Kamerakauppa|Telefoto|Kamerastore(?:\s*\([^)]*\))?).*$/i, '');
 
         // Strip Amazon / marketplace marketing description clauses after ':' or ';' when prefix has >= 2 words
         const colonIdx = s.search(/\s*[:;]\s*/);
@@ -2817,6 +2829,9 @@
         if (host.includes('nettiauto.com')) {
             return !/\/\d{7,}\b/i.test(p) && !/\/auto\//i.test(p);
         }
+        if (host.includes('autotalli.com')) {
+            return !/\/vaihtoauto\/\d+/i.test(p);
+        }
         if (host.includes('kamux.fi') || host.includes('saka.fi')) {
             return !/\/vaihtoautot?\/(?:.*?\d{4,}|.*?[a-zåäö]{2,3}-\d{1,3}(?:\/|$))/i.test(p);
         }
@@ -3542,10 +3557,475 @@
         };
     }
 
+    function normalizeRegPlate(plate) {
+        if (!plate || typeof plate !== 'string') return null;
+        const cleaned = plate.trim().toUpperCase().replace(/[^A-ZÅÄÖ0-9]/g, '');
+        if (!/^[A-ZÅÄÖ]{2,3}\d{1,3}$/.test(cleaned)) return null;
+        return cleaned;
+    }
+
+    function formatRegPlate(plate) {
+        const norm = normalizeRegPlate(plate);
+        if (!norm) return null;
+        const m = norm.match(/^([A-ZÅÄÖ]{2,3})(\d{1,3})$/);
+        return m ? `${m[1]}-${m[2]}` : norm;
+    }
+
+    function normalizeVehicleFuelFamily(text) {
+        const s = String(text || '').toLowerCase();
+        if (!s.trim()) return null;
+        if (/(?<![a-z0-9äöå])(?:plug-in|phev|lataushybridi|ladattava\s*hybridi|sähköhybridi|twin\s*engine|recharge)(?![a-z0-9äöå])/i.test(s) ||
+            (/(?<![a-z0-9äöå])sähkö(?![a-z0-9äöå])/i.test(s) && /(?<![a-z0-9äöå])(?:bensiini|diesel|hybridi?)(?![a-z0-9äöå])/i.test(s))) {
+            return 'phev';
+        }
+        if (/(?<![a-z0-9äöå])(?:hybridi?|mhev|hev|mild[-\s]*hybrid|kevyt\s*hybridi)(?![a-z0-9äöå])/i.test(s)) return 'hybrid';
+        if (/(?<![a-z0-9äöå])diesel(?![a-z0-9äöå])/i.test(s)) return 'diesel';
+        if (/(?<![a-z0-9äöå])(?:täyssähkö[a-zäöå]*|sähköauto|sähkö|electric|bev|full\s*electric)(?![a-z0-9äöå])/i.test(s)) return 'electric';
+        if (/(?<![a-z0-9äöå])(?:bensiini|petrol|gasoline|e85|flexifuel)(?![a-z0-9äöå])/i.test(s)) return 'petrol';
+        if (/(?<![a-z0-9äöå])(?:kaasu|cng|biokaasu)(?![a-z0-9äöå])/i.test(s)) return 'gas';
+        return null;
+    }
+
+    function buildVehiclePortalSlugs(vData, fallbackTitle = '') {
+        const concise = extractConciseVehicleQuery(
+            fallbackTitle || vData?.makeModel || '',
+            vData?.brand || null,
+            vData?.model || null
+        );
+        let brand = (vData?.brand || concise.brand || '').trim();
+        let model = (vData?.model || concise.model || '').trim();
+
+        const normStr = (val) => String(val || '')
+            .trim()
+            .toLowerCase()
+            .replace(/[š]/g, 's')
+            .replace(/[äå]/g, 'a')
+            .replace(/[ö]/g, 'o')
+            .replace(/[éèë]/g, 'e')
+            .replace(/\s+/g, ' ');
+
+        let makeSlug = normStr(brand);
+        if (makeSlug === 'vw') makeSlug = 'volkswagen';
+        else if (makeSlug === 'mb' || makeSlug === 'mercedes') makeSlug = 'mercedes-benz';
+
+        // Strip trailing body-type words from model slug (e.g. "i40 Wagon" -> "i40", "Octavia Combi" -> "octavia")
+        let modelClean = normStr(model)
+            .replace(/\b(?:wagon|farmari|sedan|hatchback|viistoper[aä]|combi|variant|avant|touring(?:\s+sports)?|sportback|suv|coupe|cabriolet|crossover)\b/gi, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+        if (modelClean.startsWith(`${makeSlug} `)) {
+            modelClean = modelClean.slice(makeSlug.length).trim();
+        }
+        // Keep only first 2 model tokens for portal URL paths (e.g. "model 3", "land cruiser", "i40", "ceed")
+        modelClean = modelClean.split(/\s+/).slice(0, 2).join(' ').trim();
+
+        return {
+            brand,
+            model,
+            makeSlug: encodeURIComponent(makeSlug),
+            modelSlug: encodeURIComponent(modelClean),
+            rawMake: makeSlug,
+            rawModel: modelClean
+        };
+    }
+
+    function parseAutotieListingsHtml(html, baseUrl = 'https://www.autotie.fi') {
+        if (!html || typeof html !== 'string') return [];
+        const match = html.match(/window\.autot\s*=\s*(\[[\s\S]*?\]);/);
+        if (!match) return [];
+
+        let rawCars = [];
+        try {
+            rawCars = JSON.parse(match[1]);
+        } catch (_) {
+            return [];
+        }
+        if (!Array.isArray(rawCars) || rawCars.length === 0) return [];
+
+        // Extract exact listing detail URLs from vaihtoautoLinkki cards (mapped by plate in image URL + index fallback)
+        const plateToHref = new Map();
+        const cardHrefs = [];
+        const linkRe = /<a[^>]*data-robot="vaihtoautoLinkki"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
+        let lm;
+        while ((lm = linkRe.exec(html)) !== null) {
+            const href = lm[1].replace(/&amp;/g, '&');
+            const fullUrl = href.startsWith('http') ? href : `${baseUrl}${href.startsWith('/') ? '' : '/'}${href}`;
+            cardHrefs.push(fullUrl);
+            const imgPlate = lm[2].match(/\/([A-ZÅÄÖ]{2,3}\d{1,3})_\d+\./i) || lm[2].match(/\b([A-ZÅÄÖ]{2,3}-\d{1,3})\b/);
+            if (imgPlate) {
+                const normP = normalizeRegPlate(imgPlate[1]);
+                if (normP && !plateToHref.has(normP)) plateToHref.set(normP, fullUrl);
+            }
+        }
+
+        const results = [];
+        rawCars.forEach((item, idx) => {
+            const price = Number(item?.Hinta);
+            if (!Number.isFinite(price) || price < 300 || price > 500000) return;
+
+            const rawPlate = item.TunnisteValiviivalla || item.Tunniste || '';
+            const regPlateNorm = normalizeRegPlate(rawPlate);
+            const regPlate = formatRegPlate(rawPlate);
+            const vin = item.Valmistenumero ? String(item.Valmistenumero).trim().toUpperCase() : null;
+            const title = String(item.MerkkiMalliTyyppi || `${item.Merkki || ''} ${item.Malli || ''} ${item.Tyyppi || ''}`).replace(/\s+/g, ' ').trim();
+            const isAuction = /\b(?:huutokaupat\.com|huutokaupalla|huutokauppa|tarjouskauppa)\b/i.test(
+                `${title} ${item.Tyyppi || ''} ${item.Kampanjateksti || ''} ${item.YritysNimi || ''}`
+            );
+            const year = Number(item.Vuosimalli);
+            const mileage = Number(item.Mittarilukema);
+            const url = (regPlateNorm && plateToHref.get(regPlateNorm)) || cardHrefs[idx] || `${baseUrl}/vaihtoautot`;
+
+            results.push({
+                source: 'Autotie',
+                title,
+                dealer: String(item.YritysNimi || item.Sijainti || 'Autoliike').trim(),
+                location: String(item.Sijainti || '').trim(),
+                price: Math.round(price),
+                year: (Number.isFinite(year) && year >= 1985 && year <= 2035) ? year : null,
+                mileage: (Number.isFinite(mileage) && mileage >= 0 && mileage <= 1500000) ? Math.round(mileage) : null,
+                fuel: String(item.KayttovoimaSelite || '').trim(),
+                transmission: String(item.VaihteistoSelite || '').trim(),
+                bodyType: String(item.KorimalliSelite || '').trim(),
+                regPlate,
+                regPlateNorm,
+                vin,
+                url,
+                isAuction
+            });
+        });
+
+        return results;
+    }
+
+    function parseAutotalliListingsHtml(html) {
+        if (!html || typeof html !== 'string') return [];
+        const scriptRe = /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
+        const results = [];
+        let m;
+
+        while ((m = scriptRe.exec(html)) !== null) {
+            let parsed;
+            try {
+                parsed = JSON.parse(m[1].trim());
+            } catch (_) {
+                continue;
+            }
+            const queue = Array.isArray(parsed) ? [...parsed] : [parsed];
+            while (queue.length > 0) {
+                const node = queue.shift();
+                if (!node || typeof node !== 'object') continue;
+                if (Array.isArray(node['@graph'])) queue.push(...node['@graph']);
+                if (node.mainEntity && typeof node.mainEntity === 'object') queue.push(node.mainEntity);
+
+                const elements = Array.isArray(node.itemListElement) ? node.itemListElement : null;
+                if (!elements) continue;
+
+                for (const entry of elements) {
+                    const item = entry?.item || entry;
+                    if (!item || typeof item !== 'object') continue;
+                    const price = Number(item.offers?.price);
+                    if (!Number.isFinite(price) || price < 300 || price > 500000) continue;
+
+                    const title = String(item.name || `${item.brand || ''} ${item.model || ''}`).replace(/\s+/g, ' ').trim();
+                    const url = String(item.url || '').trim();
+                    const imgStr = Array.isArray(item.image) ? String(item.image[0] || '') : String(item.image || '');
+                    const imgPlateMatch = imgStr.match(/\/([A-ZÅÄÖ]{2,3}-\d{1,3})(?:\/|_|\.)/i) ||
+                        title.match(/\b([A-ZÅÄÖ]{2,3}-\d{1,3})\b/);
+                    const regPlateNorm = imgPlateMatch ? normalizeRegPlate(imgPlateMatch[1]) : null;
+                    const regPlate = regPlateNorm ? formatRegPlate(regPlateNorm) : null;
+
+                    let year = Number(item.vehicleModelDate);
+                    if (!Number.isFinite(year) || year < 1985) {
+                        const urlYr = url.match(/\/(19\d{2}|20\d{2})\//) || title.match(/\(?(19\d{2}|20\d{2})\)?/);
+                        if (urlYr) year = parseInt(urlYr[1], 10);
+                    }
+                    const mileageVal = Number(item.mileageFromOdometer?.value ?? item.mileageFromOdometer);
+                    const dealer = String(item.offers?.seller?.name || 'Autoliike').trim();
+                    let location = '';
+                    const locMatch = url.match(/\/(?:19\d{2}|20\d{2})\/([a-zåäö-]+)(?:\/|\?|$)/i);
+                    if (locMatch) {
+                        location = locMatch[1].charAt(0).toUpperCase() + locMatch[1].slice(1);
+                    }
+                    const isAuction = /\b(?:huutokaupat\.com|huutokaupalla|huutokauppa|tarjouskauppa)\b/i.test(`${title} ${dealer}`);
+
+                    results.push({
+                        source: 'Autotalli',
+                        title,
+                        dealer,
+                        location,
+                        price: Math.round(price),
+                        year: (Number.isFinite(year) && year >= 1985 && year <= 2035) ? year : null,
+                        mileage: (Number.isFinite(mileageVal) && mileageVal >= 0 && mileageVal <= 1500000) ? Math.round(mileageVal) : null,
+                        fuel: String(item.fuelType || '').trim(),
+                        transmission: String(item.vehicleTransmission || '').trim(),
+                        bodyType: String(item.bodyType || '').trim(),
+                        regPlate,
+                        regPlateNorm,
+                        vin: item.vehicleIdentificationNumber ? String(item.vehicleIdentificationNumber).trim().toUpperCase() : null,
+                        url: url || 'https://www.autotalli.com/vaihtoautot',
+                        isAuction
+                    });
+                }
+            }
+        }
+
+        return results;
+    }
+
+    function filterAndRankComparableVehicles(rawListings, vData, currentPrice = null, currentPageUrl = '') {
+        const list = Array.isArray(rawListings) ? rawListings : [];
+        const targetPlateNorm = normalizeRegPlate(vData?.regPlate);
+        const targetVin = vData?.vin ? String(vData.vin).trim().toUpperCase() : null;
+        const targetSellerNorm = String(vData?.seller || '').toLowerCase().replace(/[^a-z0-9äöå]/g, '');
+        const targetYear = Number.isFinite(Number(vData?.year)) ? Number(vData.year) : null;
+        const targetKm = Number.isFinite(Number(vData?.mileage)) ? Number(vData.mileage) : null;
+        const targetFuelFam = normalizeVehicleFuelFamily(`${vData?.fuel || ''} ${vData?.engine || ''}`);
+        const cleanCurrentUrl = String(currentPageUrl || (typeof location !== 'undefined' ? location.href : '')).split('?')[0].toLowerCase();
+
+        let samePlateFilteredCount = 0;
+        let auctionFilteredCount = 0;
+        const dedupedMap = new Map();
+
+        for (const item of list) {
+            if (!item || !Number.isFinite(item.price) || item.price < 300 || item.price > 500000) continue;
+
+            // 1. Exclude auction-only placeholder listings (e.g. Huutokaupat.com dummy bids)
+            if (item.isAuction) {
+                auctionFilteredCount++;
+                continue;
+            }
+
+            // 2. Strict same-vehicle exclusion: NEVER compare a car against itself on another portal!
+            const itemPlateNorm = item.regPlateNorm || normalizeRegPlate(item.regPlate);
+            const itemVin = item.vin ? String(item.vin).trim().toUpperCase() : null;
+            if (targetPlateNorm && itemPlateNorm && itemPlateNorm === targetPlateNorm) {
+                samePlateFilteredCount++;
+                continue;
+            }
+            if (targetVin && itemVin && itemVin === targetVin) {
+                samePlateFilteredCount++;
+                continue;
+            }
+            const itemUrlClean = String(item.url || '').split('?')[0].toLowerCase();
+            if (cleanCurrentUrl && itemUrlClean && itemUrlClean === cleanCurrentUrl) {
+                samePlateFilteredCount++;
+                continue;
+            }
+
+            // Fallback exact-clone guard when license plate is absent on either side
+            const itemDealerNorm = String(item.dealer || '').toLowerCase().replace(/[^a-z0-9äöå]/g, '');
+            const sameDealer = Boolean(
+                targetSellerNorm && itemDealerNorm && targetSellerNorm.length >= 4 &&
+                (itemDealerNorm.includes(targetSellerNorm) || targetSellerNorm.includes(itemDealerNorm))
+            );
+            const sameYear = Boolean(targetYear && item.year && item.year === targetYear);
+            const nearKm = Boolean(targetKm !== null && item.mileage !== null && Math.abs(item.mileage - targetKm) <= 500);
+            const nearPrice = Boolean(currentPrice && Math.abs(item.price - currentPrice) <= 50);
+            if (!itemPlateNorm && sameDealer && sameYear && nearKm && nearPrice) {
+                samePlateFilteredCount++;
+                continue;
+            }
+
+            // 3. Cross-portal deduplication (if same car appears on both Autotie & Autotalli, keep once!)
+            const dedupKey = itemPlateNorm
+                ? `plate:${itemPlateNorm}`
+                : (itemVin
+                    ? `vin:${itemVin}`
+                    : `fp:${itemDealerNorm.slice(0, 14)}|${item.year || 0}|${item.mileage !== null ? Math.round(item.mileage / 1000) : 'x'}|${Math.round(item.price / 50)}`);
+
+            const prev = dedupedMap.get(dedupKey);
+            if (!prev) {
+                dedupedMap.set(dedupKey, {
+                    ...item,
+                    regPlateNorm: itemPlateNorm,
+                    regPlate: itemPlateNorm ? formatRegPlate(itemPlateNorm) : null
+                });
+            } else {
+                // Merge richer metadata and prefer lower price if identical car is priced differently across portals
+                const betterPrice = Math.min(prev.price, item.price);
+                const useNewAsPrimary = item.price < prev.price || (!prev.url.includes('/vaihtoauto') && item.url.includes('/vaihtoauto'));
+                const base = useNewAsPrimary ? item : prev;
+                const other = useNewAsPrimary ? prev : item;
+                dedupedMap.set(dedupKey, {
+                    ...other,
+                    ...base,
+                    price: betterPrice,
+                    regPlate: base.regPlate || other.regPlate,
+                    regPlateNorm: base.regPlateNorm || other.regPlateNorm,
+                    fuel: base.fuel || other.fuel,
+                    transmission: base.transmission || other.transmission,
+                    bodyType: base.bodyType || other.bodyType,
+                    location: base.location || other.location,
+                    mileage: base.mileage ?? other.mileage,
+                    year: base.year ?? other.year
+                });
+            }
+        }
+
+        let candidates = Array.from(dedupedMap.values());
+
+        // 4. Filter to relevant model-year cohort (±3 yrs, widen to ±5 yrs if < 3 results)
+        let yearWindow = null;
+        if (targetYear && candidates.length > 0) {
+            const within3 = candidates.filter(c => c.year && Math.abs(c.year - targetYear) <= 3);
+            if (within3.length >= 2) {
+                candidates = within3;
+                yearWindow = { min: targetYear - 3, max: targetYear + 3 };
+            } else {
+                const within5 = candidates.filter(c => c.year && Math.abs(c.year - targetYear) <= 5);
+                if (within5.length >= 2) {
+                    candidates = within5;
+                    yearWindow = { min: targetYear - 5, max: targetYear + 5 };
+                }
+            }
+        }
+
+        // 5. Fuel-family cohort preference (e.g. compare Diesel to Diesel when ≥ 2 same-fuel cars exist; otherwise keep all)
+        let sameFuelFiltered = false;
+        if (targetFuelFam && candidates.length >= 3) {
+            const sameFuel = candidates.filter(c => normalizeVehicleFuelFamily(`${c.fuel} ${c.title}`) === targetFuelFam);
+            if (sameFuel.length >= 2) {
+                candidates = sameFuel;
+                sameFuelFiltered = true;
+            }
+        }
+
+        // 6. Sort by price ascending (cheapest comparable first)
+        candidates.sort((a, b) => a.price - b.price || (a.mileage ?? 999999) - (b.mileage ?? 999999));
+
+        const offers = candidates.map(c => ({
+            store: c.dealer,
+            price: c.price,
+            totalPrice: c.price,
+            deliveryFee: 0,
+            url: c.url,
+            stockStatus: 'instock',
+            stockLabel: `${c.year || ''} ${c.mileage !== null ? formatKm(c.mileage) : ''} ${c.fuel || ''}`.trim(),
+            isVehicleOffer: true,
+            source: c.source,
+            title: c.title,
+            location: c.location,
+            year: c.year,
+            mileage: c.mileage,
+            fuel: c.fuel,
+            transmission: c.transmission,
+            bodyType: c.bodyType,
+            regPlate: c.regPlate,
+            regPlateNorm: c.regPlateNorm
+        }));
+
+        if (offers.length === 0) {
+            return {
+                offers: [],
+                stats: {
+                    count: 0,
+                    minPrice: null,
+                    medianPrice: null,
+                    maxPrice: null,
+                    avgPrice: null,
+                    cheapestOffer: null,
+                    samePlateFilteredCount,
+                    auctionFilteredCount,
+                    sameFuelFiltered,
+                    yearWindow
+                }
+            };
+        }
+
+        const prices = offers.map(o => o.price);
+        const mid = Math.floor(prices.length / 2);
+        const medianPrice = prices.length % 2 === 1
+            ? prices[mid]
+            : Math.round((prices[mid - 1] + prices[mid]) / 2);
+        const avgPrice = Math.round(prices.reduce((acc, p) => acc + p, 0) / prices.length);
+
+        return {
+            offers,
+            stats: {
+                count: offers.length,
+                minPrice: prices[0],
+                medianPrice,
+                maxPrice: prices[prices.length - 1],
+                avgPrice,
+                cheapestOffer: offers[0],
+                samePlateFilteredCount,
+                auctionFilteredCount,
+                sameFuelFiltered,
+                yearWindow
+            }
+        };
+    }
+
+    async function fetchComparableVehicles(vData, currentPrice = null, bypassCache = false) {
+        const slugs = buildVehiclePortalSlugs(vData, vData?.makeModel || '');
+        if (!slugs.rawMake || !slugs.rawModel) {
+            return { offers: [], stats: null };
+        }
+
+        const plateNorm = normalizeRegPlate(vData?.regPlate) || 'noplate';
+        const fuelKey = normalizeVehicleFuelFamily(`${vData?.fuel || ''} ${vData?.engine || ''}`) || 'any';
+        const cacheKey = `veh_cmp_v1_${slugs.rawMake}_${slugs.rawModel}_${vData?.year || 'any'}_${fuelKey}_${plateNorm}`;
+        if (!bypassCache) {
+            const cached = getCached(cacheKey);
+            if (cached && Array.isArray(cached.offers)) {
+                return cached;
+            }
+        }
+
+        const targetYear = Number.isFinite(Number(vData?.year)) ? Number(vData.year) : null;
+        const autotieBase = `https://www.autotie.fi/vaihtoautot/${slugs.makeSlug}/${slugs.modelSlug}`;
+        const autotieUrl = targetYear
+            ? `${autotieBase}?vuosimalliMin=${targetYear - 2}&vuosimalliMax=${targetYear + 2}`
+            : autotieBase;
+        const autotalliUrl = `https://www.autotalli.com/vaihtoautot/listaa/${slugs.makeSlug}/${slugs.modelSlug}`;
+
+        const fetchAutotie = async () => {
+            try {
+                const res = await gmFetch(autotieUrl, 'text/html,application/xhtml+xml', 6500);
+                let parsed = parseAutotieListingsHtml(res?.text || '', 'https://www.autotie.fi');
+                if (parsed.length < 3 && targetYear) {
+                    try {
+                        const wideRes = await gmFetch(autotieBase, 'text/html,application/xhtml+xml', 5500);
+                        const wideParsed = parseAutotieListingsHtml(wideRes?.text || '', 'https://www.autotie.fi');
+                        if (wideParsed.length > parsed.length) parsed = wideParsed;
+                    } catch (_) {}
+                }
+                return parsed;
+            } catch (_) {
+                return [];
+            }
+        };
+
+        const fetchAutotalli = async () => {
+            try {
+                const res = await gmFetch(autotalliUrl, 'text/html,application/xhtml+xml', 6500);
+                return parseAutotalliListingsHtml(res?.text || '');
+            } catch (_) {
+                return [];
+            }
+        };
+
+        const [autotieList, autotalliList] = await Promise.all([fetchAutotie(), fetchAutotalli()]);
+        const combined = [...autotieList, ...autotalliList];
+        const result = filterAndRankComparableVehicles(combined, vData, currentPrice);
+
+        if (result.offers.length > 0) {
+            setCached(cacheKey, result);
+        }
+        return result;
+    }
+
     function buildAutomotiveMarketLinks(makeModel, regPlate = null) {
         const q = encodeURIComponent(makeModel || '');
         const qPlus = q.replace(/%20/g, '+');
         const reg = (typeof regPlate === 'string') ? encodeURIComponent(regPlate.trim().toUpperCase()) : '';
+        const slugs = buildVehiclePortalSlugs(null, makeModel || '');
+        const autotalliUrl = (slugs.rawMake && slugs.rawModel)
+            ? `https://www.autotalli.com/vaihtoautot/listaa/${slugs.makeSlug}/${slugs.modelSlug}`
+            : `https://www.autotalli.com/vaihtoautot?q=${q}`;
+        const autotieUrl = (slugs.rawMake && slugs.rawModel)
+            ? `https://www.autotie.fi/vaihtoautot/${slugs.makeSlug}/${slugs.modelSlug}`
+            : `https://www.autotie.fi/vaihtoautot`;
         return {
             hedinUrl: `https://www.hedinautomotive.fi/vaihtoautot/?search=${q}`,
             auto1Url: `https://www.auto1.fi/haku/${qPlus}`,
@@ -3554,6 +4034,8 @@
             rintaJouppiUrl: `https://www.rintajouppi.fi/vaihtoautot/?q=${q}`,
             kAutoUrl: `https://www.k-auto.fi/vaihtoautot/haku/?query=${q}`,
             nettiautoUrl: `https://www.nettiauto.com/vaihtoautot?q=${q}`,
+            autotalliUrl,
+            autotieUrl,
             toriAutotUrl: `https://www.tori.fi/recommerce/forsale/search?q=${q}&category=car`,
             mobileDeUrl: `https://suchen.mobile.de/fahrzeuge/search.html?dam=0&isSearchRequest=true&vc=Car&sb=rel&q=${q}`,
             autoScoutUrl: `https://www.autoscout24.com/lst?query=${q}`,
@@ -3632,6 +4114,9 @@
         const estimatedNewPrice = Math.round(currentPrice / ageFactor);
         const startYear = Math.min(carYear, nowYear);
         const endYear = Math.max(nowYear + 4, carYear + 5);
+        const projectedAnnualKm = (carAge >= 2 && carMileage > 0)
+            ? Math.min(25000, Math.max(12000, Math.round((carMileage / carAge) / 1000) * 1000))
+            : 18000;
         const points = [];
 
         for (let y = startYear; y <= endYear; y++) {
@@ -3646,9 +4131,17 @@
                 ptPrice = Math.round(estimatedNewPrice * f);
             }
 
-            const ptMileage = (y === nowYear)
-                ? carMileage
-                : Math.max(0, carMileage + (y - nowYear) * 18000);
+            let ptMileage;
+            if (y === nowYear) {
+                ptMileage = carMileage;
+            } else if (y <= carYear) {
+                ptMileage = 0;
+            } else if (y < nowYear) {
+                const ratio = (y - carYear) / Math.max(1, nowYear - carYear);
+                ptMileage = Math.round((carMileage * ratio) / 1000) * 1000;
+            } else {
+                ptMileage = carMileage + (y - nowYear) * projectedAnnualKm;
+            }
 
             points.push({
                 year: y,
@@ -3706,10 +4199,12 @@
             transmission: null,
             driveType: null,
             fuel: null,
+            consumption: null,
             power: null,
             bodyType: null,
             vin: null,
             seller: null,
+            isAuctionListing: false,
             depreciation: null
         };
 
@@ -3779,8 +4274,16 @@
                 vData.transmission = val;
             } else if (/vetotapa/i.test(key) && !vData.driveType) {
                 vData.driveType = val;
-            } else if (/käyttövoima|polttoaine/i.test(key) && !vData.fuel) {
-                vData.fuel = val;
+            } else if (/kulutus|consumption/i.test(key) && !vData.consumption) {
+                const combMatch = val.match(/yhdistetty\s*[:\s]*(\d+[.,]\d+)/i) || val.match(/(\d+[.,]\d+)\s*(?:l\/100|kWh\/100)?/i);
+                if (combMatch) {
+                    const unit = /kwh/i.test(val) ? 'kWh/100km' : 'l/100km';
+                    vData.consumption = `${combMatch[1].replace('.', ',')} ${unit}`;
+                }
+            } else if (/käyttövoima|polttoaine/i.test(key) && !/kulutus|päästö|co2|consumption|emission|tankki|säiliö/i.test(key) && !vData.fuel) {
+                if (!/kaupunki|maantie|yhdistetty|l\/100/i.test(val) && val.length <= 42) {
+                    vData.fuel = val;
+                }
             } else if (/teho/i.test(key) && !vData.power) {
                 vData.power = val;
             } else if (/korimalli|auton\s*tyyppi/i.test(key) && !vData.bodyType) {
@@ -3820,6 +4323,24 @@
             } else if (/\b(Takaveto|RWD)\b/i.test(rawTitle + ' ' + rootText)) {
                 vData.driveType = 'Takaveto';
             }
+        }
+        if (!vData.fuel) {
+            const fuelSource = `${vData.engine || ''} ${rawTitle}`;
+            const fam = normalizeVehicleFuelFamily(fuelSource) || normalizeVehicleFuelFamily(rootText.slice(0, 1800));
+            const fuelLabelMap = {
+                phev: 'Plug-in hybridi',
+                hybrid: 'Hybridi',
+                diesel: 'Diesel',
+                electric: 'Sähkö',
+                petrol: 'Bensiini',
+                gas: 'Kaasu'
+            };
+            if (fam && fuelLabelMap[fam]) {
+                vData.fuel = fuelLabelMap[fam];
+            }
+        }
+        if (!vData.isAuctionListing) {
+            vData.isAuctionListing = /\b(?:myydään\s+huutokaupalla|huutokaupat\.com)\b/i.test(`${rawTitle} ${rootText.slice(0, 2600)}`);
         }
 
         const concise = extractConciseVehicleQuery(rawTitle, vData.brand, vData.model);
@@ -3863,41 +4384,66 @@
         const coords = pts.map((p, idx) => ({
             x: padLeft + (idx / (pts.length - 1)) * plotW,
             y: padTop + plotH - ((p.price - minPrice) / span) * plotH,
-            p
+            p,
+            idx
         }));
 
         const pathD = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
         const areaD = `${pathD} L ${coords[coords.length - 1].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} Z`;
 
-        const curCoord = coords.find(c => c.p.isCurrent) || coords[0];
+        const curIdx = Math.max(0, coords.findIndex(c => c.p.isCurrent));
+        const curCoord = coords[curIdx] || coords[0];
+        const curLabelX = Math.max(padLeft + 26, Math.min(width - padRight - 26, curCoord.x));
+
+        // Pick non-overlapping X-axis year labels (max ~5-6 evenly spaced ticks, always including current year)
+        const visibleTickSet = new Set([curIdx]);
+        const selectedXs = [coords[curIdx].x];
+        const tryAddTick = (idx, minGap) => {
+            if (idx < 0 || idx >= coords.length || visibleTickSet.has(idx)) return;
+            const cx = coords[idx].x;
+            if (selectedXs.every(sx => Math.abs(sx - cx) >= minGap)) {
+                visibleTickSet.add(idx);
+                selectedXs.push(cx);
+            }
+        };
+        tryAddTick(0, 30);
+        tryAddTick(coords.length - 1, 30);
+        const stepGuess = Math.max(1, Math.round(coords.length / 5));
+        for (let i = stepGuess; i < coords.length - 1; i += stepGuess) {
+            tryAddTick(i, 42);
+        }
+        // Secondary pass to fill wide gaps cleanly
+        for (let i = 1; i < coords.length - 1; i++) {
+            tryAddTick(i, 48);
+        }
 
         const svgHtml = `
             <div class="ufhpc-veh-chart-wrap">
-                <div class="ufhpc-chart-meta">
-                    <span class="ufhpc-chart-title" style="display:inline-flex;align-items:center;gap:5px;">${UI_ICONS.chart} ${lang === 'en' ? 'Depreciation Curve (5-Yr Trajectory)' : 'Arvonalenemakäyrä (5v ennuste)'}</span>
-                    <span class="ufhpc-chart-atl">Uutena: ~${formatEur(dep.estimatedNewPrice, 0)}</span>
+                <div class="ufhpc-veh-chart-head">
+                    <span class="ufhpc-chart-title" style="display:inline-flex;align-items:center;gap:5px;">${UI_ICONS.chart} ${lang === 'en' ? 'Depreciation (5-Yr)' : 'Arvonalenemakäyrä'}</span>
+                    <span class="ufhpc-veh-new-pill">${lang === 'en' ? 'As new' : 'Uutena'} ~${formatEur(dep.estimatedNewPrice, 0)}</span>
                 </div>
-                <svg viewBox="0 0 ${width} ${height}" class="ufhpc-chart-svg" style="width:100%;height:${height}px;display:block;">
+                <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" class="ufhpc-chart-svg" style="width:100%;height:${height}px;display:block;">
                     <defs>
                         <linearGradient id="ufhpc-veh-grad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.38"/>
+                            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32"/>
                             <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02"/>
                         </linearGradient>
                     </defs>
-                    <line x1="${padLeft}" y1="${padTop}" x2="${width - padRight}" y2="${padTop}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/>
-                    <line x1="${padLeft}" y1="${padTop + plotH / 2}" x2="${width - padRight}" y2="${padTop + plotH / 2}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 3"/>
-                    <line x1="${padLeft}" y1="${padTop + plotH}" x2="${width - padRight}" y2="${padTop + plotH}" stroke="rgba(255,255,255,0.12)"/>
+                    <line class="ufhpc-veh-grid-line" x1="${padLeft}" y1="${padTop}" x2="${width - padRight}" y2="${padTop}" stroke-dasharray="3 3"/>
+                    <line class="ufhpc-veh-grid-line" x1="${padLeft}" y1="${padTop + plotH / 2}" x2="${width - padRight}" y2="${padTop + plotH / 2}" stroke-dasharray="3 3"/>
+                    <line class="ufhpc-veh-grid-base" x1="${padLeft}" y1="${padTop + plotH}" x2="${width - padRight}" y2="${padTop + plotH}"/>
                     <path d="${areaD}" fill="url(#ufhpc-veh-grad)"/>
-                    <path d="${pathD}" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="${pathD}" fill="none" stroke="#0ea5e9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
                     ${coords.map(c => `
                         ${c.p.isCurrent ? `
-                            <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="8" fill="none" stroke="#10b981" stroke-width="1.5" stroke-opacity="0.55"/>
-                            <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.5" fill="#10b981" stroke="#ffffff" stroke-width="2"/>
-                            <text x="${c.x.toFixed(1)}" y="${(c.y - 8).toFixed(1)}" text-anchor="middle" fill="#34d399" font-size="10" font-weight="700">${formatEur(c.p.price, 0)}</text>
+                            <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="7.5" fill="none" stroke="#10b981" stroke-width="1.5" stroke-opacity="0.5"/>
+                            <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.2" fill="#10b981" stroke="#ffffff" stroke-width="1.8"/>
+                            <text class="ufhpc-veh-cur-lbl" x="${curLabelX.toFixed(1)}" y="${Math.max(12, c.y - 9).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700">${formatEur(c.p.price, 0)}</text>
                         ` : `
-                            <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+                            <circle class="ufhpc-veh-dot-pt" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="2.6" stroke="#0ea5e9" stroke-width="1.7"/>
                         `}
-                        <text x="${c.x.toFixed(1)}" y="${(height - 6).toFixed(1)}" text-anchor="middle" fill="${c.p.isCurrent ? '#34d399' : '#94a3b8'}" font-size="9" font-weight="${c.p.isCurrent ? '700' : '500'}">${c.p.year}</text>
+                        ${visibleTickSet.has(c.idx) ? `<text class="ufhpc-veh-axis-lbl ${c.p.isCurrent ? 'is-current' : ''}" x="${c.x.toFixed(1)}" y="${(height - 5).toFixed(1)}" text-anchor="${c.idx === 0 ? 'start' : (c.idx === coords.length - 1 ? 'end' : 'middle')}" font-size="9.5" font-weight="${c.p.isCurrent ? '700' : '500'}">${c.p.year}</text>` : ''}
                     `).join('')}
                 </svg>
             </div>
@@ -3906,19 +4452,19 @@
         const statsHtml = `
             <div class="ufhpc-veh-stats-grid">
                 <div class="ufhpc-veh-stat">
-                    <div class="ufhpc-veh-stat-label">${lang === 'en' ? 'Depreciation/yr' : 'Arvonalenema/v'}</div>
+                    <div class="ufhpc-veh-stat-label">${lang === 'en' ? 'Deprec./yr' : 'Alenema/v'}</div>
                     <div class="ufhpc-veh-stat-value">~${formatEur(dep.annualDepreciation, 0)}</div>
-                    <div class="ufhpc-veh-stat-sub">~${formatEur(dep.monthlyDepreciation, 0)} / kk</div>
+                    <div class="ufhpc-veh-stat-sub">~${formatEur(dep.monthlyDepreciation, 0)} / ${lang === 'en' ? 'mo' : 'kk'}</div>
                 </div>
                 <div class="ufhpc-veh-stat">
-                    <div class="ufhpc-veh-stat-label">${lang === 'en' ? 'Est. New Price' : 'Arvio uushinnasta'}</div>
+                    <div class="ufhpc-veh-stat-label">${lang === 'en' ? 'Est. New' : 'Uushinta'}</div>
                     <div class="ufhpc-veh-stat-value">~${formatEur(dep.estimatedNewPrice, 0)}</div>
-                    <div class="ufhpc-veh-stat-sub">-${dep.savingsVsNewPct}% vs. uusi</div>
+                    <div class="ufhpc-veh-stat-sub">-${dep.savingsVsNewPct}% vs. ${lang === 'en' ? 'new' : 'uusi'}</div>
                 </div>
                 <div class="ufhpc-veh-stat">
-                    <div class="ufhpc-veh-stat-label">${lang === 'en' ? 'Cost per km' : 'Arvonalenema/km'}</div>
-                    <div class="ufhpc-veh-stat-value">~${dep.perKmDepreciation.toFixed(2)} €/km</div>
-                    <div class="ufhpc-veh-stat-sub">18 tkm / vuosi</div>
+                    <div class="ufhpc-veh-stat-label">${lang === 'en' ? 'Per km' : 'Per km'}</div>
+                    <div class="ufhpc-veh-stat-value">~${dep.perKmDepreciation.toFixed(2)} €</div>
+                    <div class="ufhpc-veh-stat-sub">18 tkm / ${lang === 'en' ? 'yr' : 'v'}</div>
                 </div>
             </div>
         `;
@@ -3931,6 +4477,7 @@
                     <span>${lang === 'en' ? 'Est. Value' : 'Arviohinta'}</span>
                     <span>${lang === 'en' ? 'Trajectory' : 'Kehitys'}</span>
                 </div>
+                <div class="ufhpc-veh-table-body">
                 ${pts.map(p => {
                     let deltaLabel;
                     if (p.isCurrent) {
@@ -3953,6 +4500,7 @@
                     </div>
                 `;
                 }).join('')}
+                </div>
             </div>
         `;
 
@@ -8827,15 +9375,53 @@
             const concise = vData?.makeModel || extractConciseVehicleQuery(targetNameForScoring).makeModel || targetNameForScoring;
             const vLinks = buildAutomotiveMarketLinks(concise, vData?.regPlate);
 
+            // Emit immediate 0ms specs + depreciation shell while Autotie & Autotalli load live comparable cars in parallel
+            if (typeof onPartialResult === 'function') {
+                try {
+                    onPartialResult({
+                        matchedQuery: { type: 'Ajoneuvo', value: concise },
+                        matchConfidence: 'vehicle',
+                        isPartialStage: true,
+                        product: {
+                            title: targetNameForScoring,
+                            url: location.href,
+                            lowestPrice: null,
+                            offers: [],
+                            isVehicle: true,
+                            vehicleData: vData,
+                            vehicleMarketStats: null,
+                            marketLinks: vLinks
+                        },
+                        alternatives: [],
+                        isLearnedMatch: false,
+                        tori: { query: concise, items: [], stats: null }
+                    });
+                } catch (_) {}
+            }
+
+            let comparableRes = { offers: [], stats: null };
+            try {
+                comparableRes = await fetchComparableVehicles(vData || { makeModel: concise }, targetPriceForScoring, Boolean(opts?.bypassCache));
+            } catch (_) {
+                comparableRes = { offers: [], stats: null };
+            }
+
+            if (comparableRes.stats && productInfo) {
+                productInfo.vehicleMarketStats = comparableRes.stats;
+            }
+
             const vehicleResult = {
-                matchedQuery: { type: 'Ajoneuvohaku', value: concise },
+                matchedQuery: { type: 'Ajoneuvo', value: concise },
+                matchConfidence: comparableRes.stats?.count > 0 ? 'vehicle_market' : 'vehicle',
+                isPartialStage: false,
                 product: {
                     title: targetNameForScoring,
                     url: location.href,
-                    lowestPrice: targetPriceForScoring,
-                    offers: [],
+                    lowestPrice: comparableRes.stats?.minPrice || null,
+                    offers: comparableRes.offers || [],
                     isVehicle: true,
                     vehicleData: vData,
+                    vehicleMarketStats: comparableRes.stats || null,
                     marketLinks: vLinks
                 },
                 alternatives: [],
@@ -9883,6 +10469,26 @@
             return { offers: [], totalOfferCount: 0, lowestPrice: null, cheapestOffer: null, lowestNonClubPrice: null, lowestNonClubOffer: null, currentStoreComparablePrice: null };
         }
 
+        // Vehicles: preserve all distinct comparable listings across dealers (already plate-deduped & self-excluded);
+        // NEVER collapse multiple distinct cars at the same dealer chain and NEVER inject the current vehicle itself!
+        if (marketProduct.isVehicle || productInfo?.isVehicle || productInfo?.category === 'vehicles') {
+            const vehOffers = Array.isArray(marketProduct.offers)
+                ? marketProduct.offers
+                    .filter(o => Number.isFinite(o?.price) && o.price > 0)
+                    .sort((a, b) => a.price - b.price)
+                : [];
+            const cheapestVeh = vehOffers[0] || null;
+            return {
+                offers: vehOffers,
+                totalOfferCount: vehOffers.length,
+                lowestPrice: cheapestVeh ? cheapestVeh.price : null,
+                cheapestOffer: cheapestVeh,
+                lowestNonClubPrice: null,
+                lowestNonClubOffer: null,
+                currentStoreComparablePrice: productInfo?.currentPrice || null
+            };
+        }
+
         const currentStoreObj = detectCurrentStore();
         const currentStoreId = normalizeStoreIdentity(currentStoreObj.name);
         const pageClub = productInfo?.clubOffer || null;
@@ -10038,13 +10644,59 @@
         return { offers, totalOfferCount, lowestPrice, cheapestOffer, lowestNonClubPrice, lowestNonClubOffer, currentStoreComparablePrice };
     }
 
-    function evaluatePriceVerdict(currentPrice, marketLowest, lang = detectLanguage(), isUsedSite = false, clubOffer = null, lowestNonClubPrice = null, lowestNonClubStore = null, productInfo = null, toriStats = null) {
-        if (clubOffer && typeof clubOffer === 'object' && (clubOffer.bundleData || clubOffer.name || clubOffer.category)) {
+    function evaluatePriceVerdict(currentPrice, marketLowest, lang = detectLanguage(), isUsedSite = false, clubOffer = null, lowestNonClubPrice = null, lowestNonClubStore = null, productInfo = null, toriStats = null, vehicleStats = null) {
+        if (clubOffer && typeof clubOffer === 'object' && (clubOffer.bundleData || clubOffer.name || clubOffer.category || clubOffer.isVehicle || clubOffer.vehicleData)) {
             productInfo = clubOffer;
             clubOffer = productInfo.clubOffer || null;
         }
         const themes = getStatusThemes(lang, isUsedSite);
         const t = I18N[lang] || I18N.fi;
+
+        // Dedicated Vehicle Market Verdict: compare against live comparable cars' median (NEVER self-compare!)
+        const isVehicleItem = Boolean(
+            productInfo?.category === 'vehicles' ||
+            productInfo?.isVehicle ||
+            productInfo?.vehicleData ||
+            vehicleStats
+        );
+        if (isVehicleItem) {
+            const vStats = vehicleStats || productInfo?.vehicleMarketStats || null;
+            if (currentPrice && currentPrice > 0 && vStats && vStats.count >= 1 && vStats.medianPrice > 0) {
+                const diffEur = currentPrice - vStats.medianPrice;
+                const diffPct = (diffEur / vStats.medianPrice) * 100;
+                const baseTheme = diffPct <= -10 ? themes.green : (diffPct <= 10 ? themes.yellow : themes.red);
+                const sublabel = lang === 'en'
+                    ? `Compared to ${vStats.count} similar cars (median ${formatEur(vStats.medianPrice, 0)}, lowest ${formatEur(vStats.minPrice, 0)})`
+                    : `Verrattuna ${vStats.count} vastaavaan autoon (mediaani ${formatEur(vStats.medianPrice, 0)}, halvin ${formatEur(vStats.minPrice, 0)})`;
+                return {
+                    theme: {
+                        ...baseTheme,
+                        sublabel
+                    },
+                    diffEur,
+                    diffPct,
+                    isVehicleVerdict: true,
+                    medianPrice: vStats.medianPrice,
+                    minPrice: vStats.minPrice,
+                    comparableCount: vStats.count
+                };
+            }
+            return {
+                theme: {
+                    ...themes.neutral,
+                    label: lang === 'en' ? 'MARKET BENCHMARK' : 'VERTAA MARKKINAA',
+                    sublabel: lang === 'en'
+                        ? 'No direct comparable listings found right now — check dealers below'
+                        : 'Suoria vastaavia ei löytynyt juuri nyt — vertaa autoliikkeistä alta'
+                },
+                diffEur: null,
+                diffPct: null,
+                isVehicleVerdict: true,
+                medianPrice: null,
+                minPrice: null,
+                comparableCount: 0
+            };
+        }
 
         // Check if item is a Component Bundle or Prebuilt PC
         if (productInfo?.bundleData) {
@@ -10668,6 +11320,32 @@
         }
 
         let badgeText = '';
+        if (verdict.isVehicleVerdict) {
+            if (!verdict.comparableCount || !verdict.medianPrice) {
+                dismissReservedBadgeSmoothly();
+                return;
+            }
+            const medFmt = formatEur(verdict.medianPrice, 0);
+            const minFmt = formatEur(verdict.minPrice || lowestPrice, 0);
+            const absDiff = formatEur(Math.abs(diffEur), 0);
+            const absPct = Math.abs(diffPct).toFixed(0);
+            if (theme.id === 'green') {
+                badgeText = lang === 'en'
+                    ? `Good deal: -${absDiff} (-${absPct}%) below median (${medFmt} · ${verdict.comparableCount} similar)`
+                    : `Edullinen: -${absDiff} (-${absPct}%) alle mediaanin (${medFmt} · ${verdict.comparableCount} vastaavaa)`;
+            } else if (theme.id === 'yellow') {
+                badgeText = lang === 'en'
+                    ? `Market price: median ${medFmt} (${verdict.comparableCount} similar, from ${minFmt})`
+                    : `Markkinahinta: mediaani ${medFmt} (${verdict.comparableCount} vastaavaa, alk. ${minFmt})`;
+            } else {
+                badgeText = lang === 'en'
+                    ? `Above market: +${absDiff} (+${absPct}%) vs median (${medFmt} · from ${minFmt})`
+                    : `Kalliimpi: +${absDiff} (+${absPct}%) yli mediaanin (${medFmt} · alk. ${minFmt})`;
+            }
+            const badgeTargetUrl = cheapestOffer?.url || marketProduct?.marketLinks?.autotalliUrl || marketProduct?.url;
+            updateOrInsertSingleBadge(badgeText, theme, badgeTargetUrl);
+            return;
+        }
         if (isUsedSite) {
             if (verdict.comparedToMedian || !lowestPrice) {
                 const med = verdict.medianPrice;
@@ -13342,6 +14020,25 @@
                 font-weight: 700;
                 color: #f8fafc;
             }
+            .ufhpc-veh-header-pills {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                flex-shrink: 0;
+            }
+            .ufhpc-veh-auction-pill {
+                display: inline-flex;
+                align-items: center;
+                padding: 2px 6px;
+                border-radius: 4px;
+                font-size: 9.5px;
+                font-weight: 700;
+                letter-spacing: 0.03em;
+                text-transform: uppercase;
+                background: rgba(245, 158, 11, 0.16);
+                border: 1px solid rgba(245, 158, 11, 0.42);
+                color: #fbbf24;
+            }
             .ufhpc-veh-plate-pill {
                 display: inline-flex;
                 align-items: center;
@@ -13355,26 +14052,302 @@
                 font-weight: 800;
                 letter-spacing: 0.08em;
                 box-shadow: 0 0 8px rgba(56, 189, 248, 0.2);
+                white-space: nowrap;
             }
             .ufhpc-veh-specs-grid {
                 display: grid;
                 grid-template-columns: 1fr 1fr;
-                gap: 4px 8px;
+                gap: 5px 10px;
                 margin-top: 8px;
                 font-size: 11px;
             }
             .ufhpc-vspec-item {
                 display: flex;
-                align-items: center;
+                align-items: baseline;
                 justify-content: space-between;
-                gap: 4px;
+                gap: 6px;
+                min-width: 0;
             }
             .ufhpc-vspec-lbl {
                 color: #94a3b8;
+                flex-shrink: 0;
             }
             .ufhpc-vspec-val {
                 color: #e2e8f0;
                 font-weight: 600;
+                text-align: right;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .ufhpc-veh-cost-bar {
+                grid-column: span 2;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 6px;
+                background: rgba(245, 158, 11, 0.1);
+                border: 1px solid rgba(245, 158, 11, 0.22);
+                border-radius: 6px;
+                padding: 5px 8px;
+                margin-top: 2px;
+                font-size: 10.5px;
+            }
+            .ufhpc-veh-cost-val {
+                color: #fbbf24;
+                font-weight: 700;
+                white-space: nowrap;
+                font-variant-numeric: tabular-nums;
+            }
+            .ufhpc-veh-filtered-pill {
+                display: inline-flex;
+                align-items: center;
+                gap: 3px;
+                padding: 2px 6px;
+                border-radius: 999px;
+                font-size: 9.5px;
+                font-weight: 700;
+                background: rgba(16, 185, 129, 0.12);
+                border: 1px solid rgba(16, 185, 129, 0.3);
+                color: #34d399;
+                white-space: nowrap;
+            }
+            .ufhpc-veh-comp-list {
+                display: flex;
+                flex-direction: column;
+                gap: 5px;
+                margin-top: 6px;
+            }
+            .ufhpc-veh-comp-row {
+                position: relative;
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+                padding: 8px 10px;
+                background: rgba(30, 41, 59, 0.62);
+                border: 1px solid rgba(255, 255, 255, 0.08);
+                border-radius: 9px;
+                text-decoration: none;
+                color: #f1f5f9;
+                overflow: hidden;
+                transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+            }
+            .ufhpc-veh-comp-row:hover {
+                background: rgba(56, 189, 248, 0.11);
+                border-color: rgba(56, 189, 248, 0.42);
+                transform: translateY(-1px);
+            }
+            .ufhpc-veh-comp-row.is-cheapest {
+                border-color: rgba(16, 185, 129, 0.4);
+                background: rgba(16, 185, 129, 0.08);
+            }
+            .ufhpc-veh-comp-top {
+                position: relative;
+                z-index: 1;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                min-width: 0;
+            }
+            .ufhpc-veh-comp-dealer {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                min-width: 0;
+                flex: 1;
+            }
+            .ufhpc-veh-comp-name {
+                font-size: 11.5px;
+                font-weight: 700;
+                color: #f8fafc;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .ufhpc-veh-comp-price-wrap {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                flex-shrink: 0;
+            }
+            .ufhpc-veh-comp-price {
+                font-size: 12.5px;
+                font-weight: 800;
+                color: #f8fafc;
+                font-variant-numeric: tabular-nums;
+                white-space: nowrap;
+            }
+            .ufhpc-veh-comp-price.is-cheapest {
+                color: #34d399;
+            }
+            .ufhpc-veh-comp-delta {
+                font-size: 9.5px;
+                font-weight: 700;
+                padding: 1.5px 5px;
+                border-radius: 999px;
+                font-variant-numeric: tabular-nums;
+                white-space: nowrap;
+            }
+            .ufhpc-veh-comp-delta.is-cheaper {
+                background: rgba(16, 185, 129, 0.16);
+                color: #34d399;
+                border: 1px solid rgba(16, 185, 129, 0.34);
+            }
+            .ufhpc-veh-comp-delta.is-pricier {
+                background: rgba(148, 163, 184, 0.12);
+                color: #cbd5e1;
+                border: 1px solid rgba(148, 163, 184, 0.2);
+            }
+            .ufhpc-veh-comp-delta.is-much-pricier {
+                background: rgba(245, 158, 11, 0.14);
+                color: #fbbf24;
+                border: 1px solid rgba(245, 158, 11, 0.28);
+            }
+            .ufhpc-veh-comp-sub {
+                position: relative;
+                z-index: 1;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 6px;
+                font-size: 10px;
+                color: #94a3b8;
+            }
+            .ufhpc-veh-comp-meta {
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                font-variant-numeric: tabular-nums;
+            }
+            .ufhpc-veh-comp-tags {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                flex-shrink: 0;
+            }
+            .ufhpc-veh-plate-mini {
+                font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+                font-size: 9.5px;
+                font-weight: 700;
+                padding: 1px 4px;
+                border-radius: 3px;
+                background: rgba(56, 189, 248, 0.12);
+                border: 1px solid rgba(56, 189, 248, 0.28);
+                color: #7dd3fc;
+                letter-spacing: 0.04em;
+            }
+            .ufhpc-veh-source-tag {
+                font-size: 9px;
+                font-weight: 600;
+                color: #64748b;
+            }
+            .ufhpc-veh-quick-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 5px;
+                margin-top: 6px;
+            }
+            .ufhpc-veh-quick-chip {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 6px;
+                padding: 6px 8px;
+                background: rgba(30, 41, 59, 0.55);
+                border: 1px solid rgba(255, 255, 255, 0.08);
+                border-radius: 8px;
+                text-decoration: none;
+                color: #e2e8f0;
+                font-size: 11px;
+                font-weight: 600;
+                min-width: 0;
+                transition: all 0.15s ease;
+            }
+            .ufhpc-veh-quick-chip:hover {
+                background: rgba(56, 189, 248, 0.12);
+                border-color: rgba(56, 189, 248, 0.38);
+                color: #ffffff;
+            }
+            .ufhpc-veh-quick-left {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                min-width: 0;
+                overflow: hidden;
+            }
+            .ufhpc-veh-quick-left span {
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .ufhpc-veh-util-row {
+                display: flex;
+                gap: 5px;
+                margin-top: 7px;
+            }
+            .ufhpc-veh-util-btn {
+                flex: 1;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 4px;
+                padding: 5px 6px;
+                border-radius: 7px;
+                background: rgba(15, 23, 42, 0.55);
+                border: 1px solid rgba(255, 255, 255, 0.09);
+                color: #94a3b8;
+                text-decoration: none;
+                font-size: 10px;
+                font-weight: 600;
+                white-space: nowrap;
+                transition: all 0.15s ease;
+            }
+            .ufhpc-veh-util-btn:hover {
+                color: #38bdf8;
+                border-color: rgba(56, 189, 248, 0.38);
+                background: rgba(56, 189, 248, 0.08);
+            }
+            .ufhpc-veh-chart-wrap {
+                background: rgba(15, 23, 42, 0.55);
+                border: 1px solid rgba(255, 255, 255, 0.08);
+                border-radius: 10px;
+                padding: 9px 10px 6px;
+            }
+            .ufhpc-veh-chart-head {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                margin-bottom: 4px;
+            }
+            .ufhpc-veh-new-pill {
+                font-size: 10.5px;
+                font-weight: 700;
+                color: #38bdf8;
+                background: rgba(56, 189, 248, 0.12);
+                border: 1px solid rgba(56, 189, 248, 0.25);
+                border-radius: 999px;
+                padding: 2px 7px;
+                white-space: nowrap;
+                flex-shrink: 0;
+                font-variant-numeric: tabular-nums;
+            }
+            .ufhpc-veh-grid-line {
+                stroke: rgba(255, 255, 255, 0.08);
+            }
+            .ufhpc-veh-grid-base {
+                stroke: rgba(255, 255, 255, 0.14);
+            }
+            .ufhpc-veh-dot-pt {
+                fill: #0f172a;
+            }
+            .ufhpc-veh-axis-lbl {
+                fill: #94a3b8;
+            }
+            .ufhpc-veh-axis-lbl.is-current,
+            .ufhpc-veh-cur-lbl {
+                fill: #34d399;
             }
             .ufhpc-veh-dealers-list {
                 display: flex;
@@ -13425,19 +14398,22 @@
                 font-size: 10.5px;
                 color: #38bdf8;
                 font-weight: 700;
+                flex-shrink: 0;
             }
             .ufhpc-veh-stats-grid {
                 display: grid;
-                grid-template-columns: 1fr 1fr 1fr;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
                 gap: 5px;
                 margin: 8px 0;
             }
             .ufhpc-veh-stat {
                 background: rgba(15, 23, 42, 0.6);
                 border: 1px solid rgba(255, 255, 255, 0.07);
-                border-radius: 7px;
-                padding: 5px 6px;
+                border-radius: 8px;
+                padding: 6px 5px;
                 text-align: center;
+                min-width: 0;
+                overflow: hidden;
             }
             .ufhpc-veh-stat-label {
                 font-size: 8.5px;
@@ -13445,44 +14421,60 @@
                 letter-spacing: 0.03em;
                 color: #94a3b8;
                 font-weight: 700;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
             }
             .ufhpc-veh-stat-value {
-                font-size: 12.5px;
+                font-size: 12px;
                 font-weight: 800;
                 color: #38bdf8;
                 margin: 2px 0;
+                white-space: nowrap;
+                font-variant-numeric: tabular-nums;
             }
             .ufhpc-veh-stat-sub {
                 font-size: 8.5px;
                 color: #64748b;
+                white-space: nowrap;
             }
             .ufhpc-veh-table {
                 background: rgba(15, 23, 42, 0.7);
                 border: 1px solid rgba(255, 255, 255, 0.08);
-                border-radius: 8px;
+                border-radius: 9px;
                 overflow: hidden;
                 font-size: 10.5px;
                 margin-top: 6px;
             }
+            .ufhpc-veh-table-body {
+                max-height: 215px;
+                overflow-y: auto;
+                scrollbar-width: thin;
+            }
             .ufhpc-veh-table-head {
                 display: grid;
-                grid-template-columns: 1.1fr 1.2fr 1.1fr 1fr;
-                padding: 5px 8px;
-                background: rgba(255, 255, 255, 0.04);
+                grid-template-columns: 1.05fr 1.25fr 1.05fr 1fr;
+                padding: 6px 8px;
+                background: rgba(255, 255, 255, 0.05);
                 color: #94a3b8;
                 font-size: 9.5px;
                 font-weight: 700;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.06);
             }
             .ufhpc-veh-table-row {
                 display: grid;
-                grid-template-columns: 1.1fr 1.2fr 1.1fr 1fr;
-                padding: 4.5px 8px;
+                grid-template-columns: 1.05fr 1.25fr 1.05fr 1fr;
+                padding: 5px 8px;
                 border-top: 1px solid rgba(255, 255, 255, 0.04);
                 color: #cbd5e1;
                 align-items: center;
+                font-variant-numeric: tabular-nums;
+            }
+            .ufhpc-veh-table-row:first-child {
+                border-top: none;
             }
             .ufhpc-veh-table-row.is-current {
-                background: rgba(16, 185, 129, 0.12);
+                background: rgba(16, 185, 129, 0.14);
                 color: #34d399;
                 font-weight: 700;
             }
@@ -14588,13 +15580,105 @@
             .ufhpc-wrapper.is-light .ufhpc-bundle-comp-history-card,
             .ufhpc-wrapper.is-light .ufhpc-veh-table,
             .ufhpc-wrapper.is-light .ufhpc-veh-specs-card,
+            .ufhpc-wrapper.is-light .ufhpc-veh-chart-wrap,
             .ufhpc-wrapper.is-light .ufhpc-veh-stat,
             .ufhpc-wrapper.is-light .ufhpc-veh-dealer-row,
+            .ufhpc-wrapper.is-light .ufhpc-veh-comp-row,
+            .ufhpc-wrapper.is-light .ufhpc-veh-quick-chip,
+            .ufhpc-wrapper.is-light .ufhpc-veh-util-btn,
             .ufhpc-wrapper.is-light .ufhpc-forecast-card {
                 background: var(--ht-card-bg);
                 border-color: rgba(15, 23, 42, 0.09);
                 box-shadow: var(--ht-card-shadow);
                 color: #1e293b;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-comp-row:hover,
+            .ufhpc-wrapper.is-light .ufhpc-veh-quick-chip:hover,
+            .ufhpc-wrapper.is-light .ufhpc-veh-util-btn:hover {
+                background: rgba(2, 132, 199, 0.06);
+                border-color: rgba(2, 132, 199, 0.35);
+                color: #0f172a;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-comp-row.is-cheapest {
+                background: rgba(16, 185, 129, 0.07);
+                border-color: rgba(5, 150, 105, 0.36);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-comp-name,
+            .ufhpc-wrapper.is-light .ufhpc-veh-comp-price {
+                color: #0f172a;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-comp-price.is-cheapest {
+                color: #059669;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-comp-delta.is-cheaper {
+                background: rgba(5, 150, 105, 0.12);
+                color: #047857;
+                border-color: rgba(5, 150, 105, 0.28);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-comp-delta.is-pricier {
+                background: rgba(15, 23, 42, 0.06);
+                color: #475569;
+                border-color: rgba(15, 23, 42, 0.12);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-comp-delta.is-much-pricier {
+                background: rgba(217, 119, 6, 0.11);
+                color: #b45309;
+                border-color: rgba(217, 119, 6, 0.28);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-plate-mini {
+                background: rgba(2, 132, 199, 0.09);
+                border-color: rgba(2, 132, 199, 0.26);
+                color: #0369a1;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-cost-bar {
+                background: rgba(245, 158, 11, 0.09);
+                border-color: rgba(217, 119, 6, 0.24);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-cost-val {
+                color: #b45309;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-auction-pill {
+                background: rgba(217, 119, 6, 0.1);
+                border-color: rgba(217, 119, 6, 0.34);
+                color: #b45309;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-filtered-pill {
+                background: rgba(5, 150, 105, 0.1);
+                border-color: rgba(5, 150, 105, 0.28);
+                color: #047857;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-new-pill {
+                background: rgba(2, 132, 199, 0.1);
+                border-color: rgba(2, 132, 199, 0.25);
+                color: #0369a1;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-stat-value {
+                color: #0284c7;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-grid-line {
+                stroke: rgba(15, 23, 42, 0.08);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-grid-base {
+                stroke: rgba(15, 23, 42, 0.15);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-dot-pt {
+                fill: #ffffff;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-axis-lbl {
+                fill: #64748b;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-axis-lbl.is-current,
+            .ufhpc-wrapper.is-light .ufhpc-veh-cur-lbl {
+                fill: #059669;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-table-head {
+                background: rgba(15, 23, 42, 0.04);
+                color: #475569;
+                border-bottom-color: rgba(15, 23, 42, 0.08);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-table-row.is-current {
+                background: rgba(16, 185, 129, 0.12);
+                color: #047857;
             }
             .ufhpc-wrapper.is-light .ufhpc-tab-pane::-webkit-scrollbar-thumb {
                 background: rgba(15, 23, 42, 0.16);
@@ -15506,7 +16590,8 @@
                 lowestNonClubPrice,
                 lowestNonClubOffer?.store,
                 this.lastProductInfo,
-                this.lastComparison?.tori?.stats
+                this.lastComparison?.tori?.stats,
+                this.lastComparison?.product?.vehicleMarketStats || null
             );
             if (this.wrapperEl) {
                 this.wrapperEl.classList.toggle('is-light', this.resolveEffectiveLightTheme());
@@ -15823,9 +16908,16 @@
                 deltaText = `${sign}${formatEur(verdict.diffEur)} (${sign}${verdict.diffPct.toFixed(1)}%)`;
                 handleLabel = `${verdict.diffEur < 0 ? (this.lang === 'en' ? 'Savings' : 'Säästö') : (this.lang === 'en' ? 'Diff' : 'Erotus')} ${sign}${Math.round(verdict.diffEur)} €`;
             } else if (isVehicle) {
+                const vStats = marketProd?.vehicleMarketStats || productInfo.vehicleMarketStats || null;
                 const dep = vData?.depreciation || calculateVehicleDepreciation(productInfo.currentPrice, vData?.year, vData?.mileage);
-                deltaText = dep ? `Uutena ~${formatEur(dep.estimatedNewPrice, 0)}` : 'Ajoneuvo';
-                handleLabel = `${vData?.makeModel || 'Auto'} · ${formatEur(productInfo.currentPrice, 0)}`;
+                if (verdict.isVehicleVerdict && vStats?.count >= 1 && verdict.diffEur !== null) {
+                    const sign = verdict.diffEur > 0 ? '+' : '';
+                    deltaText = `${sign}${formatEur(verdict.diffEur, 0)} (${sign}${verdict.diffPct.toFixed(0)}%)`;
+                    handleLabel = `${vData?.makeModel || 'Auto'} · ${formatEur(productInfo.currentPrice, 0)} (${sign}${Math.round(verdict.diffEur)} €)`;
+                } else {
+                    deltaText = dep ? `${this.lang === 'en' ? 'As new' : 'Uutena'} ~${formatEur(dep.estimatedNewPrice, 0)}` : (this.lang === 'en' ? 'Vehicle' : 'Ajoneuvo');
+                    handleLabel = `${vData?.makeModel || 'Auto'} · ${formatEur(productInfo.currentPrice, 0)}`;
+                }
             } else if (verdict.diffEur !== null && lowestPrice) {
                 if (!productInfo.isUsedSite && verdict.diffEur <= 0.05) {
                     deltaText = t.cheapestBadge;
@@ -15887,54 +16979,154 @@
             let storesHtml = '';
             if (isVehicle) {
                 const conciseMakeModel = vData?.makeModel || extractConciseVehicleQuery(productInfo.name).makeModel || productInfo.name;
-                const dealerRows = [
-                    { name: 'Hedin Automotive', url: vLinks.hedinUrl, tag: 'Liikeketju', color: '#38bdf8' },
-                    { name: 'Auto1.fi', url: vLinks.auto1Url, tag: 'Autohaku', color: '#f59e0b' },
-                    { name: 'Kamux', url: vLinks.kamuxUrl, tag: 'Suuri ketju', color: '#10b981' },
-                    { name: 'Saka', url: vLinks.sakaUrl, tag: 'Suuri ketju', color: '#ef4444' },
-                    { name: 'J. Rinta-Jouppi', url: vLinks.rintaJouppiUrl, tag: 'Liikeketju', color: '#6366f1' },
-                    { name: 'K-Auto', url: vLinks.kAutoUrl, tag: 'Merkkiliike', color: '#ec4899' },
-                    { name: 'Nettiauto', url: vLinks.nettiautoUrl, tag: 'Markkinapaikka', color: '#f97316' },
-                    { name: 'Tori Autot', url: vLinks.toriAutotUrl, tag: 'Käytetyt', color: '#06b6d4' }
+                const vStats = marketProd?.vehicleMarketStats || productInfo.vehicleMarketStats || null;
+                const quickDealers = [
+                    { name: 'Autotalli', url: vLinks.autotalliUrl },
+                    { name: 'Autotie', url: vLinks.autotieUrl },
+                    { name: 'Nettiauto', url: vLinks.nettiautoUrl },
+                    { name: 'Kamux', url: vLinks.kamuxUrl },
+                    { name: 'Saka', url: vLinks.sakaUrl },
+                    { name: 'K-Auto', url: vLinks.kAutoUrl },
+                    { name: 'Rinta-Jouppi', url: vLinks.rintaJouppiUrl },
+                    { name: 'Hedin', url: vLinks.hedinUrl }
                 ];
+
+                const compOffers = offers.slice(0, 12);
+                const maxCompPrice = compOffers.length > 0 ? Math.max(...compOffers.map(o => o.price)) : 0;
+                const samePlateBadgeHtml = (vStats && vStats.samePlateFilteredCount > 0)
+                    ? `<span class="ufhpc-veh-filtered-pill" title="${escapeHtml(
+                        this.lang === 'en'
+                            ? `Excluded ${vStats.samePlateFilteredCount} duplicate listing(s) of this same car${vData?.regPlate ? ` (${vData.regPlate})` : ''}`
+                            : `Suodatettu ${vStats.samePlateFilteredCount} saman auton rinnakkaisilmoitus${vData?.regPlate ? ` (${vData.regPlate})` : ''}`
+                    )}">${UI_ICONS.shield} ${vData?.regPlate ? escapeHtml(vData.regPlate) : (this.lang === 'en' ? 'Self' : 'Sama')} ${this.lang === 'en' ? 'excluded' : 'suodatettu'}</span>`
+                    : '';
+
+                let comparableListHtml = '';
+                if (comparison?.isPartialStage) {
+                    comparableListHtml = `
+                        <div class="ufhpc-veh-comp-list">
+                            <div class="ufhpc-veh-comp-row"><span class="ufhpc-skel" style="width:100%;height:32px;border-radius:6px;"></span></div>
+                            <div class="ufhpc-veh-comp-row"><span class="ufhpc-skel" style="width:100%;height:32px;border-radius:6px;"></span></div>
+                            <div class="ufhpc-veh-comp-row"><span class="ufhpc-skel" style="width:100%;height:32px;border-radius:6px;"></span></div>
+                        </div>
+                    `;
+                } else if (compOffers.length > 0) {
+                    comparableListHtml = `
+                        <div class="ufhpc-veh-comp-list">
+                            ${compOffers.map((car, idx) => {
+                                const isCheapestCar = idx === 0;
+                                const barPct = maxCompPrice > 0 ? Math.max(16, Math.min(100, Math.round((car.price / maxCompPrice) * 100))) : 0;
+                                const diffVsThis = (productInfo.currentPrice && productInfo.currentPrice > 0)
+                                    ? (car.price - productInfo.currentPrice)
+                                    : null;
+                                let deltaChipHtml = '';
+                                if (diffVsThis !== null && Math.abs(diffVsThis) >= 50) {
+                                    const isCheaper = diffVsThis < 0;
+                                    const deltaCls = isCheaper
+                                        ? 'is-cheaper'
+                                        : (diffVsThis > productInfo.currentPrice * 0.25 ? 'is-much-pricier' : 'is-pricier');
+                                    const sign = diffVsThis > 0 ? '+' : '-';
+                                    deltaChipHtml = `<span class="ufhpc-veh-comp-delta ${deltaCls}">${sign}${formatEur(Math.abs(diffVsThis), 0)}</span>`;
+                                }
+                                const metaParts = [
+                                    car.year ? String(car.year) : null,
+                                    car.mileage !== null && car.mileage !== undefined ? formatKm(car.mileage) : null,
+                                    car.fuel || null,
+                                    car.transmission || null
+                                ].filter(Boolean).join(' · ');
+                                return `
+                                    <a class="ufhpc-veh-comp-row ${isCheapestCar ? 'is-cheapest' : ''}" href="${escapeHtml(car.url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(car.title || car.store)}">
+                                        <span class="ufhpc-store-bar" style="--bar-pct:${barPct}%;"></span>
+                                        <div class="ufhpc-veh-comp-top">
+                                            <div class="ufhpc-veh-comp-dealer">
+                                                ${renderStoreLogoHtml(car.store, car.url, '', '', 'row')}
+                                                <span class="ufhpc-veh-comp-name">${escapeHtml(car.store)}</span>
+                                                ${isCheapestCar ? `<span class="ufhpc-lowest-tag">${UI_ICONS.trophy} ${this.lang === 'en' ? 'Lowest' : 'Halvin'}</span>` : ''}
+                                            </div>
+                                            <div class="ufhpc-veh-comp-price-wrap">
+                                                <span class="ufhpc-veh-comp-price ${isCheapestCar ? 'is-cheapest' : ''}">${formatEur(car.price, 0)}</span>
+                                                ${deltaChipHtml}
+                                                <span class="ufhpc-store-ext">${UI_ICONS.external}</span>
+                                            </div>
+                                        </div>
+                                        <div class="ufhpc-veh-comp-sub">
+                                            <span class="ufhpc-veh-comp-meta">${escapeHtml(metaParts || car.location || car.title || '')}</span>
+                                            <span class="ufhpc-veh-comp-tags">
+                                                ${car.regPlate ? `<span class="ufhpc-veh-plate-mini">${escapeHtml(car.regPlate)}</span>` : ''}
+                                                ${car.source ? `<span class="ufhpc-veh-source-tag">${escapeHtml(car.source)}</span>` : ''}
+                                            </span>
+                                        </div>
+                                    </a>
+                                `;
+                            }).join('')}
+                        </div>
+                    `;
+                } else {
+                    comparableListHtml = `
+                        <div class="ufhpc-empty" style="margin-top:6px;">
+                            ${this.lang === 'en'
+                                ? 'No direct comparable dealer listings found right now — use dealer quick-search below.'
+                                : 'Suoria vastaavia autoliikeilmoituksia ei löytynyt juuri nyt — käytä liikehakuja alla.'}
+                        </div>
+                    `;
+                }
+
+                const showFuelSeparately = Boolean(vData?.fuel && (!vData?.engine || !vData.engine.toLowerCase().includes(vData.fuel.toLowerCase())));
+                const plateUtilsHtml = vData?.regPlate ? `
+                    <div class="ufhpc-veh-util-row">
+                        ${vLinks.motonetUrl ? `<a class="ufhpc-veh-util-btn" href="${escapeHtml(vLinks.motonetUrl)}" target="_blank" rel="noopener noreferrer">${UI_ICONS.wrench} Motonet ↗</a>` : ''}
+                        ${vLinks.biltemaUrl ? `<a class="ufhpc-veh-util-btn" href="${escapeHtml(vLinks.biltemaUrl)}" target="_blank" rel="noopener noreferrer">${UI_ICONS.wrench} Biltema ↗</a>` : ''}
+                        ${vLinks.traficomUrl ? `<a class="ufhpc-veh-util-btn" href="${escapeHtml(vLinks.traficomUrl)}" target="_blank" rel="noopener noreferrer">${UI_ICONS.shield} Traficom ↗</a>` : ''}
+                    </div>
+                ` : '';
 
                 storesHtml = `
                     <div class="ufhpc-veh-specs-card">
                         <div class="ufhpc-veh-specs-header">
                             <span class="ufhpc-veh-title-text" style="display:inline-flex;align-items:center;gap:5px;">${UI_ICONS.car} ${escapeHtml(conciseMakeModel)}</span>
-                            ${vData?.regPlate ? `<span class="ufhpc-veh-plate-pill">${escapeHtml(vData.regPlate)}</span>` : ''}
+                            <span class="ufhpc-veh-header-pills">
+                                ${vData?.isAuctionListing ? `<span class="ufhpc-veh-auction-pill">${this.lang === 'en' ? 'Auction' : 'Huutokauppa'}</span>` : ''}
+                                ${vData?.regPlate ? `<span class="ufhpc-veh-plate-pill">${escapeHtml(vData.regPlate)}</span>` : ''}
+                            </span>
                         </div>
                         <div class="ufhpc-veh-specs-grid">
                             ${vData?.year ? `<div class="ufhpc-vspec-item"><span class="ufhpc-vspec-lbl">${this.lang === 'en' ? 'Year' : 'Vuosimalli'}:</span><span class="ufhpc-vspec-val">${vData.year}</span></div>` : ''}
-                            ${vData?.mileage ? `<div class="ufhpc-vspec-item"><span class="ufhpc-vspec-lbl">${this.lang === 'en' ? 'Mileage' : 'Mittarilukema'}:</span><span class="ufhpc-vspec-val">${formatKm(vData.mileage)}</span></div>` : ''}
-                            ${vData?.engine ? `<div class="ufhpc-vspec-item"><span class="ufhpc-vspec-lbl">${this.lang === 'en' ? 'Engine' : 'Moottori'}:</span><span class="ufhpc-vspec-val">${escapeHtml(vData.engine)}</span></div>` : ''}
-                            ${vData?.fuel && (!vData?.engine || !vData.engine.toLowerCase().includes(vData.fuel.toLowerCase())) ? `<div class="ufhpc-vspec-item"><span class="ufhpc-vspec-lbl">${this.lang === 'en' ? 'Fuel' : 'Käyttövoima'}:</span><span class="ufhpc-vspec-val">${escapeHtml(vData.fuel)}</span></div>` : ''}
-                            ${vData?.transmission ? `<div class="ufhpc-vspec-item"><span class="ufhpc-vspec-lbl">${this.lang === 'en' ? 'Transmission' : 'Vaihteisto'}:</span><span class="ufhpc-vspec-val">${escapeHtml(vData.transmission)}</span></div>` : ''}
-                            ${vData?.driveType ? `<div class="ufhpc-vspec-item"><span class="ufhpc-vspec-lbl">${this.lang === 'en' ? 'Drivetrain' : 'Vetotapa'}:</span><span class="ufhpc-vspec-val">${escapeHtml(vData.driveType)}</span></div>` : ''}
+                            ${vData?.mileage !== null && vData?.mileage !== undefined ? `<div class="ufhpc-vspec-item"><span class="ufhpc-vspec-lbl">${this.lang === 'en' ? 'Mileage' : 'Mittarilukema'}:</span><span class="ufhpc-vspec-val">${formatKm(vData.mileage)}</span></div>` : ''}
+                            ${vData?.engine ? `<div class="ufhpc-vspec-item"><span class="ufhpc-vspec-lbl">${this.lang === 'en' ? 'Engine' : 'Moottori'}:</span><span class="ufhpc-vspec-val" title="${escapeHtml(vData.engine)}">${escapeHtml(vData.engine)}</span></div>` : ''}
+                            ${showFuelSeparately ? `<div class="ufhpc-vspec-item"><span class="ufhpc-vspec-lbl">${this.lang === 'en' ? 'Fuel' : 'Käyttövoima'}:</span><span class="ufhpc-vspec-val">${escapeHtml(vData.fuel)}</span></div>` : ''}
+                            ${vData?.consumption ? `<div class="ufhpc-vspec-item"><span class="ufhpc-vspec-lbl">${this.lang === 'en' ? 'Consumption' : 'Kulutus'}:</span><span class="ufhpc-vspec-val">${escapeHtml(vData.consumption)}</span></div>` : ''}
+                            ${vData?.transmission ? `<div class="ufhpc-vspec-item"><span class="ufhpc-vspec-lbl">${this.lang === 'en' ? 'Gearbox' : 'Vaihteisto'}:</span><span class="ufhpc-vspec-val">${escapeHtml(vData.transmission)}</span></div>` : ''}
+                            ${vData?.driveType ? `<div class="ufhpc-vspec-item"><span class="ufhpc-vspec-lbl">${this.lang === 'en' ? 'Drive' : 'Vetotapa'}:</span><span class="ufhpc-vspec-val">${escapeHtml(vData.driveType)}</span></div>` : ''}
                             ${vData?.power ? `<div class="ufhpc-vspec-item"><span class="ufhpc-vspec-lbl">${this.lang === 'en' ? 'Power' : 'Teho'}:</span><span class="ufhpc-vspec-val">${escapeHtml(vData.power)}</span></div>` : ''}
-                            ${vData?.seller ? `<div class="ufhpc-vspec-item" style="grid-column: span 2;"><span class="ufhpc-vspec-lbl">${this.lang === 'en' ? 'Seller' : 'Myyjä'}:</span><span class="ufhpc-vspec-val">${escapeHtml(vData.seller)}</span></div>` : ''}
+                            ${vData?.seller ? `<div class="ufhpc-vspec-item" style="grid-column: span 2;"><span class="ufhpc-vspec-lbl">${this.lang === 'en' ? 'Seller' : 'Myyjä'}:</span><span class="ufhpc-vspec-val" title="${escapeHtml(vData.seller)}">${escapeHtml(vData.seller)}</span></div>` : ''}
                             ${(vData?.engine || vData?.fuel) ? (() => {
                                 const costs = estimateFinnishVehicleRunningCosts(vData.engine, vData.fuel);
-                                return `<div class="ufhpc-vspec-item" style="grid-column: span 2; background: rgba(245, 158, 11, 0.08); border-radius: 4px; padding: 4px 6px;"><span class="ufhpc-vspec-lbl">${this.lang === 'en' ? 'Annual Taxes & Fuel' : 'Vuotuiset verot & kulut'} (${escapeHtml(costs.fuelTypeLabel)}):</span><span class="ufhpc-vspec-val" style="color: #fbbf24;">~${costs.totalTaxAnnual} €/v vero • ~${costs.fuelCostPer100km} €/100km</span></div>`;
+                                return `<div class="ufhpc-veh-cost-bar"><span class="ufhpc-vspec-lbl">${this.lang === 'en' ? 'Est. Tax & Fuel' : 'Verot & kulut'} (${escapeHtml(costs.fuelTypeLabel)}):</span><span class="ufhpc-veh-cost-val">~${costs.totalTaxAnnual} €/v · ~${costs.fuelCostPer100km} €/100km</span></div>`;
                             })() : ''}
                         </div>
                     </div>
 
-                    <div class="ufhpc-section-bar" style="margin-top: 10px;">
-                        <span class="ufhpc-section-title">${UI_ICONS.store} ${this.lang === 'en' ? 'Dealer & Market Benchmark (8)' : 'Autoliikkeet & Markkinahaku (8)'}</span>
+                    <div class="ufhpc-section-bar" style="margin-top: 8px;">
+                        <span class="ufhpc-section-title">${UI_ICONS.car} ${this.lang === 'en' ? `Similar for Sale (${offers.length})` : `Vastaavat myynnissä (${offers.length})`}</span>
+                        ${samePlateBadgeHtml}
                     </div>
-                    <div class="ufhpc-veh-dealers-list">
-                        ${dealerRows.map(d => `
-                            <a class="ufhpc-veh-dealer-row" href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer">
-                                <div class="ufhpc-veh-dealer-left">
+                    ${comparableListHtml}
+
+                    <div class="ufhpc-section-bar" style="margin-top: 10px;">
+                        <span class="ufhpc-section-title">${UI_ICONS.store} ${this.lang === 'en' ? 'Search Other Dealers' : 'Hae muista autoliikkeistä'}</span>
+                    </div>
+                    <div class="ufhpc-veh-quick-grid">
+                        ${quickDealers.map(d => `
+                            <a class="ufhpc-veh-quick-chip" href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer">
+                                <span class="ufhpc-veh-quick-left">
                                     ${renderStoreLogoHtml(d.name, d.url, '', '', 'row')}
-                                    <span class="ufhpc-veh-dealer-name">${escapeHtml(d.name)}</span>
-                                    <span class="ufhpc-veh-dealer-badge">${escapeHtml(d.tag)}</span>
-                                </div>
-                                <span class="ufhpc-veh-dealer-arrow">Etsi ↗</span>
+                                    <span>${escapeHtml(d.name)}</span>
+                                </span>
+                                <span class="ufhpc-veh-dealer-arrow">↗</span>
                             </a>
                         `).join('')}
                     </div>
+                    ${plateUtilsHtml}
                 `;
             } else if (marketProd && (offers.length > 0 || (this.inStockOnly && totalOfferCount > 0))) {
                 const topOffers = offers.slice(0, CONFIG.maxStoresShown);
@@ -16098,24 +17290,35 @@
                     : (toriData.stats ? (this.lang === 'en' ? `Used median: ${formatEur(toriData.stats.medianPrice, 0)}` : `Käytettyjen mediaani: ${formatEur(toriData.stats.medianPrice, 0)}`) : low30dSub));
 
             if (isVehicle) {
+                const vStats = marketProd?.vehicleMarketStats || productInfo.vehicleMarketStats || null;
                 const dep = vData?.depreciation || calculateVehicleDepreciation(productInfo.currentPrice, vData?.year, vData?.mileage);
                 thisStoreLabel = this.lang === 'en' ? 'THIS VEHICLE' : 'TÄMÄ AUTO';
                 thisStoreSub = [
-                    vData?.mileage ? formatKm(vData.mileage) : null,
+                    vData?.mileage !== null && vData?.mileage !== undefined ? formatKm(vData.mileage) : null,
                     vData?.year ? String(vData.year) : null,
                     vData?.regPlate ? vData.regPlate : null
-                ].filter(Boolean).join(' • ') || storeName;
+                ].filter(Boolean).join(' · ') || storeName;
 
-                if (dep && dep.estimatedNewPrice) {
+                if (vStats && vStats.count >= 1 && vStats.medianPrice > 0) {
+                    rightMetricLabel = this.lang === 'en' ? 'MARKET MEDIAN' : 'MARKKINAMEDIAANI';
+                    rightMetricValue = formatEur(vStats.medianPrice, 0);
+                    rightMetricSub = this.lang === 'en'
+                        ? `From ${formatEur(vStats.minPrice, 0)} · ${vStats.count} similar`
+                        : `Halvin ${formatEur(vStats.minPrice, 0)} · ${vStats.count} vastaavaa`;
+                } else if (comparison?.isPartialStage) {
+                    rightMetricLabel = this.lang === 'en' ? 'MARKET MEDIAN' : 'MARKKINAMEDIAANI';
+                    rightMetricValue = '—';
+                    rightMetricSub = this.lang === 'en' ? 'Checking dealers…' : 'Haetaan vastaavia…';
+                } else if (dep && dep.estimatedNewPrice) {
                     rightMetricLabel = this.lang === 'en' ? 'EST. NEW PRICE' : 'UUTENA (ARVIO)';
                     rightMetricValue = `~${formatEur(dep.estimatedNewPrice, 0)}`;
                     rightMetricSub = this.lang === 'en'
-                        ? `Deprec. ~${formatEur(dep.monthlyDepreciation, 0)}/mo (-${dep.savingsVsNewPct}%)`
-                        : `Arvonalenema ~${formatEur(dep.monthlyDepreciation, 0)}/kk (-${dep.savingsVsNewPct}%)`;
+                        ? `~${formatEur(dep.monthlyDepreciation, 0)}/mo · -${dep.savingsVsNewPct}%`
+                        : `~${formatEur(dep.monthlyDepreciation, 0)}/kk · -${dep.savingsVsNewPct}%`;
                 } else {
                     rightMetricLabel = this.lang === 'en' ? 'MARKET BENCHMARK' : 'MARKKINATASO';
-                    rightMetricValue = 'VERTAA';
-                    rightMetricSub = this.lang === 'en' ? 'Compare dealers below' : 'Vertaa autoliikkeitä alla';
+                    rightMetricValue = '—';
+                    rightMetricSub = this.lang === 'en' ? 'Compare dealers below' : 'Vertaa liikkeistä alla';
                 }
             }
 
@@ -16172,32 +17375,7 @@
 
             const vintedSearchUrl = `https://www.vinted.fi/catalog?search_text=${encodeURIComponent(toriData.vintedQuery || toriData.query || extractConciseModelQuery(productInfo.name) || searchTermRaw)}`;
 
-            const actionBtnsHtml = (productInfo.category === 'vehicles' || isVehicle) ? `
-                <a class="ufhpc-btn ufhpc-btn-hedin" href="${escapeHtml(vLinks.hedinUrl)}" target="_blank" rel="noopener noreferrer">
-                    Hedin ↗
-                </a>
-                <a class="ufhpc-btn ufhpc-btn-auto1" href="${escapeHtml(vLinks.auto1Url)}" target="_blank" rel="noopener noreferrer">
-                    Auto1 ↗
-                </a>
-                <a class="ufhpc-btn ufhpc-btn-kamux" href="${escapeHtml(vLinks.kamuxUrl)}" target="_blank" rel="noopener noreferrer">
-                    Kamux ↗
-                </a>
-                <a class="ufhpc-btn ufhpc-btn-saka" href="${escapeHtml(vLinks.sakaUrl)}" target="_blank" rel="noopener noreferrer">
-                    Saka ↗
-                </a>
-                <a class="ufhpc-btn ufhpc-btn-rintajouppi is-secondary" href="${escapeHtml(vLinks.rintaJouppiUrl)}" target="_blank" rel="noopener noreferrer">
-                    Rinta-Jouppi ↗
-                </a>
-                <a class="ufhpc-btn ufhpc-btn-kauto is-secondary" href="${escapeHtml(vLinks.kAutoUrl)}" target="_blank" rel="noopener noreferrer">
-                    K-Auto ↗
-                </a>
-                <a class="ufhpc-btn ufhpc-btn-nettiauto is-secondary" href="${escapeHtml(vLinks.nettiautoUrl)}" target="_blank" rel="noopener noreferrer">
-                    Nettiauto ↗
-                </a>
-                <a class="ufhpc-btn ufhpc-btn-tori is-secondary" href="${escapeHtml(vLinks.toriAutotUrl)}" target="_blank" rel="noopener noreferrer">
-                    Tori Autot ↗
-                </a>
-            ` : (productInfo.category === 'grocery' ? `
+            const actionBtnsHtml = (productInfo.category === 'vehicles' || isVehicle) ? '' : (productInfo.category === 'grocery' ? `
                 <a class="ufhpc-btn ufhpc-btn-hinta" href="https://www.s-kaupat.fi/haku?q=${encodedSearch}" target="_blank" rel="noopener noreferrer">
                     S-kaupat ↗
                 </a>
@@ -16489,6 +17667,9 @@
             if (effectiveMainTab === 'bundle' && !productInfo.bundleData) {
                 effectiveMainTab = null;
             }
+            if (isVehicle && effectiveMainTab === 'used') {
+                effectiveMainTab = 'stores';
+            }
             if (productInfo.bundleData && (!effectiveMainTab || (effectiveMainTab === 'stores' && offers.length === 0))) {
                 effectiveMainTab = 'bundle';
             } else if (!effectiveMainTab) {
@@ -16513,9 +17694,7 @@
                     ${variantSelectHtml}
                     ${storesHtml}
                     ${euCrossBorderHtml}
-                    <div class="ufhpc-actions">
-                        ${actionBtnsHtml}
-                    </div>
+                    ${actionBtnsHtml ? `<div class="ufhpc-actions">${actionBtnsHtml}</div>` : ''}
                 `;
             } else if (effectiveMainTab === 'used') {
                 tabPaneContentHtml = `
@@ -16768,15 +17947,15 @@
                 </div>
             ` : '';
 
-            // Compute Price Position Spectrum Gauge across Finnish offers / history / used listings
+            // Compute Price Position Spectrum Gauge across Finnish offers / comparable vehicles / history / used listings
             let spectrumHtml = '';
-            if (!isVehicle && productInfo.currentPrice && productInfo.currentPrice > 0) {
+            if (productInfo.currentPrice && productInfo.currentPrice > 0) {
                 let specPool = [];
                 if (offers.length >= 2) {
                     specPool = offers.map(o => this.includeShipping ? (o.totalPrice || o.price) : o.price).filter(p => Number.isFinite(p) && p > 0);
-                } else if (marketProd?.history?.points?.length >= 2) {
+                } else if (!isVehicle && marketProd?.history?.points?.length >= 2) {
                     specPool = marketProd.history.points.map(p => p.price).filter(p => Number.isFinite(p) && p > 0);
-                } else if (productInfo.isUsedSite && toriData?.items?.length >= 2) {
+                } else if (!isVehicle && productInfo.isUsedSite && toriData?.items?.length >= 2) {
                     specPool = toriData.items.map(i => i.price).filter(p => Number.isFinite(p) && p > 0);
                 }
                 if (specPool.length >= 2) {
@@ -16859,6 +18038,21 @@
             const prevStoreListScrolls = Array.from(this.shadow?.querySelectorAll('.ufhpc-stores-list') || []).map(el => el.scrollTop);
 
             const matchConfidenceBadgeHtml = (() => {
+                if (isVehicle) {
+                    const compCount = offers.length;
+                    const hasComps = compCount > 0;
+                    const label = hasComps
+                        ? (this.lang === 'en' ? `Car · ${compCount} comps` : `Auto · ${compCount} vastaavaa`)
+                        : (this.lang === 'en' ? 'Vehicle' : 'Auto');
+                    const tip = hasComps
+                        ? (this.lang === 'en'
+                            ? 'Live comparable listings from Autotie.fi & Autotalli.com (same license plate excluded)'
+                            : 'Reaaliaikainen autovertailu (Autotie.fi & Autotalli.com, sama rekisterinumero suodatettu)')
+                        : (this.lang === 'en'
+                            ? 'Vehicle specs & depreciation benchmark'
+                            : 'Ajoneuvotiedot ja arvonalenema-analyysi');
+                    return `<span class="ufhpc-match-badge ${hasComps ? 'is-verified' : ''}" title="${escapeHtml(tip)}"><span class="ufhpc-match-dot"></span>${escapeHtml(label)}</span>`;
+                }
                 if (!comparison?.matchedQuery) return '';
                 const rawType = String(comparison.matchedQuery.type || '');
                 const tier = comparison.matchConfidence || (rawType === 'EAN' ? 'ean' : (comparison.isLearnedMatch ? 'learned' : (rawType === 'Hinta.fi' ? 'hinta' : (rawType === 'MPN' ? 'mpn' : 'fuzzy'))));
@@ -16937,7 +18131,7 @@
                                 <div class="ufhpc-hero-prices">
                                     <div class="ufhpc-hero-col">
                                         <span class="ufhpc-hero-lbl">${escapeHtml(thisStoreLabel)}</span>
-                                        <span class="ufhpc-hero-main-price">${formatEur(productInfo.currentPrice)}</span>
+                                        <span class="ufhpc-hero-main-price">${isVehicle && productInfo.currentPrice >= 1000 ? formatEur(productInfo.currentPrice, 0) : formatEur(productInfo.currentPrice)}</span>
                                         <span class="ufhpc-hero-sub" title="${escapeHtml(thisStoreSub)}">${escapeHtml(thisStoreSub)}</span>
                                     </div>
                                     <div class="ufhpc-hero-col is-right">
@@ -16966,13 +18160,15 @@
                                     </button>
                                 ` : ''}
                                 <button type="button" class="ufhpc-tab ${effectiveMainTab === 'stores' ? 'is-active is-active-stores' : ''}" data-main-tab="stores">
-                                    <span class="ufhpc-tab-label">${isVehicle ? UI_ICONS.car : UI_ICONS.store} ${isVehicle ? (this.lang === 'en' ? 'Dealers' : 'Liikkeet') : (this.lang === 'en' ? 'Stores' : 'Kaupat')}</span>
-                                    <span class="ufhpc-tab-badge">${isVehicle ? 8 : offers.length}</span>
+                                    <span class="ufhpc-tab-label">${isVehicle ? UI_ICONS.car : UI_ICONS.store} ${isVehicle ? (this.lang === 'en' ? 'Similar' : 'Vastaavat') : (this.lang === 'en' ? 'Stores' : 'Kaupat')}</span>
+                                    <span class="ufhpc-tab-badge">${isVehicle && comparison?.isPartialStage ? '…' : offers.length}</span>
                                 </button>
+                                ${!isVehicle ? `
                                 <button type="button" class="ufhpc-tab ${effectiveMainTab === 'used' ? 'is-active is-active-used' : ''}" data-main-tab="used">
                                     <span class="ufhpc-tab-label">${UI_ICONS.recycle} ${this.lang === 'en' ? 'Used' : 'Käytetyt'}</span>
                                     <span class="ufhpc-tab-badge">${comparison?.isPartialStage ? '…' : totalUsedCount}</span>
                                 </button>
+                                ` : ''}
                                 <button type="button" class="ufhpc-tab ${effectiveMainTab === 'history' ? 'is-active is-active-history' : ''}" data-main-tab="history">
                                     <span class="ufhpc-tab-label">${UI_ICONS.chart} ${isVehicle ? (this.lang === 'en' ? 'Depreciation' : 'Arvonalenema') : escapeHtml(t.tabHistory)}</span>
                                 </button>

@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "HintaTutka — Finnish & EU Price Intelligence",
   "short_name": "HintaTutka",
-  "version": "10.8.0",
-  "description": "Zero-CLS price intelligence across 106 Finnish stores (incl. cameras & lenses) + Amazon.de FI-VAT landed cost, Tori/Vinted/Huuto flip arbitrage & club deal audit.",
+  "version": "10.9.0",
+  "description": "Zero-CLS price intelligence across 107 Finnish stores (incl. live comparable cars with rekkari dedup & cameras) + Amazon.de FI-VAT landed cost, Tori/Vinted/Huuto arbitrage & club deal audit.",
   "author": "FIMARx",
   "homepage_url": "https://github.com/FIMARx/hintatutka",
   "icons": {
@@ -13,7 +13,7 @@
     "128": "icons/icon128.png"
   },
   "action": {
-    "default_title": "HintaTutka v10.8.0",
+    "default_title": "HintaTutka v10.9.0",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon16.png",
@@ -53,6 +53,7 @@
     "https://*.saka.fi/*",
     "https://*.rinta-jouppi.com/*",
     "https://*.autotie.fi/*",
+    "https://*.autotalli.com/*",
     "https://*.k-auto.fi/*",
     "https://*.hedinautomotive.fi/*",
     "https://*.bilar99e.fi/*",
@@ -168,6 +169,7 @@
         "https://*.saka.fi/*",
         "https://*.rinta-jouppi.com/*",
         "https://*.autotie.fi/*",
+        "https://*.autotalli.com/*",
         "https://*.k-auto.fi/*",
         "https://*.hedinautomotive.fi/*",
         "https://*.bilar99e.fi/*",

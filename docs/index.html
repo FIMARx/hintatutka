@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HintaTutka Studio — Retail DOM Skeleton Harvester & 106-Store Registry</title>
+    <title>HintaTutka Studio — Retail DOM Skeleton Harvester & 107-Store Registry</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#0a0e17">
@@ -494,15 +494,15 @@
         <div class="brand">
             <span class="logo-icon">⚡</span>
             <div>
-                <div class="brand-title">HintaTutka <span class="badge-version">v10.8.0 Studio</span></div>
-                <div class="brand-subtitle">Retail DOM Skeleton Harvester & 106-Store Registry</div>
+                <div class="brand-title">HintaTutka <span class="badge-version">v10.9.0 Studio</span></div>
+                <div class="brand-subtitle">Retail DOM Skeleton Harvester & 107-Store Registry</div>
             </div>
         </div>
 
         <nav class="nav-tabs">
             <button class="tab-btn active" data-tab="harvester" onclick="switchTab('harvester', this)">🌾 Harvester Studio</button>
             <button class="tab-btn" data-tab="tester" onclick="switchTab('tester', this)">🎯 Selector Playground</button>
-            <button class="tab-btn" data-tab="stores" onclick="switchTab('stores', this)">🏪 106-Store Directory</button>
+            <button class="tab-btn" data-tab="stores" onclick="switchTab('stores', this)">🏪 107-Store Directory</button>
             <button class="tab-btn" data-tab="guide" onclick="switchTab('guide', this)">📖 Integration Guide</button>
         </nav>
     </div>
@@ -755,14 +755,14 @@
     <div id="tab-stores" class="tab-content">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
             <div>
-                <h2 style="font-size: 1.5rem; font-weight: 700;">🏪 106 Supported Finnish & EU Stores</h2>
+                <h2 style="font-size: 1.5rem; font-weight: 700;">🏪 107 Supported Finnish & EU Stores</h2>
                 <p style="font-size: 0.85rem; color: var(--text-secondary);">Complete registry of live price scraping rules, category hints, and selector fallbacks.</p>
             </div>
 
             <div class="preset-bar" style="margin-bottom: 0;">
-                <button class="pill" onclick="filterStores('all')">All (106)</button>
+                <button class="pill" onclick="filterStores('all')">All (107)</button>
                 <button class="pill" onclick="filterStores('electronics')">Electronics (58)</button>
-                <button class="pill" onclick="filterStores('vehicles')">Vehicles (17)</button>
+                <button class="pill" onclick="filterStores('vehicles')">Vehicles (18)</button>
                 <button class="pill" onclick="filterStores('grocery')">Grocery (8)</button>
                 <button class="pill" onclick="filterStores('sports')">Sports (8)</button>
                 <button class="pill" onclick="filterStores('furniture')">Furniture (8)</button>
@@ -1798,6 +1798,17 @@ const REGISTERED_STORES = [
       ".vehicle-price",
       ".price",
       "[data-price]"
+    ]
+  },
+  {
+    "name": "Autotalli",
+    "match": "autotalli.com",
+    "category": "vehicles",
+    "selectors": [
+      "[itemprop=\"price\"]",
+      "[data-testid*=\"price\"]",
+      ".vehicle-price",
+      ".price"
     ]
   },
   {

@@ -52,7 +52,9 @@ const ALLOWED_HOST_SUFFIXES = [
     'scandinavianphoto.fi',
     'jaskamerakauppa.fi',
     'telefoto.fi',
-    'kamerastore.com'
+    'kamerastore.com',
+    'autotie.fi',
+    'autotalli.com'
 ];
 
 const CORS_HEADERS = {

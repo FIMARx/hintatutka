@@ -2,23 +2,23 @@
 
 **Execution Summary**
 - **Total Products Tested**: 100,000
-- **Supported Stores Covered**: 98 / 98 stores
+- **Supported Stores Covered**: 107 / 98 stores
 - **Pass Rate**: 100.0000% (100000 / 100000 passed)
 - **Failures Discovered**: 0
-- **Execution Time**: 3.81 seconds (26,240 products/sec)
+- **Execution Time**: 4.50 seconds (22,242 products/sec)
 
 ## Category Distribution Across 100,000 Products
 
 | Category Archetype | Products Tested | Share | Key Invariants Verified |
 | :--- | :--- | :--- | :--- |
-| **Tech & PC Components** | 20,803 | 20.8% | Fluff stripping, model code preservation, brand retention |
-| **Mobile, Audio & Displays** | 20,804 | 20.8% | Storage preservation, color stripping, carrier trap immunity |
-| **Automotive & Vehicles** | 16,738 | 16.7% | Concise vehicle query, tax & operating costs, depreciation |
-| **Grocery & Food Surplus** | 7,354 | 7.4% | Unit price (€/kg, €/l), package weight parsing |
-| **Furniture & Home Decor** | 8,632 | 8.6% | Dimension stripping, dash-currency parsing |
-| **Sports & Outdoor** | 8,636 | 8.6% | Member club benchmark, authentic vs illusory discount |
-| **DIY, Tools & Hardware** | 9,274 | 9.3% | Voltage/capacity spec retention, brand preservation |
-| **Second-Hand & Recommerce** | 7,759 | 7.8% | Flip arbitrage, condition tag cleaning, ROI valuation |
+| **Tech & PC Components** | 21,953 | 22.0% | Fluff stripping, model code preservation, brand retention |
+| **Mobile, Audio & Displays** | 21,953 | 22.0% | Storage preservation, color stripping, carrier trap immunity |
+| **Automotive & Vehicles** | 16,272 | 16.3% | Concise vehicle query, tax & operating costs, depreciation |
+| **Grocery & Food Surplus** | 6,742 | 6.7% | Unit price (€/kg, €/l), package weight parsing |
+| **Furniture & Home Decor** | 8,226 | 8.2% | Dimension stripping, dash-currency parsing |
+| **Sports & Outdoor** | 8,228 | 8.2% | Member club benchmark, authentic vs illusory discount |
+| **DIY, Tools & Hardware** | 8,969 | 9.0% | Voltage/capacity spec retention, brand preservation |
+| **Second-Hand & Recommerce** | 7,657 | 7.7% | Flip arbitrage, condition tag cleaning, ROI valuation |
 
 ## Full 98-Store Inventory & Verification Breakdown
 
@@ -64,64 +64,73 @@
 | 38 | **Rinta-Jouppi** | `rinta-jouppi.com` | vehicles | 1,400 | 1,400 | ✅ 100% |
 | 39 | **K-Auto** | `k-auto.fi` | vehicles | 1,400 | 1,400 | ✅ 100% |
 | 40 | **Hedin Automotive** | `hedinautomotive.fi` | vehicles | 1,400 | 1,400 | ✅ 100% |
-| 41 | **Fonum (Kunnostettu)** | `fonum.fi` | general/tech | 759 | 759 | ✅ 100% |
-| 42 | **Hinta.fi** | `hinta.fi` | general/tech | 759 | 759 | ✅ 100% |
-| 43 | **Tietokonekauppa.fi** | `tietokonekauppa.fi` | general/tech | 759 | 759 | ✅ 100% |
-| 44 | **Data-Systems** | `data-systems.fi` | general/tech | 759 | 759 | ✅ 100% |
-| 45 | **Komponenttikauppa.fi** | `komponenttikauppa.fi` | general/tech | 759 | 759 | ✅ 100% |
-| 46 | **Cruzbroker** | `cruzbroker.fi` | general/tech | 759 | 759 | ✅ 100% |
-| 47 | **MaxGaming** | `maxgaming.fi` | general/tech | 759 | 759 | ✅ 100% |
-| 48 | **VPD Pelikauppa** | `vpd.fi` | general/tech | 759 | 759 | ✅ 100% |
-| 49 | **Puolenkuun Pelit** | `puolenkuunpelit.com` | general/tech | 759 | 759 | ✅ 100% |
-| 50 | **Veikon Kone** | `veikonkone.fi` | general/tech | 759 | 759 | ✅ 100% |
-| 51 | **Euronics** | `euronics.fi` | general/tech | 759 | 759 | ✅ 100% |
-| 52 | **HobbyHall** | `hobbyhall.fi` | general/tech | 759 | 759 | ✅ 100% |
-| 53 | **Bigbox** | `bigbox.fi` | general/tech | 759 | 759 | ✅ 100% |
-| 54 | **Kasuplan** | `kasuplan.fi` | general/tech | 759 | 759 | ✅ 100% |
-| 55 | **Mikromafia** | `mikromafia.fi` | general/tech | 759 | 759 | ✅ 100% |
-| 56 | **TeraStore** | `terastore.fi` | general/tech | 759 | 759 | ✅ 100% |
-| 57 | **DigiDreamer** | `digidreamer.fi` | general/tech | 759 | 759 | ✅ 100% |
-| 58 | **CS MEGASTORE** | `csmegastore.com` | general/tech | 759 | 759 | ✅ 100% |
-| 59 | **e-ville.com** | `e-ville.com` | general/tech | 759 | 759 | ✅ 100% |
-| 60 | **SatShop.fi** | `satshop.fi` | general/tech | 759 | 759 | ✅ 100% |
-| 61 | **Dustin** | `dustin` | general/tech | 759 | 759 | ✅ 100% |
-| 62 | **Varuste.net** | `varuste.net` | sports | 759 | 759 | ✅ 100% |
-| 63 | **Scandinavian Outdoor** | `scandinavianoutdoor.fi` | sports | 759 | 759 | ✅ 100% |
-| 64 | **Partioaitta** | `partioaitta.fi` | sports | 759 | 759 | ✅ 100% |
-| 65 | **Haglöfs** | `haglofs.com` | sports | 759 | 759 | ✅ 100% |
-| 66 | **Hintaseuranta** | `hintaseuranta.fi` | general/tech | 759 | 759 | ✅ 100% |
-| 67 | **Yliopiston Apteekki** | `ya.fi` | grocery | 759 | 759 | ✅ 100% |
-| 68 | **Lyko** | `lyko.com` | general/tech | 759 | 759 | ✅ 100% |
-| 69 | **Kicks** | `kicks.fi` | general/tech | 759 | 759 | ✅ 100% |
-| 70 | **Musti ja Mirri** | `mustijamirri.fi` | grocery | 759 | 759 | ✅ 100% |
-| 71 | **Zooplus** | `zooplus.fi` | grocery | 759 | 759 | ✅ 100% |
-| 72 | **Peten Koiratarvike** | `petenkoiratarvike.com` | grocery | 759 | 759 | ✅ 100% |
-| 73 | **Adlibris** | `adlibris.com` | general/tech | 759 | 759 | ✅ 100% |
-| 74 | **Suomalainen Kirjakauppa** | `suomalainen.com` | general/tech | 759 | 759 | ✅ 100% |
-| 75 | **Fiksuruoka** | `fiksuruoka.fi` | grocery | 759 | 759 | ✅ 100% |
-| 76 | **Matsmart** | `matsmart.fi` | grocery | 759 | 759 | ✅ 100% |
-| 77 | **Ruohonjuuri** | `ruohonjuuri.fi` | general/tech | 758 | 758 | ✅ 100% |
-| 78 | **Puuilo** | `puuilo.fi` | general/tech | 758 | 758 | ✅ 100% |
-| 79 | **Asko** | `asko.fi` | furniture | 758 | 758 | ✅ 100% |
-| 80 | **Isku** | `isku.fi` | furniture | 758 | 758 | ✅ 100% |
-| 81 | **Veke** | `veke.fi` | furniture | 758 | 758 | ✅ 100% |
-| 82 | **Finnish Design Shop** | `finnishdesignshop.fi` | furniture | 758 | 758 | ✅ 100% |
-| 83 | **Taloon.com** | `taloon.com` | general/tech | 758 | 758 | ✅ 100% |
-| 84 | **Netrauta** | `netrauta.fi` | general/tech | 758 | 758 | ✅ 100% |
-| 85 | **Jula** | `jula.fi` | general/tech | 758 | 758 | ✅ 100% |
-| 86 | **Rusta** | `rusta.com` | general/tech | 758 | 758 | ✅ 100% |
-| 87 | **Stockmann** | `stockmann.com` | general/tech | 758 | 758 | ✅ 100% |
-| 88 | **Autotie** | `autotie.fi` | vehicles | 758 | 758 | ✅ 100% |
-| 89 | **Bilar99e** | `bilar99e.fi` | vehicles | 758 | 758 | ✅ 100% |
-| 90 | **VaihtoPlus** | `vaihtoplus.fi` | vehicles | 758 | 758 | ✅ 100% |
-| 91 | **Autolle.com** | `autolle.com` | vehicles | 758 | 758 | ✅ 100% |
-| 92 | **Veho** | `veho.fi` | vehicles | 758 | 758 | ✅ 100% |
-| 93 | **Delta Auto** | `delta.fi` | vehicles | 758 | 758 | ✅ 100% |
-| 94 | **MS-Auto** | `ms-auto.fi` | vehicles | 758 | 758 | ✅ 100% |
-| 95 | **Nettimoto** | `nettimoto.com` | vehicles | 758 | 758 | ✅ 100% |
-| 96 | **Nettikaravaani** | `nettikaravaani.com` | vehicles | 758 | 758 | ✅ 100% |
-| 97 | **Nettivene** | `nettivene.com` | vehicles | 758 | 758 | ✅ 100% |
-| 98 | **Nettikone** | `nettikone.com` | vehicles | 758 | 758 | ✅ 100% |
+| 41 | **Fonum (Kunnostettu)** | `fonum.fi` | general/tech | 657 | 657 | ✅ 100% |
+| 42 | **Kamerastore (Kunnostettu)** | `kamerastore.com` | general/tech | 657 | 657 | ✅ 100% |
+| 43 | **Hinta.fi** | `hinta.fi` | general/tech | 657 | 657 | ✅ 100% |
+| 44 | **Tietokonekauppa.fi** | `tietokonekauppa.fi` | general/tech | 657 | 657 | ✅ 100% |
+| 45 | **Data-Systems** | `data-systems.fi` | general/tech | 657 | 657 | ✅ 100% |
+| 46 | **Komponenttikauppa.fi** | `komponenttikauppa.fi` | general/tech | 657 | 657 | ✅ 100% |
+| 47 | **Cruzbroker** | `cruzbroker.fi` | general/tech | 657 | 657 | ✅ 100% |
+| 48 | **MaxGaming** | `maxgaming.fi` | general/tech | 657 | 657 | ✅ 100% |
+| 49 | **VPD Pelikauppa** | `vpd.fi` | general/tech | 657 | 657 | ✅ 100% |
+| 50 | **Puolenkuun Pelit** | `puolenkuunpelit.com` | general/tech | 657 | 657 | ✅ 100% |
+| 51 | **Veikon Kone** | `veikonkone.fi` | general/tech | 657 | 657 | ✅ 100% |
+| 52 | **Euronics** | `euronics.fi` | general/tech | 657 | 657 | ✅ 100% |
+| 53 | **HobbyHall** | `hobbyhall.fi` | general/tech | 657 | 657 | ✅ 100% |
+| 54 | **Bigbox** | `bigbox.fi` | general/tech | 657 | 657 | ✅ 100% |
+| 55 | **Kasuplan** | `kasuplan.fi` | general/tech | 657 | 657 | ✅ 100% |
+| 56 | **Mikromafia** | `mikromafia.fi` | general/tech | 657 | 657 | ✅ 100% |
+| 57 | **TeraStore** | `terastore.fi` | general/tech | 657 | 657 | ✅ 100% |
+| 58 | **DigiDreamer** | `digidreamer.fi` | general/tech | 657 | 657 | ✅ 100% |
+| 59 | **CS MEGASTORE** | `csmegastore` | general/tech | 657 | 657 | ✅ 100% |
+| 60 | **e-ville.com** | `e-ville.com` | general/tech | 657 | 657 | ✅ 100% |
+| 61 | **SatShop.fi** | `satshop.fi` | general/tech | 657 | 657 | ✅ 100% |
+| 62 | **Dustin** | `dustin` | general/tech | 657 | 657 | ✅ 100% |
+| 63 | **Rajala Pro Shop** | `rajalacamera.fi` | general/tech | 657 | 657 | ✅ 100% |
+| 64 | **Foto Nordic** | `fotonordic.fi` | general/tech | 657 | 657 | ✅ 100% |
+| 65 | **Kameraliike** | `kameraliike.fi` | general/tech | 657 | 657 | ✅ 100% |
+| 66 | **Foto Monza** | `fotomonza.com` | general/tech | 657 | 657 | ✅ 100% |
+| 67 | **Scandinavian Photo** | `scandinavianphoto.fi` | general/tech | 657 | 657 | ✅ 100% |
+| 68 | **JAS Kamerakauppa** | `jaskamerakauppa.fi` | general/tech | 657 | 657 | ✅ 100% |
+| 69 | **Telefoto** | `telefoto.fi` | general/tech | 657 | 657 | ✅ 100% |
+| 70 | **Varuste.net** | `varuste.net` | sports | 657 | 657 | ✅ 100% |
+| 71 | **Scandinavian Outdoor** | `scandinavianoutdoor.fi` | sports | 657 | 657 | ✅ 100% |
+| 72 | **Partioaitta** | `partioaitta.fi` | sports | 657 | 657 | ✅ 100% |
+| 73 | **Haglöfs** | `haglofs.com` | sports | 657 | 657 | ✅ 100% |
+| 74 | **Hintaseuranta** | `hintaseuranta.fi` | general/tech | 657 | 657 | ✅ 100% |
+| 75 | **Yliopiston Apteekki** | `ya.fi` | grocery | 657 | 657 | ✅ 100% |
+| 76 | **Lyko** | `lyko.com` | general/tech | 657 | 657 | ✅ 100% |
+| 77 | **Kicks** | `kicks.fi` | general/tech | 657 | 657 | ✅ 100% |
+| 78 | **Musti ja Mirri** | `mustijamirri.fi` | grocery | 657 | 657 | ✅ 100% |
+| 79 | **Zooplus** | `zooplus.fi` | grocery | 657 | 657 | ✅ 100% |
+| 80 | **Peten Koiratarvike** | `petenkoiratarvike.com` | grocery | 657 | 657 | ✅ 100% |
+| 81 | **Adlibris** | `adlibris.com` | general/tech | 657 | 657 | ✅ 100% |
+| 82 | **Suomalainen Kirjakauppa** | `suomalainen.com` | general/tech | 657 | 657 | ✅ 100% |
+| 83 | **Fiksuruoka** | `fiksuruoka.fi` | grocery | 657 | 657 | ✅ 100% |
+| 84 | **Matsmart** | `matsmart.fi` | grocery | 657 | 657 | ✅ 100% |
+| 85 | **Ruohonjuuri** | `ruohonjuuri.fi` | general/tech | 657 | 657 | ✅ 100% |
+| 86 | **Puuilo** | `puuilo.fi` | general/tech | 657 | 657 | ✅ 100% |
+| 87 | **Asko** | `asko.fi` | furniture | 657 | 657 | ✅ 100% |
+| 88 | **Isku** | `isku.fi` | furniture | 657 | 657 | ✅ 100% |
+| 89 | **Veke** | `veke.fi` | furniture | 656 | 656 | ✅ 100% |
+| 90 | **Finnish Design Shop** | `finnishdesignshop.fi` | furniture | 656 | 656 | ✅ 100% |
+| 91 | **Taloon.com** | `taloon.com` | general/tech | 656 | 656 | ✅ 100% |
+| 92 | **Netrauta** | `netrauta.fi` | general/tech | 656 | 656 | ✅ 100% |
+| 93 | **Jula** | `jula.fi` | general/tech | 656 | 656 | ✅ 100% |
+| 94 | **Rusta** | `rusta.com` | general/tech | 656 | 656 | ✅ 100% |
+| 95 | **Stockmann** | `stockmann.com` | general/tech | 656 | 656 | ✅ 100% |
+| 96 | **Autotie** | `autotie.fi` | vehicles | 656 | 656 | ✅ 100% |
+| 97 | **Autotalli** | `autotalli.com` | vehicles | 656 | 656 | ✅ 100% |
+| 98 | **Bilar99e** | `bilar99e.fi` | vehicles | 656 | 656 | ✅ 100% |
+| 99 | **VaihtoPlus** | `vaihtoplus.fi` | vehicles | 656 | 656 | ✅ 100% |
+| 100 | **Autolle.com** | `autolle.com` | vehicles | 656 | 656 | ✅ 100% |
+| 101 | **Veho** | `veho.fi` | vehicles | 656 | 656 | ✅ 100% |
+| 102 | **Delta Auto** | `delta.fi` | vehicles | 656 | 656 | ✅ 100% |
+| 103 | **MS-Auto** | `ms-auto.fi` | vehicles | 656 | 656 | ✅ 100% |
+| 104 | **Nettimoto** | `nettimoto.com` | vehicles | 656 | 656 | ✅ 100% |
+| 105 | **Nettikaravaani** | `nettikaravaani.com` | vehicles | 656 | 656 | ✅ 100% |
+| 106 | **Nettivene** | `nettivene.com` | vehicles | 656 | 656 | ✅ 100% |
+| 107 | **Nettikone** | `nettikone.com` | vehicles | 656 | 656 | ✅ 100% |
 
 ## Sample Tested Products Across Store Archetypes
 
