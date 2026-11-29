@@ -1610,7 +1610,10 @@ test('v10.11 Vehicle Sort & Filter Engine: All 7 Sort Modes, Quick Filters, Accu
         tori: { query: 'Polestar 4', items: [], stats: null }
     }, verdict);
     const html = sidebar.wrapperEl.innerHTML;
-    assert.ok(html.includes('id="ufhpc-veh-sort-select"'), 'Sort dropdown must render');
+    assert.ok(html.includes('id="ufhpc-veh-sort-select"'), 'Custom glass sort trigger must render');
+    assert.ok(html.includes('id="ufhpc-veh-sort-menu"') && html.includes('role="listbox"'), 'Custom frosted-glass listbox menu must render');
+    assert.ok(html.includes('data-veh-sort="year_desc"') && html.includes('class="ufhpc-veh-sort-sep"'), 'Grouped custom sort options must render');
+    assert.ok(!html.includes('<select class="ufhpc-veh-sort-select"'), 'Must use bespoke frosted-glass menu instead of clunky native <select>');
     assert.ok(html.includes('id="ufhpc-veh-flip-price"'), 'Quick Hinta flip button must render');
     assert.ok(html.includes('id="ufhpc-veh-flip-km"'), 'Quick km flip button must render');
     assert.ok(html.includes('id="ufhpc-veh-filter-km"'), 'Lower-mileage quick filter chip must render');

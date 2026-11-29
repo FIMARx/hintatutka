@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         HintaTutka
 // @namespace    https://github.com/FIMARx/hintatutka
-// @version      10.11.0
-// @description  Suomen älykkäin hintatutka (v10.11.0): 107 kauppaa, auto- & mp-vertailu suodatuksella (hinta, km, vuosimalli, vaihteisto), kamerat & Firefox/LibreWolf
+// @version      10.11.1
+// @description  Suomen älykkäin hintatutka (v10.11.1): 107 kauppaa, auto- & mp-vertailu suodatuksella (hinta, km, vuosimalli, vaihteisto), kamerat & Firefox/LibreWolf
 // @author       FIMARx
 // @icon         https://raw.githubusercontent.com/FIMARx/hintatutka/main/extension-mv3/icons/icon128.png
 // @homepageURL  https://github.com/FIMARx/hintatutka
@@ -202,7 +202,7 @@
     // =========================================================================
     // CONFIGURATION & THRESHOLDS
     // =========================================================================
-    const SCRIPT_VERSION = '10.11.0';
+    const SCRIPT_VERSION = '10.11.1';
     const BRAND_LOGO_SVG_MINI = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58 58" width="16" height="16" style="flex-shrink:0;display:block;"><defs><linearGradient id="htMiniBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#065f46"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="htMiniBolt" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect x="1.5" y="1.5" width="55" height="55" rx="14.5" fill="url(#htMiniBg)" stroke="#10b981" stroke-opacity="0.78" stroke-width="2.4"/><circle cx="29" cy="29" r="19.5" fill="none" stroke="#34d399" stroke-opacity="0.36" stroke-width="1.8" stroke-dasharray="4 3"/><path d="M32.5 11L18.5 31H29.5L25.5 47L40.5 26.5H29.5L32.5 11Z" fill="url(#htMiniBolt)"/></svg>`;
     const uiSvg = (paths, size = 14) => `<svg class="ufhpc-svg-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
     // Sculpted Apple SF Symbols / Linear Duotone SVG Icon System (translucent inner tint + precision stroke)
@@ -246,6 +246,8 @@
         wrench: uiSvg('<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" fill="currentColor" fill-opacity="0.16"/>', 12),
         chevronRight: uiSvg('<path d="m9 18 6-6-6-6"/>', 12),
         chevronLeft: uiSvg('<path d="m15 18-6-6 6-6"/>', 12),
+        chevronDown: uiSvg('<path d="m6 9 6 6 6-6"/>', 12.5),
+        sortLines: uiSvg('<path d="M3 6h18"/><path d="M6 12h12"/><path d="M10 18h4"/>', 13),
         external: uiSvg('<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>', 11)
     };
 
@@ -14928,29 +14930,159 @@
                 align-items: center;
                 gap: 5px;
             }
-            .ufhpc-veh-sort-select {
+            .ufhpc-veh-sort-wrap {
+                position: relative;
                 flex: 1;
                 min-width: 0;
-                appearance: none;
-                -webkit-appearance: none;
-                background: rgba(30, 41, 59, 0.9);
+            }
+            .ufhpc-veh-sort-trigger {
+                width: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 6px;
+                background: rgba(30, 41, 59, 0.85);
                 border: 1px solid rgba(255, 255, 255, 0.12);
-                border-radius: 7px;
+                border-radius: 8px;
                 color: #f1f5f9;
                 font-family: inherit;
-                font-size: 10.5px;
+                font-size: 11px;
                 font-weight: 600;
-                padding: 4.5px 22px 4.5px 8px;
+                padding: 5.5px 8px;
                 cursor: pointer;
                 outline: none;
-                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-                background-repeat: no-repeat;
-                background-position: right 6px center;
-                transition: border-color 0.14s ease, background-color 0.14s ease;
+                text-align: left;
+                transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
             }
-            .ufhpc-veh-sort-select:hover,
-            .ufhpc-veh-sort-select:focus {
-                border-color: rgba(56, 189, 248, 0.5);
+            .ufhpc-veh-sort-trigger:hover {
+                border-color: rgba(56, 189, 248, 0.45);
+                background: rgba(30, 41, 59, 0.96);
+            }
+            .ufhpc-veh-sort-trigger.is-open {
+                border-color: rgba(56, 189, 248, 0.65);
+                box-shadow: 0 0 0 2.5px rgba(56, 189, 248, 0.16);
+            }
+            .ufhpc-veh-sort-trigger-left {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                min-width: 0;
+                overflow: hidden;
+            }
+            .ufhpc-veh-sort-trigger-ico {
+                color: #38bdf8;
+                display: inline-flex;
+                flex-shrink: 0;
+            }
+            .ufhpc-veh-sort-trigger-lbl {
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .ufhpc-veh-sort-trigger-hint {
+                font-size: 9.5px;
+                font-weight: 700;
+                color: #94a3b8;
+                padding: 1px 5px;
+                border-radius: 4px;
+                background: rgba(255, 255, 255, 0.06);
+                flex-shrink: 0;
+                white-space: nowrap;
+            }
+            .ufhpc-veh-sort-chev {
+                display: inline-flex;
+                color: #94a3b8;
+                flex-shrink: 0;
+                transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), color 0.15s ease;
+            }
+            .ufhpc-veh-sort-trigger.is-open .ufhpc-veh-sort-chev {
+                transform: rotate(180deg);
+                color: #38bdf8;
+            }
+            .ufhpc-veh-sort-menu {
+                position: absolute;
+                top: calc(100% + 5px);
+                left: 0;
+                right: 0;
+                min-width: 210px;
+                z-index: 90;
+                padding: 5px;
+                border-radius: 12px;
+                background: var(--ht-popover-bg, rgba(15, 23, 42, 0.96));
+                backdrop-filter: blur(20px) saturate(165%);
+                -webkit-backdrop-filter: blur(20px) saturate(165%);
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                box-shadow: 0 18px 42px -10px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+                opacity: 0;
+                transform: translateY(-4px) scale(0.98);
+                transform-origin: top left;
+                pointer-events: none;
+                transition: opacity 0.16s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+            .ufhpc-veh-sort-menu.is-open {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                pointer-events: auto;
+            }
+            .ufhpc-veh-sort-sep {
+                height: 1px;
+                margin: 3px 6px;
+                background: rgba(255, 255, 255, 0.07);
+            }
+            .ufhpc-veh-sort-opt {
+                width: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                padding: 6.5px 8px;
+                border-radius: 8px;
+                border: none;
+                background: transparent;
+                color: #cbd5e1;
+                font-family: inherit;
+                font-size: 11px;
+                font-weight: 500;
+                cursor: pointer;
+                text-align: left;
+                transition: background-color 0.12s ease, color 0.12s ease;
+            }
+            .ufhpc-veh-sort-opt:hover {
+                background: rgba(56, 189, 248, 0.12);
+                color: #f8fafc;
+            }
+            .ufhpc-veh-sort-opt.is-selected {
+                background: rgba(16, 185, 129, 0.14);
+                color: #34d399;
+                font-weight: 700;
+            }
+            .ufhpc-veh-sort-opt-right {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                flex-shrink: 0;
+            }
+            .ufhpc-veh-sort-opt-tag {
+                font-size: 9.5px;
+                font-weight: 700;
+                color: #64748b;
+                padding: 1.5px 5px;
+                border-radius: 5px;
+                background: rgba(255, 255, 255, 0.05);
+                font-variant-numeric: tabular-nums;
+            }
+            .ufhpc-veh-sort-opt.is-selected .ufhpc-veh-sort-opt-tag {
+                background: rgba(16, 185, 129, 0.18);
+                color: #34d399;
+            }
+            .ufhpc-veh-sort-opt-chk {
+                display: inline-flex;
+                width: 13px;
+                justify-content: center;
+                color: #10b981;
             }
             .ufhpc-veh-sort-pill {
                 display: inline-flex;
@@ -16609,14 +16741,59 @@
                 background: rgba(16, 185, 129, 0.12);
                 color: #047857;
             }
-            .ufhpc-wrapper.is-light .ufhpc-veh-sort-select {
-                background-color: #ffffff;
-                border-color: rgba(15, 23, 42, 0.14);
+            .ufhpc-wrapper.is-light .ufhpc-veh-sort-trigger {
+                background: #ffffff;
+                border-color: rgba(15, 23, 42, 0.13);
+                color: #0f172a;
+                box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-sort-trigger:hover {
+                border-color: rgba(2, 132, 199, 0.42);
+                background: #ffffff;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-sort-trigger.is-open {
+                border-color: rgba(2, 132, 199, 0.62);
+                box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-sort-trigger-ico {
+                color: #0284c7;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-sort-trigger-hint {
+                background: rgba(15, 23, 42, 0.06);
+                color: #475569;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-sort-trigger.is-open .ufhpc-veh-sort-chev {
+                color: #0284c7;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-sort-menu {
+                background: rgba(255, 255, 255, 0.96);
+                border-color: rgba(15, 23, 42, 0.11);
+                box-shadow: 0 18px 40px -10px rgba(15, 23, 42, 0.2), 0 4px 12px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-sort-sep {
+                background: rgba(15, 23, 42, 0.07);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-sort-opt {
+                color: #334155;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-sort-opt:hover {
+                background: rgba(15, 23, 42, 0.05);
                 color: #0f172a;
             }
-            .ufhpc-wrapper.is-light .ufhpc-veh-sort-select:hover,
-            .ufhpc-wrapper.is-light .ufhpc-veh-sort-select:focus {
-                border-color: rgba(2, 132, 199, 0.5);
+            .ufhpc-wrapper.is-light .ufhpc-veh-sort-opt.is-selected {
+                background: rgba(16, 185, 129, 0.11);
+                color: #047857;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-sort-opt-tag {
+                background: rgba(15, 23, 42, 0.055);
+                color: #64748b;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-sort-opt.is-selected .ufhpc-veh-sort-opt-tag {
+                background: rgba(16, 185, 129, 0.16);
+                color: #047857;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-veh-sort-opt-chk {
+                color: #059669;
             }
             .ufhpc-wrapper.is-light .ufhpc-veh-sort-pill {
                 background: #ffffff;
@@ -17132,6 +17309,7 @@
             this._stage2Running = false;
             this.bundleHistoryFilter = 'all';
             this.vehSortBy = 'price_asc';
+            this.showVehSortMenu = false;
             this.vehTransFilter = 'all';
             this.vehFuelFilter = 'all';
             this.vehLowerKmOnly = false;
@@ -17234,6 +17412,13 @@
                 if (this.isCollapsed) return;
 
                 if (e.key === 'Escape') {
+                    if (this.showVehSortMenu) {
+                        this.showVehSortMenu = false;
+                        this.shadow?.getElementById('ufhpc-veh-sort-menu')?.classList.remove('is-open');
+                        this.shadow?.getElementById('ufhpc-veh-sort-select')?.classList.remove('is-open');
+                        this.shadow?.getElementById('ufhpc-veh-sort-select')?.setAttribute('aria-expanded', 'false');
+                        return;
+                    }
                     if (this.showSettingsMenu) {
                         this.showSettingsMenu = false;
                         this.shadow?.getElementById('ufhpc-settings-popover')?.classList.remove('is-open');
@@ -17273,13 +17458,23 @@
             window.addEventListener('keydown', this._onKeyDown);
 
             this._onDocClick = (e) => {
-                if (!this.showSettingsMenu) return;
                 const path = typeof e.composedPath === 'function' ? e.composedPath() : [];
-                const wrap = this.shadow?.getElementById('ufhpc-more-wrap');
-                if (wrap && !path.includes(wrap)) {
-                    this.showSettingsMenu = false;
-                    this.shadow?.getElementById('ufhpc-settings-popover')?.classList.remove('is-open');
-                    this.shadow?.getElementById('ufhpc-more-btn')?.classList.remove('is-active-compare');
+                if (this.showSettingsMenu) {
+                    const wrap = this.shadow?.getElementById('ufhpc-more-wrap');
+                    if (wrap && !path.includes(wrap)) {
+                        this.showSettingsMenu = false;
+                        this.shadow?.getElementById('ufhpc-settings-popover')?.classList.remove('is-open');
+                        this.shadow?.getElementById('ufhpc-more-btn')?.classList.remove('is-active-compare');
+                    }
+                }
+                if (this.showVehSortMenu) {
+                    const sortWrap = this.shadow?.getElementById('ufhpc-veh-sort-wrap');
+                    if (sortWrap && !path.includes(sortWrap)) {
+                        this.showVehSortMenu = false;
+                        this.shadow?.getElementById('ufhpc-veh-sort-menu')?.classList.remove('is-open');
+                        this.shadow?.getElementById('ufhpc-veh-sort-select')?.classList.remove('is-open');
+                        this.shadow?.getElementById('ufhpc-veh-sort-select')?.setAttribute('aria-expanded', 'false');
+                    }
                 }
             };
             document.addEventListener('click', this._onDocClick);
@@ -18012,22 +18207,28 @@
                     : '';
 
                 const sortOptions = this.lang === 'en' ? [
-                    { v: 'price_asc', l: 'Lowest price (€ ↑)' },
-                    { v: 'price_desc', l: 'Highest price (€ ↓)' },
-                    { v: 'km_asc', l: 'Lowest mileage (km ↑)' },
-                    { v: 'km_desc', l: 'Highest mileage (km ↓)' },
-                    { v: 'year_desc', l: 'Newest first (yr ↓)' },
-                    { v: 'year_asc', l: 'Oldest first (yr ↑)' },
-                    { v: 'best_match', l: 'Closest match' }
+                    { v: 'price_asc', l: 'Lowest price', tag: '€ ↑', grp: 'price' },
+                    { v: 'price_desc', l: 'Highest price', tag: '€ ↓', grp: 'price' },
+                    { v: 'km_asc', l: 'Lowest mileage', tag: 'km ↑', grp: 'km' },
+                    { v: 'km_desc', l: 'Highest mileage', tag: 'km ↓', grp: 'km' },
+                    { v: 'year_desc', l: 'Newest first', tag: 'yr ↓', grp: 'year' },
+                    { v: 'year_asc', l: 'Oldest first', tag: 'yr ↑', grp: 'year' },
+                    { v: 'best_match', l: 'Closest match', tag: isMotorcycle ? 'moto' : 'match', grp: 'match' }
                 ] : [
-                    { v: 'price_asc', l: 'Halvin ensin (€ ↑)' },
-                    { v: 'price_desc', l: 'Kallein ensin (€ ↓)' },
-                    { v: 'km_asc', l: 'Vähiten ajettu (km ↑)' },
-                    { v: 'km_desc', l: 'Eniten ajettu (km ↓)' },
-                    { v: 'year_desc', l: 'Uusin ensin (vuosi ↓)' },
-                    { v: 'year_asc', l: 'Vanhin ensin (vuosi ↑)' },
-                    { v: 'best_match', l: 'Lähin vastaava' }
+                    { v: 'price_asc', l: 'Halvin ensin', tag: '€ ↑', grp: 'price' },
+                    { v: 'price_desc', l: 'Kallein ensin', tag: '€ ↓', grp: 'price' },
+                    { v: 'km_asc', l: 'Vähiten ajettu', tag: 'km ↑', grp: 'km' },
+                    { v: 'km_desc', l: 'Eniten ajettu', tag: 'km ↓', grp: 'km' },
+                    { v: 'year_desc', l: 'Uusin ensin', tag: 'vuosi ↓', grp: 'year' },
+                    { v: 'year_asc', l: 'Vanhin ensin', tag: 'vuosi ↑', grp: 'year' },
+                    { v: 'best_match', l: 'Lähin vastaava', tag: isMotorcycle ? 'MP' : 'auto', grp: 'match' }
                 ];
+                const activeSortOpt = sortOptions.find(o => o.v === this.vehSortBy) || sortOptions[0];
+                const sortMenuItemsHtml = sortOptions.map((o, idx) => {
+                    const isSel = o.v === activeSortOpt.v;
+                    const sep = (idx > 0 && sortOptions[idx - 1].grp !== o.grp) ? '<div class="ufhpc-veh-sort-sep"></div>' : '';
+                    return `${sep}<button type="button" role="option" aria-selected="${isSel ? 'true' : 'false'}" class="ufhpc-veh-sort-opt ${isSel ? 'is-selected' : ''}" data-veh-sort="${o.v}"><span>${escapeHtml(o.l)}</span><span class="ufhpc-veh-sort-opt-right"><span class="ufhpc-veh-sort-opt-tag">${escapeHtml(o.tag)}</span><span class="ufhpc-veh-sort-opt-chk">${isSel ? UI_ICONS.check : ''}</span></span></button>`;
+                }).join('');
 
                 const isPriceSort = this.vehSortBy === 'price_asc' || this.vehSortBy === 'price_desc';
                 const isKmSort = this.vehSortBy === 'km_asc' || this.vehSortBy === 'km_desc';
@@ -18063,9 +18264,19 @@
                 const vehToolbarHtml = (!comparison?.isPartialStage && offers.length >= 2) ? `
                     <div class="ufhpc-veh-toolbar">
                         <div class="ufhpc-veh-sort-row">
-                            <select class="ufhpc-veh-sort-select" id="ufhpc-veh-sort-select" aria-label="${this.lang === 'en' ? 'Sort vehicles' : 'Järjestä vastaavat'}">
-                                ${sortOptions.map(o => `<option value="${o.v}" ${this.vehSortBy === o.v ? 'selected' : ''}>${escapeHtml(o.l)}</option>`).join('')}
-                            </select>
+                            <div class="ufhpc-veh-sort-wrap" id="ufhpc-veh-sort-wrap">
+                                <button type="button" class="ufhpc-veh-sort-trigger ${this.showVehSortMenu ? 'is-open' : ''}" id="ufhpc-veh-sort-select" aria-haspopup="listbox" aria-expanded="${this.showVehSortMenu ? 'true' : 'false'}" aria-label="${this.lang === 'en' ? 'Sort vehicles' : 'Järjestä vastaavat'}">
+                                    <span class="ufhpc-veh-sort-trigger-left">
+                                        <span class="ufhpc-veh-sort-trigger-ico">${UI_ICONS.sortLines}</span>
+                                        <span class="ufhpc-veh-sort-trigger-lbl">${escapeHtml(activeSortOpt.l)}</span>
+                                        <span class="ufhpc-veh-sort-trigger-hint">${escapeHtml(activeSortOpt.tag)}</span>
+                                    </span>
+                                    <span class="ufhpc-veh-sort-chev">${UI_ICONS.chevronDown}</span>
+                                </button>
+                                <div class="ufhpc-veh-sort-menu ${this.showVehSortMenu ? 'is-open' : ''}" id="ufhpc-veh-sort-menu" role="listbox">
+                                    ${sortMenuItemsHtml}
+                                </div>
+                            </div>
                             <button type="button" class="ufhpc-veh-sort-pill ${isPriceSort ? 'is-active' : ''}" id="ufhpc-veh-flip-price" title="${this.lang === 'en' ? 'Flip price order (cheapest / most expensive)' : 'Vaihda hintajärjestys (halvin / kallein)'}">${this.lang === 'en' ? 'Price' : 'Hinta'} ${this.vehSortBy === 'price_desc' ? '↓' : '↑'}</button>
                             <button type="button" class="ufhpc-veh-sort-pill ${isKmSort ? 'is-active' : ''}" id="ufhpc-veh-flip-km" title="${this.lang === 'en' ? 'Flip mileage order (lowest / highest km)' : 'Vaihda mittarilukema (vähiten / eniten ajettu)'}">km ${this.vehSortBy === 'km_desc' ? '↓' : '↑'}</button>
                         </div>
@@ -19577,17 +19788,31 @@
             const toriDiiliBtn = this.shadow.getElementById('ufhpc-btn-toridiili');
             const variantSelect = this.shadow.getElementById('ufhpc-variant-select');
 
-            // Vehicle Comparable Sort & Filter Controls
-            const vehSortSelect = this.shadow.getElementById('ufhpc-veh-sort-select');
-            if (vehSortSelect) {
-                vehSortSelect.addEventListener('change', (e) => {
-                    this.vehSortBy = e.target.value || 'price_asc';
-                    this.refreshView();
+            // Vehicle Comparable Sort & Filter Controls (custom frosted-glass dropdown)
+            const vehSortTrigger = this.shadow.getElementById('ufhpc-veh-sort-select');
+            const vehSortMenu = this.shadow.getElementById('ufhpc-veh-sort-menu');
+            if (vehSortTrigger && vehSortMenu) {
+                vehSortTrigger.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.showVehSortMenu = !this.showVehSortMenu;
+                    vehSortMenu.classList.toggle('is-open', this.showVehSortMenu);
+                    vehSortTrigger.classList.toggle('is-open', this.showVehSortMenu);
+                    vehSortTrigger.setAttribute('aria-expanded', this.showVehSortMenu ? 'true' : 'false');
+                });
+                const vehSortOpts = vehSortMenu.querySelectorAll('.ufhpc-veh-sort-opt[data-veh-sort]');
+                vehSortOpts.forEach((optBtn) => {
+                    optBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        this.vehSortBy = optBtn.getAttribute('data-veh-sort') || 'price_asc';
+                        this.showVehSortMenu = false;
+                        this.refreshView();
+                    });
                 });
             }
             const vehFlipPriceBtn = this.shadow.getElementById('ufhpc-veh-flip-price');
             if (vehFlipPriceBtn) {
                 vehFlipPriceBtn.addEventListener('click', () => {
+                    this.showVehSortMenu = false;
                     this.vehSortBy = this.vehSortBy === 'price_asc' ? 'price_desc' : 'price_asc';
                     this.refreshView();
                 });
@@ -19595,6 +19820,7 @@
             const vehFlipKmBtn = this.shadow.getElementById('ufhpc-veh-flip-km');
             if (vehFlipKmBtn) {
                 vehFlipKmBtn.addEventListener('click', () => {
+                    this.showVehSortMenu = false;
                     this.vehSortBy = this.vehSortBy === 'km_asc' ? 'km_desc' : 'km_asc';
                     this.refreshView();
                 });
