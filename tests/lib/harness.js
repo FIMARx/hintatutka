@@ -85,7 +85,9 @@ globalThis.__HT_TEST_EXPORTS__ = {
     buildMonotoneSmoothPath,
     localizeChartDateLabel,
     createSidebarStyles,
-    I18N
+    I18N,
+    isHighEntropyModelCode,
+    fetchDirectFinnishRetailers
 };
 `;
 

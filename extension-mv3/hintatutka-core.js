@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         HintaTutka
 // @namespace    https://github.com/FIMARx/hintatutka
-// @version      10.4.0
+// @version      10.4.1
 // @description  Suomen älykkäin hintatutka (v10.4.0): 100% puhdas Duotone-UI (ei emojeja), värikoodatut hintaerot, Pro-kaaviot, Firefox/LibreWolf & 98 kauppaa
 // @author       FIMARx
 // @icon         https://raw.githubusercontent.com/FIMARx/hintatutka/main/extension-mv3/icons/icon128.png
@@ -168,7 +168,7 @@
     // =========================================================================
     // CONFIGURATION & THRESHOLDS
     // =========================================================================
-    const SCRIPT_VERSION = '10.4.0';
+    const SCRIPT_VERSION = '10.4.1';
     const BRAND_LOGO_SVG_MINI = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58 58" width="16" height="16" style="flex-shrink:0;display:block;"><defs><linearGradient id="htMiniBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#065f46"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="htMiniBolt" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect x="1.5" y="1.5" width="55" height="55" rx="14.5" fill="url(#htMiniBg)" stroke="#10b981" stroke-opacity="0.78" stroke-width="2.4"/><circle cx="29" cy="29" r="19.5" fill="none" stroke="#34d399" stroke-opacity="0.36" stroke-width="1.8" stroke-dasharray="4 3"/><path d="M32.5 11L18.5 31H29.5L25.5 47L40.5 26.5H29.5L32.5 11Z" fill="url(#htMiniBolt)"/></svg>`;
     const uiSvg = (paths, size = 14) => `<svg class="ufhpc-svg-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
     // Sculpted Apple SF Symbols / Linear Duotone SVG Icon System (translucent inner tint + precision stroke)
@@ -5823,7 +5823,8 @@
         'phone', 'smartphone', 'puhelin', 'älypuhelin', 'mobiltelefon',
         'electric', 'toothbrush', 'sähköhammasharja', 'hammasharja', 'cleaner', 'flosser', 'cordless',
         'interdental', 'hammasvälepuhdistin', 'hammasväli', 'puhdistin', 'ilmanpuhdistin', 'purifier', 'laite', 'tuote', 'valaisin',
-        'työvalaisin', 'akku', 'runko', 'paketti', 'tuplapakkaus', 'setti', 'bundle', 'original', 'aito'
+        'työvalaisin', 'akku', 'runko', 'paketti', 'tuplapakkaus', 'setti', 'bundle', 'original', 'aito',
+        '2in1', '3in1', '4in1', '5in1', '6in1', '7in1', '8in1', '9in1', '10in1', 'allin1'
     ]);
 
     function extractMeaningfulTokens(str) {
@@ -5852,12 +5853,28 @@
 
     function doesItemMatchQueryWords(itemTitle, queryStr) {
         if (!itemTitle || !queryStr) return false;
-        // 1. If both share an exact non-regional alphanumeric model code, it is an instant match!
+        const qTokens = extractMeaningfulTokens(queryStr);
+        const itemTokens = extractMeaningfulTokens(itemTitle);
+        const itemTokenSet = new Set(itemTokens);
+        const queryTokenSet = new Set(qTokens);
+
+        // 1. If both share an exact non-regional alphanumeric model code, require high-entropy MPN OR corroboration on multi-word titles
         const targetCodes = extractModelCodes(queryStr).filter(c => !isAppleRegionalPartNumber(c));
         const itemCodes = extractModelCodes(itemTitle).filter(c => !isAppleRegionalPartNumber(c));
         if (targetCodes.length > 0 && itemCodes.length > 0) {
-            const hasCodeMatch = targetCodes.some(tc => itemCodes.some(ic => tc === ic || (tc.split(/[-/]/)[0].length >= 5 && tc.split(/[-/]/)[0] === ic.split(/[-/]/)[0])));
-            if (hasCodeMatch) return true;
+            const matchedCodes = targetCodes.filter(tc =>
+                itemCodes.some(ic => tc === ic || (tc.split(/[-/]/)[0].length >= 5 && tc.split(/[-/]/)[0] === ic.split(/[-/]/)[0]))
+            );
+            if (matchedCodes.length > 0) {
+                const hasHighEntropy = matchedCodes.some(c => isHighEntropyModelCode(c));
+                if (hasHighEntropy || qTokens.length <= 2) return true;
+                const matchedCodeLowerSet = new Set(matchedCodes.flatMap(c => [c.toLowerCase(), c.toLowerCase().split(/[-/]/)[0]]));
+                const otherQTokens = qTokens.filter(t => !matchedCodeLowerSet.has(t));
+                const normItemLower = itemTitle.toLowerCase();
+                if (otherQTokens.length === 0 || otherQTokens.some(t => tokenMatchesTextOrSynonym(t, normItemLower, itemTokenSet))) {
+                    return true;
+                }
+            }
         }
 
         // Guard against generation/series replacements (e.g. iPhone 17 vs iPhone 18, iPhone 17e vs 17, Pixel 9a vs 9, S24 vs S25)
@@ -5874,8 +5891,6 @@
             return false;
         }
 
-        const qTokens = extractMeaningfulTokens(queryStr);
-        const itemTokens = extractMeaningfulTokens(itemTitle);
         if (qTokens.length === 0 || itemTokens.length === 0) return false;
 
         const normTitle = normalizeSwappedModelOrder(extractCoreProductTitle(itemTitle))
@@ -5896,8 +5911,6 @@
                 return `${num}gb`;
             })
             .replace(/\b(\d{1,2})\s*(?:tb|tt)\b/gi, '$1tb');
-        const itemTokenSet = new Set(itemTokens);
-        const queryTokenSet = new Set(qTokens);
 
         let matchedQ = 0;
         let firstQMatched = false;
@@ -6210,33 +6223,49 @@
     // DIRECT FINNISH RETAILERS LIVE SEARCH (PRISMA, K-RAUTA, PUUILO, MOTONET, TOKMANNI)
     // Covers stores that Hinta.fi does NOT index, with strict exact-product verification!
     // =========================================================================
+    function isHighEntropyModelCode(code) {
+        const c = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (c.length < 6) return false;
+        const letters = (c.match(/[A-Z]/g) || []).length;
+        const digits = (c.match(/\d/g) || []).length;
+        return letters >= 2 && digits >= 2;
+    }
+
     function extractModelCodes(str) {
         if (!str) return [];
-        const rawMatches = String(str).toUpperCase().match(/\b[A-Z0-9-]{1,10}[A-Z0-9/-]{3,20}\b/g) || [];
+        const rawMatches = String(str).toUpperCase().match(/(?<![A-Z0-9ÄÖÅÜ])[A-Z0-9ÄÖÅÜ][A-Z0-9ÄÖÅÜ/-]{2,26}(?![A-Z0-9ÄÖÅÜ])/g) || [];
         const results = [];
         const seen = new Set();
         const ignoreList = new Set([
             '18V', '12V', '20V', '36V', '40V', '230V', '20W', '8KG', '9KG', '10KG',
             '16GB', '32GB', '64GB', '128GB', '256GB', '512GB', '1TB', '2TB', '4TB', '8TB',
             'DDR4', 'DDR5', 'GDDR6', 'GDDR6X', 'GDDR7', 'PCI4', 'PCIE4', 'PCIE5',
-            'ONE', 'LED', 'USB', 'USBC', 'USB-C', 'RGB', 'ARGB', 'OLED', 'QLED', 'WIFI',
+            'ONE', 'LED', 'USB', 'USBC', 'USB-C', 'USBA', 'USB-A', 'TYPE-C', 'RGB', 'ARGB', 'OLED', 'QLED', 'WIFI',
             'PRO', 'MAX', 'PLUS', 'MINI', 'SLIM', 'ULTRA', 'LITE', 'SE', 'CORE', 'SERIES',
-            'IPV4', 'IPV6', 'HDR10', 'RJ45', 'CAT6', 'CAT6A', 'CAT7', 'BILAR99E'
+            'IPV4', 'IPV6', 'HDR10', 'RJ45', 'CAT6', 'CAT6A', 'CAT7', 'CAT8', 'BILAR99E',
+            '2IN1', '3IN1', '4IN1', '5IN1', '6IN1', '7IN1', '8IN1', '9IN1', '10IN1', '12IN1',
+            '2-IN-1', '3-IN-1', '4-IN-1', '5-IN-1', 'ALL-IN-1', 'ALLIN1', '80PLUS'
         ]);
-        const specUnitRx = /^(?:\d+(?:[.,]\d+)?(?:V|W|KW|HZ|MHZ|GHZ|GB|GT|TB|TT|MB|KG|G|MM|CM|M|ML|CL|DL|L|MAH|AH|LM|LUX|DB|RPM|FPS|MP|MPX|NIT|NITS|BIT|BITS|CH|SIM|ESIM|GEN|P|K|NM|BAR|PSI|XL|KPL|PACK)|\d+[X×]\d+(?:[X×]\d+)?|CL\d{1,2}|CAS\d{1,2}|IPX?\d{1,2}|WIFI-?\d[A-Z]?|BT\d(?:\.\d)?|HDMI\d(?:\.\d)?|20[1-3]\d)$/;
+        const nonModelRx = /^(?:\d+[-/]?IN[-/]?\d+|ALL[-/]?IN[-]?\d+|\d+(?:IN\d+)?-[A-Z]{2,}|\d+(?:[.,]\d+)?(?:V|W|KW|MW|HZ|KHZ|MHZ|GHZ|GB|GT|TB|TT|MB|KB|KG|G|MG|MM|CM|DM|M|KM|ML|CL|DL|L|MAH|AH|WH|KWH|LM|LUX|DB|DBA|RPM|FPS|MP|MPX|NIT|NITS|BIT|BITS|CH|SIM|ESIM|GEN|P|K|NM|BAR|PSI|XL|XXL|XXXL|KPL|PACK|PK|PCS|PC|SET|ST|STK|H|HR|HRS|MIN|SEC|SEK|PV|VK|KK|MO|YR|YRS|DEG|DPI|CPI|MS|NS|CFM|OHM|AMP|AMPS|VOLT|WATT|INCH|FT|OZ|LB|LBS|WAY|TIER|PLY|PIN|PORT|ZONE|CELL|CORE)|\d+[X×]\d+(?:[X×]\d+)?|4K\d{2,3}|8K\d{2,3}|2K\d{2,3}|1080[PI]|1440P|2160P|720P|480P|CL\d{1,2}|CAS\d{1,2}|IPX?\d{1,2}[A-Z]?|IK\d{2}|WIFI-?\d[A-Z]?|BT-?\d(?:\.\d)?|HDMI-?\d(?:\.\d)?|DP-?\d(?:\.\d)?|USB-?\d(?:\.\d)?[A-Z]?|PCIE?-?\d(?:\.\d)?|DDR\dX?|LPDDR\dX?|GDDR\dX?|ATX-?\d(?:\.\d)?|SATA-?\d|CAT-?\d[A-Z]?|GEN-?\d|HDR\d{1,2}|EU\d{2}|UK\d{1,2}|US\d{1,2}|20[1-3]\d)$/;
+
+        const isValidModelToken = (tok) => {
+            if (!tok || tok.length < 4 || tok.length > 24) return false;
+            if (/[ÄÖÅÜ]/.test(tok)) return false;
+            if (!(/[A-Z]/.test(tok) && /\d/.test(tok))) return false;
+            if (ignoreList.has(tok) || nonModelRx.test(tok)) return false;
+            return true;
+        };
 
         for (const m of rawMatches) {
             const cleaned = m.replace(/^[-/]+|[-/]+$/g, '');
-            if (cleaned.length < 4 || cleaned.length > 24) continue;
-            if (ignoreList.has(cleaned) || specUnitRx.test(cleaned)) continue;
-            if (!(/[A-Z]/.test(cleaned) && /\d/.test(cleaned))) continue;
+            if (!isValidModelToken(cleaned)) continue;
             if (!seen.has(cleaned)) {
                 seen.add(cleaned);
                 results.push(cleaned);
             }
             if (cleaned.includes('/') || cleaned.includes('-')) {
                 const base = cleaned.split(/[-/]/)[0];
-                if (base.length >= 4 && /[A-Z]/.test(base) && /\d/.test(base) && !ignoreList.has(base) && !specUnitRx.test(base) && !seen.has(base)) {
+                if (isValidModelToken(base) && !seen.has(base)) {
                     seen.add(base);
                     results.push(base);
                 }
@@ -6260,12 +6289,18 @@
             if (ratio < 0.38 || ratio > 2.5) return false;
         }
 
-        // 1. Exact EAN match (including leading-zero GTIN-14 / UPC-12 normalization)
+        // 1. Exact EAN match (including leading-zero GTIN-14 / UPC-12 normalization) + conflicting valid barcode detection
+        let hasConflictingValidEan = false;
         if (targetEan && candidate.ean) {
             const tVars = normalizeBarcodeVariants(targetEan);
             const cVars = normalizeBarcodeVariants(candidate.ean);
             if (tVars.length > 0 && cVars.some(cv => tVars.includes(cv))) {
                 return true;
+            }
+            const tDigits = String(targetEan).replace(/\D/g, '');
+            const cDigits = String(candidate.ean).replace(/\D/g, '');
+            if (isValidBarcodeChecksum(tDigits) && isValidBarcodeChecksum(cDigits)) {
+                hasConflictingValidEan = true;
             }
         }
 
@@ -6274,26 +6309,6 @@
             return false;
         }
 
-        // 2. If target has specific non-regional alphanumeric model codes (e.g. HX3886/43, R18ALF-0, EW5F4248N1, EPO30331UG), require model code match
-        // (For Apple regional color SKUs like MJXN4QN/A, only require code parity if the candidate ALSO lists an Apple SKU; otherwise fall through to strict spec+token check)
-        const rawTargetCodes = extractModelCodes(targetName);
-        const nonRegionalTargetCodes = rawTargetCodes.filter(c => !isAppleRegionalPartNumber(c));
-        const candUpper = `${candidate.name} ${candidate.sku || ''} ${candidate.url || ''}`.toUpperCase();
-        const candCodes = extractModelCodes(candUpper);
-        const targetCodesToEnforce = nonRegionalTargetCodes.length > 0
-            ? nonRegionalTargetCodes
-            : (candCodes.some(c => isAppleRegionalPartNumber(c)) ? rawTargetCodes : []);
-
-        if (targetCodesToEnforce.length > 0) {
-            return targetCodesToEnforce.some(code => {
-                const baseCode = code.split(/[-/]/)[0];
-                return candUpper.includes(code) || (baseCode.length >= 4 && candUpper.includes(baseCode)) ||
-                       candCodes.some(cc => cc === code || cc.split(/[-/]/)[0] === baseCode);
-            });
-        }
-
-        // 3. Otherwise require strong meaningful word overlap (>= 70%) + first brand/noun token match
-        if (!doesItemMatchQueryWords(candidate.name, targetName)) return false;
         const tTokens = extractMeaningfulTokens(targetName);
         const cTokens = extractMeaningfulTokens(candidate.name);
         const cTokenSet = new Set(cTokens);
@@ -6306,12 +6321,60 @@
                 return `${num}gb`;
             })
             .replace(/\b(\d{1,2})\s*(?:tb|tt)\b/gi, '$1tb');
+
+        const escapeRegex = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const hasBoundedCode = (haystack, code) => new RegExp(`(?<![A-Z0-9])${escapeRegex(code)}(?![A-Z0-9])`, 'i').test(haystack);
+
+        // 2. If target has specific non-regional alphanumeric model codes (e.g. DT8765E0, HX3886/43, R18ALF-0, EW5F4248N1), require bounded model code match + brand/word sanity
+        const rawTargetCodes = extractModelCodes(targetName);
+        const nonRegionalTargetCodes = rawTargetCodes.filter(c => !isAppleRegionalPartNumber(c));
+        const candUpper = `${candidate.name} ${candidate.sku || ''} ${candidate.url || ''}`.toUpperCase();
+        const candCodes = extractModelCodes(candUpper);
+        const targetCodesToEnforce = nonRegionalTargetCodes.length > 0
+            ? nonRegionalTargetCodes
+            : (candCodes.some(c => isAppleRegionalPartNumber(c)) ? rawTargetCodes : []);
+
+        if (targetCodesToEnforce.length > 0) {
+            const matchedCodes = targetCodesToEnforce.filter(code => {
+                const baseCode = code.split(/[-/]/)[0];
+                return hasBoundedCode(candUpper, code) ||
+                       (baseCode.length >= 5 && hasBoundedCode(candUpper, baseCode)) ||
+                       candCodes.some(cc => cc === code || (baseCode.length >= 5 && cc.split(/[-/]/)[0] === baseCode));
+            });
+            if (matchedCodes.length === 0) return false;
+
+            const matchedCodeLowerSet = new Set(matchedCodes.flatMap(c => [c.toLowerCase(), c.toLowerCase().split(/[-/]/)[0]]));
+            const nonCodeTargetTokens = tTokens.filter(t => !matchedCodeLowerSet.has(t));
+            let sharedNonCode = 0;
+            for (const tok of nonCodeTargetTokens) {
+                if (tokenMatchesTextOrSynonym(tok, normCandForOverlap, cTokenSet)) sharedNonCode++;
+            }
+
+            const hasHighEntropyMatch = matchedCodes.some(c => isHighEntropyModelCode(c));
+            // Short/low-entropy model codes OR conflicting valid EANs ALWAYS require brand/non-code token corroboration
+            if ((!hasHighEntropyMatch || hasConflictingValidEan) && nonCodeTargetTokens.length > 0 && sharedNonCode === 0) {
+                return false;
+            }
+            return true;
+        }
+
+        // 3. Otherwise require strong meaningful word overlap (>= 70%, or >= 78% + first-token brand match when valid EANs conflict)
+        if (!doesItemMatchQueryWords(candidate.name, targetName)) return false;
         if (tTokens.length < 2) return false;
         let matched = 0;
-        for (const t of tTokens) {
-            if (tokenMatchesTextOrSynonym(t, normCandForOverlap, cTokenSet)) matched++;
+        let firstTokenMatched = false;
+        for (let i = 0; i < tTokens.length; i++) {
+            const t = tTokens[i];
+            if (tokenMatchesTextOrSynonym(t, normCandForOverlap, cTokenSet)) {
+                matched++;
+                if (i === 0) firstTokenMatched = true;
+            }
         }
-        return (matched / tTokens.length) >= 0.70;
+        const overlap = matched / tTokens.length;
+        if (hasConflictingValidEan) {
+            return firstTokenMatched && overlap >= 0.78;
+        }
+        return overlap >= 0.70;
     }
 
     async function fetchPrismaDirectOffers(query, targetName, targetEan, refPrice) {
@@ -6754,15 +6817,23 @@
 
     async function fetchDirectFinnishRetailers(productInfo, marketProduct, customQuery = null) {
         if (isScraperDisabled('direct_fi')) return [];
-        const targetName = customQuery || productInfo?.name || marketProduct?.title || '';
+        const baseName = customQuery || productInfo?.name || marketProduct?.title || '';
         const targetEan = customQuery ? (/^\d{8,14}$/.test(customQuery.trim()) ? customQuery.trim() : null) : productInfo?.ean;
         const refPrice = marketProduct?.lowestPrice || productInfo?.currentPrice || null;
-        const modelCodes = extractModelCodes(targetName).filter(c => !isAppleRegionalPartNumber(c));
-        const primaryQuery = targetEan || modelCodes[0] || extractConciseModelQuery(targetName) || targetName;
-        const modelOrNameQuery = modelCodes[0] || extractConciseModelQuery(targetName) || primaryQuery;
+        const modelSource = customQuery
+            ? customQuery
+            : [productInfo?.name, productInfo?.mpn, marketProduct?.title].filter(Boolean).join(' ');
+        const modelCodes = extractModelCodes(modelSource).filter(c => !isAppleRegionalPartNumber(c));
+        const highEntropyCode = modelCodes.find(c => isHighEntropyModelCode(c)) || null;
+        const targetName = (highEntropyCode && !baseName.toUpperCase().includes(highEntropyCode))
+            ? `${baseName} ${highEntropyCode}`.trim()
+            : baseName;
+        const conciseQuery = extractConciseModelQuery(targetName) || targetName;
+        const primaryQuery = targetEan || highEntropyCode || conciseQuery;
+        const modelOrNameQuery = highEntropyCode || conciseQuery || primaryQuery;
 
         if (!primaryQuery || primaryQuery.length < 3) return [];
-        const cacheKey = `direct_fi_${primaryQuery.toLowerCase()}_${(modelOrNameQuery || '').toLowerCase()}`;
+        const cacheKey = `direct_fi_v2_${primaryQuery.toLowerCase()}_${(modelOrNameQuery || '').toLowerCase()}`;
         const cached = getCached(cacheKey);
         if (cached) return cached;
 
@@ -8723,8 +8794,9 @@
             } catch (_) {}
         }
 
-        // 1. Look for known outer price container components across supported stores
-        const knownContainer = priceElement.closest(
+        // 1. Look for known outer price container components across supported stores (outer wrappers before inner pwr-price)
+        const knownOuterContainer = priceElement.closest(
+            'pwr-product-price, ' +
             '[data-testid="price-container"], ' +
             '[data-testid*="price-container"], ' +
             '[data-test-id*="price-container"], ' +
@@ -8734,13 +8806,14 @@
             '[class*="ProductPrice"], ' +
             '[class*="Price-sc"], ' +
             '[class*="product-price-container"], ' +
+            '[class*="product-price-wrapper"], ' +
             '[class*="product-box-price"], ' +
             '[class*="price-box"], ' +
             '.price--pdp, ' +
             '[itemprop="offers"], ' +
-            '#site-product-price, ' +
-            'pwr-price'
+            '#site-product-price'
         );
+        const knownContainer = knownOuterContainer || priceElement.closest('pwr-price');
 
         let current = (knownContainer && knownContainer.parentElement && knownContainer !== document.body && knownContainer !== document.documentElement)
             ? knownContainer
@@ -8780,6 +8853,18 @@
         const beforeWidth = parentBeforeRect ? parentBeforeRect.width : 0;
 
         anchor.insertAdjacentElement('afterend', wrapper);
+
+        // Post-insert vertical overlap guard (e.g. Power.fi Black Week slanted campaign price banners)
+        if (anchor.getBoundingClientRect && wrapper.getBoundingClientRect) {
+            const aRect = anchor.getBoundingClientRect();
+            const wRect = wrapper.getBoundingClientRect();
+            if (aRect.height > 0 && wRect.height > 0 && wRect.top < aRect.bottom - 4 && anchor.parentElement && anchor.parentElement !== document.body) {
+                const pTag = (anchor.parentElement.tagName || '').toLowerCase();
+                if (!['main', 'section', 'article', 'form', 'body'].includes(pTag)) {
+                    anchor.parentElement.insertAdjacentElement('afterend', wrapper);
+                }
+            }
+        }
 
         // Self-checking post-insert geometry guard: if a narrow inline/grid container stretched horizontally, step up cleanly
         if (beforeWidth > 0 && beforeWidth < 285 && anchor.parentElement?.getBoundingClientRect) {

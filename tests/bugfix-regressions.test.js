@@ -367,3 +367,67 @@ test('regression 26: validate-store-proposal escapes regex metacharacters and en
     });
     assert.ok(badCat.warnings.some(w => w.includes('Unsupported categoryHint')), 'Unsupported categoryHint must warn');
 });
+
+test('regression 27: 3in1 / Finnish compounds are never treated as model codes, preventing K-Rauta Nilfisk & Prisma LEGO false matches on Tefal steamer', async () => {
+    const queriesSent = [];
+    const { exports: HT } = loadHintaTutka({
+        host: 'www.power.fi',
+        pathname: '/tefal-pure-force-3in1-vaatehoyrystin/p-4307466/',
+        gmFetchHandler: (req) => {
+            queriesSent.push(req.url);
+            let responseText = '';
+            if (req.url.includes('prisma.fi')) {
+                responseText = `<ul><li data-cnstrc-item-id="111335339" data-cnstrc-item-name="LEGO DUPLO Town 10478 Luovat rampit ja ajoneuvot 3in1"><a data-test-id="product-card-link" href="/tuotteet/111335339/lego-duplo-town-10478-luovat-rampit-ja-ajoneuvot-3in1-111335339"></a><span>52,45 €</span></li></ul>`;
+            } else if (req.url.includes('k-rauta.fi')) {
+                const state = {
+                    search: { results: [{ id: '501196662', ean: '5703887118190', name: 'Monitoimiharja Nilfisk Multi Brush 3in1 kit' }] },
+                    prices: { ecom: { '5703887118190': { price: 49.95 } } }
+                };
+                responseText = `<script>window.__PRELOADED_STATE__ = ${JSON.stringify(state)};</script>`;
+            }
+            setTimeout(() => req.onload?.({ status: 200, finalUrl: req.url, responseText }), 1);
+            return { abort: () => {} };
+        }
+    });
+
+    assert.deepStrictEqual([...HT.extractModelCodes('Tefal Pure Force 3in1-vaatehöyrystin')], []);
+    assert.deepStrictEqual([...HT.extractModelCodes('Tefal Pure Force 3in1 -vaatehöyrystin')], []);
+    assert.deepStrictEqual([...HT.extractModelCodes('4-osainen 2-in-1 24-tuumainen 6-hengen 2026-malli 3-pack 1800W 1080p WiFi6E')], []);
+    assert.deepStrictEqual([...HT.extractModelCodes('Tefal Pure Force DT8765E0')], ['DT8765E0']);
+    assert.ok(HT.extractModelCodes('Ryobi R18ALF-0 työvalaisin').includes('R18ALF-0'));
+    assert.ok(HT.extractModelCodes('Philips HX3886/43').includes('HX3886/43'));
+
+    const targetName = 'Tefal Pure Force 3in1 -vaatehöyrystin';
+    const krautaCand = {
+        name: 'Monitoimiharja Nilfisk Multi Brush 3in1 kit',
+        ean: '5703887118190',
+        price: 49.95,
+        url: 'https://www.k-rauta.fi/tuote/monitoimiharja-nilfisk-multi-brush-3in1-kit/5703887118190'
+    };
+    const prismaCand = {
+        name: 'LEGO DUPLO Town 10478 Luovat rampit ja ajoneuvot 3in1',
+        price: 52.45,
+        url: 'https://www.prisma.fi/tuotteet/111335339/lego-duplo-town-10478-luovat-rampit-ja-ajoneuvot-3in1-111335339'
+    };
+    const realTefalCand = {
+        name: 'Tefal Pure Force DT8765E0 vaatehöyrystin',
+        price: 74.90,
+        url: 'https://www.prisma.fi/tuotteet/tefal-dt8765e0'
+    };
+
+    assert.strictEqual(HT.isSameExactProduct(krautaCand, targetName, '3121040094259', 79.9), false);
+    assert.strictEqual(HT.isSameExactProduct(prismaCand, targetName, '3121040094259', 79.9), false);
+    assert.strictEqual(HT.doesItemMatchQueryWords(krautaCand.name, targetName), false);
+    assert.strictEqual(HT.doesItemMatchQueryWords(prismaCand.name, targetName), false);
+    assert.strictEqual(HT.isSameExactProduct(realTefalCand, `${targetName} DT8765E0`, '3121040094259', 79.9), true);
+    assert.strictEqual(HT.isSameExactProduct({ name: 'Samsung G502 virtalähde', price: 99, url: 'https://x.fi/g502' }, 'Logitech G502 X Plus pelihiiri', null, 129), false);
+    assert.strictEqual(HT.isSameExactProduct({ name: 'Logitech G502 X Plus pelihiiri', price: 119, url: 'https://x.fi/g502' }, 'Logitech G502 X Plus pelihiiri', null, 129), true);
+
+    const directOffers = await HT.fetchDirectFinnishRetailers(
+        { name: targetName, ean: '3121040094259', mpn: '1830009425', currentPrice: 79.90 },
+        { title: 'Tefal Pure Force DT8765E0', lowestPrice: 79.90 }
+    );
+    assert.deepStrictEqual([...directOffers], [], 'Direct retailer search must reject unrelated K-Rauta Nilfisk & Prisma LEGO 3in1 items');
+    assert.ok(queriesSent.some(u => u.includes('DT8765E0')), 'Direct retailer fallback must use real MPN DT8765E0 from marketProduct.title');
+    assert.strictEqual(queriesSent.some(u => /[?&](?:search|query|q|term|text)=3in1(?:&|$)/i.test(u)), false, 'Direct retailer search must never query bare 3in1');
+});
