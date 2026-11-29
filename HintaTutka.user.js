@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         HintaTutka
 // @namespace    https://github.com/FIMARx/hintatutka
-// @version      10.3.0
-// @description  Suomen älykkäin hintatutka (v10.3.0): Pro-kaaviot (smooth Bézier + KPI), huippuunsa hiottu Glass UI, Firefox/LibreWolf & 98 kauppaa
+// @version      10.4.0
+// @description  Suomen älykkäin hintatutka (v10.4.0): 100% puhdas Duotone-UI (ei emojeja), värikoodatut hintaerot, Pro-kaaviot, Firefox/LibreWolf & 98 kauppaa
 // @author       FIMARx
 // @icon         https://raw.githubusercontent.com/FIMARx/hintatutka/main/extension-mv3/icons/icon128.png
 // @homepageURL  https://github.com/FIMARx/hintatutka
@@ -168,7 +168,7 @@
     // =========================================================================
     // CONFIGURATION & THRESHOLDS
     // =========================================================================
-    const SCRIPT_VERSION = '10.3.0';
+    const SCRIPT_VERSION = '10.4.0';
     const BRAND_LOGO_SVG_MINI = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58 58" width="16" height="16" style="flex-shrink:0;display:block;"><defs><linearGradient id="htMiniBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#065f46"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="htMiniBolt" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect x="1.5" y="1.5" width="55" height="55" rx="14.5" fill="url(#htMiniBg)" stroke="#10b981" stroke-opacity="0.78" stroke-width="2.4"/><circle cx="29" cy="29" r="19.5" fill="none" stroke="#34d399" stroke-opacity="0.36" stroke-width="1.8" stroke-dasharray="4 3"/><path d="M32.5 11L18.5 31H29.5L25.5 47L40.5 26.5H29.5L32.5 11Z" fill="url(#htMiniBolt)"/></svg>`;
     const uiSvg = (paths, size = 14) => `<svg class="ufhpc-svg-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
     // Sculpted Apple SF Symbols / Linear Duotone SVG Icon System (translucent inner tint + precision stroke)
@@ -625,14 +625,14 @@
             learnedMatchBadge: 'Opittu osuma',
             learnedMatchTooltip: 'HintaTutka oppi tämän osuman aiemmasta hausta tai valinnasta ja löysi tuotteen automaattisesti.',
             forgetLearnedTooltip: 'Unohda opittu osuma ja hae uudelleen',
-            learnedToastSaved: '🧠 Opittu! HintaTutka muistaa valinnan jatkossa.',
-            learnedToastForgot: '🧠 Opittu hakumuisti unohdettu tälle tuotteelle',
-            chartTabNew: '📈 Uutena',
-            chartTabTori: '♻️ Käytettynä',
+            learnedToastSaved: 'Opittu osuma tallennettu — HintaTutka muistaa valinnan jatkossa.',
+            learnedToastForgot: 'Opittu hakumuisti unohdettu tälle tuotteelle',
+            chartTabNew: 'Uutena',
+            chartTabTori: 'Käytettynä',
             chartTitle: 'Hintahistoria',
             chartAtl: (price, store, date) => `Alin koskaan: ${price}${store ? ` (${store}, ${date})` : ''}`,
             toriChartTitle: (n) => `Käytettyjen hintajakauma (${n} kpl)`,
-            toriChartStats: (min, avg, med) => `Halvin: ${min} • Keskiarvo: ${avg} • Mediaani: ${med}`,
+            toriChartStats: (min, avg, med) => `Halvin: ${min} · Keskiarvo: ${avg} · Mediaani: ${med}`,
             toriChartClickHint: 'Klikkaa pistettä avataksesi ilmoituksen (Tori / Vinted)',
             toriTitle: (n) => `Käytetyt (${n})`,
             toriEmpty: 'Ei vastaavia käytettyjä ilmoituksia Torissa tai Vintedissä juuri nyt.',
@@ -641,9 +641,9 @@
             tabStores: (n) => `Kaupat (${n})`,
             tabUsed: (n) => `Käytetyt (${n})`,
             tabHistory: 'Historia',
-            compareBtn: '⚔️ Vertaa',
-            compareCloseBtn: '⇔ Kapea',
-            compareHeader: '⚔️ Vertaa toiseen malliin (esim. edellinen sukupolvi)',
+            compareBtn: 'Vertaa',
+            compareCloseBtn: 'Sulje vertailu',
+            compareHeader: 'Vertaa toiseen malliin',
             compareInputPlaceholder: 'Kirjoita verrattava malli (esim. DJI Mini 4 Pro)...',
             compareActionBtn: 'Vertaa',
             compareLoading: 'Haetaan vertailutuotetta...',
@@ -652,39 +652,39 @@
             compareToriMedian: 'Käytettynä mediaani',
             clubBadgeLabel: (clubName) => `${clubName || 'KLUBI'}-TARJOUS`,
             clubCheapestSub: (normPrice, nonClubLow, nonClubStore) =>
-                `Halvin vain jäsenille! Normaalihinta ${normPrice}${nonClubLow ? ` • Ilman klubia halvin: ${nonClubLow} (${nonClubStore})` : ''}`,
-            clubTag: '👑 KLUBI',
+                `Halvin vain jäsenille! Normaalihinta ${normPrice}${nonClubLow ? ` · Ilman klubia halvin: ${nonClubLow} (${nonClubStore})` : ''}`,
+            clubTag: 'KLUBI',
             nonClubCheapestTag: 'Ilman klubia halvin',
             inlineClubCheapest: (clubName, clubPrice, nonClubLow, nonClubStore) =>
-                `👑 ${clubName || 'Klubihinta'} halvin (${clubPrice})${nonClubLow ? ` • Ilman klubia: ${nonClubLow} (${nonClubStore})` : ''}`,
+                `${clubName || 'Klubihinta'} halvin (${clubPrice})${nonClubLow ? ` · Ilman klubia: ${nonClubLow} (${nonClubStore})` : ''}`,
             inlineClubNormalWarn: (diff, pct, low, store) =>
                 `Ilman klubia kalliimpi (+${diff} / +${pct}% vs. ${store} ${low})`,
             inlineCheapest: (low) => `Markkinoiden halvin hinta`,
             inlineCheap: (diff, low) => `Edullinen hinta (+${diff} vs. halvin ${low})`,
-            inlineOk: (diff, pct, store, low) => `Kohtuullinen hinta (+${diff} • Halvin: ${low} ${store})`,
-            inlineExpensive: (diff, pct, low, store) => `Kalliimpi: +${diff} (+${pct}%) • Halvin: ${low} (${store})`,
+            inlineOk: (diff, pct, store, low) => `Kohtuullinen hinta (+${diff} · Halvin: ${low} ${store})`,
+            inlineExpensive: (diff, pct, low, store) => `Kalliimpi: +${diff} (+${pct}%) · Halvin: ${low} (${store})`,
             inlineUsedGood: (saveEur, savePct, newLow, store) => `Hyvä löytö: -${saveEur} (-${savePct}%) vs. uusi (${newLow} @ ${store})`,
             inlineUsedOk: (saveEur, savePct, newLow, store) => `Kohtuullinen hinta (${saveEur} alle uuden: ${newLow} @ ${store})`,
-            inlineUsedBad: (newLow, store) => `Kallis käytetyksi • Uutena kaupasta: ${newLow} (${store})`,
+            inlineUsedBad: (newLow, store) => `Kallis käytetyksi · Uutena kaupasta: ${newLow} (${store})`,
             inlineUsedMedianGood: (diff, pct, med) => `Hyvä hinta käytetyksi: -${diff} (-${pct}%) alle mediaanin (${med})`,
             inlineUsedMedianOk: (med) => `Kohtuullinen käytetyn hinta (~mediaani: ${med})`,
             inlineUsedMedianBad: (diff, pct, med) => `Kallis käytetyksi: +${diff} (+${pct}%) yli mediaanin (${med})`,
             toriSavingsVsThis: (pct) => `-${pct}% vs. tämä`,
             similarListingsHint: 'Samankaltaiset & vastaavat',
-            watchlistBtn: '⭐ Hintavahti',
-            watchlistAdded: '⭐ Tuote lisätty hintavahtiin!',
-            watchlistRemoved: '✕ Tuote poistettu hintavahdista',
-            watchlistTitle: '⭐ Seurantalista / Hintavahti',
-            watchlistEmpty: 'Ei seurattavia tuotteita vielä. Klikkaa ⭐ lisätäksesi tuotteen seurantaan!',
+            watchlistBtn: 'Tallenna seurantalistaan',
+            watchlistAdded: 'Tuote lisätty hintavahtiin',
+            watchlistRemoved: 'Poista seurantalistalta',
+            watchlistTitle: 'Seurantalista',
+            watchlistEmpty: 'Ei seurattavia tuotteita vielä. Klikkaa tähtikuvaketta yläreunasta lisätäksesi tuotteen seurantaan.',
             watchlistClear: 'Tyhjennä lista',
             bargainAdvisor: 'Tinkausapuri',
             bargainFairOffer: 'Reilu vastatarjous',
             bargainMsgText: (prod, offer) => `Moi! Olen kiinnostunut tuotteesta "${prod}". Voisitko myydä sen hintaan ${offer} noudolla tai postituksella? Terveisin!`,
-            copyOfferBtn: '📋 Kopioi tarjousviesti',
-            offerCopied: '📋 Tarjousviesti kopioitu leikepöydälle!',
-            shareBtn: '📋 Jaa',
-            shareCopied: '📋 Hintaraportti kopioitu leikepöydälle!',
-            dockSwitch: 'Vaihda puolta (Vasen ↔ Oikea)',
+            copyOfferBtn: 'Kopioi tarjousviesti',
+            offerCopied: 'Tarjousviesti kopioitu leikepöydälle',
+            shareBtn: 'Jaa raportti',
+            shareCopied: 'Hintaraportti kopioitu leikepöydälle',
+            dockSwitch: 'Sijainti',
             huutoTitle: 'Huuto.net'
         },
         en: {
@@ -724,14 +724,14 @@
             learnedMatchBadge: 'Learned match',
             learnedMatchTooltip: 'HintaTutka learned this match from a previous search or selection.',
             forgetLearnedTooltip: 'Forget learned match and search again',
-            learnedToastSaved: '🧠 Learned! HintaTutka will remember this match.',
-            learnedToastForgot: '🧠 Learned search memory forgotten for this product',
-            chartTabNew: '📈 New History',
-            chartTabTori: '♻️ Used Market',
+            learnedToastSaved: 'Learned match saved — HintaTutka will remember this selection.',
+            learnedToastForgot: 'Learned search memory forgotten for this product',
+            chartTabNew: 'New History',
+            chartTabTori: 'Used Market',
             chartTitle: 'Price History',
             chartAtl: (price, store, date) => `All-time low: ${price}${store ? ` (${store}, ${date})` : ''}`,
             toriChartTitle: (n) => `Used Market Prices (${n} listings)`,
-            toriChartStats: (min, avg, med) => `Min: ${min} • Avg: ${avg} • Median: ${med}`,
+            toriChartStats: (min, avg, med) => `Min: ${min} · Avg: ${avg} · Median: ${med}`,
             toriChartClickHint: 'Click any point to open that listing (Tori / Vinted)',
             toriTitle: (n) => `Used (${n})`,
             toriEmpty: 'No matching used listings found on Tori.fi or Vinted right now.',
@@ -740,9 +740,9 @@
             tabStores: (n) => `Stores (${n})`,
             tabUsed: (n) => `Used (${n})`,
             tabHistory: 'History',
-            compareBtn: '⚔️ Compare',
-            compareCloseBtn: '⇔ Narrow',
-            compareHeader: '⚔️ Compare Side-by-Side (e.g. Previous Gen)',
+            compareBtn: 'Compare',
+            compareCloseBtn: 'Close compare',
+            compareHeader: 'Compare Side-by-Side',
             compareInputPlaceholder: 'Enter model to compare (e.g. DJI Mini 4 Pro)...',
             compareActionBtn: 'Compare',
             compareLoading: 'Fetching comparison product...',
@@ -751,39 +751,39 @@
             compareToriMedian: 'Median Used',
             clubBadgeLabel: (clubName) => `${clubName || 'CLUB'} SPECIAL DEAL`,
             clubCheapestSub: (normPrice, nonClubLow, nonClubStore) =>
-                `Cheapest for members only! Regular ${normPrice}${nonClubLow ? ` • Best non-club: ${nonClubLow} (${nonClubStore})` : ''}`,
-            clubTag: '👑 CLUB',
+                `Cheapest for members only! Regular ${normPrice}${nonClubLow ? ` · Best non-club: ${nonClubLow} (${nonClubStore})` : ''}`,
+            clubTag: 'CLUB',
             nonClubCheapestTag: 'Best non-club',
             inlineClubCheapest: (clubName, clubPrice, nonClubLow, nonClubStore) =>
-                `👑 ${clubName || 'Club deal'} best price (${clubPrice})${nonClubLow ? ` • Non-club best: ${nonClubLow} (${nonClubStore})` : ''}`,
+                `${clubName || 'Club deal'} best price (${clubPrice})${nonClubLow ? ` · Non-club best: ${nonClubLow} (${nonClubStore})` : ''}`,
             inlineClubNormalWarn: (diff, pct, low, store) =>
                 `Pricier without club (+${diff} / +${pct}% vs. ${low} ${store})`,
             inlineCheapest: (low) => `Best market price`,
             inlineCheap: (diff, low) => `Great price (+${diff} vs. lowest ${low})`,
-            inlineOk: (diff, pct, store, low) => `Fair price (+${diff} • Lowest: ${low} ${store})`,
-            inlineExpensive: (diff, pct, low, store) => `Pricier: +${diff} (+${pct}%) • Lowest: ${low} (${store})`,
+            inlineOk: (diff, pct, store, low) => `Fair price (+${diff} · Lowest: ${low} ${store})`,
+            inlineExpensive: (diff, pct, low, store) => `Pricier: +${diff} (+${pct}%) · Lowest: ${low} (${store})`,
             inlineUsedGood: (saveEur, savePct, newLow, store) => `Great deal: -${saveEur} (-${savePct}%) vs. new (${newLow} @ ${store})`,
             inlineUsedOk: (saveEur, savePct, newLow, store) => `Fair price (${saveEur} below new: ${newLow} @ ${store})`,
-            inlineUsedBad: (newLow, store) => `Pricey for used • Brand new in store: ${newLow} (${store})`,
+            inlineUsedBad: (newLow, store) => `Pricey for used · Brand new in store: ${newLow} (${store})`,
             inlineUsedMedianGood: (diff, pct, med) => `Great second-hand price: -${diff} (-${pct}%) vs. median (${med})`,
             inlineUsedMedianOk: (med) => `Fair second-hand price (~median: ${med})`,
             inlineUsedMedianBad: (diff, pct, med) => `Pricey for second-hand: +${diff} (+${pct}%) vs. median (${med})`,
             toriSavingsVsThis: (pct) => `-${pct}% vs. this`,
             similarListingsHint: 'Similar & matching',
-            watchlistBtn: '⭐ Watchlist',
-            watchlistAdded: '⭐ Added to Price Watchlist!',
-            watchlistRemoved: '✕ Removed from Price Watchlist',
-            watchlistTitle: '⭐ Price Watchlist',
-            watchlistEmpty: 'No tracked products yet. Click ⭐ to add this product to your Watchlist!',
+            watchlistBtn: 'Save to Watchlist',
+            watchlistAdded: 'Added to Price Watchlist',
+            watchlistRemoved: 'Remove from Watchlist',
+            watchlistTitle: 'Price Watchlist',
+            watchlistEmpty: 'No tracked products yet. Click the star button above to track this item.',
             watchlistClear: 'Clear Watchlist',
             bargainAdvisor: 'Bargaining Advisor',
             bargainFairOffer: 'Fair Counter-Offer',
             bargainMsgText: (prod, offer) => `Hi! I am interested in "${prod}". Would you be willing to sell it for ${offer} with pickup or shipping? Best regards!`,
-            copyOfferBtn: '📋 Copy Offer Message',
-            offerCopied: '📋 Offer message copied to clipboard!',
-            shareBtn: '📋 Share',
-            shareCopied: '📋 Price summary copied to clipboard!',
-            dockSwitch: 'Switch Side (Left ↔ Right)',
+            copyOfferBtn: 'Copy Offer Message',
+            offerCopied: 'Offer message copied to clipboard',
+            shareBtn: 'Share report',
+            shareCopied: 'Price summary copied to clipboard',
+            dockSwitch: 'Dock side',
             huutoTitle: 'Huuto.net'
         }
     };
@@ -2987,7 +2987,7 @@
         if (!dep || !dep.points || dep.points.length < 2) {
             return `
                 <div class="ufhpc-empty">
-                    📈 ${lang === 'en' ? 'No vehicle depreciation data available.' : 'Ajoneuvon arvonalenematietoja ei saatavilla.'}
+                    ${UI_ICONS.chart} ${lang === 'en' ? 'No vehicle depreciation data available.' : 'Ajoneuvon arvonalenematietoja ei saatavilla.'}
                 </div>
             `;
         }
@@ -3021,7 +3021,7 @@
         const svgHtml = `
             <div class="ufhpc-veh-chart-wrap">
                 <div class="ufhpc-chart-meta">
-                    <span class="ufhpc-chart-title">📈 ${lang === 'en' ? 'Depreciation Curve (5-Yr Trajectory)' : 'Arvonalenemakäyrä (5v ennuste)'}</span>
+                    <span class="ufhpc-chart-title" style="display:inline-flex;align-items:center;gap:5px;">${UI_ICONS.chart} ${lang === 'en' ? 'Depreciation Curve (5-Yr Trajectory)' : 'Arvonalenemakäyrä (5v ennuste)'}</span>
                     <span class="ufhpc-chart-atl">Uutena: ~${formatEur(dep.estimatedNewPrice, 0)}</span>
                 </div>
                 <svg viewBox="0 0 ${width} ${height}" class="ufhpc-chart-svg" style="width:100%;height:${height}px;display:block;">
@@ -4450,11 +4450,14 @@
         if (hardwareInsights.length > 0) {
             insightsHtml = `
                 <div class="ufhpc-bundle-insights">
-                    ${hardwareInsights.map(ins => `
+                    ${hardwareInsights.map(ins => {
+                        const insIcon = ins.type === 'warning' ? UI_ICONS.alert : (ins.type === 'good' ? UI_ICONS.bolt : UI_ICONS.spark);
+                        return `
                         <div class="ufhpc-insight-pill is-${ins.type}">
-                            <span>${ins.icon} <b>${escapeHtml(ins.title)}:</b> ${escapeHtml(ins.text)}</span>
+                            <span style="display:inline-flex;align-items:center;gap:5px;">${insIcon} <b>${escapeHtml(ins.title)}:</b> ${escapeHtml(ins.text)}</span>
                         </div>
-                    `).join('')}
+                    `;
+                    }).join('')}
                 </div>
             `;
         }
@@ -4476,8 +4479,8 @@
             if (isDiyCheaper) {
                 badgeClass = 'is-pricier';
                 badgeText = lang === 'en'
-                    ? `⚠️ DIY CHEAPER (+${formatEur(diyDiff, 0)})`
-                    : `⚠️ ERIKSEEN HALVEMPI (+${formatEur(diyDiff, 0)})`;
+                    ? `${UI_ICONS.alert} DIY CHEAPER (+${formatEur(diyDiff, 0)})`
+                    : `${UI_ICONS.alert} ERIKSEEN HALVEMPI (+${formatEur(diyDiff, 0)})`;
                 verdictHeadline = lang === 'en' ? 'Competitor parts save money!' : 'Osat halvempia eri kaupoista!';
                 verdictExplanation = lang === 'en'
                     ? `Buying components individually from cheapest Finnish stores (${formatEur(marketDiy)}) saves ${formatEur(diyDiff)} compared to this package (${formatEur(bundlePrice)}).`
@@ -4487,8 +4490,8 @@
                 const s = Math.abs(diyDiff);
                 const pct = ((s / marketDiy) * 100).toFixed(1);
                 badgeText = lang === 'en'
-                    ? `🔥 TRUE MARKET SAVINGS (-${formatEur(s, 0)} / -${pct}%)`
-                    : `🔥 MARKKINASÄÄSTÖ (-${formatEur(s, 0)} / -${pct}%)`;
+                    ? `${UI_ICONS.flame} TRUE MARKET SAVINGS (-${formatEur(s, 0)} / -${pct}%)`
+                    : `${UI_ICONS.flame} MARKKINASÄÄSTÖ (-${formatEur(s, 0)} / -${pct}%)`;
                 verdictHeadline = lang === 'en' ? 'Cheaper than cheapest DIY!' : 'Halvempi kuin halvin DIY!';
                 verdictExplanation = lang === 'en'
                     ? `This bundle (${formatEur(bundlePrice)}) is ${formatEur(s)} cheaper than buying parts from the lowest-priced Finnish stores combined (${formatEur(marketDiy)}).`
@@ -4498,14 +4501,14 @@
                 const s = Math.abs(storeDiff);
                 const pct = ((s / storeSeparate) * 100).toFixed(1);
                 badgeText = lang === 'en'
-                    ? `🔥 BUNDLE SAVINGS (-${formatEur(s, 0)} / -${pct}%)`
-                    : `🔥 TUOTEPAKETIN SÄÄSTÖ (-${formatEur(s, 0)} / -${pct}%)`;
+                    ? `${UI_ICONS.flame} BUNDLE SAVINGS (-${formatEur(s, 0)} / -${pct}%)`
+                    : `${UI_ICONS.flame} TUOTEPAKETIN SÄÄSTÖ (-${formatEur(s, 0)} / -${pct}%)`;
                 verdictHeadline = lang === 'en' ? 'Package deal savings' : 'Pakettialennus';
                 verdictExplanation = lang === 'en'
                     ? `Bundle is ${formatEur(s)} cheaper than this store's separate parts total (${formatEur(storeSeparate)}).`
                     : `Tuotepaketti on ${formatEur(s)} edullisempi kuin tämän kaupan osat erikseen (${formatEur(storeSeparate)}).`;
             } else {
-                badgeText = lang === 'en' ? '⚖️ SIMILAR PRICE' : '⚖️ HINNAT LÄHES SAMAT';
+                badgeText = lang === 'en' ? 'SIMILAR PRICE' : 'HINNAT LÄHES SAMAT';
                 verdictHeadline = lang === 'en' ? 'Similar cost' : 'Sama hintataso';
                 verdictExplanation = lang === 'en' ? 'Bundle price matches buying individual parts.' : 'Paketin hinta vastaa erillisosien yhteenlaskettua hintaa.';
             }
@@ -4513,7 +4516,7 @@
             summaryHtml = `
                 <div class="ufhpc-bundle-summary">
                     <div class="ufhpc-bundle-summary-head">
-                        <span>${bundleData.isPcBuild ? (lang === 'en' ? '🖥️ DIY vs. Prebuilt PC' : '🖥️ Kokoaminen vs. Valmiskone') : (lang === 'en' ? '📦 Bundle vs. Separate Parts' : '📦 Tuotepaketti vs. Osat erikseen')}</span>
+                        <span style="display:inline-flex;align-items:center;gap:5px;">${bundleData.isPcBuild ? `${UI_ICONS.cpu} ${lang === 'en' ? 'DIY vs. Prebuilt PC' : 'Kokoaminen vs. Valmiskone'}` : `${UI_ICONS.box} ${lang === 'en' ? 'Bundle vs. Separate Parts' : 'Tuotepaketti vs. Osat erikseen'}`}</span>
                         <span class="ufhpc-bundle-savings-badge ${badgeClass}">${badgeText}</span>
                     </div>
                     <div class="ufhpc-bundle-summary-math">
@@ -4560,7 +4563,7 @@
             return `
                 <div class="ufhpc-component-card">
                     <div class="ufhpc-component-top">
-                        <span class="ufhpc-component-role">${comp.roleIcon} ${escapeHtml(comp.roleLabel)}</span>
+                        <span class="ufhpc-component-role">${UI_ICONS.cpu} ${escapeHtml(comp.roleLabel)}</span>
                         <div class="ufhpc-component-price-stack">
                             ${marketPriceStr ? `
                                 <span class="ufhpc-comp-market-price" title="${escapeHtml(comp.cheapestStore ? `Markkinoiden halvin: ${comp.cheapestStore}` : 'Halvin hinta Hinta.fi')}">
@@ -4597,9 +4600,9 @@
 
         const tipHtml = `
             <div class="ufhpc-bonus-box" style="margin-top:4px;">
-                <span>💡 <strong>${lang === 'en' ? 'DIY Builder Tip:' : 'Kasausvinkki:'}</strong> ${lang === 'en'
+                <span style="display:inline-flex;align-items:flex-start;gap:6px;">${UI_ICONS.spark}<span><strong>${lang === 'en' ? 'DIY Builder Tip:' : 'Kasausvinkki:'}</strong> ${lang === 'en'
                     ? 'Click "Hinta.fi" on any component to inspect all competing stores and shipping fees.'
-                    : 'Klikkaa "Hinta.fi" minkä tahansa osan kohdalta nähdäksesi kaikki kilpailevat kaupat ja toimituskulut.'}</span>
+                    : 'Klikkaa "Hinta.fi" minkä tahansa osan kohdalta nähdäksesi kaikki kilpailevat kaupat ja toimituskulut.'}</span></span>
             </div>
         `;
 
@@ -8217,8 +8220,8 @@
                 icon: '⏳',
                 badge: lang === 'en' ? 'WAIT FOR DIP • ABOVE NORMAL' : 'ODOTA TARJOUSTA • YLI KESKIHINNAN',
                 headline: lang === 'en'
-                    ? `Currently +${pctAboveAtl.toFixed(0)}% above ATL (${formatEur(atlPrice)}) and above historical average (${formatEur(avgPrice, 0)}). Add to ⭐ Watchlist.`
-                    : `Nyt +${pctAboveAtl.toFixed(0)}% yli pohjahinnan (${formatEur(atlPrice)}) ja yli keskihinnan (${formatEur(avgPrice, 0)}). Lisää ⭐ Hintavahtiin.`,
+                    ? `Currently +${pctAboveAtl.toFixed(0)}% above ATL (${formatEur(atlPrice)}) and above historical average (${formatEur(avgPrice, 0)}). Add to Watchlist.`
+                    : `Nyt +${pctAboveAtl.toFixed(0)}% yli pohjahinnan (${formatEur(atlPrice)}) ja yli keskihinnan (${formatEur(avgPrice, 0)}). Lisää seurantalistaan.`,
                 trendDir,
                 trendLabel,
                 atlPrice,
@@ -8855,7 +8858,7 @@
         if (verdict.isUnitPriceVerdict && productInfo?.unitPriceInfo) {
             const u = productInfo.unitPriceInfo;
             const qEnc = encodeURIComponent(extractConciseModelQuery(productInfo.name) || productInfo.name || '');
-            const unitBadgeText = `⚖️ ${u.formatted}${u.quantityStr ? ` (${u.quantityStr})` : ''} • Vertaa S-kaupat ↗`;
+            const unitBadgeText = `${u.formatted}${u.quantityStr ? ` (${u.quantityStr})` : ''} · Vertaa S-kaupat ↗`;
             updateOrInsertSingleBadge(unitBadgeText, verdict.theme, `https://www.s-kaupat.fi/haku?q=${qEnc}`);
             return;
         }
@@ -9492,6 +9495,8 @@
                 max-width: calc(100vw - 24px);
                 max-height: calc(100vh - 28px);
                 overflow-y: auto;
+                scrollbar-width: thin;
+                scrollbar-color: rgba(148, 163, 184, 0.28) transparent;
                 background: var(--ht-bg);
                 backdrop-filter: blur(36px) saturate(195%);
                 -webkit-backdrop-filter: blur(36px) saturate(195%);
@@ -9728,6 +9733,8 @@
                 gap: 10px;
                 max-height: 410px;
                 overflow-y: auto;
+                scrollbar-width: thin;
+                scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
                 padding-right: 2px;
             }
             .ufhpc-tab-pane > * {
@@ -12273,14 +12280,31 @@
             .ufhpc-store-delta {
                 display: inline-flex;
                 align-items: center;
-                font-size: 9px;
-                font-weight: 700;
-                padding: 1px 5px;
-                border-radius: 5px;
+                font-size: 9.5px;
+                font-weight: 800;
+                padding: 1.5px 6px;
+                border-radius: 6px;
                 background: var(--ht-surface);
                 color: var(--ht-text-muted);
+                border: 1px solid transparent;
                 font-variant-numeric: tabular-nums;
-                margin-left: 4px;
+                margin-left: 5px;
+                letter-spacing: -0.01em;
+            }
+            .ufhpc-store-delta.is-delta-mild {
+                background: rgba(245, 158, 11, 0.14);
+                color: #fbbf24;
+                border-color: rgba(245, 158, 11, 0.28);
+            }
+            .ufhpc-store-delta.is-delta-mid {
+                background: rgba(249, 115, 22, 0.15);
+                color: #fb923c;
+                border-color: rgba(249, 115, 22, 0.30);
+            }
+            .ufhpc-store-delta.is-delta-high {
+                background: rgba(244, 63, 94, 0.16);
+                color: #fb7185;
+                border-color: rgba(244, 63, 94, 0.32);
             }
             .ufhpc-store-price-line {
                 display: inline-flex;
@@ -12615,16 +12639,59 @@
             .ufhpc-store-ext {
                 display: inline-flex;
                 align-items: center;
+                justify-content: center;
                 color: var(--ht-text-faint);
+                width: 0;
+                overflow: hidden;
                 opacity: 0;
-                transform: translateX(-3px);
-                transition: opacity 0.15s ease, transform 0.15s ease, color 0.15s ease;
-                margin-left: 2px;
+                margin-left: 0;
+                transition: width 0.16s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.14s ease, margin-left 0.16s ease, color 0.14s ease;
             }
             .ufhpc-store-row:hover .ufhpc-store-ext {
-                opacity: 0.9;
-                transform: translateX(0);
+                width: 12px;
+                margin-left: 4px;
+                opacity: 0.88;
                 color: var(--ht-text);
+            }
+            /* Instant Frosted Micro-Tooltips on Header Icon Buttons */
+            .ufhpc-icon-btn[data-tip]::after {
+                content: attr(data-tip);
+                position: absolute;
+                top: calc(100% + 6px);
+                left: 50%;
+                transform: translateX(-50%) translateY(-2px);
+                padding: 4px 8px;
+                border-radius: 7px;
+                background: var(--ht-popover-bg);
+                backdrop-filter: blur(14px);
+                -webkit-backdrop-filter: blur(14px);
+                border: 1px solid var(--ht-border-strong);
+                color: var(--ht-text);
+                font-size: 10px;
+                font-weight: 700;
+                white-space: nowrap;
+                box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+                opacity: 0;
+                pointer-events: none;
+                z-index: 160;
+                transition: opacity 0.14s ease, transform 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+            .ufhpc-icon-btn[data-tip]:hover::after {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+            #ufhpc-more-btn[data-tip]::after,
+            .ufhpc-icon-btn.ufhpc-btn-close[data-tip]::after {
+                left: auto;
+                right: 0;
+                transform: translateY(-2px);
+            }
+            #ufhpc-more-btn[data-tip]:hover::after,
+            .ufhpc-icon-btn.ufhpc-btn-close[data-tip]:hover::after {
+                transform: translateY(0);
+            }
+            #ufhpc-more-btn.is-active-compare[data-tip]:hover::after {
+                opacity: 0;
             }
             .ufhpc-forecast-card {
                 border-left: 3px solid #6366f1;
@@ -12796,6 +12863,40 @@
                 background: rgba(16, 185, 129, 0.15);
                 color: #047857;
                 border-color: rgba(16, 185, 129, 0.38);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-store-delta.is-delta-mild {
+                background: rgba(245, 158, 11, 0.12);
+                color: #b45309;
+                border-color: rgba(217, 119, 6, 0.28);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-store-delta.is-delta-mid {
+                background: rgba(249, 115, 22, 0.12);
+                color: #c2410c;
+                border-color: rgba(234, 88, 12, 0.28);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-store-delta.is-delta-high {
+                background: rgba(244, 63, 94, 0.11);
+                color: #be123c;
+                border-color: rgba(225, 29, 72, 0.28);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-theme-opt.is-active {
+                background: #ffffff;
+                color: #0f172a;
+                border-color: rgba(15, 23, 42, 0.12);
+                box-shadow: 0 1px 4px rgba(15, 23, 42, 0.10);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-watchlist-header {
+                color: #0f172a;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-watchlist-header > span > .ufhpc-svg-ico {
+                color: #d97706;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-icon-btn[data-tip]::after {
+                box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-panel,
+            .ufhpc-wrapper.is-light .ufhpc-tab-pane {
+                scrollbar-color: rgba(15, 23, 42, 0.18) transparent;
             }
             .ufhpc-wrapper.is-light .ufhpc-store-row,
             .ufhpc-wrapper.is-light .ufhpc-tori-row {
@@ -13563,7 +13664,7 @@
                 ]);
                 if (productInfo && newProd) {
                     saveLearnedMapping(productInfo, targetName || newProd.title, newProd);
-                    this.showToast(this.lang === 'en' ? '🧠 Learned product match!' : '🧠 Opittu tuoteosuma tallennettu!');
+                    this.showToast(this.lang === 'en' ? 'Learned product match saved' : 'Opittu tuoteosuma tallennettu');
                 }
                 this.lastComparison = {
                     ...(this.lastComparison || {}),
@@ -13662,7 +13763,7 @@
                             <span class="ufhpc-brand-store">${BRAND_LOGO_SVG_MINI}<span class="ufhpc-brand-dot">·</span>${renderStoreLogoHtml(detectCurrentStore()?.name || t.headerTag, location.href, '', '', 'header')}${escapeHtml(detectCurrentStore()?.name || t.headerTag)}</span>
                         </div>
                         <div class="ufhpc-header-btns">
-                            <button class="ufhpc-icon-btn ufhpc-btn-close" id="ufhpc-collapse-btn" title="Collapse (Esc)">${UI_ICONS.close}</button>
+                            <button type="button" class="ufhpc-icon-btn ufhpc-btn-close" id="ufhpc-collapse-btn" data-tip="${this.lang === 'en' ? 'Close (Esc)' : 'Sulje (Esc)'}" aria-label="${this.lang === 'en' ? 'Close (Esc)' : 'Sulje (Esc)'}">${UI_ICONS.close}</button>
                         </div>
                     </div>
                     <div class="ufhpc-product-title" title="${escapeHtml(productInfo.name || 'Product')}">
@@ -13715,7 +13816,7 @@
                 <div class="ufhpc-chips">
                     ${suggestions.map(s => `
                         <button type="button" class="ufhpc-chip" data-suggest="${escapeHtml(s)}">
-                            ⚡ ${escapeHtml(s)}
+                            ${UI_ICONS.spark} ${escapeHtml(s)}
                         </button>
                     `).join('')}
                 </div>
@@ -13774,6 +13875,8 @@
                         const displayedPrice = this.includeShipping ? (offer.totalPrice || offer.price) : offer.price;
                         const barPct = compMaxPrice > 0 ? Math.max(18, Math.min(100, Math.round((displayedPrice / compMaxPrice) * 100))) : 0;
                         const deltaDiff = (!isCompCheapest && compMinPrice > 0) ? (displayedPrice - compMinPrice) : 0;
+                        const compDeltaPct = compMinPrice > 0 ? (deltaDiff / compMinPrice) * 100 : 0;
+                        const compDeltaTier = compDeltaPct >= 25 ? 'is-delta-high' : (compDeltaPct >= 10 ? 'is-delta-mid' : 'is-delta-mild');
                         return `
                             <a class="ufhpc-store-row ${isCompCheapest ? 'is-cheapest' : ''}" href="${escapeHtml(offer.url)}" target="_blank" rel="noopener noreferrer">
                                 <span class="ufhpc-store-bar" style="--bar-pct:${barPct}%;"></span>
@@ -13785,7 +13888,8 @@
                                 <div class="ufhpc-store-right">
                                     <span class="ufhpc-store-price-line">
                                         <span class="ufhpc-store-price ${isCompCheapest ? 'is-lowest-price' : ''}">${formatEur(displayedPrice)}</span>
-                                        ${deltaDiff >= 1 ? `<span class="ufhpc-store-delta">+${formatEur(deltaDiff, 0)}</span>` : ''}
+                                        ${deltaDiff >= 1 ? `<span class="ufhpc-store-delta ${compDeltaTier}">+${formatEur(deltaDiff, 0)}</span>` : ''}
+                                        <span class="ufhpc-store-ext">${UI_ICONS.external}</span>
                                     </span>
                                 </div>
                             </a>
@@ -13989,7 +14093,7 @@
                 storesHtml = `
                     <div class="ufhpc-veh-specs-card">
                         <div class="ufhpc-veh-specs-header">
-                            <span class="ufhpc-veh-title-text">🚗 ${escapeHtml(conciseMakeModel)}</span>
+                            <span class="ufhpc-veh-title-text" style="display:inline-flex;align-items:center;gap:5px;">${UI_ICONS.car} ${escapeHtml(conciseMakeModel)}</span>
                             ${vData?.regPlate ? `<span class="ufhpc-veh-plate-pill">${escapeHtml(vData.regPlate)}</span>` : ''}
                         </div>
                         <div class="ufhpc-veh-specs-grid">
@@ -14009,7 +14113,7 @@
                     </div>
 
                     <div class="ufhpc-section-bar" style="margin-top: 10px;">
-                        <span class="ufhpc-section-title">🏢 ${this.lang === 'en' ? 'Dealer & Market Benchmark (8)' : 'Autoliikkeet & Markkinahaku (8)'}</span>
+                        <span class="ufhpc-section-title">${UI_ICONS.store} ${this.lang === 'en' ? 'Dealer & Market Benchmark (8)' : 'Autoliikkeet & Markkinahaku (8)'}</span>
                     </div>
                     <div class="ufhpc-veh-dealers-list">
                         ${dealerRows.map(d => `
@@ -14055,6 +14159,8 @@
                             const displayedPrice = this.includeShipping ? (offer.totalPrice || offer.price) : offer.price;
                             const barPct = maxOfferPrice > 0 ? Math.max(18, Math.min(100, Math.round((displayedPrice / maxOfferPrice) * 100))) : 0;
                             const deltaFromLowest = (!isCheapestOffer && !offer.isClubOffer && minOfferPrice > 0) ? (displayedPrice - minOfferPrice) : 0;
+                            const deltaPct = (deltaFromLowest >= 1 && minOfferPrice > 0) ? (deltaFromLowest / minOfferPrice) * 100 : 0;
+                            const deltaTierClass = deltaPct >= 25 ? 'is-delta-high' : (deltaPct >= 10 ? 'is-delta-mid' : 'is-delta-mild');
                             let shipText = offer.deliveryFee === 0
                                 ? t.freeShipping
                                 : (this.includeShipping
@@ -14077,7 +14183,7 @@
                                     <div class="ufhpc-store-right">
                                         <span class="ufhpc-store-price-line">
                                             <span class="ufhpc-store-price ${isCheapestOffer ? 'is-lowest-price' : ''}" ${offer.isClubOffer ? 'style="color:#e9d5ff;"' : ''}>${formatEur(displayedPrice)}</span>
-                                            ${deltaFromLowest >= 1 ? `<span class="ufhpc-store-delta">+${formatEur(deltaFromLowest, 0)}</span>` : ''}
+                                            ${deltaFromLowest >= 1 ? `<span class="ufhpc-store-delta ${deltaTierClass}">+${formatEur(deltaFromLowest, 0)}</span>` : ''}
                                             <span class="ufhpc-store-ext">${UI_ICONS.external}</span>
                                         </span>
                                         ${shipText ? `<span class="ufhpc-store-ship">${escapeHtml(shipText)}</span>` : ''}
@@ -14157,14 +14263,14 @@
             const cheapestToriPrice = filteredTori[0]?.price;
             const unitInfo = productInfo.unitPriceInfo;
             let thisStoreSub = productInfo.clubOffer?.normalPrice
-                ? `Norm. ${formatEur(productInfo.clubOffer.normalPrice)}${cheapestToriPrice ? ` • Tori ${formatEur(cheapestToriPrice, 0)}` : ''}`
+                ? `Norm. ${formatEur(productInfo.clubOffer.normalPrice)}${cheapestToriPrice ? ` · Tori ${formatEur(cheapestToriPrice, 0)}` : ''}`
                 : (unitInfo
-                    ? `⚖️ ${unitInfo.formatted}${unitInfo.quantityStr ? ` (${unitInfo.quantityStr})` : ''}`
+                    ? `${unitInfo.formatted}${unitInfo.quantityStr ? ` (${unitInfo.quantityStr})` : ''}`
                     : (cheapestToriPrice
                         ? `Käytetty alk. ${formatEur(cheapestToriPrice, 0)}`
                         : storeName));
             let thisStoreLabel = productInfo.clubOffer
-                ? `${t.thisStore} (👑 ${productInfo.clubOffer.clubLabel})`
+                ? `${t.thisStore} (${productInfo.clubOffer.clubLabel})`
                 : t.thisStore;
 
             let rightMetricLabel = lowestPrice
@@ -14219,11 +14325,11 @@
                     if (productInfo.currentPrice) {
                         const diyDiff = productInfo.currentPrice - marketDiy;
                         if (diyDiff > 1.5) {
-                            rightMetricSub = this.lang === 'en' ? `⚠️ DIY saves ${formatEur(diyDiff, 0)}` : `⚠️ DIY säästää ${formatEur(diyDiff, 0)}`;
+                            rightMetricSub = this.lang === 'en' ? `DIY saves ${formatEur(diyDiff, 0)}` : `DIY säästää ${formatEur(diyDiff, 0)}`;
                         } else if (diyDiff < -1.5) {
-                            rightMetricSub = this.lang === 'en' ? `🔥 Bundle saves ${formatEur(Math.abs(diyDiff), 0)}` : `🔥 Paketti säästää ${formatEur(Math.abs(diyDiff), 0)}`;
+                            rightMetricSub = this.lang === 'en' ? `Bundle saves ${formatEur(Math.abs(diyDiff), 0)}` : `Paketti säästää ${formatEur(Math.abs(diyDiff), 0)}`;
                         } else {
-                            rightMetricSub = this.lang === 'en' ? '⚖️ Same price' : '⚖️ Sama hinta';
+                            rightMetricSub = this.lang === 'en' ? 'Same price' : 'Sama hinta';
                         }
                     } else {
                         rightMetricSub = this.lang === 'en' ? 'Sum across stores' : 'Summa eri kaupoista';
@@ -14234,11 +14340,11 @@
                     if (productInfo.currentPrice) {
                         const sDiff = productInfo.currentPrice - storeSeparate;
                         if (sDiff < -1) {
-                            rightMetricSub = this.lang === 'en' ? `🔥 Save -${formatEur(Math.abs(sDiff), 0)} (-${((Math.abs(sDiff) / storeSeparate) * 100).toFixed(1)}%)` : `🔥 Säästö -${formatEur(Math.abs(sDiff), 0)} (-${((Math.abs(sDiff) / storeSeparate) * 100).toFixed(1)}%)`;
+                            rightMetricSub = this.lang === 'en' ? `Save -${formatEur(Math.abs(sDiff), 0)} (-${((Math.abs(sDiff) / storeSeparate) * 100).toFixed(1)}%)` : `Säästö -${formatEur(Math.abs(sDiff), 0)} (-${((Math.abs(sDiff) / storeSeparate) * 100).toFixed(1)}%)`;
                         } else if (sDiff > 1) {
-                            rightMetricSub = this.lang === 'en' ? `⚠️ +${formatEur(sDiff, 0)} (+${((sDiff / storeSeparate) * 100).toFixed(1)}%)` : `⚠️ Kalliimpi +${formatEur(sDiff, 0)} (+${((sDiff / storeSeparate) * 100).toFixed(1)}%)`;
+                            rightMetricSub = this.lang === 'en' ? `+${formatEur(sDiff, 0)} (+${((sDiff / storeSeparate) * 100).toFixed(1)}%)` : `Kalliimpi +${formatEur(sDiff, 0)} (+${((sDiff / storeSeparate) * 100).toFixed(1)}%)`;
                         } else {
-                            rightMetricSub = this.lang === 'en' ? '⚖️ Same price' : '⚖️ Sama hinta';
+                            rightMetricSub = this.lang === 'en' ? 'Same price' : 'Sama hinta';
                         }
                     } else {
                         rightMetricSub = this.lang === 'en' ? 'Standalone total' : 'Osien kokonaishinta';
@@ -14363,7 +14469,7 @@
                     bargainHtml = `
                         <div class="ufhpc-bargain-box">
                             <div class="ufhpc-bargain-head">
-                                <span>🤝 ${escapeHtml(t.bargainAdvisor)}</span>
+                                <span style="display:inline-flex;align-items:center;gap:5px;">${UI_ICONS.tag} ${escapeHtml(t.bargainAdvisor)}</span>
                                 <span class="ufhpc-bargain-tag">${escapeHtml(t.bargainFairOffer)}: <strong>${formatEur(suggested, 0)}</strong></span>
                             </div>
                             <div class="ufhpc-bargain-quote">"${escapeHtml(bargainOfferText)}"</div>
@@ -14383,14 +14489,14 @@
                 const effPrice = (productInfo.currentPrice - Number(bonusEur)).toFixed(2);
                 bonusHtml = `
                     <div class="ufhpc-bonus-box">
-                        <span>💳 <strong>S-Bonus (5%):</strong> jopa <strong>-${bonusEur.replace('.', ',')} €</strong> takaisin rahana tilille (todellinen hinta <strong>${effPrice.replace('.', ',')} €</strong>)</span>
+                        <span style="display:inline-flex;align-items:center;gap:5px;">${UI_ICONS.spark} <span><strong>S-Bonus (5%):</strong> jopa <strong>-${bonusEur.replace('.', ',')} €</strong> takaisin rahana tilille (todellinen hinta <strong>${effPrice.replace('.', ',')} €</strong>)</span></span>
                     </div>
                 `;
             } else if (hostLow.includes('k-ruoka') && productInfo.currentPrice >= 5) {
                 const plussa = Math.round(productInfo.currentPrice);
                 bonusHtml = `
                     <div class="ufhpc-bonus-box">
-                        <span>💳 <strong>K-Plussa:</strong> kerryttää n. <strong>${plussa}</strong> Plussa-pistettä</span>
+                        <span style="display:inline-flex;align-items:center;gap:5px;">${UI_ICONS.spark} <span><strong>K-Plussa:</strong> kerryttää n. <strong>${plussa}</strong> Plussa-pistettä</span></span>
                     </div>
                 `;
             }
@@ -14406,11 +14512,14 @@
                     this.lang
                 );
                 if (clubAudit) {
+                    const clubAuditIcon = (clubAudit.tier === 'fake' || clubAudit.tier === 'warning')
+                        ? UI_ICONS.alert
+                        : (clubAudit.tier === 'genuine' ? UI_ICONS.trophy : UI_ICONS.crown);
                     clubAuditHtml = `
                         <div class="ufhpc-club-audit-box is-${escapeHtml(clubAudit.tier)}">
                             <div class="ufhpc-club-audit-head">
-                                <span>${clubAudit.icon} ${escapeHtml(clubAudit.badge)}</span>
-                                <span>👑 ${escapeHtml(productInfo.clubOffer.clubLabel || 'KLUBI')}</span>
+                                <span style="display:inline-flex;align-items:center;gap:5px;">${clubAuditIcon} ${escapeHtml(clubAudit.badge)}</span>
+                                <span style="display:inline-flex;align-items:center;gap:4px;">${UI_ICONS.crown} ${escapeHtml(productInfo.clubOffer.clubLabel || 'KLUBI')}</span>
                             </div>
                             <div>${escapeHtml(clubAudit.summary)}</div>
                         </div>
@@ -14542,7 +14651,7 @@
                     flipArbitrageHtml = `
                         <div class="ufhpc-flip-card">
                             <div class="ufhpc-flip-head">
-                                <span>🔥 ${this.lang === 'en' ? 'ARBITRAGE / FLIP OPPORTUNITY' : 'ARBITRAASI- / FLIP-LÖYTÖ'}</span>
+                                <span style="display:inline-flex;align-items:center;gap:5px;">${UI_ICONS.flame} ${this.lang === 'en' ? 'ARBITRAGE / FLIP OPPORTUNITY' : 'ARBITRAASI- / FLIP-LÖYTÖ'}</span>
                                 <span>+${formatEur(selfFlip.netProfitEur, 0)} (+${selfFlip.roiPct}% ROI)</span>
                             </div>
                             <div>${this.lang === 'en'
@@ -14557,7 +14666,7 @@
                     flipArbitrageHtml = `
                         <a class="ufhpc-flip-card" href="${escapeHtml(bestFlip.item.url)}" target="_blank" rel="noopener noreferrer">
                             <div class="ufhpc-flip-head">
-                                <span>🔥 ${this.lang === 'en' ? 'UNDERPRICED USED FIND' : 'ALIHINNOITELTU LÖYTÖ KÄYTETTYNÄ'}</span>
+                                <span style="display:inline-flex;align-items:center;gap:5px;">${UI_ICONS.flame} ${this.lang === 'en' ? 'UNDERPRICED USED FIND' : 'ALIHINNOITELTU LÖYTÖ KÄYTETTYNÄ'}</span>
                                 <span>${formatEur(bestFlip.item.price, 0)} (Flip +${bestFlip.arb.netProfitEur} €) ↗</span>
                             </div>
                             <div>${escapeHtml(bestFlip.item.title)} — ${this.lang === 'en'
@@ -14665,7 +14774,7 @@
                                 </button>
                                 ${compsWithHistory.map((comp, idx) => `
                                     <button type="button" class="ufhpc-bch-filter-btn ${activeFilter === String(idx) || activeFilter === comp.roleKey ? 'is-active' : ''}" data-bundle-hist-filter="${idx}">
-                                        ${comp.roleIcon || '🧩'} ${escapeHtml(comp.roleLabel || comp.roleKey || 'Osa')}
+                                        ${UI_ICONS.cpu} ${escapeHtml(comp.roleLabel || comp.roleKey || 'Osa')}
                                     </button>
                                 `).join('')}
                             </div>
@@ -14689,7 +14798,7 @@
                                 <div class="ufhpc-bundle-comp-history-card">
                                     <div class="ufhpc-bch-header">
                                         <div class="ufhpc-bch-header-top">
-                                            <span class="ufhpc-component-role">${comp.roleIcon || '🧩'} ${escapeHtml(comp.roleLabel || comp.roleKey || 'Osa')}</span>
+                                            <span class="ufhpc-component-role">${UI_ICONS.cpu} ${escapeHtml(comp.roleLabel || comp.roleKey || 'Osa')}</span>
                                             <div class="ufhpc-bch-price-wrap">
                                                 <span class="ufhpc-bch-price">${formatEur(comp.marketLowest || comp.storePrice || comp.price)}</span>
                                                 ${comp.cheapestStore ? `<span class="ufhpc-bch-store">(${escapeHtml(comp.cheapestStore)})</span>` : ''}
@@ -14707,18 +14816,18 @@
                         if (hasMainHistory) {
                             bundleHistHeader = `
                                 <div class="ufhpc-bundle-hist-section-header">
-                                    <span>📦 ${this.lang === 'en' ? 'Package Price Trend' : 'Koko paketin hintakehitys'}</span>
+                                    <span style="display:inline-flex;align-items:center;gap:5px;">${UI_ICONS.box} ${this.lang === 'en' ? 'Package Price Trend' : 'Koko paketin hintakehitys'}</span>
                                 </div>
                                 ${chartHtml}
                                 <div class="ufhpc-bundle-hist-section-header" style="margin-top: 10px;">
-                                    <span>🖥️ ${this.lang === 'en' ? 'Component Price Histories' : 'Komponenttien hintahistoriat'}</span>
+                                    <span style="display:inline-flex;align-items:center;gap:5px;">${UI_ICONS.cpu} ${this.lang === 'en' ? 'Component Price Histories' : 'Komponenttien hintahistoriat'}</span>
                                     <span class="ufhpc-bundle-hist-sub">${compsWithHistory.length} ${this.lang === 'en' ? 'tracked parts' : 'seurattua osaa'}</span>
                                 </div>
                             `;
                         } else {
                             bundleHistHeader = `
                                 <div class="ufhpc-bundle-hist-section-header">
-                                    <span>🖥️ ${this.lang === 'en' ? 'Component Price Histories' : 'Komponenttien hintahistoriat'}</span>
+                                    <span style="display:inline-flex;align-items:center;gap:5px;">${UI_ICONS.cpu} ${this.lang === 'en' ? 'Component Price Histories' : 'Komponenttien hintahistoriat'}</span>
                                     <span class="ufhpc-bundle-hist-sub">${compsWithHistory.length} ${this.lang === 'en' ? 'tracked parts' : 'seurattua osaa'}</span>
                                 </div>
                             `;
@@ -14768,7 +14877,7 @@
                 <div class="ufhpc-watchlist-modal">
                     <div class="ufhpc-watchlist-header">
                         <span style="display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.starFilled} ${escapeHtml(t.watchlistTitle)} (${watchlist.length})</span>
-                        <button type="button" class="ufhpc-icon-btn" id="ufhpc-watchlist-close-btn" title="Sulje">${UI_ICONS.close}</button>
+                        <button type="button" class="ufhpc-icon-btn ufhpc-btn-close" id="ufhpc-watchlist-close-btn" data-tip="${this.lang === 'en' ? 'Close' : 'Sulje'}" aria-label="${this.lang === 'en' ? 'Close' : 'Sulje'}">${UI_ICONS.close}</button>
                     </div>
                     <div class="ufhpc-watchlist-body">
                         ${watchlist.length === 0 ? `<div class="ufhpc-empty">${escapeHtml(t.watchlistEmpty)}</div>` :
@@ -14964,22 +15073,22 @@
                             ` : ''}
                         </div>
                         <div class="ufhpc-header-btns">
-                            <button type="button" class="ufhpc-icon-btn ${isSaved ? 'is-active' : ''}" id="ufhpc-watchlist-toggle-btn" title="${escapeHtml(isSaved ? t.watchlistRemoved : t.watchlistBtn)}">
+                            <button type="button" class="ufhpc-icon-btn ${isSaved ? 'is-active' : ''}" id="ufhpc-watchlist-toggle-btn" data-tip="${escapeHtml(isSaved ? t.watchlistRemoved : t.watchlistBtn)}" aria-label="${escapeHtml(isSaved ? t.watchlistRemoved : t.watchlistBtn)}">
                                 ${isSaved ? UI_ICONS.starFilled : UI_ICONS.star}
                             </button>
-                            <button type="button" class="ufhpc-icon-btn" id="ufhpc-watchlist-open-btn" title="${escapeHtml(t.watchlistTitle)}">
+                            <button type="button" class="ufhpc-icon-btn" id="ufhpc-watchlist-open-btn" data-tip="${escapeHtml(t.watchlistTitle)}" aria-label="${escapeHtml(t.watchlistTitle)}">
                                 ${UI_ICONS.bell}${watchlist.length > 0 ? `<span class="ufhpc-icon-count">${watchlist.length}</span>` : ''}
                             </button>
-                            <button type="button" class="ufhpc-icon-btn ${this.isExpanded ? 'is-active-compare' : ''}" id="ufhpc-expand-btn" title="${escapeHtml(this.isExpanded ? t.compareCloseBtn : t.compareBtn)}">
+                            <button type="button" class="ufhpc-icon-btn ${this.isExpanded ? 'is-active-compare' : ''}" id="ufhpc-expand-btn" data-tip="${escapeHtml(this.isExpanded ? t.compareCloseBtn : t.compareBtn)}" aria-label="${escapeHtml(this.isExpanded ? t.compareCloseBtn : t.compareBtn)}">
                                 ${UI_ICONS.columns}
                             </button>
                             <div class="ufhpc-popover-wrap" id="ufhpc-more-wrap">
-                                <button type="button" class="ufhpc-icon-btn ${this.showSettingsMenu ? 'is-active-compare' : ''}" id="ufhpc-more-btn" title="${this.lang === 'en' ? 'Settings & Tools' : 'Asetukset ja työkalut'}">
+                                <button type="button" class="ufhpc-icon-btn ${this.showSettingsMenu ? 'is-active-compare' : ''}" id="ufhpc-more-btn" data-tip="${this.lang === 'en' ? 'Settings & Tools' : 'Asetukset ja työkalut'}" aria-label="${this.lang === 'en' ? 'Settings & Tools' : 'Asetukset ja työkalut'}">
                                     ${UI_ICONS.more}${(latestUpdateVersion || this.updateInstalling) ? '<span class="ufhpc-icon-dot"></span>' : ''}
                                 </button>
                                 ${settingsPopoverHtml}
                             </div>
-                            <button type="button" class="ufhpc-icon-btn ufhpc-btn-close" id="ufhpc-collapse-btn" title="Collapse (Esc)">${UI_ICONS.close}</button>
+                            <button type="button" class="ufhpc-icon-btn ufhpc-btn-close" id="ufhpc-collapse-btn" data-tip="${this.lang === 'en' ? 'Close (Esc)' : 'Sulje (Esc)'}" aria-label="${this.lang === 'en' ? 'Close (Esc)' : 'Sulje (Esc)'}">${UI_ICONS.close}</button>
                         </div>
                     </div>
                     <div class="ufhpc-product-title" title="${escapeHtml(marketProd?.title || productInfo.name)}">
@@ -15675,7 +15784,9 @@
                     const lowest = filteredRes?.lowestPrice ?? productInfo.currentPrice;
                     const cheapestStoreName = filteredRes?.cheapestOffer?.store || detectCurrentStore().name;
                     const added = this.toggleWatchlist(productInfo, this.lastComparison?.product, lowest, cheapestStoreName);
-                    this.showToast(added ? '⭐ Lisätty hintavahtiin!' : '✕ Poistettu hintavahdista');
+                    this.showToast(added
+                        ? (this.lang === 'en' ? 'Added to Watchlist' : 'Lisätty seurantalistaan')
+                        : (this.lang === 'en' ? 'Removed from Watchlist' : 'Poistettu seurantalistalta'));
                     this.refreshView();
                 });
             }
@@ -15700,7 +15811,7 @@
             if (clearWatchlistBtn) {
                 clearWatchlistBtn.addEventListener('click', () => {
                     this.saveWatchlist([]);
-                    this.showToast('🗑️ Hintavahti tyhjennetty');
+                    this.showToast(this.lang === 'en' ? 'Watchlist cleared' : 'Seurantalista tyhjennetty');
                     this.refreshView();
                 });
             }
@@ -15714,7 +15825,7 @@
                     if (idx >= 0 && idx < list.length) {
                         list.splice(idx, 1);
                         this.saveWatchlist(list);
-                        this.showToast('🗑️ Tuote poistettu');
+                        this.showToast(this.lang === 'en' ? 'Item removed' : 'Tuote poistettu');
                         this.refreshView();
                     }
                 });
@@ -15726,7 +15837,7 @@
                     const msg = copyOfferBtn.getAttribute('data-offer-msg');
                     if (msg) {
                         navigator.clipboard.writeText(msg).then(() => {
-                            this.showToast('📋 Tarjousviesti kopioitu!');
+                            this.showToast(this.lang === 'en' ? 'Offer message copied' : 'Tarjousviesti kopioitu');
                         }).catch(() => {});
                     }
                 });
@@ -15738,7 +15849,7 @@
                     e.preventDefault();
                     e.stopPropagation();
                     forgetLearnedMapping(productInfo);
-                    this.showToast(this.lang === 'en' ? '🧠 Learned memory forgotten' : '🧠 Opittu muisti unohdettu');
+                    this.showToast(this.lang === 'en' ? 'Learned match forgotten' : 'Opittu haku unohdettu');
                     this.renderLoading(productInfo);
                     const comp = await fetchMarketComparison(productInfo);
                     this.lastComparison = comp;
@@ -15787,7 +15898,7 @@
                     if (comparison?.product) {
                         saveLearnedMapping(productInfo, queryVal, comparison.product);
                         comparison.isLearnedMatch = true;
-                        this.showToast(this.lang === 'en' ? '🧠 Search learned & mapped!' : '🧠 Haku opittu ja tallennettu muistiin!');
+                        this.showToast(this.lang === 'en' ? 'Search learned & saved' : 'Haku opittu ja tallennettu');
                     }
                     this.lastComparison = comparison;
                     this.refreshView();

@@ -170,7 +170,7 @@ test('v10 UI 6: PriceCheckerSidebar renders Hero Summary Card, Spectrum Gauge, P
     assert.ok(html.includes('class="ufhpc-store-logo-tile is-header"'), 'Header store logo missing');
     assert.ok(!html.includes('onerror='), 'Must not use inline onerror attributes (CSP compliance)');
     assert.ok(html.includes('class="ufhpc-store-bar"'), 'Proportional store price bar missing');
-    assert.ok(html.includes('class="ufhpc-store-delta"'), 'Relative store delta chip missing');
+    assert.ok(html.includes('class="ufhpc-store-delta '), 'Relative store delta chip missing');
     assert.ok(html.includes('<span class="ufhpc-kbd"'), 'Search / keyboard shortcut keycap hint missing');
     assert.ok(html.includes('ufhpc-flag-ico'), 'Crisp vector circular EU/DE flags missing');
 });
@@ -188,12 +188,12 @@ test('v10 UI 7: purgeLegacyCaches preserves v10 theme and chart range preference
     assert.strictEqual(storage.getItem('ufhpc_v97_stale'), null);
 });
 
-test('v10 UI 8: MV3 Popup has Quick Search, Watchlist Dashboard with delete/delta, collapsible Advanced drawer & v10.3.0 badge', () => {
+test('v10 UI 8: MV3 Popup has Quick Search, Watchlist Dashboard with delete/delta, collapsible Advanced drawer & v10.4.0 badge', () => {
     const popupHtml = readFileSync(join(ROOT_DIR, 'extension-mv3/popup.html'), 'utf8');
     const popupJs = readFileSync(join(ROOT_DIR, 'extension-mv3/popup.js'), 'utf8');
 
     assert.ok(!popupHtml.includes('MV3 v9.4'), 'Stale MV3 v9.4 badge must be removed');
-    assert.ok(popupHtml.includes('v10.3.0'), 'Popup must display v10.3.0');
+    assert.ok(popupHtml.includes('v10.4.0'), 'Popup must display v10.4.0');
     assert.ok(popupHtml.includes('id="quick-search-form"'), 'Quick Hinta.fi search bar missing');
     assert.ok(popupHtml.includes('id="quick-search-input"'), 'Quick search input missing');
     assert.ok(popupHtml.includes('<details class="adv-drawer"'), 'Collapsible Advanced drawer missing');
@@ -279,4 +279,74 @@ test('v10.3 UI 11: Monotone smooth cubic curve, date localization, Light Mode up
     assert.ok(css.includes('.ufhpc-wrapper.is-light .ufhpc-update-banner-title'), 'Light Mode update banner title contrast fix missing');
     assert.ok(css.includes('.ufhpc-wrapper.is-light .ufhpc-eu-delta'), 'Light Mode EU delta badge contrast fix missing');
     assert.ok(css.includes('.ufhpc-store-ext'), 'Hover-reveal external link arrow styling missing');
+});
+
+test('v10.4 UI 12: Zero-emoji UI chrome, severity color-coded store deltas, single-star watchlist, frosted tooltips & Firefox scrollbars', () => {
+    const { exports: HT } = loadHintaTutka({ host: 'www.proshop.fi', pathname: '/Naytto/ASUS-ROG/3300001' });
+    const emojiRe = /[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u;
+
+    for (const lang of ['fi', 'en']) {
+        const dict = HT.I18N[lang];
+        for (const [k, v] of Object.entries(dict)) {
+            if (typeof v === 'string') {
+                assert.strictEqual(emojiRe.test(v), false, `I18N.${lang}.${k} must not contain emojis (got: ${v})`);
+            }
+        }
+    }
+
+    const sidebar = new HT.PriceCheckerSidebar();
+    sidebar.isCollapsed = false;
+    sidebar.showWatchlistDrawer = true;
+    sidebar.wrapperEl = {
+        innerHTML: '',
+        style: { setProperty() {} },
+        classList: { toggle() {}, add() {}, remove() {} }
+    };
+    sidebar.shadow = {
+        activeElement: null,
+        getElementById: () => null,
+        querySelector: () => null,
+        querySelectorAll: () => []
+    };
+
+    const productInfo = { name: 'ASUS ROG Strix OLED XG27AQDMGR', currentPrice: 399, isUsedSite: false, category: 'electronics' };
+    const comparison = {
+        matchedQuery: { type: 'EAN', value: '4711387000000' },
+        product: {
+            title: 'ASUS ROG Strix OLED XG27AQDMGR',
+            url: 'https://hinta.fi/999999',
+            offers: [
+                { store: 'Proshop', price: 399.00, deliveryFee: 0, totalPrice: 399.00, stockStatus: 'instock', stockLabel: 'Varastossa', url: 'https://proshop.fi/1' },
+                { store: 'StoreMild', price: 420.00, deliveryFee: 0, totalPrice: 420.00, stockStatus: 'instock', stockLabel: 'Varastossa', url: 'https://a.fi/1' },
+                { store: 'StoreMid', price: 460.00, deliveryFee: 0, totalPrice: 460.00, stockStatus: 'instock', stockLabel: 'Varastossa', url: 'https://b.fi/1' },
+                { store: 'StoreHigh', price: 566.50, deliveryFee: 4.90, totalPrice: 571.40, stockStatus: 'order', stockLabel: 'Tilattavissa', url: 'https://c.fi/1' }
+            ]
+        },
+        tori: { query: 'ASUS ROG Strix OLED', items: [], stats: null }
+    };
+    const verdict = HT.evaluatePriceVerdict(399, 399, 'fi', false, null, null, null, productInfo, null);
+    sidebar.renderResult(productInfo, comparison, verdict);
+    const html = sidebar.wrapperEl.innerHTML;
+
+    assert.ok(html.includes('ufhpc-store-delta is-delta-mild'), 'Mild (<10%) amber delta class missing');
+    assert.ok(html.includes('ufhpc-store-delta is-delta-mid'), 'Medium (10-25%) orange delta class missing');
+    assert.ok(html.includes('ufhpc-store-delta is-delta-high'), 'High (>=25%) rose/red delta class missing');
+    assert.ok(html.includes('data-tip="Vertaa"'), 'Clean instant frosted Compare tooltip missing');
+    assert.ok(!html.includes('⚔️'), 'Sword emoji must not appear in Compare tooltip');
+    assert.ok(!html.includes('📋'), 'Clipboard emoji must not appear in Settings popover');
+    assert.ok(!html.includes('⭐'), 'Star emoji must not duplicate SVG star in Watchlist drawer');
+
+    const css = HT.createSidebarStyles();
+    for (const token of [
+        '.ufhpc-store-delta.is-delta-mild',
+        '.ufhpc-store-delta.is-delta-mid',
+        '.ufhpc-store-delta.is-delta-high',
+        '.ufhpc-wrapper.is-light .ufhpc-store-delta.is-delta-high',
+        '.ufhpc-icon-btn[data-tip]::after',
+        '.ufhpc-wrapper.is-light .ufhpc-theme-opt.is-active',
+        '.ufhpc-wrapper.is-light .ufhpc-watchlist-header',
+        'scrollbar-width: thin;'
+    ]) {
+        assert.ok(css.includes(token), `Missing expected v10.4 CSS token: ${token}`);
+    }
 });
