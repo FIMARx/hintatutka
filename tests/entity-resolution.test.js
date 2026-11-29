@@ -273,3 +273,178 @@ test('v10.5 Entity Resolution 4: Client verifyCandidatesAtEdge stays 0ms no-op w
     assert.strictEqual(verdicts[0].sameProduct, false);
     assert.strictEqual(verdicts[0].tier, 'workers_ai');
 });
+
+test('v10.6 X-Ray 5: Hinta.fi .hv--features spec subtitle, .hv--group category veto & price-ratio outlier gate', () => {
+    const { exports: HT } = loadHintaTutka();
+
+    // Trick 1: Hinta.fi search row hides SO-DIMM in .hv--features while .hv--name only says "Crucial 32GB DDR5 5600MHz"
+    const mockHintaRamHtml = `
+        <table class="hv-prt"><tbody>
+            <tr class="hv-prt-tr" data-id="1001" data-price="99,00 €" data-price-total="99,00 €">
+                <td>
+                    <a href="/1001/crucial-32gb-sodimm" class="hv-prt_product-a">
+                        <strong class="hv--name">Crucial 32GB DDR5 5600MHz</strong>
+                        <div class="hv--features">32 GB, 1 x 32 GB, DDR5, 5600 MHz, 262-pin SO-DIMM</div>
+                    </a>
+                    <span class="hv--group">Keskusmuistit</span>
+                </td>
+            </tr>
+            <tr class="hv-prt-tr" data-id="1002" data-price="105,00 €" data-price-total="105,00 €">
+                <td>
+                    <a href="/1002/crucial-32gb-udimm" class="hv-prt_product-a">
+                        <strong class="hv--name">Crucial 32GB DDR5 5600MHz</strong>
+                        <div class="hv--features">32 GB, 2 x 16 GB, DDR5, 5600 MHz, 288-pin UDIMM</div>
+                    </a>
+                    <span class="hv--group">Keskusmuistit</span>
+                </td>
+            </tr>
+        </tbody></table>
+    `;
+    const parsedRam = HT.parseHintaSearchHtml(mockHintaRamHtml, 'Crucial 32GB (2x16GB) DDR5 5600MHz', 109);
+    assert.strictEqual(parsedRam.candidates[0].id, '1002', 'Desktop 2x16GB UDIMM must beat SO-DIMM 1x32GB using .hv--features');
+    const sodimmRow = parsedRam.candidates.find(c => c.id === '1001');
+    assert.strictEqual(sodimmRow.hasSpecConflict, true, 'SO-DIMM row detected via .hv--features MUST be flagged hasSpecConflict');
+
+    // Trick 2: .hv--group accessory & toy category veto
+    assert.strictEqual(
+        HT.evaluateCategoryCompatibility('Apple iPhone 16 Pro 256GB', 'Suojakuoret ja kotelot', 'Apple iPhone 16 Pro suojakuori').hasCategoryConflict,
+        true,
+        'Phone target must reject Suojakuoret category'
+    );
+    assert.strictEqual(
+        HT.evaluateCategoryCompatibility('Apple iPhone 16 Pro suojakuori', 'Suojakuoret ja kotelot', 'Apple iPhone 16 Pro suojakuori').hasCategoryConflict,
+        false,
+        'Case target MUST allow Suojakuoret category'
+    );
+    assert.strictEqual(
+        HT.evaluateCategoryCompatibility('Tefal Pure Force 3in1', 'Rakennuslelut', 'LEGO DUPLO 3in1').hasCategoryConflict,
+        true,
+        'Appliance target must reject toy category'
+    );
+
+    // Trick 6: Price-ratio outlier gate (1299 € phone vs 24 € case)
+    const outlierCand = { name: 'Apple iPhone 16 Pro 256GB', lowestPrice: 24, storeCount: 3 };
+    HT.scoreSearchCandidate(outlierCand, 'Apple iPhone 16 Pro 256GB', 1299);
+    assert.strictEqual(outlierCand.hasPriceOutlier, true, '24 € candidate for 1299 € product MUST be flagged as price outlier');
+});
+
+test('v10.6 X-Ray 6: Self-Store Echo Verification confirms matching store offers and rejects conflicting store offers', () => {
+    const { exports: HT } = loadHintaTutka();
+
+    const wrongHintaProd = {
+        title: 'Kingston FURY Beast 32GB DDR5',
+        offers: [
+            { store: 'Verkkokauppa.com', price: 89.90, productTitle: 'Kingston FURY Beast 32GB DDR5 UDIMM' },
+            { store: 'Datatronic', price: 87.90, productTitle: 'Kingston FURY Beast 32GB DDR5' }
+        ]
+    };
+    const conflictEcho = HT.verifySelfStoreEcho(
+        wrongHintaProd,
+        'Verkkokauppa.com',
+        'Kingston FURY Impact 32GB DDR5 SO-DIMM',
+        129.90
+    );
+    assert.strictEqual(conflictEcho.status, 'conflict', 'Conflicting self-store spec/price on Hinta.fi MUST trigger echo conflict');
+
+    const rightHintaProd = {
+        title: 'Kingston FURY Impact 32GB DDR5 SO-DIMM',
+        offers: [
+            { store: 'Verkkokauppa.com', price: 129.90, productTitle: 'Kingston FURY Impact 32GB DDR5 SO-DIMM' },
+            { store: 'Datatronic', price: 119.90, productTitle: 'Kingston FURY Impact 32GB DDR5 SODIMM' }
+        ]
+    };
+    const okEcho = HT.verifySelfStoreEcho(
+        rightHintaProd,
+        'Verkkokauppa.com',
+        'Kingston FURY Impact 32GB DDR5 SO-DIMM',
+        129.90
+    );
+    assert.strictEqual(okEcho.status, 'confirmed', 'Matching self-store price + title MUST confirm via echo');
+});
+
+test('v10.6 X-Ray 7: Hinta.fi EAN/MPN back-extraction & Page Breadcrumb/Spec Table X-Ray Hint Harvesting', () => {
+    const { exports: HT } = loadHintaTutka();
+
+    // Trick 4: Back-extract official EAN-13 & MPN from Hinta.fi product document
+    const mockHintaProdDoc = {
+        title: 'Tefal Pure Force DT8765E0 - Hinta 79,90 €',
+        body: { textContent: 'Tefal Pure Force DT8765E0 Tuotetiedot Valmistajan tuotekoodi: DT8765E0 EAN-koodi: 3121040094259' },
+        querySelector: (s) => s.includes('h1') ? { textContent: 'Tefal Pure Force DT8765E0' } : null,
+        querySelectorAll: () => []
+    };
+    const parsedProd = HT.parseHintaProductDoc(mockHintaProdDoc, 'https://hinta.fi/555555/tefal-dt8765e0');
+    assert.strictEqual(parsedProd.ean, '3121040094259', 'Must back-extract valid EAN-13 from Hinta.fi product page');
+    assert.strictEqual(parsedProd.mpn, 'DT8765E0', 'Must back-extract MPN from Hinta.fi product page');
+
+    // Trick 5: Harvest SO-DIMM + 1x32GB from page breadcrumbs & spec table when store H1 omits them
+    const mockSloppyPageDoc = {
+        querySelectorAll: (sel) => {
+            if (sel.includes('breadcrumb')) {
+                return [{ textContent: 'Etusivu / Komponentit / Muistit / Kannettavien muistit (SO-DIMM)' }];
+            }
+            if (sel.includes('table tr')) {
+                return [
+                    { textContent: 'Muistityyppi: 262-pin SO-DIMM DDR5' },
+                    { textContent: 'Muistiasettelu: 1 x 32 GB' }
+                ];
+            }
+            return [];
+        }
+    };
+    const hints = HT.extractPageSpecHints(mockSloppyPageDoc, 'Crucial 32GB DDR5 5600MHz');
+    assert.ok(hints.includes('SO-DIMM'), `Expected SO-DIMM hint, got: "${hints}"`);
+    assert.ok(hints.includes('1x32GB'), `Expected 1x32GB hint, got: "${hints}"`);
+    // Feeding enrichedTargetName into evaluateSpecCompatibility now catches SO-DIMM vs Desktop DIMM even though H1 omitted SO-DIMM!
+    const enriched = `Crucial 32GB DDR5 5600MHz ; ${hints}`;
+    assert.strictEqual(
+        HT.evaluateSpecCompatibility(enriched, 'Crucial 32GB (2x16GB) DDR5 5600MHz').hasHardConflict,
+        true,
+        'Breadcrumb/spec-enriched target MUST conflict with desktop 2x16GB UDIMM'
+    );
+});
+
+test('v10.6 X-Ray 8: Match-Confidence Pill (EAN/Echo/~Haku), 1-Click Wrong? button & Negative Rejection Memory', () => {
+    const { exports: HT, storage } = loadHintaTutka({ host: 'www.proshop.fi', pathname: '/RAM/32GB/3312345' });
+    const prodInfo = { name: 'Crucial 32GB DDR5 5600MHz SO-DIMM', currentPrice: 99, isUsedSite: false, category: 'electronics' };
+
+    // Persist negative rejection & verify purgeLegacyCaches preserves it
+    HT.rejectMatchedUrlForProduct(prodInfo, 'https://hinta.fi/1001/wrong-udimm');
+    HT.purgeLegacyCaches();
+    const rejected = HT.getRejectedUrlsForProduct(prodInfo);
+    assert.strictEqual(rejected.has('https://hinta.fi/1001/wrong-udimm'), true, 'Rejected Hinta.fi URL must persist across reloads and cache purges');
+    assert.ok(storage.getItem('ufhpc_rejected_matches_v106'), 'Negative rejection key must survive purgeLegacyCaches');
+
+    // Verify Match-Confidence Pill + 1-Click Wrong? button render cleanly in sidebar header
+    const sidebar = new HT.PriceCheckerSidebar();
+    sidebar.isCollapsed = false;
+    sidebar.wrapperEl = {
+        innerHTML: '',
+        style: { setProperty() {} },
+        classList: { toggle() {}, add() {}, remove() {} }
+    };
+    sidebar.shadow = {
+        activeElement: null,
+        getElementById: () => null,
+        querySelector: () => null,
+        querySelectorAll: () => []
+    };
+    const compFuzzy = {
+        matchedQuery: { type: 'Model', value: 'Crucial 32GB DDR5' },
+        matchConfidence: 'fuzzy',
+        product: {
+            title: 'Crucial 32GB DDR5 SO-DIMM',
+            url: 'https://hinta.fi/1002/crucial-sodimm',
+            offers: [{ store: 'Proshop', price: 99, deliveryFee: 0, totalPrice: 99, stockStatus: 'instock', stockLabel: 'Varastossa', url: 'https://proshop.fi/1' }]
+        },
+        tori: { query: 'Crucial 32GB', items: [], stats: null }
+    };
+    const verdict = HT.evaluatePriceVerdict(99, 99, 'fi', false, null, null, null, prodInfo, null);
+    sidebar.renderResult(prodInfo, compFuzzy, verdict);
+    assert.ok(sidebar.wrapperEl.innerHTML.includes('ufhpc-match-badge is-fuzzy'), 'Fuzzy match must render amber ~Haku confidence pill');
+    assert.ok(sidebar.wrapperEl.innerHTML.includes('id="ufhpc-wrong-match-btn"'), '1-click Wrong? reject button must render');
+
+    const compEcho = { ...compFuzzy, matchConfidence: 'echo' };
+    sidebar.renderResult(prodInfo, compEcho, verdict);
+    assert.ok(sidebar.wrapperEl.innerHTML.includes('ufhpc-match-badge is-verified'), 'Echo-confirmed match must render green verified confidence pill');
+    assert.ok(sidebar.wrapperEl.innerHTML.includes('>Echo<'), 'Echo confidence pill label missing');
+});

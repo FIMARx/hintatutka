@@ -90,7 +90,15 @@ globalThis.__HT_TEST_EXPORTS__ = {
     extractKnownBrands,
     verifyCandidatesAtEdge,
     setConfiguredProxyUrl,
-    fetchDirectFinnishRetailers
+    fetchDirectFinnishRetailers,
+    extractPageSpecHints,
+    evaluateCategoryCompatibility,
+    verifySelfStoreEcho,
+    parseHintaSearchHtml,
+    parseHintaProductDoc,
+    getRejectedUrlsForProduct,
+    rejectMatchedUrlForProduct,
+    fetchMarketComparison
 };
 `;
 
@@ -157,6 +165,7 @@ export function loadHintaTutka(opts = {}) {
                 const h1M = rawHtml.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
                 return {
                     title: titleM ? titleM[1].trim() : '',
+                    body: { textContent: rawHtml.replace(/<[^>]+>/g, ' ') },
                     querySelector: (sel) => {
                         if (sel.includes('h1') && h1M) return { textContent: h1M[1].replace(/<[^>]+>/g, '').trim() };
                         return null;
@@ -182,6 +191,10 @@ export function loadHintaTutka(opts = {}) {
                                         if (subSel.includes('.hv--name')) {
                                             const nm = trInner.match(/<strong[^>]*class="[^"]*hv--name[^"]*"[^>]*>([\s\S]*?)<\/strong>/i);
                                             return nm ? { textContent: nm[1].replace(/<[^>]+>/g, '').trim() } : null;
+                                        }
+                                        if (subSel.includes('.hv--group')) {
+                                            const gm = trInner.match(/<(?:div|span|td)[^>]*class="[^"]*hv--group[^"]*"[^>]*>([\s\S]*?)<\/(?:div|span|td)>/i);
+                                            return gm ? { textContent: gm[1].replace(/<[^>]+>/g, '').trim() } : null;
                                         }
                                         if (subSel.includes('.hv--features')) {
                                             const fm = trInner.match(/<div[^>]*class="[^"]*hv--features[^"]*"[^>]*>([\s\S]*?)<\/div>/i);
