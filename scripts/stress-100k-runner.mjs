@@ -316,7 +316,7 @@ export async function run100kProductTests() {
                 rawTitle = `${uItem.title} (${uItem.cond}) - ${store.name}`;
 
                 extraVerification = () => {
-                    const arb = HT.evaluateItemFlipArbitrage(uItem.price, uItem.median, uItem.newLowest, 'ToriDiili');
+                    const arb = HT.evaluateItemFlipArbitrage(uItem.price, uItem.newLowest, uItem.median);
                     if (!arb || typeof arb.netProfitEur !== 'number') return `Arbitrage evaluation failed for: ${rawTitle}`;
                     return null;
                 };

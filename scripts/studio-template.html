@@ -928,14 +928,39 @@ function renderCustomPresetsBar() {
             container.innerHTML = '';
             return;
         }
-        let html = '<span style="font-size: 0.75rem; color: #34d399; align-self: center; font-weight: 600;">My Presets:</span>';
+        container.innerHTML = '';
+        const lbl = document.createElement('span');
+        lbl.style.cssText = 'font-size: 0.75rem; color: #34d399; align-self: center; font-weight: 600;';
+        lbl.textContent = 'My Presets:';
+        container.appendChild(lbl);
         for (const k of keys) {
-            html += `<span class="pill" style="display: inline-flex; align-items: center; gap: 0.3rem;">` +
-                `<span onclick="document.getElementById('htmlInput').value = JSON.parse(localStorage.getItem('ht_user_presets'))['${escapeHtml(k)}']; runHarvest();" style="cursor: pointer;">💾 ${escapeHtml(k)}</span>` +
-                `<span onclick="deleteCustomPreset('${escapeHtml(k)}')" style="color: #ef4444; font-weight: 700; cursor: pointer; margin-left: 0.2rem;" title="Delete preset">×</span>` +
-                `</span>`;
+            const pill = document.createElement('span');
+            pill.className = 'pill';
+            pill.style.cssText = 'display: inline-flex; align-items: center; gap: 0.3rem;';
+
+            const loadBtn = document.createElement('span');
+            loadBtn.style.cursor = 'pointer';
+            loadBtn.textContent = '💾 ' + k;
+            loadBtn.addEventListener('click', () => {
+                try {
+                    const saved = JSON.parse(localStorage.getItem('ht_user_presets') || '{}');
+                    if (Object.prototype.hasOwnProperty.call(saved, k)) {
+                        document.getElementById('htmlInput').value = saved[k];
+                        runHarvest();
+                    }
+                } catch (_) {}
+            });
+
+            const delBtn = document.createElement('span');
+            delBtn.style.cssText = 'color: #ef4444; font-weight: 700; cursor: pointer; margin-left: 0.2rem;';
+            delBtn.title = 'Delete preset';
+            delBtn.textContent = '×';
+            delBtn.addEventListener('click', () => deleteCustomPreset(k));
+
+            pill.appendChild(loadBtn);
+            pill.appendChild(delBtn);
+            container.appendChild(pill);
         }
-        container.innerHTML = html;
     } catch (_) {}
 }
 
@@ -1036,9 +1061,9 @@ function applyPlatformSelectors() {
 // Automotive Valuation & Operating Cost Engine
 function calculateVehicleDepreciation(currentPrice, year, mileage) {
     if (!currentPrice || currentPrice <= 0) return null;
-    const nowYear = 2026;
+    const nowYear = new Date().getFullYear();
     const carYear = (year && year >= 1990 && year <= nowYear + 1) ? year : (nowYear - 2);
-    const carMileage = (mileage && mileage > 0) ? mileage : Math.max(5000, (nowYear - carYear) * 18000);
+    const carMileage = (mileage !== null && mileage !== undefined && Number.isFinite(mileage) && mileage >= 0) ? mileage : Math.max(5000, (nowYear - carYear) * 18000);
     const carAge = Math.max(0, nowYear - carYear);
 
     const cumFactors = [1.0, 0.84, 0.722, 0.636, 0.566, 0.509, 0.463, 0.424, 0.390, 0.360];
@@ -1089,18 +1114,30 @@ function calculateVehicleDepreciation(currentPrice, year, mileage) {
     };
 }
 
-function estimateFinnishVehicleRunningCosts(engineOrFuel) {
-    const text = (engineOrFuel || '').toLowerCase();
-    const isDiesel = text.includes('diesel');
-    const isElectric = text.includes('sähkö') || text.includes('electric') || text.includes('ev');
-    const isPhev = text.includes('hybrid') || text.includes('plug-in') || text.includes('phev');
+function estimateFinnishVehicleRunningCosts(engineOrFuel, maybeFuel = null) {
+    const parts = [];
+    if (typeof engineOrFuel === 'string' && engineOrFuel.trim()) parts.push(engineOrFuel.trim());
+    if (typeof maybeFuel === 'string' && maybeFuel.trim()) parts.push(maybeFuel.trim());
+    const text = (parts.length > 0 ? parts.join(' ') : String(engineOrFuel || '')).toLowerCase();
+
+    const isPhev = /(?<![a-z0-9äöå])(?:plug-in|phev|lataushybridi|ladattava\s*hybridi|sähköhybridi|twin\s*engine|recharge)(?![a-z0-9äöå])/i.test(text) ||
+        (/(?<![a-z0-9äöå])sähkö(?![a-z0-9äöå])/i.test(text) && /(?<![a-z0-9äöå])(?:bensiini|diesel|hybridi?)(?![a-z0-9äöå])/i.test(text));
+    const isHybrid = !isPhev && /(?<![a-z0-9äöå])(?:hybridi?|mhev|hev|mild[-\s]*hybrid|kevyt\s*hybridi)(?![a-z0-9äöå])/i.test(text);
+    const isDiesel = /(?<![a-z0-9äöå])diesel(?![a-z0-9äöå])/i.test(text);
+    const isElectric = !isPhev && !isHybrid && !isDiesel &&
+        /(?<![a-z0-9äöå])(?:täyssähkö[a-zäöå]*|sähköauto|sähkö|electric|bev|ev|full\s*electric)(?![a-z0-9äöå])/i.test(text);
 
     let basicTax = 190;
     let powerSourceTax = 0;
     let fuelCostPer100km = 11.50;
     let fuelTypeLabel = 'Bensiini';
 
-    if (isElectric) {
+    if (isPhev) {
+        basicTax = 95;
+        powerSourceTax = 45;
+        fuelCostPer100km = 6.50;
+        fuelTypeLabel = 'Plug-in Hybridi';
+    } else if (isElectric) {
         basicTax = 65;
         powerSourceTax = 120;
         fuelCostPer100km = 2.70;
@@ -1110,11 +1147,11 @@ function estimateFinnishVehicleRunningCosts(engineOrFuel) {
         powerSourceTax = 460;
         fuelCostPer100km = 9.70;
         fuelTypeLabel = 'Diesel';
-    } else if (isPhev) {
-        basicTax = 95;
-        powerSourceTax = 45;
-        fuelCostPer100km = 6.50;
-        fuelTypeLabel = 'Plug-in Hybridi';
+    } else if (isHybrid) {
+        basicTax = 135;
+        powerSourceTax = 0;
+        fuelCostPer100km = 8.40;
+        fuelTypeLabel = 'Hybridi';
     }
 
     const totalTaxAnnual = basicTax + powerSourceTax;
@@ -1327,7 +1364,12 @@ async function runHarvest() {
 }
 
 function escapeHtml(str) {
-    return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
 }
 
 function harvestJsonLd(doc) {
@@ -1667,7 +1709,7 @@ function executeHarvest(rawHtml, sourceUrl) {
         item.className = 'audit-check-item';
         const icon = c.status === 'pass' ? '✔' : (c.status === 'warn' ? '⚠️' : (c.status === 'fail' ? '✖' : 'ℹ️'));
         const colorCls = c.status === 'pass' ? 'audit-check-pass' : (c.status === 'warn' ? 'audit-check-warn' : (c.status === 'fail' ? 'audit-check-fail' : 'audit-check-neutral'));
-        item.innerHTML = `<div><span class="${colorCls}" style="font-weight: 700; margin-right: 0.4rem;">${icon}</span><b>${c.label}</b>: <span style="color: var(--text-secondary);">${c.desc}</span></div><span class="${colorCls}" style="font-weight: 600;">+${c.pts} pts</span>`;
+        item.innerHTML = `<div><span class="${colorCls}" style="font-weight: 700; margin-right: 0.4rem;">${icon}</span><b>${escapeHtml(c.label)}</b>: <span style="color: var(--text-secondary);">${escapeHtml(c.desc)}</span></div><span class="${colorCls}" style="font-weight: 600;">+${escapeHtml(c.pts)} pts</span>`;
         auditContainer.appendChild(item);
     }
 
@@ -1693,14 +1735,16 @@ function executeHarvest(rawHtml, sourceUrl) {
         schemaSec.style.display = 'block';
         schemaMeta.innerHTML = '';
         if (jsonLd.ean) {
-            schemaMeta.innerHTML += `<span class="selector-tag" style="color: #34d399;">EAN: <b>${jsonLd.ean}</b></span>` +
-                `<a href="https://world.openfoodfacts.org/product/${jsonLd.ean}" target="_blank" rel="noopener" class="dealer-pill" style="font-size: 0.7rem;">🌍 Open Food Facts</a>` +
-                `<a href="https://www.s-kaupat.fi/haku?q=${jsonLd.ean}" target="_blank" rel="noopener" class="dealer-pill" style="font-size: 0.7rem;">🔍 S-kaupat</a>` +
-                `<a href="https://www.k-ruoka.fi/haku?q=${jsonLd.ean}" target="_blank" rel="noopener" class="dealer-pill" style="font-size: 0.7rem;">🔍 K-Ruoka</a>`;
+            const safeEan = escapeHtml(jsonLd.ean);
+            const encEan = encodeURIComponent(String(jsonLd.ean));
+            schemaMeta.innerHTML += `<span class="selector-tag" style="color: #34d399;">EAN: <b>${safeEan}</b></span>` +
+                `<a href="https://world.openfoodfacts.org/product/${encEan}" target="_blank" rel="noopener noreferrer" class="dealer-pill" style="font-size: 0.7rem;">🌍 Open Food Facts</a>` +
+                `<a href="https://www.s-kaupat.fi/haku?q=${encEan}" target="_blank" rel="noopener noreferrer" class="dealer-pill" style="font-size: 0.7rem;">🔍 S-kaupat</a>` +
+                `<a href="https://www.k-ruoka.fi/haku?q=${encEan}" target="_blank" rel="noopener noreferrer" class="dealer-pill" style="font-size: 0.7rem;">🔍 K-Ruoka</a>`;
         }
-        if (jsonLd.sku) schemaMeta.innerHTML += `<span class="selector-tag">SKU: <b>${jsonLd.sku}</b></span>`;
-        if (jsonLd.brand) schemaMeta.innerHTML += `<span class="selector-tag" style="color: #60a5fa;">Brand: <b>${jsonLd.brand}</b></span>`;
-        if (jsonLd.price) schemaMeta.innerHTML += `<span class="selector-tag" style="color: #fbbf24;">Schema Price: <b>${jsonLd.price} ${jsonLd.currency || 'EUR'}</b></span>`;
+        if (jsonLd.sku) schemaMeta.innerHTML += `<span class="selector-tag">SKU: <b>${escapeHtml(jsonLd.sku)}</b></span>`;
+        if (jsonLd.brand) schemaMeta.innerHTML += `<span class="selector-tag" style="color: #60a5fa;">Brand: <b>${escapeHtml(jsonLd.brand)}</b></span>`;
+        if (jsonLd.price) schemaMeta.innerHTML += `<span class="selector-tag" style="color: #fbbf24;">Schema Price: <b>${escapeHtml(jsonLd.price)} ${escapeHtml(jsonLd.currency || 'EUR')}</b></span>`;
     } else {
         schemaSec.style.display = 'none';
     }
@@ -1709,7 +1753,7 @@ function executeHarvest(rawHtml, sourceUrl) {
     const warnBox = document.getElementById('installmentWarningBox');
     if (rejectedInstallment) {
         warnBox.style.display = 'block';
-        warnBox.innerHTML = '🛡️ <b>Installment Trap Protected:</b> Ignored monthly rate (<code>' + rejectedInstallment + '</code>) in favor of cash price.';
+        warnBox.innerHTML = '🛡️ <b>Installment Trap Protected:</b> Ignored monthly rate (<code>' + escapeHtml(rejectedInstallment) + '</code>) in favor of cash price.';
     } else {
         warnBox.style.display = 'none';
     }
@@ -1720,11 +1764,11 @@ function executeHarvest(rawHtml, sourceUrl) {
         vehSec.style.display = 'block';
         const vGrid = document.getElementById('vehicleSpecsGrid');
         vGrid.innerHTML = `
-            <div class="stat-card"><div class="stat-label">Rekisterinumero</div><div class="stat-value" style="color: #38bdf8;">${vehicleData.regPlate || '—'}</div></div>
-            <div class="stat-card"><div class="stat-label">Mittarilukema</div><div class="stat-value">${vehicleData.mileage ? vehicleData.mileage.toLocaleString('fi-FI') + ' km' : '—'}</div></div>
-            <div class="stat-card"><div class="stat-label">Vuosimalli</div><div class="stat-value">${vehicleData.year || '—'}</div></div>
-            <div class="stat-card"><div class="stat-label">Moottori / Voimanlähde</div><div class="stat-value" style="font-size: 0.95rem;">${vehicleData.engine || '—'}</div></div>
-            <div class="stat-card"><div class="stat-label">Vaihteisto / Vetotapa</div><div class="stat-value" style="font-size: 0.95rem;">${[vehicleData.transmission, vehicleData.driveType].filter(Boolean).join(' • ') || '—'}</div></div>
+            <div class="stat-card"><div class="stat-label">Rekisterinumero</div><div class="stat-value" style="color: #38bdf8;">${escapeHtml(vehicleData.regPlate || '—')}</div></div>
+            <div class="stat-card"><div class="stat-label">Mittarilukema</div><div class="stat-value">${vehicleData.mileage != null ? vehicleData.mileage.toLocaleString('fi-FI') + ' km' : '—'}</div></div>
+            <div class="stat-card"><div class="stat-label">Vuosimalli</div><div class="stat-value">${escapeHtml(vehicleData.year || '—')}</div></div>
+            <div class="stat-card"><div class="stat-label">Moottori / Voimanlähde</div><div class="stat-value" style="font-size: 0.95rem;">${escapeHtml(vehicleData.engine || '—')}</div></div>
+            <div class="stat-card"><div class="stat-label">Vaihteisto / Vetotapa</div><div class="stat-value" style="font-size: 0.95rem;">${escapeHtml([vehicleData.transmission, vehicleData.driveType].filter(Boolean).join(' • ') || '—')}</div></div>
             <div class="stat-card"><div class="stat-label">Uutena (Arvio)</div><div class="stat-value" style="color: #34d399;">${vehicleData.depreciation ? vehicleData.depreciation.estimatedNewPrice.toLocaleString('fi-FI') + ' €' : '—'}</div><div style="font-size: 0.75rem; color: #94a3b8;">Arvonalenema ~${vehicleData.depreciation ? vehicleData.depreciation.monthlyDepreciation : 0} €/kk</div></div>
         `;
 
@@ -1738,7 +1782,7 @@ function executeHarvest(rawHtml, sourceUrl) {
             <div style="font-weight: 700; color: #fbbf24; margin-bottom: 0.25rem;">💶 Vuotuiset Käyttökustannukset &amp; Verot (Suomi - Arvio):</div>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.5rem; margin-top: 0.4rem;">
                 <div>• Ajoneuvovero (perusvero): <b>~${costs.basicTax} €/v</b></div>
-                ${costs.powerSourceTax > 0 ? `<div>• Käyttövoimavero (${costs.fuelTypeLabel}): <b>~${costs.powerSourceTax} €/v</b></div>` : ''}
+                ${costs.powerSourceTax > 0 ? `<div>• Käyttövoimavero (${escapeHtml(costs.fuelTypeLabel)}): <b>~${costs.powerSourceTax} €/v</b></div>` : ''}
                 <div>• Polttoainekulut: <b>~${costs.fuelCostPer100km} € / 100 km</b></div>
                 <div>• Kokonaiskustannus (18 000 km/v): <b>~${costs.annualTotalOperating.toLocaleString('fi-FI')} €/v</b></div>
             </div>
@@ -1746,7 +1790,7 @@ function executeHarvest(rawHtml, sourceUrl) {
 
         const dealerContainer = document.getElementById('vehicleDealerLinks');
         const links = buildAutomotiveMarketLinks(vehicleData.makeModel, vehicleData.regPlate);
-        dealerContainer.innerHTML = links.map(l => `<a href="${l.url}" target="_blank" rel="noopener" class="dealer-pill">🔍 ${l.name}</a>`).join('');
+        dealerContainer.innerHTML = links.map(l => `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" class="dealer-pill">🔍 ${escapeHtml(l.name)}</a>`).join('');
     } else {
         vehSec.style.display = 'none';
     }
@@ -1760,7 +1804,7 @@ function executeHarvest(rawHtml, sourceUrl) {
             if (hwSec) hwSec.style.display = 'block';
             for (const c of components) {
                 const tr = document.createElement('tr');
-                tr.innerHTML = '<td><span class="stat-badge badge-blue">' + c.role + '</span></td><td><b>' + c.query + '</b></td><td style="color: var(--text-muted);">' + c.raw + '</td>';
+                tr.innerHTML = '<td><span class="stat-badge badge-blue">' + escapeHtml(c.role) + '</span></td><td><b>' + escapeHtml(c.query) + '</b></td><td style="color: var(--text-muted);">' + escapeHtml(c.raw) + '</td>';
                 hwBody.appendChild(tr);
             }
 
@@ -1911,7 +1955,7 @@ function renderVisualInspector(rawHtml) {
             const cls = el.className ? '.' + el.className.split(/\s+/).slice(0, 2).join('.') : '';
             const txt = (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80);
 
-            nodeDiv.innerHTML = `<span style="color: #2563eb; font-weight: 700;">&lt;${tag}${cls}&gt;</span> <span style="color: #374151;">${escapeHtml(txt)}</span>`;
+            nodeDiv.innerHTML = `<span style="color: #2563eb; font-weight: 700;">&lt;${escapeHtml(tag)}${escapeHtml(cls)}&gt;</span> <span style="color: #374151;">${escapeHtml(txt)}</span>`;
             nodeDiv.onclick = () => {
                 const optimalSel = generateOptimalSelector(el, doc);
                 document.getElementById('customSelectorInput').value = optimalSel;
@@ -1988,14 +2032,14 @@ function renderStoreList() {
         card.innerHTML = `
             <div class="store-card-header">
                 <div>
-                    <div class="store-name">${s.name}</div>
-                    <div class="store-domain">${s.match}</div>
+                    <div class="store-name">${escapeHtml(s.name)}</div>
+                    <div class="store-domain">${escapeHtml(s.match)}</div>
                 </div>
-                <span class="stat-badge badge-blue">${s.category}</span>
+                <span class="stat-badge badge-blue">${escapeHtml(s.category)}</span>
             </div>
             <div style="margin-top: 0.75rem;">
                 <div style="font-size: 0.7rem; color: var(--text-muted); margin-bottom: 0.25rem;">SELECTORS (${s.selectors.length})</div>
-                ${s.selectors.map(sel => `<span class="selector-tag">${sel}</span>`).join('')}
+                ${s.selectors.map(sel => `<span class="selector-tag">${escapeHtml(sel)}</span>`).join('')}
             </div>
         `;
         container.appendChild(card);

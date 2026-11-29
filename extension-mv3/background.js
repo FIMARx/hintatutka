@@ -20,6 +20,7 @@ const SELECTORS_STORAGE_KEY = 'ufhpc_remote_selectors_v81';
 const bgHttpCache = new Map();
 const bgInFlight = new Map();
 let lastUpdateCheckTs = 0;
+let updateCheckInFlight = false;
 
 function isNewerSemver(remoteVer, localVer) {
     if (!remoteVer || !localVer) return false;
@@ -58,12 +59,42 @@ async function applyToolbarUpdateBadge(hasUpdate) {
     } catch (_) {}
 }
 
+async function getPersistedUpdateState() {
+    try {
+        const res = await chrome.storage.local.get([UPDATE_STATE_KEY]);
+        return res?.[UPDATE_STATE_KEY] || null;
+    } catch (_) {
+        return null;
+    }
+}
+
 async function checkExtensionUpdateInBackground(force = false) {
+    if (!force && updateCheckInFlight) return null;
     const now = Date.now();
-    if (!force && (now - lastUpdateCheckTs) < UPDATE_CHECK_INTERVAL_MS) {
+    if (!force && lastUpdateCheckTs > 0 && (now - lastUpdateCheckTs) < UPDATE_CHECK_INTERVAL_MS) {
+        return null;
+    }
+    updateCheckInFlight = true;
+    try {
+    const existingState = await getPersistedUpdateState();
+    const persistedTs = Math.max(
+        lastUpdateCheckTs,
+        Number(existingState?.checkedAt) || 0,
+        Number(existingState?.lastAttemptAt) || 0
+    );
+    if (!force && persistedTs > 0 && (now - persistedTs) < UPDATE_CHECK_INTERVAL_MS) {
+        lastUpdateCheckTs = persistedTs;
         return null;
     }
     lastUpdateCheckTs = now;
+    try {
+        await chrome.storage.local.set({
+            [UPDATE_STATE_KEY]: {
+                ...(existingState && typeof existingState === 'object' ? existingState : {}),
+                lastAttemptAt: now
+            }
+        });
+    } catch (_) {}
 
     const localVersion = getLocalCoreVersion();
     let remoteVersion = null;
@@ -99,12 +130,16 @@ async function checkExtensionUpdateInBackground(force = false) {
         remoteVersion,
         hasUpdate,
         checkedAt: now,
+        lastAttemptAt: now,
         downloadUrl: GITHUB_LATEST_MV3_ZIP_URL
     };
 
     chrome.storage.local.set({ [UPDATE_STATE_KEY]: state });
     await applyToolbarUpdateBadge(hasUpdate);
     return state;
+    } finally {
+        updateCheckInFlight = false;
+    }
 }
 
 async function syncHotPatchSelectorsNow() {
@@ -254,6 +289,9 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     if (msg.type === 'HT_CLEAR_CACHE') {
         bgHttpCache.clear();
         chrome.storage.local.remove([
+            'ufhpc_shared_cache_v94',
+            'ufhpc_circuit_breakers_v94',
+            'ufhpc_host_pacing_v94',
             'ufhpc_shared_cache_v81',
             'ufhpc_circuit_breakers_v81',
             'ufhpc_host_pacing_v81'

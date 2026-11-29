@@ -414,7 +414,7 @@ test('massive test matrix: 100 tests for tier-1 stores, 20 tests for tier-2 stor
                 const itemPrice = 80 + (cycle * 10);
                 const usedMedian = itemPrice * 1.4;
                 const newLowest = itemPrice * 1.9;
-                const arb = HT.evaluateItemFlipArbitrage(itemPrice, usedMedian, newLowest, 'ToriDiili');
+                const arb = HT.evaluateItemFlipArbitrage(itemPrice, newLowest, usedMedian);
                 if (arb && (typeof arb.netProfitEur !== 'number' || typeof arb.roiPct !== 'number')) {
                     failures.push({
                         store: store.name,

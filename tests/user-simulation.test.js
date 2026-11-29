@@ -345,7 +345,7 @@ test('real-user simulation: second-hand shoppers and flip arbitrage (Tori.fi, Hu
         const { exports: localHT } = loadHintaTutka({ host: u.host });
 
         // Arbitrage evaluation: asking 180 €, retail 349 €, median used 240 €
-        const arb = localHT.evaluateItemFlipArbitrage(180.00, 240.00, 349.00, 'ToriDiili');
+        const arb = localHT.evaluateItemFlipArbitrage(180.00, 349.00, 240.00);
         assert.ok(arb, `[${u.name}] Arbitrage calculation must succeed`);
         assert.ok(arb.netProfitEur > 30, `[${u.name}] Net profit should be > 30 €`);
         assert.ok(arb.roiPercent > 15, `[${u.name}] ROI should be > 15%`);

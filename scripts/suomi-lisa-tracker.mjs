@@ -175,7 +175,7 @@ function evaluateSuomiLisa() {
 
     for (const item of BENCHMARK_ITEMS) {
         // Calculate landed cost at 25.5% Finnish VAT using the verified HintaTutka parser formula
-        const landed = HT.calculateFinnishLandedCost(item.amazonDePriceEur, 0);
+        const landed = HT.calculateFinnishLandedCost(item.amazonDePriceEur, 'general', false);
         const landedEur = landed.landedTotalEur;
         const suomiLisaEur = Math.round((item.domesticPriceEur - landedEur) * 100) / 100;
         const suomiLisaPct = Math.round(((item.domesticPriceEur - landedEur) / landedEur) * 1000) / 10;

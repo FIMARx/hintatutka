@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         HintaTutka
 // @namespace    https://github.com/FIMARx/hintatutka
-// @version      9.8.16
-// @description  Suomen älykkäin hintatutka (v9.8.16): Autojen markkinahintavertailu, Hedin & Auto1 -autoliikkeet, 5v arvonalenemakäyrä & 98 kauppaa
+// @version      9.8.17
+// @description  Suomen älykkäin hintatutka (v9.8.17): Autojen markkinahintavertailu, Hedin & Auto1 -autoliikkeet, 5v arvonalenemakäyrä & 98 kauppaa
 // @author       FIMARx
 // @icon         https://raw.githubusercontent.com/FIMARx/hintatutka/main/extension-mv3/icons/icon128.png
 // @homepageURL  https://github.com/FIMARx/hintatutka
@@ -167,7 +167,7 @@
     // =========================================================================
     // CONFIGURATION & THRESHOLDS
     // =========================================================================
-    const SCRIPT_VERSION = '9.8.16';
+    const SCRIPT_VERSION = '9.8.17';
     const BRAND_LOGO_SVG_MINI = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58 58" width="15" height="15" style="flex-shrink:0;display:block;"><defs><linearGradient id="htMiniBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#065f46"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="htMiniBolt" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect x="1.5" y="1.5" width="55" height="55" rx="14.5" fill="url(#htMiniBg)" stroke="#10b981" stroke-opacity="0.78" stroke-width="2.4"/><circle cx="29" cy="29" r="19.5" fill="none" stroke="#34d399" stroke-opacity="0.36" stroke-width="1.8" stroke-dasharray="4 3"/><path d="M32.5 11L18.5 31H29.5L25.5 47L40.5 26.5H29.5L32.5 11Z" fill="url(#htMiniBolt)"/></svg>`;
     const IS_MV3_EXTENSION = Boolean(
         globalThis.__HT_MV3_EXTENSION__ ||
@@ -188,7 +188,7 @@
         usedOkDiscountPct: 5.0,
         cacheTtlMs: 15 * 60 * 1000,
         remoteSelectorsTtlMs: 12 * 60 * 60 * 1000,
-        updateCheckTtlMs: 60 * 1000,
+        updateCheckTtlMs: 60 * 60 * 1000,
         storageKeyUpdateCheck: 'ufhpc_github_update_v70',
         storageKeyRemoteSelectors: 'ufhpc_remote_selectors_v81',
         storageKeySharedCache: 'ufhpc_shared_cache_v94',
@@ -223,7 +223,7 @@
     const STORES = [
         { match: 'tori.fi', name: 'Tori.fi (Käytetty)', isUsedSite: true, selectors: ['main .h2', '[data-testid="object-title"] ~ div .h2', 'div.h2'] },
         { match: 'vinted.fi', name: 'Vinted (Käytetty)', isUsedSite: true, selectors: ['[data-testid="item-price"] p', '[data-testid="item-price"]', '[data-testid="item-sidebar-price-container"]', 'p.web_ui__Text__subtitle', 'h1 ~ div span'] },
-        { match: 'huuto.net', name: 'Huuto.net (Käytetty)', isUsedSite: true, selectors: ['h1.title', 'h1', '[class*="price" i]', '.price'] },
+        { match: 'huuto.net', name: 'Huuto.net (Käytetty)', isUsedSite: true, selectors: ['[data-testid*="price" i]', '.item-price-container .price', '.price-now', '[class*="price" i]', '.price', '[itemprop="price"]'] },
         // Refurbished Tech Specialists (12-24 mo warranty)
         { match: 'swappie.com', name: 'Swappie (Kunnostettu)', isRefurbishedSite: true, selectors: ['[data-testid*="price" i]', '.price', '[class*="Price" i]', '[itemprop="price"]'] },
         { match: 'taitonetti.fi', name: 'Taitonetti (Kunnostettu)', isRefurbishedSite: true, selectors: ['.product-price', '.price', '[itemprop="price"]'] },
@@ -618,17 +618,29 @@
     // IDLE SCHEDULER, REMOTE HOT-PATCH SELECTORS & L1/L2 CROSS-DOMAIN CACHE
     // =========================================================================
     const CACHE_PREFIX = 'ufhpc_v98_';
+    const PRESERVED_STORAGE_KEYS = new Set([
+        ...Object.entries(CONFIG)
+            .filter(([k, v]) => k.startsWith('storageKey') && typeof v === 'string')
+            .map(([, v]) => v),
+        'ufhpc_mv3_update_state_v91'
+    ]);
     const memoryCache = new Map();
     const pendingSharedCacheWrites = new Map();
     let sharedCacheFlushScheduled = false;
     let gmCacheSnapshot = null;
     let gmCacheSnapshotTs = 0;
 
+    function isLegacyCacheKey(k) {
+        if (!k || typeof k !== 'string') return false;
+        if (k.startsWith(CACHE_PREFIX) || PRESERVED_STORAGE_KEYS.has(k)) return false;
+        return /^ufhpc_v\d+_/i.test(k) || /^ufhpc_(?:shared_cache|circuit_breakers|host_pacing)_v\d+$/i.test(k);
+    }
+
     function purgeLegacyCaches() {
         try {
             if (typeof GM_listValues === 'function' && typeof GM_deleteValue === 'function') {
                 for (const k of GM_listValues()) {
-                    if (k && k.startsWith('ufhpc_') && !k.startsWith(CACHE_PREFIX)) {
+                    if (isLegacyCacheKey(k)) {
                         GM_deleteValue(k);
                     }
                 }
@@ -638,7 +650,7 @@
             if (typeof localStorage !== 'undefined') {
                 for (let i = localStorage.length - 1; i >= 0; i--) {
                     const k = localStorage.key(i);
-                    if (k && k.startsWith('ufhpc_') && !k.startsWith(CACHE_PREFIX)) {
+                    if (isLegacyCacheKey(k)) {
                         localStorage.removeItem(k);
                     }
                 }
@@ -646,7 +658,7 @@
             if (typeof sessionStorage !== 'undefined') {
                 for (let i = sessionStorage.length - 1; i >= 0; i--) {
                     const k = sessionStorage.key(i);
-                    if (k && k.startsWith('ufhpc_') && !k.startsWith(CACHE_PREFIX)) {
+                    if (isLegacyCacheKey(k)) {
                         sessionStorage.removeItem(k);
                     }
                 }
@@ -732,6 +744,14 @@
     }
 
     initCachedRemoteSelectors();
+    if (globalThis.__HT_MV3_STORAGE_READY__ && typeof globalThis.__HT_MV3_STORAGE_READY__.then === 'function') {
+        globalThis.__HT_MV3_STORAGE_READY__.then(() => {
+            gmCacheSnapshot = null;
+            gmCacheSnapshotTs = 0;
+            purgeLegacyCaches();
+            initCachedRemoteSelectors();
+        }).catch(() => {});
+    }
 
     function normalizeQueryForCache(q) {
         return String(q || '').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 80);
@@ -947,7 +967,9 @@
             // Collapse spaces around comma/dot decimals FIRST (e.g. Amazon split spans "1,043 . 02" -> "1,043.02", Clas Ohlson "94 , 90" -> "94,90")
             .replace(/(\d)\s*([,.])\s*(\d{2})(?!\d)/g, '$1$2$3')
             // Normalize US/UK comma-thousands with dot-cents (e.g. Amazon.de en-GB "€1,181.28" -> "1181,28")
-            .replace(/\b(\d{1,3}),(\d{3})\.(\d{2})\b/g, '$1$2,$3')
+            .replace(/\b(\d{1,3}(?:,\d{3})+)\.(\d{2})\b/g, (_, intPart, decPart) => `${intPart.replace(/,/g, '')},${decPart}`)
+            // Normalize US/UK comma-thousands integers (e.g. Amazon.de en-GB "€1,299" -> "1299") without touching decimal commas
+            .replace(/\b([1-9]\d{0,2}(?:,\d{3})+)(?!\d|[,.]\d)/g, (m) => m.replace(/,/g, ''))
             // Handle superscript/split cents separated by space (e.g. Power "270 30", HobbyHall "819 00", "1 295 39")
             .replace(/^(\d{1,3}(?:[ .]\d{3})*|\d{1,4})\s+(\d{2})$/, '$1,$2');
 
@@ -1092,7 +1114,7 @@
     function cleanTitle(str) {
         if (!str) return '';
         return normalizeSwappedModelOrder(str)
-            .replace(/[-|•–].*?(Verkkokauppa(?:\.com)?|Gigantti(?:\.fi)?|Power(?:\.fi)?|Proshop(?:\.fi)?|Jimm(?:'s|s)?(?:\.fi)?|Datatronic(?:\.fi)?|Multitronic(?:\.fi)?|Tietokonekauppa|Data-Systems|Komponenttikauppa|Cruzbroker|MaxGaming|VPD|Puolenkuun|Veikon|Euronics|Kärkkäinen|Prisma|Telia(?:\.fi)?|Elisa(?:\.fi)?|DNA(?:\.fi)?|HobbyHall|Bigbox|Kasuplan|Mikromafia|TeraStore|DigiDreamer|MEGASTORE|e-ville|SatShop|Dustin|Amazon|Tori|Vinted|Huuto|Swappie|Taitonetti|Fonum|XXL|Varuste|Intersport|Budget Sport|Scandinavian Outdoor|Stadium|Partioaitta|Haglöfs|Hintaseuranta|Yliopiston Apteekki|Lyko|Kicks|Musti ja Mirri|Zooplus|Peten Koiratarvike|Adlibris|Suomalainen|Taloon|Netrauta|S-kaupat|K-Ruoka|Fiksuruoka|Matsmart|Ruohonjuuri|Tokmanni(?:\.fi)?|Puuilo|IKEA(?:\.fi)?|JYSK|Sotka|Asko|Masku|Isku|Veke|Finnish Design Shop|K-Rauta|Bauhaus|Motonet(?:\.fi)?|Biltema|Clas Ohlson|Rusta|Stockmann).*$/i, '')
+            .replace(/(?:\s+[-–—]\s*|\s*[|•–—]\s*)(?:(?:Osta|Tilaa|Hae)\s+)?(?:www\.)?(?:Jula|Hinta(?:\.fi)?|CS(?:\s*MEGASTORE)?|Verkkokauppa(?:\.com)?|Gigantti(?:\.fi|\s+verkkokauppa)?|Power(?:\.fi)?|Proshop(?:\.fi)?|Jimm(?:'s|s)?(?:\.fi)?|Datatronic(?:\.fi)?|Multitronic(?:\.fi)?|Tietokonekauppa|Data-Systems|Komponenttikauppa|Cruzbroker|MaxGaming|VPD|Puolenkuun(?:\s+Pelit)?|Veikon(?:\s+Kone)?|Euronics|Kärkkäinen|Prisma|Telia(?:\.fi)?|Elisa(?:\.fi)?|DNA(?:\.fi)?|HobbyHall|Bigbox|Kasuplan|Mikromafia|TeraStore|DigiDreamer|MEGASTORE|e-ville|SatShop|Dustin|Amazon(?:\.de)?|Tori(?:\.fi)?(?:\s*\([^)]*\))?|Vinted(?:\s*\([^)]*\))?|Huuto(?:\.net)?(?:\s*\([^)]*\))?|Swappie(?:\s*\([^)]*\))?|Taitonetti(?:\s*\([^)]*\))?|Fonum(?:\s*\([^)]*\))?|XXL|Varuste(?:\.net)?|Intersport|Budget\s*Sport|Scandinavian\s*Outdoor|Stadium|Partioaitta|Haglöfs|Hintaseuranta|Yliopiston\s*Apteekki|Lyko|Kicks|Musti\s*ja\s*Mirri|Zooplus|Peten\s*Koiratarvike|Adlibris|Suomalainen(?:\s*Kirjakauppa)?|Taloon(?:\.com)?|Netrauta|S-kaupat|K-Ruoka|Fiksuruoka|Matsmart|Ruohonjuuri|Tokmanni(?:\.fi)?|Puuilo|IKEA(?:\.fi)?|JYSK|Sotka|Asko|Masku|Isku|Veke|Finnish\s*Design\s*Shop|K-Rauta|Bauhaus|Motonet(?:\.fi)?|Biltema|Clas\s*Ohlson|Rusta|Stockmann|Nettiauto|Kamux|Saka|Rinta-Jouppi|Autotie|K-Auto|Hedin(?:\s*Automotive)?|Bilar99e|VaihtoPlus|Autolle(?:\.com)?|Veho|Delta(?:\s*Auto)?|MS-Auto|Nettimoto|Nettikaravaani|Nettivene|Nettikone).*$/i, '')
             .replace(/^(Myydään|M:|ALE)\s+/i, '')
             .replace(/\s+/g, ' ')
             .trim();
@@ -1112,9 +1134,15 @@
         if (store?.categoryHint === 'sports') return 'sports';
         if (store?.categoryHint === 'vehicles') return 'vehicles';
 
-        // Check for automotive / vehicles
-        if (/\b(vaihtoauto|henkilöauto|pakettiauto|ajoneuvo|moottoripyörä|mopoauto|mönkijä|traktori|vene|matkailuauto|asuntoauto|farmari|sedan|viistoperä|katumaasturi|suv|tila-auto|coupe|cabriolet|automaatti|manuaali|etuveto|takaveto|neliveto|diesel|bensiini|hybridi|plug-in|sähköauto|skoda|volkswagen|toyota|volvo|mercedes-benz|bmw|audi|ford|kia|hyundai|nissan|opel|peugeot|renault|seat|tesla|porsche|cupra|polestar|mazda|mitsubishi|subaru|honda|suzuki|citroen|dacia|fiat|alfa\s*romeo|lexus|land\s*rover|jaguar)\b/i.test(norm)) {
-            return 'vehicles';
+        // Check for automotive / vehicles (strictly avoid false positives on non-vehicle products like Diesel EDT, Office Seat, Tesla Smart Pet Feeder, Plug-in socket)
+        const nonVehicleExclusionRx = /(?<![a-z0-9äöå])(?:edt|edp|eau\s+de|parfyymi|perfume|hajuvesi|tuoksu|deodorant\w*|farkut|jeans|office\s+seat|gaming\s+chair|pelituoli|työtuoli|tuoli|pet\s+feeder|smart\s+socket|smart\s+plug|pistorasia|älypistorasia|laturi|charger|kaapeli|cable|lego|pienoismalli|lelu|rc\s+auto|suojakuori|avainkotelo|pyyhkijä|sulka|moottoriöljy|suodatin|renkaat|talvirenkaat|kesärenkaat|vanne|vanteet)(?![a-z0-9äöå])/i;
+        if (!nonVehicleExclusionRx.test(norm)) {
+            const strongVehicleTypeRx = /(?<![a-z0-9äöå])(?:vaihtoauto|henkilöauto|pakettiauto|ajoneuvo|moottoripyörä|mopoauto|mönkijä|traktori|matkailuauto|asuntoauto|farmari|sedan|viistoperä|katumaasturi|tila-auto|cabriolet|sähköauto)(?![a-z0-9äöå])/i;
+            const vehicleBrandOrSpecRx = /(?<![a-z0-9äöå])(?:skoda|volkswagen|toyota|volvo|mercedes-benz|bmw|audi|ford|kia|hyundai|nissan|opel|peugeot|renault|seat|tesla|porsche|cupra|polestar|mazda|mitsubishi|subaru|honda|suzuki|citroen|dacia|fiat|alfa\s*romeo|lexus|land\s*rover|jaguar|bensiini|sähköhybridi|lataushybridi|neliveto|etuveto|takaveto|coupe|suv|vene)(?![a-z0-9äöå])/i;
+            const vehicleContextRx = /(?<![a-z0-9äöå])(?:199\d|20[0-3]\d|\d+[.,]\d+\s*l|\d+\s*(?:hv|kw|hp|km|tkm)|tdi|tsi|tfsi|t-gdi|gdi|cdi|dci|ecoboost|dsg|awd|4wd|xdrive|quattro|4matic|model\s+[3syx]|katsastettu|rek\.?\s*nro|automaatti|manuaali|farmari|sedan|viistoperä|katumaasturi|bensiini|diesel|hybridi?|plug-in|phev|mhev|sähköauto|neliveto|etuveto|takaveto)(?![a-z0-9äöå])/i;
+            if (strongVehicleTypeRx.test(norm) || (vehicleBrandOrSpecRx.test(norm) && vehicleContextRx.test(norm))) {
+                return 'vehicles';
+            }
         }
 
         if (/\b(pipo|lippis|hattu|päähine|takki|kuoritakki|untuvatakki|toppatakki|hiihtotakki|juoksutakki|housut|kuorihousut|toppahousut|trikoot|kengät|juoksukengät|vaelluskengät|maastokengät|lenkkarit|sukset|sauvat|monot|rinkka|reppu|makuupussi|teltta|retkikeitin|sukellusmaski|pyörä|polkupyörä|kypärä|hanskat|rukkaset|lapaset|sormikkaat|beanie|cap|shell\s+jacket|down\s+jacket|jacket|pants|trousers|running\s+shoes|hiking\s+boots|shoes|boots|backpack|sleeping\s+bag|tent|helmet|gloves)\b/i.test(norm)) {
@@ -1356,12 +1384,14 @@
 
         const collectStorageFrom = (src) => {
             const set = new Set();
+            // Normalize multi-stick kit notation (e.g. "2 x 16GB" -> "32gb", "2 x 8GB" -> "16gb") so per-stick values never falsely overlap total capacities
+            const kitNormalized = src.replace(/\b(\d{1,2})\s*[x×*]\s*(\d{1,3})\s*(gb|tb)\b/gi, (_, cnt, sz, u) => ` ${parseInt(cnt, 10) * parseInt(sz, 10)}${u} `);
             // Handle "8/256gb" or "12/512gb" RAM/Storage notation (capture storage part, ignore RAM prefix)
-            const ramStorCleaned = src.replace(/\b(\d{1,2})\s*\/\s*(\d{2,4})\s*(gb|tb)\b/gi, (_, _ram, stor, u) => ` ${stor}${u} `);
+            const ramStorCleaned = kitNormalized.replace(/\b(\d{1,2})\s*\/\s*(\d{2,4})\s*(gb|tb)\b/gi, (_, _ram, stor, u) => ` ${stor}${u} `);
             for (const m of ramStorCleaned.matchAll(/\b(\d{1,4})\s*(gb|tb)\b/gi)) {
                 const num = parseInt(m[1], 10);
                 const unit = m[2].toLowerCase();
-                if ((unit === 'gb' && num >= 32 && num <= 4096) || (unit === 'tb' && num >= 1 && num <= 32)) {
+                if ((unit === 'gb' && num >= 2 && num <= 4096) || (unit === 'tb' && num >= 1 && num <= 32)) {
                     set.add(normalizeStorageToken(num, unit));
                 }
             }
@@ -1554,7 +1584,7 @@
             }
         }
 
-        return { delta, bonusScore: Math.max(0, delta), hasHardConflict };
+        return { delta, bonusScore: Math.max(0, delta), hasHardConflict, packCount: t.packCount };
     }
 
     function extractConciseModelQuery(name) {
@@ -1892,7 +1922,7 @@
             return !/\/product\/show\//i.test(p);
         }
         if (host.includes('verkkokauppa.com')) {
-            return !/\/(?:fi|sv|en)?\/?tuote\/\d+/i.test(p);
+            return !/\/(?:fi|sv|en)?\/?(?:tuote|product)\/\d+/i.test(p);
         }
         if (host.includes('gigantti.fi')) {
             return !/\/product\//i.test(p);
@@ -1913,13 +1943,13 @@
             return !/\/kauppa\/tuote\//i.test(p);
         }
         if (host.includes('dna.fi')) {
-            return !/\/(?:fi|sv|en)?\/?tuote\/\d+/i.test(p) && !/\/yrityksille\/tuote\//i.test(p);
+            return !/\/(?:fi|sv|en)?\/?tuote\/\d+/i.test(p) && !/\/yrityksille\/tuote\//i.test(p) && !/\/p\/[a-z0-9-]+/i.test(p);
         }
         if (host.includes('ikea.com')) {
-            return !/\/p\/[a-z0-9-]+-\d+\/?$/i.test(p);
+            return !/\/p\/[a-z0-9-]+-s?\d+\/?$/i.test(p);
         }
         if (host.includes('s-kaupat.fi')) {
-            return !/\/tuote\/\d+/i.test(p);
+            return !/\/tuote\/(?:[^/]+\/)?\d+/i.test(p);
         }
         if (host.includes('k-ruoka.fi')) {
             return !/\/kauppa\/tuote\//i.test(p);
@@ -1940,7 +1970,7 @@
             return !/\/\d{7,}\b/i.test(p) && !/\/auto\//i.test(p);
         }
         if (host.includes('kamux.fi') || host.includes('saka.fi')) {
-            return !/\/vaihtoautot\/.*?\d{4,}/i.test(p);
+            return !/\/vaihtoautot?\/(?:.*?\d{4,}|.*?[a-zåäö]{2,3}-\d{1,3}(?:\/|$))/i.test(p);
         }
         if (host.includes('tori.fi')) {
             return !/\/recommerce\/forsale\/item\/\d+/i.test(p);
@@ -2360,8 +2390,8 @@
     // AUTOMOTIVE & VEHICLE INTELLIGENCE ENGINE (NETTIAUTO, KAMUX, SAKA, HEDIN)
     // =========================================================================
     function formatKm(km) {
-        if (!km || !Number.isFinite(km)) return '—';
-        return `${Math.round(km).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} km`;
+        if (km === null || km === undefined || typeof km === 'boolean' || !Number.isFinite(Number(km)) || Number(km) < 0) return '—';
+        return `${Math.round(Number(km)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} km`;
     }
 
     function extractConciseVehicleQuery(rawTitle, explicitBrand = null, explicitModel = null) {
@@ -2437,24 +2467,29 @@
     }
 
     function estimateFinnishVehicleRunningCosts(engineOrFuel, maybeFuel = null) {
-        let text = '';
-        if (typeof engineOrFuel === 'string') {
-            text = engineOrFuel.toLowerCase();
-        } else if (typeof maybeFuel === 'string') {
-            text = maybeFuel.toLowerCase();
-        } else {
-            text = String(engineOrFuel || '').toLowerCase();
-        }
-        const isDiesel = text.includes('diesel');
-        const isElectric = text.includes('sähkö') || text.includes('electric') || text.includes('ev');
-        const isPhev = text.includes('hybrid') || text.includes('plug-in') || text.includes('phev');
+        const textParts = [];
+        if (typeof engineOrFuel === 'string' && engineOrFuel.trim()) textParts.push(engineOrFuel.trim());
+        if (typeof maybeFuel === 'string' && maybeFuel.trim()) textParts.push(maybeFuel.trim());
+        const text = (textParts.length > 0 ? textParts.join(' ') : String(engineOrFuel || '')).toLowerCase();
+
+        const isPhev = /(?<![a-z0-9äöå])(?:plug-in|phev|lataushybridi|ladattava\s*hybridi|sähköhybridi|twin\s*engine|recharge)(?![a-z0-9äöå])/i.test(text) ||
+            (/(?<![a-z0-9äöå])sähkö(?![a-z0-9äöå])/i.test(text) && /(?<![a-z0-9äöå])(?:bensiini|diesel|hybridi?)(?![a-z0-9äöå])/i.test(text));
+        const isHybrid = !isPhev && /(?<![a-z0-9äöå])(?:hybridi?|mhev|hev|mild[-\s]*hybrid|kevyt\s*hybridi)(?![a-z0-9äöå])/i.test(text);
+        const isDiesel = /(?<![a-z0-9äöå])diesel(?![a-z0-9äöå])/i.test(text);
+        const isElectric = !isPhev && !isHybrid && !isDiesel &&
+            /(?<![a-z0-9äöå])(?:täyssähkö[a-zäöå]*|sähköauto|sähkö|electric|bev|ev|full\s*electric)(?![a-z0-9äöå])/i.test(text);
 
         let basicTax = 190;
         let powerSourceTax = 0;
         let fuelCostPer100km = 11.50;
         let fuelTypeLabel = 'Bensiini';
 
-        if (isElectric) {
+        if (isPhev) {
+            basicTax = 95;
+            powerSourceTax = 45;
+            fuelCostPer100km = 6.50;
+            fuelTypeLabel = 'Plug-in Hybridi';
+        } else if (isElectric) {
             basicTax = 65;
             powerSourceTax = 120;
             fuelCostPer100km = 2.70;
@@ -2464,11 +2499,11 @@
             powerSourceTax = 460;
             fuelCostPer100km = 9.70;
             fuelTypeLabel = 'Diesel';
-        } else if (isPhev) {
-            basicTax = 95;
-            powerSourceTax = 45;
-            fuelCostPer100km = 6.50;
-            fuelTypeLabel = 'Plug-in Hybridi';
+        } else if (isHybrid) {
+            basicTax = 135;
+            powerSourceTax = 0;
+            fuelCostPer100km = 8.40;
+            fuelTypeLabel = 'Hybridi';
         }
 
         const totalTaxAnnual = basicTax + powerSourceTax;
@@ -2489,9 +2524,9 @@
 
     function calculateVehicleDepreciation(currentPrice, year, mileage) {
         if (!currentPrice || currentPrice <= 0) return null;
-        const nowYear = 2026;
+        const nowYear = new Date().getFullYear();
         const carYear = (year && year >= 1990 && year <= nowYear + 1) ? year : (nowYear - 2);
-        const carMileage = (mileage && mileage > 0) ? mileage : Math.max(5000, (nowYear - carYear) * 18000);
+        const carMileage = (mileage !== null && mileage !== undefined && Number.isFinite(mileage) && mileage >= 0) ? mileage : Math.max(5000, (nowYear - carYear) * 18000);
         const carAge = Math.max(0, nowYear - carYear);
 
         const cumFactors = [1.0, 0.84, 0.722, 0.636, 0.566, 0.509, 0.463, 0.424, 0.390, 0.360];
@@ -2593,7 +2628,7 @@
                     if (Array.isArray(item['@graph'])) queue.push(...item['@graph']);
 
                     const type = item['@type'];
-                    const isCar = type === 'Car' || (Array.isArray(type) && (type.includes('Car') || type.includes('Vehicle')));
+                    const isCar = type === 'Car' || type === 'Vehicle' || (Array.isArray(type) && (type.includes('Car') || type.includes('Vehicle')));
                     if (isCar || item.vehicleModelDate || item.mileageFromOdometer) {
                         if (item.brand) {
                             vData.brand = typeof item.brand === 'string' ? item.brand : (item.brand.name || vData.brand);
@@ -2607,7 +2642,10 @@
                         }
                         if (item.mileageFromOdometer) {
                             const m = parseInt(item.mileageFromOdometer.value ?? item.mileageFromOdometer, 10);
-                            if (m > 0) vData.mileage = m;
+                            if (Number.isFinite(m) && m >= 0) vData.mileage = m;
+                        }
+                        if (item.fuelType && !vData.fuel) {
+                            vData.fuel = typeof item.fuelType === 'string' ? item.fuelType.trim() : (item.fuelType.name || vData.fuel);
                         }
                         if (item.vehicleIdentificationNumber) {
                             vData.vin = String(item.vehicleIdentificationNumber).trim();
@@ -2796,16 +2834,28 @@
                     <span>${lang === 'en' ? 'Est. Value' : 'Arviohinta'}</span>
                     <span>${lang === 'en' ? 'Trajectory' : 'Kehitys'}</span>
                 </div>
-                ${pts.map(p => `
+                ${pts.map(p => {
+                    let deltaLabel;
+                    if (p.isCurrent) {
+                        deltaLabel = lang === 'en' ? 'This Car' : 'Tämä auto';
+                    } else if (p.year === dep.carYear) {
+                        deltaLabel = lang === 'en' ? 'As New' : 'Uutena';
+                    } else if (p.year < dep.nowYear) {
+                        deltaLabel = `+${formatEur(Math.max(0, p.price - currentPrice), 0)}`;
+                    } else {
+                        deltaLabel = `-${formatEur(Math.max(0, currentPrice - p.price), 0)}`;
+                    }
+                    return `
                     <div class="ufhpc-veh-table-row ${p.isCurrent ? 'is-current' : ''}">
                         <span class="ufhpc-veh-yr">${p.year} ${p.isCurrent ? (lang === 'en' ? '(Now)' : '(Nyt)') : ''}</span>
-                        <span>${p.mileage ? formatKm(p.mileage) : '—'}</span>
+                        <span>${p.mileage !== null && p.mileage !== undefined ? formatKm(p.mileage) : '—'}</span>
                         <span class="ufhpc-veh-val">${formatEur(p.price, 0)}</span>
                         <span class="ufhpc-veh-delta ${p.year > dep.nowYear ? 'is-loss' : ''}">
-                            ${p.year === dep.carYear ? (lang === 'en' ? 'As New' : 'Uutena') : (p.isCurrent ? (lang === 'en' ? 'This Car' : 'Tämä auto') : `-${formatEur(Math.max(0, currentPrice - p.price), 0)}`)}
+                            ${deltaLabel}
                         </span>
                     </div>
-                `).join('')}
+                `;
+                }).join('')}
             </div>
         `;
 
@@ -3725,7 +3775,32 @@
                 let storePrice = getCached(storeCacheKey);
                 if (!storePrice) {
                     try {
-                        const { text: html } = await gmFetch(comp.url, 'text/html,application/xhtml+xml', 4000);
+                        let html = '';
+                        let resolvedUrl = comp.url;
+                        let isSameOrigin = false;
+                        try {
+                            const parsedUrl = new URL(comp.url, location.href);
+                            resolvedUrl = parsedUrl.href;
+                            isSameOrigin = Boolean(location.origin && parsedUrl.origin === location.origin);
+                        } catch (_) {}
+
+                        if (isSameOrigin && typeof fetch === 'function') {
+                            const controller = typeof AbortController === 'function' ? new AbortController() : null;
+                            const timer = controller ? setTimeout(() => controller.abort(), 4000) : null;
+                            try {
+                                const res = await fetch(resolvedUrl, {
+                                    credentials: 'same-origin',
+                                    headers: { Accept: 'text/html,application/xhtml+xml' },
+                                    ...(controller ? { signal: controller.signal } : {})
+                                });
+                                if (res.ok) html = await res.text();
+                            } finally {
+                                if (timer) clearTimeout(timer);
+                            }
+                        } else {
+                            const fetched = await gmFetch(resolvedUrl, 'text/html,application/xhtml+xml', 4000);
+                            html = fetched?.text || '';
+                        }
                         const pMatch = html.match(/property="product:price:amount"\s+content="([0-9.]+)"/i) ||
                                        html.match(/itemprop="price"\s+content="([0-9.]+)"/i) ||
                                        html.match(/class="[^"]*price__amount[^"]*">\s*([0-9\s,.]+)/i);
@@ -3944,6 +4019,7 @@
 
                                         // Defer secondary store resolution so all primary searches get priority slots
                                         if (bestCand.url) {
+                                            const cachedEntryRef = hintaData;
                                             setTimeout(() => {
                                                 gmFetch(bestCand.url, 'text/html,application/xhtml+xml', 3000).then(({ text: prodHtml }) => {
                                                     const parser = new DOMParser();
@@ -3952,6 +4028,9 @@
                                                     if (prod?.offers?.[0]?.store) {
                                                         comp.cheapestStore = prod.offers[0].store;
                                                         comp.storeCount = prod.offers.length;
+                                                        cachedEntryRef.cheapestStore = prod.offers[0].store;
+                                                        cachedEntryRef.storeCount = prod.offers.length;
+                                                        setCached(hintaCacheKey, cachedEntryRef);
                                                         recalcTotals();
                                                         if (typeof onProgress === 'function') onProgress(comp);
                                                     }
@@ -4450,7 +4529,12 @@
         };
 
         for (const sel of storeSelectors) {
-            const nodes = document.querySelectorAll(sel);
+            let nodes;
+            try {
+                nodes = document.querySelectorAll(sel);
+            } catch (_) {
+                continue;
+            }
             for (const node of nodes) {
                 if (isInvalidPriceNode(node)) continue;
                 const parsed = extractPriceFromElement(node);
@@ -4466,7 +4550,12 @@
         // without requiring equality with expectedPrice (prevents outdated or foreign schema prices overriding the real DOM price)
         if (expectedPrice) {
             for (const sel of currentStore.selectors) {
-                const nodes = document.querySelectorAll(sel);
+                let nodes;
+                try {
+                    nodes = document.querySelectorAll(sel);
+                } catch (_) {
+                    continue;
+                }
                 for (const node of nodes) {
                     if (isInvalidPriceNode(node)) continue;
                     const parsed = extractPriceFromElement(node);
@@ -4479,6 +4568,7 @@
         }
 
         const candidates = [];
+        const maxFallbackPrice = currentStore?.categoryHint === 'vehicles' ? 500000 : 100000;
         const rootArea = document.querySelector('main') || document.body;
         const walker = document.createTreeWalker(rootArea, NodeFilter.SHOW_ELEMENT);
         let node = walker.currentNode;
@@ -4494,7 +4584,7 @@
                     .trim();
                 if (text.length > 0 && text.length <= 26 && (/€|,-|\d+[,.]\d{2}/.test(text))) {
                     const val = extractPriceFromElement(node) || parsePriceNumber(text);
-                    if (val && val >= 0.15 && val <= 50000) {
+                    if (val && val >= 0.15 && val <= maxFallbackPrice) {
                         const rect = node.getBoundingClientRect();
                         const style = window.getComputedStyle(node);
                         const fontSize = parseFloat(style.fontSize) || 14;
@@ -5466,9 +5556,9 @@
             query: primaryQuery,
             items: combinedItems,
             stats,
-            toriCount: toriItems.length,
-            vintedCount: vintedItems.length,
-            huutoCount: huutoItems.length,
+            toriCount: combinedItems.filter(i => i.source === 'tori').length,
+            vintedCount: combinedItems.filter(i => i.source === 'vinted').length,
+            huutoCount: combinedItems.filter(i => i.source === 'huuto').length,
             toriQuery: toriData?.query || primaryQuery,
             vintedQuery: vintedData?.query || primaryQuery,
             huutoQuery: huutoData?.query || primaryQuery
@@ -5686,7 +5776,7 @@
                     if (/^[1-9]$/.test(token)) {
                         // Skip pack multipliers (e.g. '2' from '2 x 16GB' or '4' from '4 x 8GB')
                         if (specCompat.packCount > 1 && String(specCompat.packCount) === token) continue;
-                        if (/\b(?:2\s*x|4\s*x|8\s*x)\b/i.test(normTarget) && token === '2') continue;
+                        if (new RegExp(`\\b${token}\\s*[x×*]\\s*\\d`, 'i').test(normTarget)) continue;
                         const esc = token;
                         if (!new RegExp(`(?<![a-z0-9])${esc}(?![a-z0-9])`, 'i').test(normCand)) {
                             score -= 40;
@@ -6728,10 +6818,32 @@
         const cached = getCached(`prod_${productUrl}`);
         if (cached) return cached;
 
+        let parsedHost = '';
+        try {
+            parsedHost = new URL(productUrl).hostname.toLowerCase();
+        } catch (_) {
+            return null;
+        }
+        const isHintaUrl = parsedHost === 'hinta.fi' || parsedHost.endsWith('.hinta.fi');
+        const isHintaseurantaUrl = parsedHost === 'hintaseuranta.fi' || parsedHost.endsWith('.hintaseuranta.fi');
+        if (!isHintaUrl && !isHintaseurantaUrl) {
+            return null;
+        }
+
         const prodRes = await gmFetch(productUrl);
+        if (isHintaseurantaUrl) {
+            const hsData = parseHintaseurantaProductHtml(prodRes.text, prodRes.finalUrl || productUrl, '', null, null, true);
+            if (!hsData || !hsData.offers || hsData.offers.length === 0) return null;
+            setCached(`prod_${productUrl}`, hsData);
+            return hsData;
+        }
+
         const parser = new DOMParser();
         const prodDoc = parser.parseFromString(prodRes.text, 'text/html');
         const data = parseHintaProductDoc(prodDoc, productUrl);
+        if (!data || (!data.lowestPrice && (!Array.isArray(data.offers) || data.offers.length === 0))) {
+            return null;
+        }
         data.history = await fetchProductHistory(productUrl);
 
         setCached(`prod_${productUrl}`, data);
@@ -6908,11 +7020,11 @@
         if (productInfo?.bundleData && Array.isArray(productInfo.bundleData.components)) {
             enrichBundleComponentPrices(productInfo.bundleData, () => {
                 if (typeof onPartialUpdate === 'function') {
-                    onPartialUpdate(marketResult || { product: null, bundleData: productInfo.bundleData });
+                    onPartialUpdate({ ...(marketResult || {}), bundleData: productInfo.bundleData });
                 }
             }).then(() => {
                 if (typeof onPartialUpdate === 'function') {
-                    onPartialUpdate(marketResult || { product: null, bundleData: productInfo.bundleData });
+                    onPartialUpdate({ ...(marketResult || {}), bundleData: productInfo.bundleData });
                 }
             }).catch(() => {});
         }
@@ -6921,7 +7033,7 @@
         if (learnedMatch?.targetUrl) {
             try {
                 const data = await fetchProductByUrl(learnedMatch.targetUrl);
-                if (data && data.title) {
+                if (data && data.title && (data.lowestPrice > 0 || (Array.isArray(data.offers) && data.offers.length > 0))) {
                     marketResult = {
                         matchedQuery: { type: 'Opittu osuma', value: learnedMatch.query || data.title },
                         product: data,
@@ -7327,8 +7439,8 @@
         }
 
         const alreadyFiVat = /id="glow-ingress-line2"[^>]*>\s*(?:Finland|Finnland|Suomi)\b|Deliver\s+to\s+Finland|Lieferung\s+nach\s+Finnland/i.test(html.slice(0, 180000));
-        const blocks = html.split('data-component-type="s-search-result"').slice(1, 15);
-        if (blocks.length === 0) return null;
+        const cardStarts = [...html.matchAll(/<div\b[^>]*data-component-type="s-search-result"[^>]*>/gi)].slice(0, 14);
+        if (cardStarts.length === 0) return null;
 
         const targetHasBundle = /\b(?:bundle|kit|tuplapakkaus|2-pack|\+)\b/i.test(targetNameForScoring || '');
         const amzAccessoryRx = /\b(?:screen\s+protector|schutzglas|panzerglas|schutzfolie|tempered\s+glass|camera\s+lens\s+protector|kameraschutz|protective\s+case|silicone\s+case|clear\s+case|leather\s+case|wallet\s+case|fabric\s+case|handyhülle|schutzhülle|hülle\s+für|case\s+for|case\s+with\s+magsafe|cover\s+for|ersatzarmband|replacement\s+band)\b/i;
@@ -7336,12 +7448,20 @@
         const h2NoiseRx = /^(?:More\s+results|Weitere\s+Ergebnisse|Energy\s+Label|Energielabel|Sponsored|Gesponsert|Results|Ergebnisse|Customers\s+frequently\s+viewed|Related\s+searches)$/i;
         const candidates = [];
 
-        for (const rawBlock of blocks) {
+        for (let cardIdx = 0; cardIdx < cardStarts.length; cardIdx++) {
+            const openTag = cardStarts[cardIdx][0];
+            const startPos = cardStarts[cardIdx].index;
+            const endPos = (cardIdx + 1 < cardStarts.length)
+                ? cardStarts[cardIdx + 1].index
+                : Math.min(html.length, startPos + 25000);
+            const rawBlock = html.slice(startPos, endPos);
+
             // Truncate card before any trailing "More results / Weitere Ergebnisse" divider injected inside the last organic card
             const moreDividerIdx = rawBlock.search(/<h2[^>]*>\s*(?:<[^>]+>\s*)*(?:More\s+results|Weitere\s+Ergebnisse)\b/i);
             const block = moreDividerIdx > 0 ? rawBlock.slice(0, moreDividerIdx) : rawBlock;
 
-            const asinMatch = block.match(/data-asin="([A-Z0-9]{10})"/i)
+            // Read ASIN from THIS card's own opening tag first so Card N+1's data-asin can never bleed into Card N
+            const asinMatch = openTag.match(/data-asin="([A-Z0-9]{10})"/i)
                 || block.match(/\/dp\/([A-Z0-9]{10})(?:[/?#"]|$)/i);
             if (!asinMatch) continue;
             const asin = asinMatch[1];
@@ -7446,6 +7566,7 @@
     }
 
     async function fetchAmazonDeCrossBorder(productInfo, marketProduct = null, customQuery = null, category = 'general') {
+        if (isScraperDisabled('amazon')) return null;
         const targetTitle = customQuery || productInfo?.name || marketProduct?.title || '';
         const validEan = (!customQuery && productInfo?.ean && isValidBarcodeChecksum(productInfo.ean))
             ? String(productInfo.ean).trim()
@@ -7469,7 +7590,7 @@
             if (cached.none) return null;
             if (targetTitle && cached.title) {
                 const compat = evaluateSpecCompatibility(targetTitle, cached.title);
-                const matchesWords = doesItemMatchQueryWords(cached.title, targetTitle);
+                const matchesWords = Boolean(cached.matchedByEan) || doesItemMatchQueryWords(cached.title, targetTitle);
                 if (compat.hasHardConflict || !matchesWords || cached.title.split(/\s+/).length < 2) {
                     setCached(cacheKey, { none: true });
                 } else {
@@ -7505,15 +7626,6 @@
     // =========================================================================
     function evaluateItemFlipArbitrage(itemPrice, newLowestPrice = null, usedMedianPrice = null) {
         if (!Number.isFinite(itemPrice) || itemPrice < 15) return null;
-
-        // If caller passed (itemPrice, usedMedianPrice, newLowestPrice) where median used < new
-        if (Number.isFinite(newLowestPrice) && Number.isFinite(usedMedianPrice) && newLowestPrice > 0 && usedMedianPrice > 0) {
-            if (newLowestPrice < usedMedianPrice) {
-                const temp = newLowestPrice;
-                newLowestPrice = usedMedianPrice;
-                usedMedianPrice = temp;
-            }
-        }
 
         let resaleTarget = null;
         if (Number.isFinite(usedMedianPrice) && usedMedianPrice > 0 && Number.isFinite(newLowestPrice) && newLowestPrice > 0) {
@@ -7892,7 +8004,7 @@
     // =========================================================================
     function getFilteredOffersAndLowest(marketProduct, includeShipping, inStockOnly, productInfo = null) {
         if (!marketProduct) {
-            return { offers: [], lowestPrice: null, cheapestOffer: null, lowestNonClubPrice: null, lowestNonClubOffer: null, currentStoreComparablePrice: null };
+            return { offers: [], totalOfferCount: 0, lowestPrice: null, cheapestOffer: null, lowestNonClubPrice: null, lowestNonClubOffer: null, currentStoreComparablePrice: null };
         }
 
         const currentStoreObj = detectCurrentStore();
@@ -7972,11 +8084,9 @@
             });
         }
 
+        const totalOfferCount = offers.length;
         if (inStockOnly) {
-            const inStockList = offers.filter(o => o.stockStatus === 'instock');
-            if (inStockList.length > 0) {
-                offers = inStockList;
-            }
+            offers = offers.filter(o => o.stockStatus === 'instock');
         }
 
         offers.sort((a, b) => {
@@ -7988,7 +8098,9 @@
         const cheapestOffer = offers[0] || null;
         const lowestPrice = cheapestOffer
             ? (includeShipping ? (cheapestOffer.totalPrice || cheapestOffer.price) : cheapestOffer.price)
-            : (includeShipping ? marketProduct.lowestDelivered : marketProduct.lowestPrice);
+            : (inStockOnly && totalOfferCount > 0
+                ? null
+                : (includeShipping ? marketProduct.lowestDelivered : marketProduct.lowestPrice));
 
         // Fair shipping comparison: if +Shipping is toggled and current store's shipping fee is known, include it on currentStoreComparablePrice
         let currentStoreComparablePrice = productInfo?.currentPrice || null;
@@ -8008,7 +8120,7 @@
             ? (includeShipping ? (lowestNonClubOffer.totalPrice || lowestNonClubOffer.price) : lowestNonClubOffer.price)
             : null;
 
-        return { offers, lowestPrice, cheapestOffer, lowestNonClubPrice, lowestNonClubOffer, currentStoreComparablePrice };
+        return { offers, totalOfferCount, lowestPrice, cheapestOffer, lowestNonClubPrice, lowestNonClubOffer, currentStoreComparablePrice };
     }
 
     function evaluatePriceVerdict(currentPrice, marketLowest, lang = detectLanguage(), isUsedSite = false, clubOffer = null, lowestNonClubPrice = null, lowestNonClubStore = null, productInfo = null, toriStats = null) {
@@ -8551,10 +8663,12 @@
                     return; // No reliable reference price available -> do not display misleading badge!
                 }
             } else {
+                const absDiffEur = formatEur(Math.abs(diffEur));
+                const absDiffPct = Math.abs(diffPct).toFixed(1);
                 if (theme.id === 'green') {
-                    badgeText = `${theme.icon} ${t.inlineUsedGood(formatEur(diffEur), diffPct.toFixed(1), lowestFormatted, cheapestStore)}`;
+                    badgeText = `${theme.icon} ${t.inlineUsedGood(absDiffEur, absDiffPct, lowestFormatted, cheapestStore)}`;
                 } else if (theme.id === 'yellow') {
-                    badgeText = `${theme.icon} ${t.inlineUsedOk(formatEur(diffEur), diffPct.toFixed(1), lowestFormatted, cheapestStore)}`;
+                    badgeText = `${theme.icon} ${t.inlineUsedOk(absDiffEur, absDiffPct, lowestFormatted, cheapestStore)}`;
                 } else {
                     badgeText = `${theme.icon} ${t.inlineUsedBad(lowestFormatted, cheapestStore)}`;
                 }
@@ -11242,6 +11356,7 @@
             this._stage2Running = false;
             this.bundleHistoryFilter = 'all';
             this._fetchingCompHistories = false;
+            this._onWindowFocus = null;
 
             // Live Update & Reload Confirmation Tracking
             this.updateInstalling = false;
@@ -11266,6 +11381,13 @@
         }
 
         mount() {
+            if (activeSidebarInstance && activeSidebarInstance !== this) {
+                activeSidebarInstance.unmount();
+            }
+            if (this._onWindowFocus) {
+                window.removeEventListener('focus', this._onWindowFocus);
+                this._onWindowFocus = null;
+            }
             const existing = document.getElementById('ufhpc-root');
             if (existing) existing.remove();
 
@@ -11283,9 +11405,14 @@
             this.shadow.appendChild(styleEl);
             this.shadow.appendChild(this.wrapperEl);
             document.body.appendChild(this.hostEl);
+            activeSidebarInstance = this;
 
             // Listen for window focus: when user returns from Tampermonkey install tab!
-            window.addEventListener('focus', () => {
+            this._onWindowFocus = () => {
+                if (!this.hostEl || !this.hostEl.isConnected) {
+                    this.unmount();
+                    return;
+                }
                 const pending = localStorage.getItem(CONFIG.storageKeyPendingUpdate);
                 const time = parseInt(localStorage.getItem(CONFIG.storageKeyPendingUpdateTime) || '0', 10);
                 if (pending && (Date.now() - time) < 1000 * 60 * 15) {
@@ -11297,14 +11424,30 @@
                         ? '💡 Finished update in Tampermonkey? Reload this page to activate!'
                         : '💡 Viimeistele päivitys: klikkaa alta "Lataa sivu uudelleen" tai paina F5!');
                 }
-            });
+            };
+            window.addEventListener('focus', this._onWindowFocus);
 
             if (this.showUpdateCelebration) {
                 setTimeout(() => {
+                    if (!this.hostEl || !this.hostEl.isConnected) return;
                     this.showToast(this.lang === 'en'
                         ? `✨ HintaTutka updated successfully to v${this.celebrateVersion}!`
                         : `✨ HintaTutka päivitetty onnistuneesti versioon v${this.celebrateVersion}!`, true);
                 }, 600);
+            }
+        }
+
+        unmount() {
+            if (this._onWindowFocus) {
+                window.removeEventListener('focus', this._onWindowFocus);
+                this._onWindowFocus = null;
+            }
+            if (this.hostEl && this.hostEl.parentNode) {
+                this.hostEl.remove();
+            }
+            this.hostEl = null;
+            if (activeSidebarInstance === this) {
+                activeSidebarInstance = null;
             }
         }
 
@@ -11795,7 +11938,7 @@
             const isVehicle = productInfo.category === 'vehicles' || Boolean(productInfo.vehicleData) || Boolean(marketProd?.isVehicle);
             const vData = productInfo.vehicleData || marketProd?.vehicleData;
             const vLinks = marketProd?.marketLinks || buildAutomotiveMarketLinks(vData?.makeModel || productInfo.name, vData?.regPlate);
-            const { offers, lowestPrice, lowestNonClubPrice, lowestNonClubOffer } = getFilteredOffersAndLowest(
+            const { offers, totalOfferCount, lowestPrice, lowestNonClubPrice, lowestNonClubOffer } = getFilteredOffersAndLowest(
                 marketProd,
                 this.includeShipping,
                 this.inStockOnly,
@@ -11907,13 +12050,14 @@
                             ${vData?.year ? `<div class="ufhpc-vspec-item"><span class="ufhpc-vspec-lbl">${this.lang === 'en' ? 'Year' : 'Vuosimalli'}:</span><span class="ufhpc-vspec-val">${vData.year}</span></div>` : ''}
                             ${vData?.mileage ? `<div class="ufhpc-vspec-item"><span class="ufhpc-vspec-lbl">${this.lang === 'en' ? 'Mileage' : 'Mittarilukema'}:</span><span class="ufhpc-vspec-val">${formatKm(vData.mileage)}</span></div>` : ''}
                             ${vData?.engine ? `<div class="ufhpc-vspec-item"><span class="ufhpc-vspec-lbl">${this.lang === 'en' ? 'Engine' : 'Moottori'}:</span><span class="ufhpc-vspec-val">${escapeHtml(vData.engine)}</span></div>` : ''}
+                            ${vData?.fuel && (!vData?.engine || !vData.engine.toLowerCase().includes(vData.fuel.toLowerCase())) ? `<div class="ufhpc-vspec-item"><span class="ufhpc-vspec-lbl">${this.lang === 'en' ? 'Fuel' : 'Käyttövoima'}:</span><span class="ufhpc-vspec-val">${escapeHtml(vData.fuel)}</span></div>` : ''}
                             ${vData?.transmission ? `<div class="ufhpc-vspec-item"><span class="ufhpc-vspec-lbl">${this.lang === 'en' ? 'Transmission' : 'Vaihteisto'}:</span><span class="ufhpc-vspec-val">${escapeHtml(vData.transmission)}</span></div>` : ''}
                             ${vData?.driveType ? `<div class="ufhpc-vspec-item"><span class="ufhpc-vspec-lbl">${this.lang === 'en' ? 'Drivetrain' : 'Vetotapa'}:</span><span class="ufhpc-vspec-val">${escapeHtml(vData.driveType)}</span></div>` : ''}
                             ${vData?.power ? `<div class="ufhpc-vspec-item"><span class="ufhpc-vspec-lbl">${this.lang === 'en' ? 'Power' : 'Teho'}:</span><span class="ufhpc-vspec-val">${escapeHtml(vData.power)}</span></div>` : ''}
                             ${vData?.seller ? `<div class="ufhpc-vspec-item" style="grid-column: span 2;"><span class="ufhpc-vspec-lbl">${this.lang === 'en' ? 'Seller' : 'Myyjä'}:</span><span class="ufhpc-vspec-val">${escapeHtml(vData.seller)}</span></div>` : ''}
-                            ${vData?.engine ? (() => {
-                                const costs = estimateFinnishVehicleRunningCosts(vData.engine);
-                                return `<div class="ufhpc-vspec-item" style="grid-column: span 2; background: rgba(245, 158, 11, 0.08); border-radius: 4px; padding: 4px 6px;"><span class="ufhpc-vspec-lbl">${this.lang === 'en' ? 'Annual Taxes & Fuel' : 'Vuotuiset verot & kulut'}:</span><span class="ufhpc-vspec-val" style="color: #fbbf24;">~${costs.totalTaxAnnual} €/v vero • ~${costs.fuelCostPer100km} €/100km</span></div>`;
+                            ${(vData?.engine || vData?.fuel) ? (() => {
+                                const costs = estimateFinnishVehicleRunningCosts(vData.engine, vData.fuel);
+                                return `<div class="ufhpc-vspec-item" style="grid-column: span 2; background: rgba(245, 158, 11, 0.08); border-radius: 4px; padding: 4px 6px;"><span class="ufhpc-vspec-lbl">${this.lang === 'en' ? 'Annual Taxes & Fuel' : 'Vuotuiset verot & kulut'} (${escapeHtml(costs.fuelTypeLabel)}):</span><span class="ufhpc-vspec-val" style="color: #fbbf24;">~${costs.totalTaxAnnual} €/v vero • ~${costs.fuelCostPer100km} €/100km</span></div>`;
                             })() : ''}
                         </div>
                     </div>
@@ -11934,7 +12078,7 @@
                         `).join('')}
                     </div>
                 `;
-            } else if (marketProd && offers.length > 0) {
+            } else if (marketProd && (offers.length > 0 || (this.inStockOnly && totalOfferCount > 0))) {
                 const topOffers = offers.slice(0, CONFIG.maxStoresShown);
                 const firstOfferIsClub = Boolean(topOffers[0]?.isClubOffer);
                 storesHtml = `
@@ -11950,7 +12094,7 @@
                         </div>
                     </div>
                     <div class="ufhpc-stores-list">
-                        ${topOffers.map((offer, offerIdx) => {
+                        ${topOffers.length > 0 ? topOffers.map((offer, offerIdx) => {
                             const currentIdentity = normalizeStoreIdentity(storeName);
                             const offerIdentity = normalizeStoreIdentity(offer.store);
                             const isCurrent = !productInfo.isUsedSite && Boolean(
@@ -11984,7 +12128,7 @@
                                     </div>
                                 </a>
                             `;
-                        }).join('')}
+                        }).join('') : `<div class="ufhpc-empty">${this.lang === 'en' ? 'No in-stock offers match this filter. Toggle off "In Stock" to view all stores.' : 'Ei varastossa olevia tarjouksia. Kytke "Varastossa"-suodatin pois nähdäksesi kaikki kaupat.'}</div>`}
                     </div>
                 `;
             } else {
@@ -11997,16 +12141,13 @@
 
             let filteredTori = toriData.items || [];
             if (this.toriDiiliOnly) {
-                const diiliItems = filteredTori.filter(item => item.hasToriDiili);
-                if (diiliItems.length > 0) filteredTori = diiliItems;
+                filteredTori = filteredTori.filter(item => item.hasToriDiili);
             }
             if (this.vintedOnly) {
-                const vintedItems = filteredTori.filter(item => item.source === 'vinted');
-                if (vintedItems.length > 0) filteredTori = vintedItems;
+                filteredTori = filteredTori.filter(item => item.source === 'vinted');
             }
             if (this.huutoOnly) {
-                const huutoItems = filteredTori.filter(item => item.source === 'huuto');
-                if (huutoItems.length > 0) filteredTori = huutoItems;
+                filteredTori = filteredTori.filter(item => item.source === 'huuto');
             }
 
             const toriCount = toriData.toriCount ?? (toriData.items?.filter(x => x.source === 'tori').length || 0);
@@ -12035,7 +12176,9 @@
                         </div>
                     </div>
                     <div class="ufhpc-stores-list">
-                        ${renderToriRowsHtml(filteredTori, refPrice, t, CONFIG.maxToriShown, productInfo.isUsedSite, hasNewRef, toriData?.stats?.medianPrice || null, lowestPrice || null)}
+                        ${filteredTori.length > 0
+                            ? renderToriRowsHtml(filteredTori, refPrice, t, CONFIG.maxToriShown, productInfo.isUsedSite, hasNewRef, toriData?.stats?.medianPrice || null, lowestPrice || null)
+                            : `<div class="ufhpc-empty">${this.lang === 'en' ? 'No used listings match the active filter.' : 'Ei suodatinta vastaavia käytettyjä ilmoituksia.'}</div>`}
                     </div>
                 `;
             } else {
@@ -12367,7 +12510,7 @@
                 if (euData && euData.landedTotalEur > 0) {
                     if (currentProductTitle && euData.title) {
                         const compat = evaluateSpecCompatibility(currentProductTitle, euData.title);
-                        const matchWords = doesItemMatchQueryWords(euData.title, currentProductTitle);
+                        const matchWords = Boolean(euData.matchedByEan) || doesItemMatchQueryWords(euData.title, currentProductTitle);
                         if (compat.hasHardConflict || !matchWords || euData.title.split(/\s+/).length < 2) {
                             // Mismatched or stale cross-border EU card! Suppress live card so it falls back to clean manual hub links
                             euData = null;
@@ -12462,12 +12605,15 @@
             }
 
             let effectiveMainTab = this.mainTab;
+            if (effectiveMainTab === 'bundle' && !productInfo.bundleData) {
+                effectiveMainTab = null;
+            }
             if (productInfo.bundleData && (!effectiveMainTab || (effectiveMainTab === 'stores' && offers.length === 0))) {
                 effectiveMainTab = 'bundle';
-            } else if (productInfo.isUsedSite && effectiveMainTab !== 'history') {
-                effectiveMainTab = 'used';
             } else if (!effectiveMainTab) {
-                if (offers.length > 0) {
+                if (productInfo.isUsedSite) {
+                    effectiveMainTab = 'used';
+                } else if (offers.length > 0) {
                     effectiveMainTab = 'stores';
                 } else if (toriData.items && toriData.items.length > 0) {
                     effectiveMainTab = 'used';
@@ -12522,18 +12668,23 @@
                     const allComps = productInfo.bundleData.components;
                     const compsWithHistory = allComps.filter(c => c.history && Array.isArray(c.history.points) && c.history.points.length >= 2);
 
-                    // Trigger lazy load if components have hintaUrl but missing history
-                    const pendingComps = allComps.filter(c => c.hintaUrl && !c.history);
+                    // Trigger lazy load once per component if it has hintaUrl and hasn't been attempted yet
+                    const pendingComps = allComps.filter(c => c.hintaUrl && !c._historyAttempted && !c.history);
                     if (pendingComps.length > 0 && !this._fetchingCompHistories) {
                         this._fetchingCompHistories = true;
+                        pendingComps.forEach(c => { c._historyAttempted = true; });
                         Promise.all(pendingComps.map(async c => {
                             try {
                                 c.history = await fetchProductHistory(c.hintaUrl);
-                            } catch (_) {}
+                            } catch (_) {
+                                c.history = null;
+                            }
                         })).then(() => {
                             this._fetchingCompHistories = false;
                             this.refreshView();
-                        }).catch(() => { this._fetchingCompHistories = false; });
+                        }).catch(() => {
+                            this._fetchingCompHistories = false;
+                        });
                     }
 
                     if (compsWithHistory.length > 0) {
@@ -12892,8 +13043,10 @@
                 }
             }
             if (effectiveMainTab === 'history') {
-                if (marketProd?.history?.points?.length >= 2) {
-                    this.bindDualChartEvents(marketProd.history, toriData, productInfo.currentPrice, lowestPrice, 'main');
+                const hasMainNewChart = Boolean(marketProd?.history?.points?.length >= 2);
+                const hasMainToriChart = Boolean(toriData?.items?.length >= 2);
+                if (hasMainNewChart || hasMainToriChart) {
+                    this.bindDualChartEvents(marketProd?.history || null, toriData, productInfo.currentPrice, lowestPrice, 'main');
                 }
                 if (productInfo.bundleData && Array.isArray(productInfo.bundleData.components)) {
                     productInfo.bundleData.components.forEach((comp, idx) => {
@@ -13322,7 +13475,10 @@
                     const prodName = this.lastComparison?.product?.title || productInfo.name || document.title;
                     const store = detectCurrentStore().name;
                     const price = productInfo.currentPrice ? formatEur(productInfo.currentPrice) : '—';
-                    const lowest = this.lastComparison?.product ? formatEur(getFilteredOffersAndLowest(this.lastComparison.product, this.includeShipping, this.inStockOnly).lowestPrice) : price;
+                    const filteredRes = this.lastComparison?.product
+                        ? getFilteredOffersAndLowest(this.lastComparison.product, this.includeShipping, this.inStockOnly, productInfo)
+                        : null;
+                    const lowest = filteredRes?.lowestPrice ? formatEur(filteredRes.lowestPrice) : price;
                     const toriMed = this.lastComparison?.tori?.stats?.medianPrice ? formatEur(this.lastComparison.tori.stats.medianPrice, 0) : null;
                     const report = `⚡ HintaTutka: ${prodName}\n• ${store}: ${price}\n• Uutena halvin: ${lowest}${toriMed ? `\n• Käytettynä mediaani: ${toriMed}` : ''}\n🔗 ${location.href.split('#')[0]}`;
                     navigator.clipboard.writeText(report).then(() => {
@@ -13336,8 +13492,12 @@
             const watchlistToggleBtn = this.shadow.getElementById('ufhpc-watchlist-toggle-btn');
             if (watchlistToggleBtn) {
                 watchlistToggleBtn.addEventListener('click', () => {
-                    const lowest = this.lastComparison?.product ? getFilteredOffersAndLowest(this.lastComparison.product, this.includeShipping, this.inStockOnly).lowestPrice : productInfo.currentPrice;
-                    const added = this.toggleWatchlist(productInfo, this.lastComparison?.product, lowest);
+                    const filteredRes = this.lastComparison?.product
+                        ? getFilteredOffersAndLowest(this.lastComparison.product, this.includeShipping, this.inStockOnly, productInfo)
+                        : null;
+                    const lowest = filteredRes?.lowestPrice ?? productInfo.currentPrice;
+                    const cheapestStoreName = filteredRes?.cheapestOffer?.store || detectCurrentStore().name;
+                    const added = this.toggleWatchlist(productInfo, this.lastComparison?.product, lowest, cheapestStoreName);
                     this.showToast(added ? '⭐ Lisätty hintavahtiin!' : '✕ Poistettu hintavahdista');
                     this.refreshView();
                 });
@@ -13437,7 +13597,14 @@
 
                     this.renderLoading(productInfo);
                     const comparison = await fetchMarketComparison(productInfo, queryVal, (partialComp) => {
-                        this.lastComparison = partialComp;
+                        this.lastComparison = {
+                            ...(this.lastComparison || {}),
+                            ...(partialComp || {}),
+                            product: partialComp?.product ?? this.lastComparison?.product ?? null,
+                            tori: partialComp?.tori ?? this.lastComparison?.tori ?? null,
+                            euCrossBorder: partialComp?.euCrossBorder ?? this.lastComparison?.euCrossBorder ?? null,
+                            bundleData: partialComp?.bundleData ?? this.lastComparison?.bundleData ?? productInfo.bundleData ?? null
+                        };
                         this.refreshView();
                     });
                     if (comparison?.product) {
@@ -13603,11 +13770,16 @@
     // =========================================================================
     let activeRunId = 0;
     let priceNodeObserver = null;
+    let activeSidebarInstance = null;
 
     function cleanupExistingUI() {
         if (priceNodeObserver) {
             priceNodeObserver.disconnect();
             priceNodeObserver = null;
+        }
+        if (activeSidebarInstance) {
+            activeSidebarInstance.unmount();
+            activeSidebarInstance = null;
         }
         const existingRoot = document.getElementById('ufhpc-root');
         if (existingRoot) existingRoot.remove();
@@ -13616,6 +13788,16 @@
 
     async function runPriceChecker(retryCount = 0) {
         const runId = ++activeRunId;
+
+        if (globalThis.__HT_MV3_STORAGE_READY__ && typeof globalThis.__HT_MV3_STORAGE_READY__.then === 'function') {
+            try {
+                await Promise.race([
+                    globalThis.__HT_MV3_STORAGE_READY__,
+                    new Promise(resolve => setTimeout(resolve, 400))
+                ]);
+            } catch (_) {}
+            if (runId !== activeRunId) return;
+        }
 
         if (isNonProductPath()) {
             cleanupExistingUI();
@@ -13666,7 +13848,14 @@
                 (partialComp) => {
                     if (runId !== activeRunId) return;
                     sidebar.lastProductInfo = productInfo;
-                    sidebar.lastComparison = partialComp;
+                    sidebar.lastComparison = {
+                        ...(sidebar.lastComparison || {}),
+                        ...(partialComp || {}),
+                        product: partialComp?.product ?? sidebar.lastComparison?.product ?? null,
+                        tori: partialComp?.tori ?? sidebar.lastComparison?.tori ?? null,
+                        euCrossBorder: partialComp?.euCrossBorder ?? sidebar.lastComparison?.euCrossBorder ?? null,
+                        bundleData: partialComp?.bundleData ?? sidebar.lastComparison?.bundleData ?? productInfo.bundleData ?? null
+                    };
                     sidebar.refreshView();
                 },
                 { deferStage2WhenMatched: sidebar.isCollapsed && !productInfo.isUsedSite }

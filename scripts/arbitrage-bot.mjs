@@ -139,6 +139,37 @@ async function postDiscordAlert(target, item, stats, arb) {
     }
 }
 
+async function fetchLiveHuutoListings(query) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    try {
+        const res = await fetch(`https://api.huuto.net/1.1/items?words=${encodeURIComponent(query)}&status=open&limit=25`, {
+            headers: { Accept: 'application/json' },
+            signal: controller.signal
+        });
+        if (!res.ok) return [];
+        const data = await res.json();
+        const items = Array.isArray(data?.items) ? data.items : [];
+        return items
+            .map(it => {
+                const price = Number(it.buyNowPrice || it.currentPrice || 0);
+                if (!Number.isFinite(price) || price <= 0 || !it.title) return null;
+                return {
+                    title: String(it.title).trim(),
+                    price,
+                    source: 'Huuto.net',
+                    url: it.links?.alternative || `https://www.huuto.net/kohteet/${it.id}`
+                };
+            })
+            .filter(Boolean);
+    } catch (err) {
+        console.warn(`  ⚠ Live Huuto.net fetch failed for "${query}": ${err.message}`);
+        return [];
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
 export async function runArbitrageScanCycle() {
     console.log('────────────────────────────────────────────────────────────────────────');
     console.log(`⚡ HINTATUTKA ARBITRAGE SCAN CYCLE — ${new Date().toLocaleTimeString('fi-FI')} ${isMock ? '(MOCK DATA)' : '(LIVE MODE)'}`);
@@ -147,26 +178,27 @@ export async function runArbitrageScanCycle() {
     const dealsFound = [];
 
     for (const target of TRACKED_TARGETS) {
-        const mockItems = MOCK_LISTINGS[target.id] || [];
-        if (mockItems.length === 0 && isMock) continue;
+        const listings = isMock
+            ? (MOCK_LISTINGS[target.id] || [])
+            : await fetchLiveHuutoListings(target.query);
+        if (listings.length === 0) continue;
 
         // Compute robust Tukey IQR statistics across second-hand prices
-        const priceObjects = mockItems.map(x => ({ price: x.price }));
+        const priceObjects = listings.map(x => ({ price: x.price }));
         const stats = HT.computeRobustUsedStats(priceObjects) || {
             medianPrice: target.historicalUsedMedian,
             minPrice: target.historicalUsedMedian * 0.8,
             maxPrice: target.historicalUsedMedian * 1.2
         };
 
-        for (const item of mockItems) {
+        for (const item of listings) {
             // Check spec & concise query word match
             if (!HT.doesItemMatchQueryWords(item.title, target.query)) {
                 continue;
             }
 
-            // Run Tukey IQR Arbitrage ROI evaluation
-            // Friction covers ToriDiili fee + buyer protection + shipping ~ 8 €
-            const arb = HT.evaluateItemFlipArbitrage(item.price, target.retailNewEur, stats.medianPrice, 8.00);
+            // Run Tukey IQR Arbitrage ROI evaluation (friction: 5%, min 8 €)
+            const arb = HT.evaluateItemFlipArbitrage(item.price, target.retailNewEur, stats.medianPrice);
 
             if (arb && arb.isFlipOpportunity) {
                 dealsFound.push({ target, item, stats, arb });

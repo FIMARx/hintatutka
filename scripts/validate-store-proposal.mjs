@@ -136,11 +136,11 @@ export function validateStoreProposal(proposal) {
         cleanSelectors.push(s);
     }
 
-    // 3. Category Validation
+    // 3. Category Validation (must match STORES schema in tests/stores.test.js)
     if (proposal.categoryHint) {
-        const allowed = new Set(['electronics', 'grocery', 'sports', 'furniture', 'used', 'refurbished', 'vehicles']);
+        const allowed = new Set(['sports', 'grocery', 'furniture', 'vehicles']);
         if (!allowed.has(proposal.categoryHint)) {
-            warnings.push(`Unknown categoryHint "${proposal.categoryHint}", defaulting to "electronics".`);
+            warnings.push(`Unsupported categoryHint "${proposal.categoryHint}" (valid STORES categoryHints: sports, grocery, furniture, vehicles; omit for default electronics).`);
         }
     }
 
@@ -190,19 +190,43 @@ export function validateStoreProposal(proposal) {
     };
 }
 
+function escapeRx(str) {
+    return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 function extractWithSelector(html, sel) {
     try {
-        if (sel.startsWith('[') && sel.endsWith(']')) {
-            const inner = sel.slice(1, -1).replace(/["']/g, '');
-            if (inner.includes('=')) {
-                const [attr, val] = inner.split('=');
-                const rx = new RegExp(`<[^>]*\\b${attr}\\s*=\\s*"${val}"[^>]*>([\\s\\S]*?)<\\/[^>]+>`, 'i');
+        const s = String(sel || '').trim();
+        if (s.startsWith('[') && s.endsWith(']')) {
+            const inner = s.slice(1, -1).replace(/\s+i\s*$/i, '').trim();
+            const attrMatch = inner.match(/^([a-z0-9_-]+)\s*(\*=|\^=|\$=|=)?\s*(?:["']([^"']*)["']|([^\s\]]*))?$/i);
+            if (attrMatch) {
+                const attr = escapeRx(attrMatch[1]);
+                const op = attrMatch[2] || '';
+                const val = escapeRx(attrMatch[3] ?? attrMatch[4] ?? '');
+                let rx;
+                if (op === '*=') {
+                    rx = new RegExp(`<[^>]*\\b${attr}\\s*=\\s*["'][^"']*${val}[^"']*["'][^>]*>([\\s\\S]*?)<\\/[^>]+>`, 'i');
+                } else if (op === '^=') {
+                    rx = new RegExp(`<[^>]*\\b${attr}\\s*=\\s*["']${val}[^"']*["'][^>]*>([\\s\\S]*?)<\\/[^>]+>`, 'i');
+                } else if (op === '$=') {
+                    rx = new RegExp(`<[^>]*\\b${attr}\\s*=\\s*["'][^"']*${val}["'][^>]*>([\\s\\S]*?)<\\/[^>]+>`, 'i');
+                } else if (op === '=') {
+                    rx = new RegExp(`<[^>]*\\b${attr}\\s*=\\s*["']${val}["'][^>]*>([\\s\\S]*?)<\\/[^>]+>`, 'i');
+                } else {
+                    rx = new RegExp(`<[^>]*\\b${attr}\\b[^>]*>([\\s\\S]*?)<\\/[^>]+>`, 'i');
+                }
                 const m = html.match(rx);
                 if (m) return { text: m[1].replace(/<[^>]+>/g, ''), rawHtml: m[0] };
             }
-        } else if (sel.startsWith('.')) {
-            const cls = sel.slice(1);
+        } else if (s.startsWith('.')) {
+            const cls = escapeRx(s.slice(1));
             const rx = new RegExp(`<[^>]*class=["'][^"']*\\b${cls}\\b[^"']*["'][^>]*>([\\s\\S]*?)<\\/[^>]+>`, 'i');
+            const m = html.match(rx);
+            if (m) return { text: m[1].replace(/<[^>]+>/g, ''), rawHtml: m[0] };
+        } else if (s.startsWith('#')) {
+            const id = escapeRx(s.slice(1));
+            const rx = new RegExp(`<[^>]*id=["']${id}["'][^>]*>([\\s\\S]*?)<\\/[^>]+>`, 'i');
             const m = html.match(rx);
             if (m) return { text: m[1].replace(/<[^>]+>/g, ''), rawHtml: m[0] };
         }

@@ -121,38 +121,63 @@ function discoverCandidateSelector(html, expectedPrice) {
     return '[class*="price" i]';
 }
 
+function escapeRx(str) {
+    return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 function extractPriceFromHtml(html, selector) {
     if (!html || !selector) return null;
     try {
-        if (selector.startsWith('[') && selector.endsWith(']')) {
-            const inner = selector.slice(1, -1).replace(/["']/g, '');
+        const cleanSel = selector.trim();
+        if (cleanSel.startsWith('[') && cleanSel.endsWith(']')) {
+            const inner = cleanSel.slice(1, -1).replace(/\s+i\s*$/i, '').replace(/["']/g, '').trim();
             if (inner.includes('*=')) {
-                const [attr, val] = inner.split('*=');
-                const rx = new RegExp(`<[^>]*\\b${attr}\\s*=\\s*"[^"]*${val}[^"]*"[^>]*>([\\s\\S]*?)<\\/[^>]+>`, 'i');
+                const [attr, val] = inner.split('*=').map(s => escapeRx(s.trim()));
+                const rx = new RegExp(`<[^>]*\\b${attr}\\s*=\\s*["'][^"']*${val}[^"']*["'][^>]*>([\\s\\S]*?)<\\/[^>]+>`, 'i');
                 const m = html.match(rx);
-                if (m) return HT.parsePriceNumber(m[1]);
+                if (m) return HT.parsePriceNumber(m[1].replace(/<[^>]+>/g, ' '));
             } else if (inner.includes('=')) {
-                const [attr, val] = inner.split('=');
-                const rx = new RegExp(`<[^>]*\\b${attr}\\s*=\\s*"${val}"[^>]*>([\\s\\S]*?)<\\/[^>]+>`, 'i');
+                const [attr, val] = inner.split('=').map(s => escapeRx(s.trim()));
+                const rx = new RegExp(`<[^>]*\\b${attr}\\s*=\\s*["']${val}["'][^>]*>([\\s\\S]*?)<\\/[^>]+>`, 'i');
                 const m = html.match(rx);
-                if (m) return HT.parsePriceNumber(m[1]);
+                if (m) return HT.parsePriceNumber(m[1].replace(/<[^>]+>/g, ' '));
             } else {
-                const rx = new RegExp(`<[^>]*\\b${inner}\\b[^>]*>([\\s\\S]*?)<\\/[^>]+>`, 'i');
+                const attr = escapeRx(inner);
+                const rx = new RegExp(`<[^>]*\\b${attr}\\b[^>]*>([\\s\\S]*?)<\\/[^>]+>`, 'i');
                 const m = html.match(rx);
-                if (m) return HT.parsePriceNumber(m[1]);
+                if (m) return HT.parsePriceNumber(m[1].replace(/<[^>]+>/g, ' '));
             }
-        } else if (selector.startsWith('.')) {
-            const cls = selector.slice(1);
-            const rx = new RegExp(`<[^>]*class="[^"]*\\b${cls}\\b[^"]*"[^>]*>([\\s\\S]*?)<\\/[^>]+>`, 'i');
+        } else if (cleanSel.startsWith('.')) {
+            const cls = escapeRx(cleanSel.slice(1));
+            const rx = new RegExp(`<[^>]*class=["'][^"']*\\b${cls}\\b[^"']*["'][^>]*>([\\s\\S]*?)<\\/[^>]+>`, 'i');
             const m = html.match(rx);
-            if (m) return HT.parsePriceNumber(m[1]);
-        } else {
-            const rx = new RegExp(`<${selector}[^>]*>([\\s\\S]*?)<\\/${selector}>`, 'i');
+            if (m) return HT.parsePriceNumber(m[1].replace(/<[^>]+>/g, ' '));
+        } else if (/^[a-z][a-z0-9-]*$/i.test(cleanSel)) {
+            const tag = escapeRx(cleanSel);
+            const rx = new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)<\\/${tag}>`, 'i');
             const m = html.match(rx);
-            if (m) return HT.parsePriceNumber(m[1]);
+            if (m) return HT.parsePriceNumber(m[1].replace(/<[^>]+>/g, ' '));
         }
     } catch (_) {}
     return null;
+}
+
+async function fetchLiveHtml(url) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    try {
+        const res = await fetch(url, {
+            headers: {
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) HintaTutka-SelectorHealer/9.8',
+                'Accept-Language': 'fi-FI,fi;q=0.9,en;q=0.8'
+            },
+            signal: controller.signal
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.text();
+    } finally {
+        clearTimeout(timer);
+    }
 }
 
 export async function healSelectorsSuite() {
@@ -173,17 +198,36 @@ export async function healSelectorsSuite() {
     for (const benchmark of STORE_BENCHMARKS) {
         testedCount++;
         const domain = benchmark.domain;
-        const storeConfig = registry.storeOverrides[domain] || { anchorSelectors: [] };
-        const currentSelectors = storeConfig.anchorSelectors || [];
+        const storeConfig = registry.storeOverrides[domain] || { prependSelectors: [], anchorSelectors: [] };
+        const builtinStore = HT.STORES.find(s => s.match === domain);
+        const currentSelectors = [
+            ...(Array.isArray(storeConfig.prependSelectors) ? storeConfig.prependSelectors : []),
+            ...(Array.isArray(builtinStore?.selectors) ? builtinStore.selectors : [])
+        ];
 
-        console.log(`▶ [${domain}] Testing selectors (${currentSelectors.length} configured)...`);
+        let targetHtml = benchmark.sampleHtml;
+        if (!isMock) {
+            try {
+                targetHtml = await fetchLiveHtml(benchmark.url);
+            } catch (err) {
+                console.warn(`  ⚠️ [${domain}] Live fetch failed (${err.message}); skipping live validation.`);
+                failedCount++;
+                console.log('');
+                continue;
+            }
+        }
+
+        console.log(`▶ [${domain}] Testing price selectors (${currentSelectors.length} configured)...`);
 
         let extractedPrice = null;
         let matchedSelector = null;
 
         for (const sel of currentSelectors) {
-            const p = extractPriceFromHtml(benchmark.sampleHtml, sel);
-            if (p && Math.abs(p - benchmark.expectedPrice) < 0.05) {
+            const p = extractPriceFromHtml(targetHtml, sel);
+            const matchesExpected = isMock
+                ? (p && Math.abs(p - benchmark.expectedPrice) < 0.05)
+                : (p && p >= 0.50 && p <= 50000);
+            if (matchesExpected) {
                 extractedPrice = p;
                 matchedSelector = sel;
                 break;
@@ -191,25 +235,31 @@ export async function healSelectorsSuite() {
         }
 
         if (extractedPrice) {
-            console.log(`  ✔ HEALTHY: Selector "${matchedSelector}" extracted ${extractedPrice.toFixed(2)} € (Expected: ${benchmark.expectedPrice} €)`);
+            console.log(`  ✔ HEALTHY: Selector "${matchedSelector}" extracted ${extractedPrice.toFixed(2)} €${isMock ? ` (Expected: ${benchmark.expectedPrice} €)` : ''}`);
             healthyCount++;
         } else {
-            console.warn(`  ⚠️ REGRESSION DETECTED on ${domain}: Current selectors failed to extract ${benchmark.expectedPrice} €.`);
+            console.warn(`  ⚠️ REGRESSION DETECTED on ${domain}: Current price selectors failed to extract ${isMock ? `${benchmark.expectedPrice} €` : 'a valid live price'}.`);
 
             // Trigger Self-Healing Heuristic
-            const synthesizedSelector = discoverCandidateSelector(benchmark.sampleHtml, benchmark.expectedPrice);
-            const healedPrice = extractPriceFromHtml(benchmark.sampleHtml, synthesizedSelector);
+            const synthesizedSelector = discoverCandidateSelector(targetHtml, benchmark.expectedPrice);
+            const healedPrice = extractPriceFromHtml(targetHtml, synthesizedSelector);
+            const healedValid = isMock
+                ? (healedPrice && Math.abs(healedPrice - benchmark.expectedPrice) < 0.05)
+                : (healedPrice && healedPrice >= 0.50 && healedPrice <= 50000);
 
-            if (healedPrice && Math.abs(healedPrice - benchmark.expectedPrice) < 0.05) {
-                console.log(`  🩹 HEALED: Synthesized replacement selector "${synthesizedSelector}" -> ${healedPrice.toFixed(2)} €`);
+            if (healedValid) {
+                console.log(`  🩹 HEALED: Synthesized replacement price selector "${synthesizedSelector}" -> ${healedPrice.toFixed(2)} €`);
                 healedCount++;
 
                 if (isFix) {
                     if (!registry.storeOverrides[domain]) {
                         registry.storeOverrides[domain] = { prependSelectors: [], anchorSelectors: [] };
                     }
-                    if (!registry.storeOverrides[domain].anchorSelectors.includes(synthesizedSelector)) {
-                        registry.storeOverrides[domain].anchorSelectors.unshift(synthesizedSelector);
+                    if (!Array.isArray(registry.storeOverrides[domain].prependSelectors)) {
+                        registry.storeOverrides[domain].prependSelectors = [];
+                    }
+                    if (!registry.storeOverrides[domain].prependSelectors.includes(synthesizedSelector)) {
+                        registry.storeOverrides[domain].prependSelectors.unshift(synthesizedSelector);
                     }
                 }
             } else {

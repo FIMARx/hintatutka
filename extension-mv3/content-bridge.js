@@ -14,25 +14,34 @@
     const memStore = Object.create(null);
 
     // Pre-hydrate all persisted HintaTutka keys from chrome.storage.local immediately
+    let resolveStorageReady = null;
+    globalThis.__HT_MV3_STORAGE_READY__ = new Promise((resolve) => {
+        resolveStorageReady = resolve;
+    });
+
     if (typeof chrome !== 'undefined' && chrome.storage?.local) {
         chrome.storage.local.get(null, (items) => {
-            if (chrome.runtime?.lastError || !items) return;
-            for (const [k, v] of Object.entries(items)) {
-                memStore[k] = v;
-            }
-            // Sync global proxy URL & cross-domain watchlist into page-isolated localStorage
             try {
-                if (typeof items[PROXY_URL_KEY] === 'string') {
-                    if (items[PROXY_URL_KEY]) localStorage.setItem(PROXY_URL_KEY, items[PROXY_URL_KEY]);
-                    else localStorage.removeItem(PROXY_URL_KEY);
+                if (chrome.runtime?.lastError || !items) return;
+                for (const [k, v] of Object.entries(items)) {
+                    memStore[k] = v;
                 }
-                if (typeof items[WATCHLIST_KEY] === 'string' && items[WATCHLIST_KEY].length > 2) {
-                    const localRaw = localStorage.getItem(WATCHLIST_KEY);
-                    if (!localRaw || localRaw === '[]') {
-                        localStorage.setItem(WATCHLIST_KEY, items[WATCHLIST_KEY]);
+                // Sync global proxy URL & cross-domain watchlist into page-isolated localStorage
+                try {
+                    if (typeof items[PROXY_URL_KEY] === 'string') {
+                        if (items[PROXY_URL_KEY]) localStorage.setItem(PROXY_URL_KEY, items[PROXY_URL_KEY]);
+                        else localStorage.removeItem(PROXY_URL_KEY);
                     }
-                }
-            } catch (_) {}
+                    if (typeof items[WATCHLIST_KEY] === 'string' && items[WATCHLIST_KEY].length > 2) {
+                        const localRaw = localStorage.getItem(WATCHLIST_KEY);
+                        if (!localRaw || localRaw === '[]') {
+                            localStorage.setItem(WATCHLIST_KEY, items[WATCHLIST_KEY]);
+                        }
+                    }
+                } catch (_) {}
+            } finally {
+                if (resolveStorageReady) resolveStorageReady();
+            }
         });
 
         chrome.storage.onChanged.addListener((changes, area) => {
@@ -51,6 +60,8 @@
                 }
             }
         });
+    } else if (resolveStorageReady) {
+        resolveStorageReady();
     }
 
     // Mirror localStorage Watchlist updates up to chrome.storage.local so the MV3 toolbar popup shows all saved items
@@ -82,6 +93,17 @@
         if (typeof chrome !== 'undefined' && chrome.storage?.local) {
             chrome.storage.local.set({ [key]: value });
         }
+    };
+
+    globalThis.GM_deleteValue = function (key) {
+        delete memStore[key];
+        if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+            chrome.storage.local.remove(key);
+        }
+    };
+
+    globalThis.GM_listValues = function () {
+        return Object.keys(memStore);
     };
 
     globalThis.GM_registerMenuCommand = function () {
