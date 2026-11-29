@@ -87,6 +87,9 @@ globalThis.__HT_TEST_EXPORTS__ = {
     createSidebarStyles,
     I18N,
     isHighEntropyModelCode,
+    extractKnownBrands,
+    verifyCandidatesAtEdge,
+    setConfiguredProxyUrl,
     fetchDirectFinnishRetailers
 };
 `;

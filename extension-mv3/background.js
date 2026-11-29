@@ -191,13 +191,14 @@ function serializeHeaders(headers) {
     return lines.join('\r\n');
 }
 
-async function performBackgroundFetch({ url, method = 'GET', headers = {}, timeout = 8500 }) {
+async function performBackgroundFetch({ url, method = 'GET', headers = {}, data = undefined, timeout = 8500 }) {
     // Piggyback periodic non-blocking GitHub update + selector hot-patch check every 4h
     if ((Date.now() - lastUpdateCheckTs) >= UPDATE_CHECK_INTERVAL_MS) {
         checkExtensionUpdateInBackground(false).catch(() => {});
     }
 
-    const cacheKey = `${method}::${url}::${headers.Accept || ''}`;
+    const bodyKey = (method !== 'GET' && method !== 'HEAD' && data !== undefined) ? `::${String(data).slice(0, 180)}` : '';
+    const cacheKey = `${method}::${url}::${headers.Accept || ''}${bodyKey}`;
     if (method === 'GET') {
         const hit = bgHttpCache.get(cacheKey);
         if (hit && (Date.now() - hit.ts) < BG_CACHE_TTL_MS) {
@@ -224,13 +225,18 @@ async function performBackgroundFetch({ url, method = 'GET', headers = {}, timeo
                 safeHeaders.set('Accept-Language', 'fi-FI,fi;q=0.9,en;q=0.8');
             }
 
-            const res = await fetch(url, {
+            const fetchOpts = {
                 method,
                 headers: safeHeaders,
                 redirect: 'follow',
                 credentials: 'omit',
                 signal: controller.signal
-            });
+            };
+            if (method !== 'GET' && method !== 'HEAD' && data !== undefined) {
+                fetchOpts.body = typeof data === 'string' ? data : JSON.stringify(data);
+            }
+
+            const res = await fetch(url, fetchOpts);
 
             const responseText = await res.text();
             const payload = {

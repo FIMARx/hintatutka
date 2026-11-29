@@ -119,6 +119,7 @@
                 url: details.url,
                 method: details.method || 'GET',
                 headers: details.headers || {},
+                data: details.data !== undefined ? details.data : undefined,
                 timeout: details.timeout || 8500
             },
             (res) => {

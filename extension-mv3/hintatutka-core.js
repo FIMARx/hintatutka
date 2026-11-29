@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         HintaTutka
 // @namespace    https://github.com/FIMARx/hintatutka
-// @version      10.4.1
+// @version      10.5.0
 // @description  Suomen älykkäin hintatutka (v10.4.0): 100% puhdas Duotone-UI (ei emojeja), värikoodatut hintaerot, Pro-kaaviot, Firefox/LibreWolf & 98 kauppaa
 // @author       FIMARx
 // @icon         https://raw.githubusercontent.com/FIMARx/hintatutka/main/extension-mv3/icons/icon128.png
@@ -168,7 +168,7 @@
     // =========================================================================
     // CONFIGURATION & THRESHOLDS
     // =========================================================================
-    const SCRIPT_VERSION = '10.4.1';
+    const SCRIPT_VERSION = '10.5.0';
     const BRAND_LOGO_SVG_MINI = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58 58" width="16" height="16" style="flex-shrink:0;display:block;"><defs><linearGradient id="htMiniBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#065f46"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="htMiniBolt" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect x="1.5" y="1.5" width="55" height="55" rx="14.5" fill="url(#htMiniBg)" stroke="#10b981" stroke-opacity="0.78" stroke-width="2.4"/><circle cx="29" cy="29" r="19.5" fill="none" stroke="#34d399" stroke-opacity="0.36" stroke-width="1.8" stroke-dasharray="4 3"/><path d="M32.5 11L18.5 31H29.5L25.5 47L40.5 26.5H29.5L32.5 11Z" fill="url(#htMiniBolt)"/></svg>`;
     const uiSvg = (paths, size = 14) => `<svg class="ufhpc-svg-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
     // Sculpted Apple SF Symbols / Linear Duotone SVG Icon System (translucent inner tint + precision stroke)
@@ -1601,7 +1601,165 @@
         return s;
     }
 
-    // Extracts structured hardware/product specs so variants (iPhone 18 vs 17 vs 17e, Pro vs Pro Max, 128GB vs 256GB, 55" vs 65", 1-pack vs 2-pack) never collide
+    const KNOWN_BRAND_ALIASES = [
+        ['apple', /\b(?:apple|iphone|ipad|macbook|airpods|imac|mac\s*mini|mac\s*studio)\b/i],
+        ['samsung', /\b(?:samsung|galaxy)\b/i],
+        ['google', /\b(?:google|pixel\s*(?:\d|fold|watch|buds|tablet))\b/i],
+        ['sony', /\b(?:sony|xperia|bravia|playstation|ps[45]\b)\b/i],
+        ['lg', /\blg\b/i],
+        ['asus', /\b(?:asus|rog\b|tuf\s*gaming|zenbook|vivobook|proart)\b/i],
+        ['msi', /\bmsi\b/i],
+        ['gigabyte', /\b(?:gigabyte|aorus)\b/i],
+        ['asrock', /\basrock\b/i],
+        ['kingston', /\b(?:kingston|fury\s*(?:beast|impact|renegade))\b/i],
+        ['corsair', /\b(?:corsair|vengeance|dominator)\b/i],
+        ['crucial', /\b(?:crucial|ballistix)\b/i],
+        ['g.skill', /\b(?:g\.?skill|trident\s*z|ripjaws|flare\s*x)\b/i],
+        ['patriot', /\b(?:patriot|viper\s*venom)\b/i],
+        ['adata', /\b(?:adata|xpg)\b/i],
+        ['teamgroup', /\b(?:teamgroup|team\s*group|t-force|t-create)\b/i],
+        ['v-color', /\bv-color\b/i],
+        ['lexar', /\blexar\b/i],
+        ['wd', /\b(?:western\s*digital|wd\s*(?:black|blue|red|green|gold)|wd_black)\b/i],
+        ['sandisk', /\bsandisk\b/i],
+        ['seagate', /\b(?:seagate|barracuda|ironwolf|firecuda)\b/i],
+        ['toshiba', /\btoshiba\b/i],
+        ['kioxia', /\bkioxia\b/i],
+        ['sk hynix', /\b(?:sk\s*hynix|hynix)\b/i],
+        ['sabrent', /\bsabrent\b/i],
+        ['transcend', /\btranscend\b/i],
+        ['goodram', /\bgoodram\b/i],
+        ['sapphire', /\bsapphire\b/i],
+        ['powercolor', /\bpowercolor\b/i],
+        ['xfx', /\bxfx\b/i],
+        ['pny', /\bpny\b/i],
+        ['zotac', /\bzotac\b/i],
+        ['palit', /\bpalit\b/i],
+        ['gainward', /\bgainward\b/i],
+        ['inno3d', /\binno3d\b/i],
+        ['noctua', /\bnoctua\b/i],
+        ['be quiet', /\bbe\s*quiet!?\b/i],
+        ['seasonic', /\bseasonic\b/i],
+        ['fractal', /\bfractal(?:\s*design)?\b/i],
+        ['nzxt', /\bnzxt\b/i],
+        ['lian li', /\blian\s*li\b/i],
+        ['cooler master', /\bcooler\s*master\b/i],
+        ['arctic', /\barctic\b/i],
+        ['deepcool', /\bdeepcool\b/i],
+        ['thermalright', /\bthermalright\b/i],
+        ['phanteks', /\bphanteks\b/i],
+        ['montech', /\bmontech\b/i],
+        ['antec', /\bantec\b/i],
+        ['thermaltake', /\bthermaltake\b/i],
+        ['logitech', /\blogitech\b/i],
+        ['razer', /\brazer\b/i],
+        ['steelseries', /\bsteelseries\b/i],
+        ['hyperx', /\bhyperx\b/i],
+        ['bose', /\bbose\b/i],
+        ['jbl', /\bjbl\b/i],
+        ['sennheiser', /\bsennheiser\b/i],
+        ['marshall', /\bmarshall\b/i],
+        ['sonos', /\bsonos\b/i],
+        ['lenovo', /\b(?:lenovo|thinkpad|ideapad|legion)\b/i],
+        ['hp', /\b(?:hp|hewlett-packard|elitebook|probook|victus|omen)\b/i],
+        ['dell', /\b(?:dell|alienware|xps\s*\d|inspiron|latitude)\b/i],
+        ['acer', /\b(?:acer|predator)\b/i],
+        ['oneplus', /\boneplus\b/i],
+        ['xiaomi', /\b(?:xiaomi|redmi|poco)\b/i],
+        ['honor', /\bhonor\b/i],
+        ['motorola', /\b(?:motorola|moto\s*[ge]|razr)\b/i],
+        ['nokia', /\bnokia\b/i],
+        ['nothing', /\bnothing\s*(?:phone|ear|cmf)\b/i],
+        ['huawei', /\bhuawei\b/i],
+        ['garmin', /\bgarmin\b/i],
+        ['polar', /\bpolar\b/i],
+        ['suunto', /\bsuunto\b/i],
+        ['dji', /\bdji\b/i],
+        ['gopro', /\bgopro\b/i],
+        ['canon', /\bcanon\b/i],
+        ['nikon', /\bnikon\b/i],
+        ['fujifilm', /\bfujifilm\b/i],
+        ['nintendo', /\bnintendo\b/i],
+        ['xbox', /\bxbox\b/i],
+        ['tefal', /\btefal\b/i],
+        ['nilfisk', /\bnilfisk\b/i],
+        ['lego', /\blego\b/i],
+        ['dyson', /\bdyson\b/i],
+        ['roborock', /\broborock\b/i],
+        ['dreame', /\bdreame\b/i],
+        ['irobot', /\b(?:irobot|roomba)\b/i],
+        ['philips', /\b(?:philips|sonicare|hue)\b/i],
+        ['braun', /\bbraun\b/i],
+        ['oral-b', /\boral-?b\b/i],
+        ['electrolux', /\belectrolux\b/i],
+        ['bosch', /\bbosch\b/i],
+        ['siemens', /\bsiemens\b/i],
+        ['miele', /\bmiele\b/i],
+        ['whirlpool', /\bwhirlpool\b/i],
+        ['aeg', /\baeg\b/i],
+        ['ryobi', /\bryobi\b/i],
+        ['makita', /\bmakita\b/i],
+        ['dewalt', /\bdewalt\b/i],
+        ['milwaukee', /\bmilwaukee\b/i],
+        ['einhell', /\beinhell\b/i],
+        ['hikoki', /\bhikoki\b/i],
+        ['husqvarna', /\bhusqvarna\b/i],
+        ['stihl', /\bstihl\b/i],
+        ['karcher', /\bk[äa]rcher\b/i],
+        ['fiskars', /\bfiskars\b/i],
+        ['weber', /\bweber\b/i],
+        ['obh nordica', /\bobh\s*nordica\b/i],
+        ['moccamaster', /\bmoccamaster\b/i],
+        ['wilfa', /\bwilfa\b/i],
+        ['smeg', /\bsmeg\b/i],
+        ['kitchenaid', /\bkitchenaid\b/i],
+        ['delonghi', /\bde'?longhi\b/i],
+        ['ninja', /\bninja\b/i],
+        ['shark', /\bshark\b/i],
+        ['sage', /\bsage\b/i],
+        ['iittala', /\biittala\b/i],
+        ['arabia', /\barabia\b/i],
+        ['marimekko', /\bmarimekko\b/i],
+        ['ikea', /\bikea\b/i],
+        ['jysk', /\bjysk\b/i],
+        ['green cell', /\bgreen\s*cell\b/i],
+        ['anker', /\banker\b/i],
+        ['ugreen', /\bugreen\b/i],
+        ['tp-link', /\b(?:tp-?link|deco|archer)\b/i],
+        ['netgear', /\bnetgear\b/i],
+        ['ubiquiti', /\b(?:ubiquiti|unifi)\b/i],
+        ['synology', /\bsynology\b/i],
+        ['qnap', /\bqnap\b/i],
+        ['epson', /\bepson\b/i],
+        ['brother', /\bbrother\b/i],
+        ['elgato', /\belgato\b/i],
+        ['rode', /\br[øo]de\b/i],
+        ['shure', /\bshure\b/i],
+        ['benq', /\bbenq\b/i],
+        ['aoc', /\baoc\b/i],
+        ['viewsonic', /\bviewsonic\b/i],
+        ['iiyama', /\biiyama\b/i],
+        ['eizo', /\beizo\b/i],
+        ['hisense', /\bhisense\b/i],
+        ['tcl', /\btcl\b/i],
+        ['panasonic', /\bpanasonic\b/i]
+    ];
+
+    function extractKnownBrands(str) {
+        const brands = new Set();
+        const chipMakers = new Set();
+        const s = String(str || '');
+        if (!s) return { brands, chipMakers };
+        for (const [canonical, rx] of KNOWN_BRAND_ALIASES) {
+            if (rx.test(s)) brands.add(canonical);
+        }
+        if (/\b(?:nvidia|geforce|rtx\s*\d|gtx\s*\d)\b/i.test(s)) chipMakers.add('nvidia');
+        if (/\b(?:amd|ryzen|radeon|threadripper)\b/i.test(s)) chipMakers.add('amd');
+        if (/\b(?:intel|core\s*(?:i[3579]|ultra)|xeon|celeron|pentium)\b/i.test(s)) chipMakers.add('intel');
+        return { brands, chipMakers };
+    }
+
+    // Extracts structured hardware/product specs so variants (SO-DIMM vs UDIMM, DDR4 vs DDR5, 1x32GB vs 2x16GB, M.2 2230 vs 2280, Wi-Fi vs Cellular, runko vs kit, wired vs wireless, iPhone 18 vs 17, Pro vs Pro Max, 128GB vs 256GB, 55" vs 65", 1-pack vs 2-pack) never collide
     function extractStructuredSpecs(str) {
         const norm = normalizeSwappedModelOrder(str || '')
             .toLowerCase()
@@ -1618,6 +1776,8 @@
             .replace(/\b(\d{1,2})(?:st|nd|rd|th)\s*(?:gen|generation)\b/gi, '$1')
             .replace(/\b(\d{1,2})\.\s*sukupolv\w*\b/gi, '$1')
             .replace(/\bgen(?:eration)?\s*(\d{1,2})\b/gi, '$1');
+
+        const { brands, chipMakers } = extractKnownBrands(coreNorm);
 
         const normalizeStorageToken = (num, unit) => {
             if (unit === 'gb' && (num === 1000 || num === 1024)) return '1tb';
@@ -1646,6 +1806,92 @@
         if (storageSet.size === 0) {
             storageSet = collectStorageFrom(norm);
         }
+
+        // --- RAM Hardware Attributes (SO-DIMM vs UDIMM/CUDIMM/RDIMM, DDR3/4/5, 1x32GB vs 2x16GB, Speed, CL) ---
+        const ramGenMatch = norm.match(/\b(lpddr[45]x?|ddr[345])\b/i);
+        const ramGen = ramGenMatch ? ramGenMatch[1].toLowerCase().replace(/x$/, '') : null;
+
+        let ramFormFactor = null;
+        if (/\b(?:so-?dimm|sodimm|small\s*outline\s*dimm|262-?pin|260-?pin|laptop\s*(?:memory|ram)|notebook\s*(?:memory|ram)|kannettavan\s*(?:keskus)?muisti)\b/i.test(norm)) {
+            ramFormFactor = 'sodimm';
+        } else if (/\bcudimm\b/i.test(norm)) {
+            ramFormFactor = 'cudimm';
+        } else if (/\b(?:r-?dimm|lr-?dimm|registered\s*ecc|ecc\s*reg|ecc\s*rdimm|server\s*(?:memory|ram))\b/i.test(norm)) {
+            ramFormFactor = 'rdimm';
+        } else if (/\b(?:u-?dimm|udimm|288-?pin|desktop\s*(?:memory|ram)|pöytäkoneen\s*(?:keskus)?muisti)\b/i.test(norm)) {
+            ramFormFactor = 'udimm';
+        }
+
+        const isRamContext = Boolean(ramGen || ramFormFactor) ||
+            (/\b(?:dimm|keskusmuisti|muistikampa|muistimoduli|ram\b|fury\s+(?:beast|impact|renegade)|vengeance|ripjaws|trident\s*z|viper\s*venom|dominator|ballistix|valueram)\b/i.test(norm) &&
+             !/\b(?:pelitietokone|pöytätietokone|kannettava|laptop|puhelin|smartphone|iphone|galaxy\s*s\d|emolevy|motherboard)\b/i.test(norm));
+
+        let ramKitLayout = null;
+        const kitLayoutMatch = norm.match(/\b([1248])\s*[x×*]\s*(\d{1,3})\s*(gb)\b/i);
+        if (kitLayoutMatch && (isRamContext || parseInt(kitLayoutMatch[2], 10) <= 128)) {
+            ramKitLayout = `${kitLayoutMatch[1]}x${kitLayoutMatch[2]}gb`;
+        }
+
+        let ramSpeedMhz = null;
+        let ramCas = null;
+        if (isRamContext) {
+            const ddrSpeedM = norm.match(/\bddr[345][-\s]*(2133|2400|2666|2933|3000|3200|3600|4000|4800|5200|5600|6000|6200|6400|6600|6800|7000|7200|7600|8000|8200|8400)\b/i)
+                || norm.match(/\b(2133|2400|2666|2933|3000|3200|3600|4000|4800|5200|5600|6000|6200|6400|6600|6800|7000|7200|7600|8000|8200|8400)\s*(?:mhz|mt\/s)\b/i);
+            if (ddrSpeedM) ramSpeedMhz = parseInt(ddrSpeedM[1], 10);
+            const clMatch = norm.match(/\bcl\s*(\d{2})\b/i);
+            if (clMatch) {
+                const clVal = parseInt(clMatch[1], 10);
+                if (clVal >= 14 && clVal <= 52) ramCas = clVal;
+            }
+        }
+
+        // --- SSD Attributes (M.2 2230 vs 2242 vs 2280 vs 2.5" SATA, PCIe Gen 3/4/5, Heatsink) ---
+        const isSsdContext = /\b(?:ssd|nvme|m\.?2|solid\s*state|massamuisti)\b/i.test(norm) &&
+            !/\b(?:pelitietokone|pöytätietokone|kannettava|laptop|emolevy|motherboard|kotelo)\b/i.test(norm);
+        let ssdFormFactor = null;
+        let ssdPcieGen = null;
+        let ssdHeatsink = false;
+        if (isSsdContext) {
+            if (/\b2230\b/.test(norm)) ssdFormFactor = '2230';
+            else if (/\b2242\b/.test(norm)) ssdFormFactor = '2242';
+            else if (/\b2280\b/.test(norm)) ssdFormFactor = '2280';
+            else if (/\b(?:2[.,]5["”']?\s*sata|sata\s*(?:iii|3|6\s*gb)|2[.,]5-?(?:inch|tuuma))\b/i.test(norm) && !/\b(?:m\.?2|nvme)\b/i.test(norm)) {
+                ssdFormFactor = 'sata25';
+            }
+            const pcieM = norm.match(/\b(?:pcie?\s*(?:gen\s*)?([345])(?:\.0)?|gen\s*([345])\b)/i);
+            if (pcieM) ssdPcieGen = pcieM[1] || pcieM[2];
+            ssdHeatsink = /\b(?:heatsink|jäähdytyssiil\w*)\b/i.test(norm);
+        }
+
+        // --- Motherboard Form Factor & CPU Socket ---
+        const isPsuLike = /\b(?:virtalähde|power\s*supply|psu\b|80\+|80\s*plus|atx\s*3(?:\.[01])?)\b/i.test(norm);
+        let moboFormFactor = null;
+        if (!isPsuLike) {
+            if (/\be-?atx\b/i.test(norm)) moboFormFactor = 'eatx';
+            else if (/\b(?:m-?atx|micro-?atx|µatx|uatx)\b/i.test(norm)) moboFormFactor = 'matx';
+            else if (/\b(?:mini-?itx|m-?itx|\bitx\b)\b/i.test(norm)) moboFormFactor = 'itx';
+            else if (/(?<![a-z-])atx(?![a-z0-9])/i.test(norm)) moboFormFactor = 'atx';
+        }
+        const socketM = norm.match(/\b(am[45]|lga\s*1700|lga\s*1851|lga\s*1200)\b/i);
+        const cpuSocket = socketM ? socketM[1].toLowerCase().replace(/\s+/g, '') : null;
+
+        // --- Tablet / Watch Cellular vs Wi-Fi-Only ---
+        const isTabletOrWatch = /\b(?:ipad|galaxy\s*tab|lenovo\s*tab|xiaomi\s*pad|tabletti|tablet|apple\s*watch|galaxy\s*watch|pixel\s*watch|älykello)\b/i.test(norm);
+        const isCellular = isTabletOrWatch && /\b(?:cellular|lte|5g|4g|esim|gps\s*\+\s*cellular)\b/i.test(norm);
+
+        // --- Power Tools Bare Tool (Runko/Solo) vs Battery Kit ---
+        const isPowerToolContext = /\b(?:ryobi|makita|bosch|dewalt|milwaukee|hikoki|einhell|metabo|festool|worx|stihl|husqvarna|porakone|ruuvinväännin|pyörösaha|pistosaha|kulmahiomakone|lehtipuhallin|ruohonleikkuri|trimmeri|moottorisaha|työvalaisin|18v|36v|40v)\b/i.test(norm);
+        const isBareTool = /\b(?:runko|runkoversio|ilman\s+akkua|solo|bare\s*tool|body\s*only|ei\s+sisällä\s+akkua)\b/i.test(norm);
+        const isBatteryKit = /\b(?:sis\.?\s*(?:akku|laturi)|akku\s*(?:ja|\+)\s*laturi|with\s+battery|\d\s*[x×]\s*\d(?:[.,]\d)?\s*ah|laturilla|akulla)\b/i.test(norm) ||
+            (isPowerToolContext && !isBareTool && /\b\d(?:[.,]\d)?\s*ah\b/i.test(norm));
+
+        // --- Wired vs Wireless Peripherals ---
+        const isPeripheralContext = /\b(?:hiiri|pelihiiri|mouse|näppäimistö|keyboard|kuulokkeet|pelikuulokkeet|headset|headphones|ohjain|controller)\b/i.test(norm);
+        const isWireless = /\b(?:wireless|langaton|lightspeed|slipstream|hyperspeed|bluetooth|2[.,]4\s*ghz)\b/i.test(norm);
+        const isWired = /\b(?:wired|langallinen)\b/i.test(norm);
+
+        // --- Retail Refurbished / Outlet / Demo Condition ---
+        const isRefurb = /\b(?:kunnostettu|tehdaskunnostettu|refurbished|renewed|b-?stock|asiakaspalautus|outlet|demolaite|reconditioned)\b/i.test(norm);
 
         const screenInches = new Set();
         for (const m of coreNorm.matchAll(/(?:^|\s)(\d{2}(?:[.,]\d)?)\s*(?:"|''|”|tuumaa|tuuman|inch|-inch)(?!\w)/gi)) {
@@ -1724,7 +1970,17 @@
             }
         }
 
-        return { storageSet, screenInches, packCount, isComboBundle, isBundle: isComboBundle, tierSet, genTokens };
+        return {
+            brands, chipMakers,
+            storageSet, screenInches, packCount, isComboBundle, isBundle: isComboBundle, tierSet, genTokens,
+            ramGen, ramFormFactor, isRamContext, ramKitLayout, ramSpeedMhz, ramCas,
+            isSsdContext, ssdFormFactor, ssdPcieGen, ssdHeatsink,
+            moboFormFactor, cpuSocket,
+            isTabletOrWatch, isCellular,
+            isPowerToolContext, isBareTool, isBatteryKit,
+            isPeripheralContext, isWireless, isWired,
+            isRefurb
+        };
     }
 
     function isAppleRegionalPartNumber(code) {
@@ -1736,11 +1992,39 @@
         const c = extractStructuredSpecs(candStr);
         let delta = 0;
         let hasHardConflict = false;
+        const conflictReasons = [];
+        const addConflict = (reason, penalty) => {
+            hasHardConflict = true;
+            delta -= penalty;
+            conflictReasons.push(reason);
+        };
 
         const tCodes = extractModelCodes(targetStr).filter(x => !isAppleRegionalPartNumber(x));
         const cCodes = extractModelCodes(candStr).filter(x => !isAppleRegionalPartNumber(x));
         const sharesExactMpn = tCodes.length > 0 && cCodes.length > 0 &&
-            tCodes.some(tc => cCodes.some(cc => tc === cc || (tc.split(/[-/]/)[0].length >= 5 && tc.split(/[-/]/)[0] === cc.split(/[-/]/)[0])));
+            tCodes.some(tc => cCodes.some(cc => (tc === cc && isHighEntropyModelCode(tc)) || (tc.split(/[-/]/)[0].length >= 6 && tc.split(/[-/]/)[0] === cc.split(/[-/]/)[0])));
+        const sharesGenericChipsetCode = t.brands.size === 0 && tCodes.length > 0 && cCodes.length > 0 &&
+            tCodes.some(tc => cCodes.some(cc => tc === cc));
+
+        // 0. Explicit Cross-Brand & Silicon-Maker Veto (e.g. Tefal vs Nilfisk/LEGO, Kingston vs Corsair, AMD vs Intel)
+        if (t.brands.size > 0 && c.brands.size > 0) {
+            const brandOverlap = [...t.brands].some(b => c.brands.has(b));
+            if (!brandOverlap) {
+                addConflict('brand_mismatch', 200);
+            } else {
+                delta += 18;
+            }
+        } else if (t.chipMakers.size > 0 && c.chipMakers.size > 0) {
+            const chipOverlap = [...t.chipMakers].some(ch => c.chipMakers.has(ch));
+            if (!chipOverlap) {
+                addConflict('chipmaker_mismatch', 180);
+            }
+        }
+
+        // 0b. Retail Refurbished / Outlet / Demo vs Brand New guard
+        if (!t.isRefurb && c.isRefurb) {
+            addConflict('condition_refurb', 130);
+        }
 
         // 1. Storage capacity check (e.g. 128GB vs 256GB vs 512GB vs 1TB/1000GB)
         if (t.storageSet.size > 0 && c.storageSet.size > 0) {
@@ -1748,8 +2032,77 @@
             if (overlap) {
                 delta += 24;
             } else {
-                delta -= 95;
-                hasHardConflict = true;
+                addConflict('storage_mismatch', 95);
+            }
+        }
+
+        // 1b. RAM Form Factor (SO-DIMM laptop vs UDIMM desktop vs CUDIMM vs RDIMM/ECC), Generation (DDR4 vs DDR5), Kit Layout (1x32 vs 2x16), Speed & CAS
+        if (t.ramGen && c.ramGen && t.ramGen !== c.ramGen) {
+            addConflict('ram_gen_mismatch', 140);
+        }
+        if (t.ramFormFactor && c.ramFormFactor && t.ramFormFactor !== c.ramFormFactor) {
+            addConflict('ram_form_factor_mismatch', 150);
+        } else if (!sharesExactMpn && (t.isRamContext || c.isRamContext)) {
+            const specialForms = new Set(['sodimm', 'rdimm', 'cudimm']);
+            if ((t.ramFormFactor && specialForms.has(t.ramFormFactor) && c.ramFormFactor !== t.ramFormFactor) ||
+                (c.ramFormFactor && specialForms.has(c.ramFormFactor) && t.ramFormFactor !== c.ramFormFactor)) {
+                addConflict('ram_sodimm_vs_desktop', 145);
+            }
+        }
+        if (t.ramKitLayout && c.ramKitLayout && t.ramKitLayout !== c.ramKitLayout) {
+            addConflict('ram_kit_layout_mismatch', 115);
+        }
+        if (!sharesExactMpn && t.ramSpeedMhz && c.ramSpeedMhz && Math.abs(t.ramSpeedMhz - c.ramSpeedMhz) >= 200) {
+            addConflict('ram_speed_mismatch', 95);
+        }
+        if (!sharesExactMpn && t.ramCas && c.ramCas) {
+            const clDiff = Math.abs(t.ramCas - c.ramCas);
+            if (clDiff >= 4) addConflict('ram_cas_mismatch', 85);
+            else if (clDiff >= 2) delta -= 25;
+        }
+
+        // 1c. SSD Form Factor (M.2 2230 handheld vs 2280 desktop vs 2.5" SATA), PCIe Gen (4.0 vs 5.0), and Heatsink
+        if (t.ssdFormFactor && c.ssdFormFactor && t.ssdFormFactor !== c.ssdFormFactor) {
+            addConflict('ssd_form_factor_mismatch', 125);
+        } else if (!sharesExactMpn && t.isSsdContext && c.isSsdContext) {
+            if ((t.ssdFormFactor === '2230' && c.ssdFormFactor !== '2230') ||
+                (c.ssdFormFactor === '2230' && t.ssdFormFactor !== '2230') ||
+                (t.ssdFormFactor === 'sata25' && c.ssdFormFactor !== 'sata25') ||
+                (c.ssdFormFactor === 'sata25' && t.ssdFormFactor !== 'sata25')) {
+                addConflict('ssd_form_factor_asymmetric', 120);
+            }
+        }
+        if (!sharesExactMpn && t.ssdPcieGen && c.ssdPcieGen && t.ssdPcieGen !== c.ssdPcieGen) {
+            addConflict('ssd_pcie_gen_mismatch', 105);
+        }
+        if (!sharesExactMpn && t.isSsdContext && c.isSsdContext && t.ssdHeatsink !== c.ssdHeatsink) {
+            addConflict('ssd_heatsink_mismatch', 85);
+        }
+
+        // 1d. Motherboard Form Factor (ATX vs mATX vs Mini-ITX) & CPU Socket (AM4 vs AM5 vs LGA1700 vs LGA1851)
+        if (t.moboFormFactor && c.moboFormFactor && t.moboFormFactor !== c.moboFormFactor) {
+            addConflict('mobo_form_factor_mismatch', 115);
+        }
+        if (t.cpuSocket && c.cpuSocket && t.cpuSocket !== c.cpuSocket) {
+            addConflict('cpu_socket_mismatch', 125);
+        }
+
+        // 1e. Tablet & Smartwatch Connectivity (Wi-Fi vs Cellular / 5G / LTE)
+        if (!sharesExactMpn && (t.isTabletOrWatch || c.isTabletOrWatch) && t.isCellular !== c.isCellular) {
+            addConflict('cellular_vs_wifi', 115);
+        }
+
+        // 1f. Power Tool Bare Tool (Runko/Solo) vs Battery+Charger Kit
+        if ((t.isBareTool && c.isBatteryKit) || (t.isBatteryKit && c.isBareTool)) {
+            addConflict('tool_bare_vs_kit', 130);
+        }
+
+        // 1g. Wired vs Wireless Peripherals (e.g. G502 wired vs G502 Lightspeed wireless)
+        if (!sharesExactMpn) {
+            if ((t.isWireless && c.isWired) || (t.isWired && c.isWireless)) {
+                addConflict('wired_vs_wireless', 110);
+            } else if ((t.isPeripheralContext || c.isPeripheralContext) && t.isWireless !== c.isWireless) {
+                addConflict('wireless_asymmetric', 95);
             }
         }
 
@@ -1759,8 +2112,7 @@
             if (overlap) {
                 delta += 22;
             } else {
-                delta -= 95;
-                hasHardConflict = true;
+                addConflict('screen_size_mismatch', 95);
             }
         }
 
@@ -1771,21 +2123,18 @@
             if (tWattM[1] === cWattM[1]) {
                 delta += 26;
             } else {
-                delta -= 95;
-                hasHardConflict = true;
+                addConflict('wattage_mismatch', 95);
             }
         }
 
         // 3. Multi-pack conflict (e.g. single item vs 2-pack / 4-pack)
         if (t.packCount !== c.packCount && (t.packCount > 1 || c.packCount > 1)) {
-            delta -= 75;
-            hasHardConflict = true;
+            addConflict('pack_count_mismatch', 75);
         }
 
         // 4. Multi-device / Hardware Bundle / Prebuilt PC vs standalone device conflict
         if (t.isComboBundle !== c.isComboBundle) {
-            delta -= 160;
-            hasHardConflict = true;
+            addConflict('combo_bundle_mismatch', 160);
         } else if (t.isComboBundle && c.isComboBundle) {
             delta += 25;
         }
@@ -1794,19 +2143,18 @@
         const isGenericSpec = !tCodes.length &&
             !/(?:iphone|ipad|galaxy|pixel|geforce|radeon|ryzen|intel|core\s+i[3579]|thinkpad|macbook)\b/i.test(targetStr);
 
-        if (!sharesExactMpn && !isGenericSpec) {
+        if (!sharesExactMpn && !sharesGenericChipsetCode && !isGenericSpec) {
             const tTierOnly = [...t.tierSet].filter(m => !c.tierSet.has(m));
             const cTierOnly = [...c.tierSet].filter(m => !t.tierSet.has(m));
             if (tTierOnly.length > 0 || cTierOnly.length > 0) {
-                delta -= 105;
-                hasHardConflict = true;
+                addConflict('tier_mismatch', 105);
             } else if (t.tierSet.size > 0) {
                 delta += 24;
             }
         }
 
         // 6. Generation & sub-variant number parity (iPhone 18 vs 17 vs 17e, Pixel 9 vs 9a, S25 vs S24, 5080 vs 4080, 9800X3D vs 7800X3D)
-        if (!sharesExactMpn) {
+        if (!sharesExactMpn && !sharesGenericChipsetCode) {
             const tGenOnly = [...t.genTokens].filter(g => !c.genTokens.has(g));
             const cGenOnly = [...c.genTokens].filter(g => !t.genTokens.has(g));
             const sharedGen = [...t.genTokens].filter(g => c.genTokens.has(g));
@@ -1817,18 +2165,16 @@
             const isPureMpnTarg = targWords.length <= 3 && tCodes.length > 0 && cCodes.length === 0;
 
             if (tGenOnly.length > 0 && cGenOnly.length > 0) {
-                delta -= 115;
-                hasHardConflict = true;
+                addConflict('gen_mismatch', 115);
             } else if (!isGenericSpec && (((t.genTokens.size > 0 && c.genTokens.size === 0 && !isPureMpnCand) ||
                        (c.genTokens.size > 0 && t.genTokens.size === 0 && !isPureMpnTarg)))) {
-                delta -= 105;
-                hasHardConflict = true;
+                addConflict('gen_missing', 105);
             } else if (sharedGen.length > 0) {
                 delta += 28;
             }
         }
 
-        return { delta, bonusScore: Math.max(0, delta), hasHardConflict, packCount: t.packCount };
+        return { delta, bonusScore: Math.max(0, delta), hasHardConflict, conflictReasons, packCount: t.packCount };
     }
 
     function extractConciseModelQuery(name) {
@@ -3305,7 +3651,19 @@
 
         const isPcTitle = /(?:pelitietokone|pöytätietokone|konepaketti|pöytäkone|pelipöytäkone|gaming pc|gaming desktop|desktop tower|pelikone|tietokonekonepaketti|gaming computer|desktop computer)/i.test(title);
 
-        const hasBundleHeading = /<(?:h[1-6]|strong|b|p|div)[^>]*>(?:Tuotepaketti|Paketti)\s+(?:sisältää|sis&auml;lt&auml;&auml;)/i.test(bodyHtml);
+        // Non-Desktop Device Shield: Smartphones, tablets, laptops, watches, consoles, handhelds & appliances must NEVER be deconstructed into desktop PC parts!
+        const nonDesktopTitleRx = /\b(?:älypuhelin|matkapuhelin|puhelin|smartphone|iphone|galaxy\s*(?:s\d|a\d|z\b|fold|flip|xcover|m\d)|google\s*pixel|pixel\s*\d|oneplus\s*(?:\d|nord|open)|xiaomi\s*\d|redmi|poco\s*[xfmc]|honor\s*(?:magic|\d{2,3})|motorola|moto\s*[ge]|razr|nothing\s*phone|cmf\s*phone|xperia|nokia\s*[cgx\d]|fairphone|rog\s*phone|zenfone|oppo\s*(?:find|reno|a\d)|vivo\s*[xv]|realme|tabletti|tablet|ipad|galaxy\s*tab|lenovo\s*tab|xiaomi\s*pad|oneplus\s*pad|surface\s*(?:go|pro|laptop)|kannettava|pelikannettava|laptop|notebook|ultrabook|chromebook|macbook|thinkpad|ideapad|zenbook|vivobook|expertbook|elitebook|probook|pavilion|omnibook|spectre|zephyrus|rog\s*flow|rog\s*strix\s*(?:g\d|scar)|tuf\s*gaming\s*[af]\d|legion\s*(?:slim|pro\s*[57]|[579]i?\b)|loq\s*\d|nitro\s*[v5]|predator\s*(?:helios|triton)|swift\s*(?:go|\d)|aspire\s*\d|katana\s*\d|cyborg\s*\d|stealth\s*\d|victus\s*\d|omen\s*(?:1[4-8]|transcend)|dell\s*xps|inspiron|latitude|vostro|alienware\s*[mx]\d|razer\s*blade|älykello|urheilukello|smartwatch|apple\s*watch|galaxy\s*watch|pixel\s*watch|steam\s*deck|rog\s*ally|legion\s*go|playstation\s*\d|ps[45]\b|xbox\s*(?:series|one)|nintendo\s*switch|kuulokkeet|airpods|televisio|monitori|vaatehöyrystin|pölynimuri|robotti-imuri|kahvinkeitin|pesukone|jääkaappi)\b/i;
+        const pagePath = (typeof location !== 'undefined' && location.pathname) ? location.pathname.toLowerCase() : '';
+        const isNonDesktopPath = /\/(?:puhelimet|alypuhelimet|matkapuhelimet|phones|smartphones|kannettavat|pelikannettavat|laptops|tabletit|tablets|alykellot|smartwatches|kuulokkeet|pelikonsolit)\b/i.test(pagePath);
+        const hasLaptopScreenInTitle = !isPcTitle && /(?:^|\s)1[1-8](?:[.,]\d)?\s*(?:"|''|”|tuuma)/i.test(title);
+        const isExplicitHardwarePlusBundle = isBundleTitle && /\+/.test(title) && /\b(?:emolevy|motherboard|ryzen|core|ddr[45]|rtx|radeon|b\d{3}|x\d{3}|z\d{3})\b/i.test(title);
+
+        if (!isExplicitHardwarePlusBundle && (nonDesktopTitleRx.test(title) || isNonDesktopPath || hasLaptopScreenInTitle)) {
+            return null;
+        }
+
+        // Only match explicit component-bundle headings (NEVER plain "Paketti sisältää" = "What's in the box" on phones/appliances!)
+        const hasBundleHeading = /<(?:h[1-6]|strong|b|p|div)[^>]*>(?:Tuotepaketti|Komponenttipaketti|Päivityspaketti)\s+(?:sisältää|sis&auml;lt&auml;&auml;)/i.test(bodyHtml);
         const hasPcSpecHeading = /pelitietokoneen\s+tekniset\s+tiedot|kokoonpanon\s+tiedot/i.test(bodyHtml);
 
         let officialStandaloneTotal = null;
@@ -3315,7 +3673,7 @@
             officialStandaloneTotal = parsePriceNumber(standaloneMatch[1]);
         }
 
-        const isSlashPrebuilt = /\/[0-9]+\s*(?:GB|TB)?\s*\//i.test(title) && /(?:ryzen|core|i[3579]|r[3579])/i.test(title);
+        const isSlashPrebuilt = !hasLaptopScreenInTitle && /\/[0-9]+\s*(?:GB|TB)?\s*\//i.test(title) && /(?:ryzen|core|i[3579]|r[3579])/i.test(title);
 
         // Standalone Component Guard: If the product is NOT a bundle, NOT a PC title, NOT a slash prebuilt,
         // and has no bundle/PC heading or standalone price, it CANNOT be a bundle or PC build!
@@ -3341,7 +3699,7 @@
             const headings = Array.from(doc.querySelectorAll('p, h2, h3, h4, div, strong'));
             for (const h of headings) {
                 const txt = (h.textContent || '').trim();
-                if (/^(?:tuotepaketti\s+sisältää|paketti\s+sisältää)/i.test(txt)) {
+                if (/^(?:tuotepaketti|komponenttipaketti|päivityspaketti)\s+sisältää/i.test(txt) || (isBundleTitle && /^paketti\s+sisältää/i.test(txt))) {
                     const parent = h.parentElement;
                     const nextList = h.nextElementSibling?.tagName === 'UL' ? h.nextElementSibling
                         : (parent ? parent.querySelector('ul') : null);
@@ -3381,7 +3739,8 @@
 
         // Strategy 1b: Raw HTML regex fallback for bundle lists (headless, test & SSR mode)
         if (components.length === 0 && bodyHtml) {
-            const listMatch = bodyHtml.match(/(?:Tuotepaketti|Paketti)\s+(?:sis&auml;lt&auml;&auml;|sisältää)[\s\S]{0,120}?<ul>([\s\S]*?)<\/ul>/i);
+            const listMatch = bodyHtml.match(/(?:Tuotepaketti|Komponenttipaketti|Päivityspaketti)\s+(?:sis&auml;lt&auml;&auml;|sisältää)[\s\S]{0,120}?<ul>([\s\S]*?)<\/ul>/i) ||
+                (isBundleTitle ? bodyHtml.match(/Paketti\s+(?:sis&auml;lt&auml;&auml;|sisältää)[\s\S]{0,120}?<ul>([\s\S]*?)<\/ul>/i) : null);
             if (listMatch) {
                 const ulContent = listMatch[1];
                 const itemMatches = [...ulContent.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)];
@@ -3975,6 +4334,15 @@
                     });
                 });
             }
+        }
+
+        // Mobile SoC / Mobile OS / Laptop-only Spec Guard: Never treat a smartphone/tablet/laptop spec table as a desktop PC build!
+        const hasMobileSocOrOs = components.some(c =>
+            /\b(?:snapdragon|exynos|dimensity|helio|tensor\s*g\d|bionic|apple\s*a1\d|kirin|mediatek|android\s*\d*|ios\s*\d*|ipados|watchos|harmonyos|wear\s*os)\b/i.test(c.name || '')
+        );
+        const hasDesktopCorePart = components.some(c => ['mobo', 'psu', 'case'].includes(c.roleKey));
+        if (hasMobileSocOrOs && !hasDesktopCorePart) {
+            return null;
         }
 
         const isBundle = (isBundleTitle || hasBundleHeading || Boolean(officialStandaloneTotal)) && components.length >= 2;
@@ -5154,6 +5522,119 @@
         });
     }
 
+    function executeRawGmPostJson(requestUrl, payload, timeoutMs = 2400) {
+        return new Promise((resolve, reject) => {
+            if (typeof GM_xmlhttpRequest !== 'function') {
+                reject(new Error('NoGMXhr'));
+                return;
+            }
+            let settled = false;
+            let reqHandle = null;
+            const safeMs = Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : 2400;
+            const watchdog = setTimeout(() => {
+                if (settled) return;
+                settled = true;
+                try { reqHandle?.abort?.(); } catch (_) {}
+                reject(new Error('WatchdogTimeout'));
+            }, safeMs + 450);
+
+            const done = (fn, val) => {
+                if (settled) return;
+                settled = true;
+                clearTimeout(watchdog);
+                fn(val);
+            };
+            try {
+                reqHandle = GM_xmlhttpRequest({
+                    method: 'POST',
+                    url: requestUrl,
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    },
+                    data: JSON.stringify(payload),
+                    timeout: safeMs,
+                    onload: (res) => {
+                        if (res.status >= 200 && res.status < 300) {
+                            try {
+                                done(resolve, JSON.parse(res.responseText || '{}'));
+                            } catch (e) {
+                                done(reject, e);
+                            }
+                        } else {
+                            done(reject, new Error(`HTTP ${res.status}`));
+                        }
+                    },
+                    onerror: () => done(reject, new Error('Network error')),
+                    ontimeout: () => done(reject, new Error('Timeout')),
+                    onabort: () => done(reject, new Error('Aborted'))
+                });
+            } catch (err) {
+                done(reject, err);
+            }
+        });
+    }
+
+    async function verifyCandidatesAtEdge(sourceInfo, candidates) {
+        const proxyBase = getConfiguredProxyUrl();
+        if (!proxyBase || !sourceInfo?.title || !Array.isArray(candidates) || candidates.length === 0) {
+            return null;
+        }
+        const batch = candidates.slice(0, 5);
+        const results = new Array(batch.length).fill(null);
+        const uncachedIndices = [];
+        const uncachedCands = [];
+
+        for (let i = 0; i < batch.length; i++) {
+            const c = batch[i];
+            const ck = `edge_verify_v105_${String(sourceInfo.title || '').toLowerCase().slice(0, 80)}__${String(c?.title || '').toLowerCase().slice(0, 80)}`;
+            const hit = getCached(ck);
+            if (hit) {
+                results[i] = hit;
+            } else {
+                uncachedIndices.push(i);
+                uncachedCands.push({
+                    title: c?.title || '',
+                    brand: c?.brand || '',
+                    ean: c?.ean || '',
+                    mpn: c?.mpn || '',
+                    price: c?.price ?? null,
+                    store: c?.store || ''
+                });
+            }
+        }
+
+        if (uncachedCands.length > 0) {
+            try {
+                const verifyUrl = `${proxyBase.replace(/\/+$/, '')}/verify-match`;
+                const data = await executeRawGmPostJson(verifyUrl, {
+                    source: {
+                        title: sourceInfo.title || '',
+                        brand: sourceInfo.brand || '',
+                        ean: sourceInfo.ean || '',
+                        mpn: sourceInfo.mpn || '',
+                        price: sourceInfo.price ?? null
+                    },
+                    candidates: uncachedCands
+                }, 2400);
+                const list = Array.isArray(data?.results) ? data.results : [];
+                for (let j = 0; j < uncachedIndices.length; j++) {
+                    const idx = uncachedIndices[j];
+                    const verdict = list[j] || null;
+                    if (verdict && typeof verdict.sameProduct === 'boolean') {
+                        results[idx] = verdict;
+                        const c = batch[idx];
+                        const ck = `edge_verify_v105_${String(sourceInfo.title || '').toLowerCase().slice(0, 80)}__${String(c?.title || '').toLowerCase().slice(0, 80)}`;
+                        setCached(ck, verdict);
+                    }
+                }
+            } catch (_) {
+                // Fail open gracefully so local v10.5 Hard-Conflict Matrix stays instantaneous
+            }
+        }
+        return results;
+    }
+
     function gmFetch(url, acceptOrOpts = 'text/html,application/xhtml+xml,application/json', timeoutMs = 8500) {
         let accept = 'text/html,application/xhtml+xml,application/json';
         let effectiveTimeout = timeoutMs;
@@ -6246,7 +6727,7 @@
             '2IN1', '3IN1', '4IN1', '5IN1', '6IN1', '7IN1', '8IN1', '9IN1', '10IN1', '12IN1',
             '2-IN-1', '3-IN-1', '4-IN-1', '5-IN-1', 'ALL-IN-1', 'ALLIN1', '80PLUS'
         ]);
-        const nonModelRx = /^(?:\d+[-/]?IN[-/]?\d+|ALL[-/]?IN[-]?\d+|\d+(?:IN\d+)?-[A-Z]{2,}|\d+(?:[.,]\d+)?(?:V|W|KW|MW|HZ|KHZ|MHZ|GHZ|GB|GT|TB|TT|MB|KB|KG|G|MG|MM|CM|DM|M|KM|ML|CL|DL|L|MAH|AH|WH|KWH|LM|LUX|DB|DBA|RPM|FPS|MP|MPX|NIT|NITS|BIT|BITS|CH|SIM|ESIM|GEN|P|K|NM|BAR|PSI|XL|XXL|XXXL|KPL|PACK|PK|PCS|PC|SET|ST|STK|H|HR|HRS|MIN|SEC|SEK|PV|VK|KK|MO|YR|YRS|DEG|DPI|CPI|MS|NS|CFM|OHM|AMP|AMPS|VOLT|WATT|INCH|FT|OZ|LB|LBS|WAY|TIER|PLY|PIN|PORT|ZONE|CELL|CORE)|\d+[X×]\d+(?:[X×]\d+)?|4K\d{2,3}|8K\d{2,3}|2K\d{2,3}|1080[PI]|1440P|2160P|720P|480P|CL\d{1,2}|CAS\d{1,2}|IPX?\d{1,2}[A-Z]?|IK\d{2}|WIFI-?\d[A-Z]?|BT-?\d(?:\.\d)?|HDMI-?\d(?:\.\d)?|DP-?\d(?:\.\d)?|USB-?\d(?:\.\d)?[A-Z]?|PCIE?-?\d(?:\.\d)?|DDR\dX?|LPDDR\dX?|GDDR\dX?|ATX-?\d(?:\.\d)?|SATA-?\d|CAT-?\d[A-Z]?|GEN-?\d|HDR\d{1,2}|EU\d{2}|UK\d{1,2}|US\d{1,2}|20[1-3]\d)$/;
+        const nonModelRx = /^(?:\d+[-/]?IN[-/]?\d+|ALL[-/]?IN[-]?\d+|\d+(?:IN\d+)?-[A-Z]{2,}|(?:LP)?DDR[345]X?[-/]?\d{4}|\d+(?:[.,]\d+)?(?:V|W|KW|MW|HZ|KHZ|MHZ|GHZ|GB|GT|TB|TT|MB|KB|KG|G|MG|MM|CM|DM|M|KM|ML|CL|DL|L|MAH|AH|WH|KWH|LM|LUX|DB|DBA|RPM|FPS|MP|MPX|NIT|NITS|BIT|BITS|CH|SIM|ESIM|GEN|P|K|NM|BAR|PSI|XL|XXL|XXXL|KPL|PACK|PK|PCS|PC|SET|ST|STK|H|HR|HRS|MIN|SEC|SEK|PV|VK|KK|MO|YR|YRS|DEG|DPI|CPI|MS|NS|CFM|OHM|AMP|AMPS|VOLT|WATT|INCH|FT|OZ|LB|LBS|WAY|TIER|PLY|PIN|PORT|ZONE|CELL|CORE)|\d+[X×]\d+(?:[.,]\d+)?(?:[X×]\d+(?:[.,]\d+)?)?(?:GB|GT|TB|TT|MB|MM|CM|M|ML|L|G|KG|W|V|AH|MAH|KPL|PACK|PCS)?|4K\d{2,3}|8K\d{2,3}|2K\d{2,3}|1080[PI]|1440P|2160P|720P|480P|CL\d{1,2}|CAS\d{1,2}|IPX?\d{1,2}[A-Z]?|IK\d{2}|WIFI-?\d[A-Z]?|BT-?\d(?:\.\d)?|HDMI-?\d(?:\.\d)?|DP-?\d(?:\.\d)?|USB-?\d(?:\.\d)?[A-Z]?|PCIE?-?\d(?:\.\d)?|DDR\dX?|LPDDR\dX?|GDDR\dX?|ATX-?\d(?:\.\d)?|SATA-?\d|CAT-?\d[A-Z]?|GEN-?\d|HDR\d{1,2}|EU\d{2}|UK\d{1,2}|US\d{1,2}|20[1-3]\d)$/;
 
         const isValidModelToken = (tok) => {
             if (!tok || tok.length < 4 || tok.length > 24) return false;
@@ -6833,7 +7314,7 @@
         const modelOrNameQuery = highEntropyCode || conciseQuery || primaryQuery;
 
         if (!primaryQuery || primaryQuery.length < 3) return [];
-        const cacheKey = `direct_fi_v2_${primaryQuery.toLowerCase()}_${(modelOrNameQuery || '').toLowerCase()}`;
+        const cacheKey = `direct_fi_v3_${primaryQuery.toLowerCase()}_${(modelOrNameQuery || '').toLowerCase()}`;
         const cached = getCached(cacheKey);
         if (cached) return cached;
 
@@ -6883,7 +7364,7 @@
                 ...observedOffers
             ];
             const seenStores = new Set();
-            const allDirect = [];
+            let allDirect = [];
             for (const off of rawList) {
                 const key = off.store.toLowerCase();
                 if (!seenStores.has(key)) {
@@ -6891,6 +7372,45 @@
                     allDirect.push(off);
                 }
             }
+
+            // Optional Edge AI + Open Icecat verification for gray-zone direct offers when a Cloudflare Worker proxy is configured
+            if (allDirect.length > 0 && getConfiguredProxyUrl()) {
+                const grayIndices = [];
+                const grayCands = [];
+                allDirect.forEach((off, idx) => {
+                    const labelUpper = `${off.stockLabel || ''} ${off.url || ''}`.toUpperCase();
+                    const hasHighEntropyMatch = Boolean(highEntropyCode && labelUpper.includes(highEntropyCode));
+                    if (!hasHighEntropyMatch) {
+                        grayIndices.push(idx);
+                        grayCands.push({
+                            title: off.stockLabel || '',
+                            price: off.price,
+                            store: off.store
+                        });
+                    }
+                });
+                if (grayCands.length > 0) {
+                    const verdicts = await verifyCandidatesAtEdge({
+                        title: targetName,
+                        brand: productInfo?.brand || '',
+                        ean: targetEan || '',
+                        mpn: highEntropyCode || productInfo?.mpn || '',
+                        price: refPrice
+                    }, grayCands);
+                    if (Array.isArray(verdicts)) {
+                        const rejectedSet = new Set();
+                        verdicts.forEach((v, j) => {
+                            if (v && v.sameProduct === false && (v.confidence ?? 0) >= 0.70) {
+                                rejectedSet.add(grayIndices[j]);
+                            }
+                        });
+                        if (rejectedSet.size > 0) {
+                            allDirect = allDirect.filter((_, idx) => !rejectedSet.has(idx));
+                        }
+                    }
+                }
+            }
+
             setCached(cacheKey, allDirect);
             return allDirect;
         } catch (_) {
@@ -7448,7 +7968,20 @@
                     const data = parseHintaProductDoc(parsed.directProductDoc, finalUrl);
                     const hasSpecConflict = q.type !== 'EAN' && !customQuery && !q.isLearned &&
                         evaluateSpecCompatibility(targetNameForScoring, data.title).hasHardConflict;
-                    if (!hasSpecConflict && (q.type === 'EAN' || customQuery || q.isLearned || doesItemMatchQueryWords(data.title, targetNameForScoring))) {
+                    let edgeRejected = false;
+                    if (!hasSpecConflict && q.type !== 'EAN' && !customQuery && !q.isLearned && getConfiguredProxyUrl()) {
+                        const verdicts = await verifyCandidatesAtEdge({
+                            title: targetNameForScoring,
+                            brand: productInfo?.brand || '',
+                            ean: productInfo?.ean || '',
+                            mpn: productInfo?.mpn || '',
+                            price: targetPriceForScoring
+                        }, [{ title: data.title, price: data.lowestPrice, store: 'Hinta.fi' }]);
+                        if (verdicts?.[0]?.sameProduct === false && (verdicts[0].confidence ?? 0) >= 0.70) {
+                            edgeRejected = true;
+                        }
+                    }
+                    if (!hasSpecConflict && !edgeRejected && (q.type === 'EAN' || customQuery || q.isLearned || doesItemMatchQueryWords(data.title, targetNameForScoring))) {
                         data.history = await fetchProductHistory(finalUrl);
                         marketResult = {
                             matchedQuery: q,
@@ -7461,10 +7994,37 @@
                     }
                 }
 
-                const validCandidates = (customQuery
+                // Strict Confidence Gating: Non-EAN fuzzy matches require score >= 38, zero Hard-Conflict Matrix vetoes, and word-match parity
+                const isStrictFuzzy = q.type !== 'EAN' && !customQuery && !q.isLearned;
+                let validCandidates = (customQuery
                     ? parsed.candidates.filter(c => c.score > -100)
-                    : parsed.candidates.filter(c => c.score > 15))
-                    .filter(c => q.type === 'EAN' || customQuery || q.isLearned || !evaluateSpecCompatibility(targetNameForScoring, c.name).hasHardConflict);
+                    : parsed.candidates.filter(c => c.score >= (isStrictFuzzy ? 38 : 15)))
+                    .filter(c => !isStrictFuzzy || (
+                        !evaluateSpecCompatibility(targetNameForScoring, c.name).hasHardConflict &&
+                        doesItemMatchQueryWords(c.name, targetNameForScoring)
+                    ));
+
+                if (validCandidates.length > 0 && isStrictFuzzy && validCandidates[0].score < 88 && getConfiguredProxyUrl()) {
+                    const topSlice = validCandidates.slice(0, 3);
+                    const verdicts = await verifyCandidatesAtEdge({
+                        title: targetNameForScoring,
+                        brand: productInfo?.brand || '',
+                        ean: productInfo?.ean || '',
+                        mpn: productInfo?.mpn || '',
+                        price: targetPriceForScoring
+                    }, topSlice.map(c => ({ title: c.name, price: c.lowestPrice, store: 'Hinta.fi' })));
+                    if (Array.isArray(verdicts)) {
+                        const rejectedUrls = new Set();
+                        verdicts.forEach((v, idx) => {
+                            if (v && v.sameProduct === false && (v.confidence ?? 0) >= 0.70) {
+                                rejectedUrls.add(topSlice[idx].url);
+                            }
+                        });
+                        if (rejectedUrls.size > 0) {
+                            validCandidates = validCandidates.filter(c => !rejectedUrls.has(c.url));
+                        }
+                    }
+                }
 
                 if (validCandidates.length > 0) {
                     const best = validCandidates[0];
