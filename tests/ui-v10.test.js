@@ -159,10 +159,14 @@ test('v10 UI 6: PriceCheckerSidebar renders Hero Summary Card, Spectrum Gauge, P
     assert.ok(html.includes('id="ufhpc-settings-popover"'), 'Settings popover missing');
     assert.ok(html.includes('data-theme-mode="auto"') && html.includes('data-theme-mode="dark"') && html.includes('data-theme-mode="light"'), 'Theme segmented toggle missing');
     assert.ok(html.includes('class="ufhpc-handle-dot"'), 'Compact floating handle status dot missing');
-    assert.ok(html.includes('class="ufhpc-store-avatar"'), 'Store monogram avatar missing');
+    assert.ok(html.includes('class="ufhpc-store-logo-tile"'), 'Store logo tile missing');
+    assert.ok(html.includes('class="ufhpc-store-logo-img"'), 'Real store logo image missing');
+    assert.ok(html.includes('class="ufhpc-store-logo-tile is-header"'), 'Header store logo missing');
+    assert.ok(!html.includes('onerror='), 'Must not use inline onerror attributes (CSP compliance)');
     assert.ok(html.includes('class="ufhpc-store-bar"'), 'Proportional store price bar missing');
     assert.ok(html.includes('class="ufhpc-store-delta"'), 'Relative store delta chip missing');
     assert.ok(html.includes('<span class="ufhpc-kbd"'), 'Search / keyboard shortcut keycap hint missing');
+    assert.ok(html.includes('ufhpc-flag-ico'), 'Crisp vector circular EU/DE flags missing');
 });
 
 test('v10 UI 7: purgeLegacyCaches preserves v10 theme and chart range preferences', () => {
@@ -178,12 +182,12 @@ test('v10 UI 7: purgeLegacyCaches preserves v10 theme and chart range preference
     assert.strictEqual(storage.getItem('ufhpc_v97_stale'), null);
 });
 
-test('v10 UI 8: MV3 Popup has Quick Search, Watchlist Dashboard with delete/delta, collapsible Advanced drawer & v10.0.0 badge', () => {
+test('v10 UI 8: MV3 Popup has Quick Search, Watchlist Dashboard with delete/delta, collapsible Advanced drawer & v10.1.0 badge', () => {
     const popupHtml = readFileSync(join(ROOT_DIR, 'extension-mv3/popup.html'), 'utf8');
     const popupJs = readFileSync(join(ROOT_DIR, 'extension-mv3/popup.js'), 'utf8');
 
     assert.ok(!popupHtml.includes('MV3 v9.4'), 'Stale MV3 v9.4 badge must be removed');
-    assert.ok(popupHtml.includes('v10.0.0'), 'Popup must display v10.0.0');
+    assert.ok(popupHtml.includes('v10.1.0'), 'Popup must display v10.1.0');
     assert.ok(popupHtml.includes('id="quick-search-form"'), 'Quick Hinta.fi search bar missing');
     assert.ok(popupHtml.includes('id="quick-search-input"'), 'Quick search input missing');
     assert.ok(popupHtml.includes('<details class="adv-drawer"'), 'Collapsible Advanced drawer missing');
@@ -193,4 +197,40 @@ test('v10 UI 8: MV3 Popup has Quick Search, Watchlist Dashboard with delete/delt
     assert.ok(popupJs.includes('quickSearchForm'), 'popup.js must wire Quick Hinta.fi Search');
     assert.ok(popupJs.includes('watch-del'), 'popup.js must support per-item watchlist deletion');
     assert.ok(popupJs.includes('watch-delta'), 'popup.js must render price delta badges');
+});
+
+test('v10.1 UI 9: Store logo resolver maps Finnish merchants & builds CSP-safe squircle tiles with monogram fallback', () => {
+    const { exports: HT } = loadHintaTutka();
+    assert.strictEqual(HT.getStoreDomain('Proshop'), 'proshop.fi');
+    assert.strictEqual(HT.getStoreDomain('CS MEGASTORE'), 'csmegastore.com');
+    assert.strictEqual(HT.getStoreDomain("Jimm's PC-Store"), 'jimms.fi');
+    assert.strictEqual(HT.getStoreDomain('Verkkokauppa.com'), 'verkkokauppa.com');
+    assert.strictEqual(HT.getStoreDomain('Unknown Shop', 'https://www.customshop.fi/item/1'), 'customshop.fi');
+
+    const urls = HT.getStoreLogoUrls('CS MEGASTORE', 'https://hinta.fi/go/123');
+    assert.strictEqual(urls.domain, 'csmegastore.com');
+    assert.ok(urls.primary.includes('csmegastore.com'));
+    assert.ok(urls.fallback.includes('csmegastore.com'));
+
+    const tile = HT.renderStoreLogoHtml('Proshop', 'https://www.proshop.fi/item/1', 'instock', '', 'row');
+    assert.ok(tile.includes('ufhpc-store-logo-tile'));
+    assert.ok(tile.includes('ufhpc-store-monogram'));
+    assert.ok(tile.includes('ufhpc-store-logo-img'));
+    assert.ok(tile.includes('ufhpc-stock-dot instock'));
+    assert.ok(!tile.includes('onerror='));
+});
+
+test('v10.1 UI 10: Duotone SVG icons, vector flags, and Light Mode hover contrast safeguards', () => {
+    const { exports: HT } = loadHintaTutka();
+    assert.ok(HT.UI_ICONS.store.includes('fill-opacity='), 'Store icon must use duotone fill-opacity layer');
+    assert.ok(HT.UI_ICONS.trophy.includes('fill-opacity='), 'Trophy icon must use duotone fill-opacity layer');
+    assert.ok(HT.UI_ICONS.trendDown.includes('<svg'), 'Trend down SVG icon missing');
+    assert.ok(HT.UI_FLAGS.eu.includes('ufhpc-flag-ico') && HT.UI_FLAGS.de.includes('ufhpc-flag-ico'), 'Vector EU/DE flags missing');
+
+    const css = HT.createSidebarStyles();
+    assert.ok(css.includes('.ufhpc-wrapper.is-light .ufhpc-metric-timing:hover'), 'Light mode metric-timing hover fix missing');
+    assert.ok(css.includes('.ufhpc-wrapper.is-light .ufhpc-btn.is-secondary:hover'), 'Light mode secondary button hover fix missing');
+    assert.ok(css.includes('.ufhpc-wrapper.is-light .ufhpc-eu-hub-btn:hover'), 'Light mode EU hub button hover fix missing');
+    assert.ok(css.includes('.ufhpc-wrapper.is-light .ufhpc-search-btn:hover'), 'Light mode search button hover fix missing');
+    assert.ok(css.includes('.ufhpc-spectrum-track.is-narrow-good'), 'Narrow-spread harmonious green spectrum track missing');
 });

@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         HintaTutka
 // @namespace    https://github.com/FIMARx/hintatutka
-// @version      10.0.0
-// @description  Suomen älykkäin hintatutka (v10.0.0): Premium Glass UI, hintahaarukka-mittari, Apple Stocks -kaaviot, tumma/vaalea teema & 98 kauppaa
+// @version      10.1.0
+// @description  Suomen älykkäin hintatutka (v10.1.0): Kauppojen oikeat logot, Duotone-ikonit, Glass UI, Apple Stocks -kaaviot & 98 kauppaa
 // @author       FIMARx
 // @icon         https://raw.githubusercontent.com/FIMARx/hintatutka/main/extension-mv3/icons/icon128.png
 // @homepageURL  https://github.com/FIMARx/hintatutka
@@ -167,45 +167,57 @@
     // =========================================================================
     // CONFIGURATION & THRESHOLDS
     // =========================================================================
-    const SCRIPT_VERSION = '10.0.0';
+    const SCRIPT_VERSION = '10.1.0';
     const BRAND_LOGO_SVG_MINI = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58 58" width="16" height="16" style="flex-shrink:0;display:block;"><defs><linearGradient id="htMiniBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#065f46"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="htMiniBolt" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect x="1.5" y="1.5" width="55" height="55" rx="14.5" fill="url(#htMiniBg)" stroke="#10b981" stroke-opacity="0.78" stroke-width="2.4"/><circle cx="29" cy="29" r="19.5" fill="none" stroke="#34d399" stroke-opacity="0.36" stroke-width="1.8" stroke-dasharray="4 3"/><path d="M32.5 11L18.5 31H29.5L25.5 47L40.5 26.5H29.5L32.5 11Z" fill="url(#htMiniBolt)"/></svg>`;
-    const uiSvg = (paths, size = 14) => `<svg class="ufhpc-svg-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+    const uiSvg = (paths, size = 14) => `<svg class="ufhpc-svg-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+    // Sculpted Apple SF Symbols / Linear Duotone SVG Icon System (translucent inner tint + precision stroke)
     const UI_ICONS = {
-        star: uiSvg('<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>', 14),
-        starFilled: '<svg class="ufhpc-svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
-        bell: uiSvg('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>', 14),
-        compare: uiSvg('<path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15 21 21"/><path d="M4 4l5 5"/>', 13.5),
-        columns: uiSvg('<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/>', 14),
-        more: uiSvg('<circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/>', 15),
-        close: uiSvg('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>', 14),
-        share: uiSvg('<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/>', 13.5),
-        dock: uiSvg('<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/>', 13.5),
-        globe: uiSvg('<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>', 13.5),
-        sun: uiSvg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>', 13),
-        moon: uiSvg('<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>', 13),
-        monitor: uiSvg('<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>', 13),
-        refresh: uiSvg('<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>', 13),
-        store: uiSvg('<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/>', 13),
-        recycle: uiSvg('<path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/><path d="M11 19h8.2a1.8 1.8 0 0 0 1.55-.89 1.8 1.8 0 0 0 0-1.79l-1.22-2.12"/><path d="m14 16-3 3 3 3"/><path d="M8.293 13.596 7.196 9.5 3.1 10.598"/><path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"/><path d="m13.378 9.633 4.096 1.098 1.097-4.096"/>', 13),
-        chart: uiSvg('<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>', 13),
-        cpu: uiSvg('<rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/>', 13),
-        car: uiSvg('<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>', 13),
-        truck: uiSvg('<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>', 11.5),
-        box: uiSvg('<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>', 11.5),
-        shield: uiSvg('<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>', 11.5),
-        tag: uiSvg('<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".8" fill="currentColor"/>', 11.5),
-        trophy: uiSvg('<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>', 10.5),
-        crown: uiSvg('<path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/>', 10.5),
-        flame: uiSvg('<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>', 12),
-        check: uiSvg('<polyline points="20 6 9 17 4 12"/>', 12.5),
-        alert: uiSvg('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>', 12.5),
-        spark: uiSvg('<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>', 12),
-        trash: uiSvg('<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>', 12.5),
-        pin: uiSvg('<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>', 11),
-        bolt: uiSvg('<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>', 12),
+        star: uiSvg('<polygon points="12 2.4 15.05 8.58 21.85 9.57 16.92 14.37 18.08 21.14 12 17.94 5.92 21.14 7.08 14.37 2.15 9.57 8.95 8.58 12 2.4" fill="currentColor" fill-opacity="0.14"/>', 14.5),
+        starFilled: '<svg class="ufhpc-svg-ico" width="14.5" height="14.5" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2.4 15.05 8.58 21.85 9.57 16.92 14.37 18.08 21.14 12 17.94 5.92 21.14 7.08 14.37 2.15 9.57 8.95 8.58 12 2.4"/></svg>',
+        bell: uiSvg('<path d="M6 8.2a6 6 0 0 1 12 0c0 6.8 2.8 8.8 2.8 8.8H3.2S6 15 6 8.2Z" fill="currentColor" fill-opacity="0.16"/><path d="M10.2 21a2 2 0 0 0 3.6 0"/>', 14.5),
+        compare: uiSvg('<path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15 21 21"/><path d="M4 4l5 5"/>', 14),
+        columns: uiSvg('<rect width="18" height="18" x="3" y="3" rx="3" fill="currentColor" fill-opacity="0.12"/><path d="M12 3v18"/>', 14.5),
+        more: uiSvg('<circle cx="12" cy="12" r="1.55" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.55" fill="currentColor" stroke="none"/><circle cx="5.5" cy="12" r="1.55" fill="currentColor" stroke="none"/>', 15),
+        close: uiSvg('<path d="M17.5 6.5 6.5 17.5"/><path d="m6.5 6.5 11 11"/>', 14),
+        share: uiSvg('<path d="M4 12v7a2.5 2.5 0 0 0 2.5 2.5h11A2.5 2.5 0 0 0 20 19v-7" fill="currentColor" fill-opacity="0.10"/><polyline points="16 6.5 12 2.5 8 6.5"/><line x1="12" x2="12" y1="2.5" y2="15"/>', 14),
+        dock: uiSvg('<rect width="18" height="18" x="3" y="3" rx="3"/><path d="M9.5 3v18"/><rect width="6.5" height="18" x="3" y="3" rx="2.5" fill="currentColor" fill-opacity="0.22" stroke="none"/>', 14),
+        globe: uiSvg('<circle cx="12" cy="12" r="9.5" fill="currentColor" fill-opacity="0.13"/><path d="M12 2.5a14 14 0 0 0 0 19 14 14 0 0 0 0-19"/><path d="M2.5 12h19"/>', 14),
+        sun: uiSvg('<circle cx="12" cy="12" r="4.2" fill="currentColor" fill-opacity="0.22"/><path d="M12 2.2v2"/><path d="M12 19.8v2"/><path d="m5.05 5.05 1.4 1.4"/><path d="m17.55 17.55 1.4 1.4"/><path d="M2.2 12h2"/><path d="M19.8 12h2"/><path d="m6.45 17.55-1.4 1.4"/><path d="m18.95 5.05-1.4 1.4"/>', 13.5),
+        moon: uiSvg('<path d="M12.2 3a6.4 6.4 0 0 0 8.8 8.8A9 9 0 1 1 12.2 3Z" fill="currentColor" fill-opacity="0.22"/>', 13.5),
+        monitor: uiSvg('<rect width="19" height="13" x="2.5" y="3" rx="2.5" fill="currentColor" fill-opacity="0.16"/><line x1="8" x2="16" y1="20.5" y2="20.5"/><line x1="12" x2="12" y1="16" y2="20.5"/>', 13.5),
+        refresh: uiSvg('<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>', 13.5),
+        store: uiSvg('<path d="m2.5 7.5 3.6-4.2A2 2 0 0 1 7.6 2.5h8.8a2 2 0 0 1 1.5.8l3.6 4.2" fill="currentColor" fill-opacity="0.18"/><path d="M4.5 11.5v8A2 2 0 0 0 6.5 21.5h11a2 2 0 0 0 2-2v-8" fill="currentColor" fill-opacity="0.10"/><path d="M2.5 7.5h19v1.5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-7 0V7.5Z"/><path d="M14.5 21.5v-4.5a2 2 0 0 0-2-2h-1a2 2 0 0 0-2 2v4.5"/>', 13.5),
+        recycle: uiSvg('<path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/><path d="M11 19h8.2a1.8 1.8 0 0 0 1.55-.89 1.8 1.8 0 0 0 0-1.79l-1.22-2.12"/><path d="m14 16-3 3 3 3"/><path d="M8.293 13.596 7.196 9.5 3.1 10.598"/><path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"/><path d="m13.378 9.633 4.096 1.098 1.097-4.096"/>', 13.5),
+        chart: uiSvg('<path d="M3 18.5 8.5 12l4.5 4 8-9.5V19H3Z" fill="currentColor" fill-opacity="0.16" stroke="none"/><polyline points="21 6.5 13 15.5 8.5 11.5 3 18"/><polyline points="15.5 6.5 21 6.5 21 12"/>', 13.5),
+        trendDown: uiSvg('<polyline points="21 17 13 9 8.5 13.5 3 8"/><polyline points="15.5 17 21 17 21 11.5"/>', 11.5),
+        trendUp: uiSvg('<polyline points="21 7 13 15 8.5 10.5 3 16"/><polyline points="15.5 7 21 7 21 12.5"/>', 11.5),
+        trendFlat: uiSvg('<path d="M4 12h15"/><polyline points="14.5 7.5 19.5 12 14.5 16.5"/>', 11.5),
+        cpu: uiSvg('<rect width="16" height="16" x="4" y="4" rx="2.5" fill="currentColor" fill-opacity="0.14"/><rect width="6" height="6" x="9" y="9" rx="1" fill="currentColor" fill-opacity="0.28"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/>', 13.5),
+        car: uiSvg('<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" fill="currentColor" fill-opacity="0.16"/><circle cx="7" cy="17" r="2" fill="currentColor" fill-opacity="0.22"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2" fill="currentColor" fill-opacity="0.22"/>', 13.5),
+        truck: uiSvg('<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" fill="currentColor" fill-opacity="0.16"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" fill="currentColor" fill-opacity="0.10"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>', 12),
+        box: uiSvg('<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" fill="currentColor" fill-opacity="0.16"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>', 12),
+        shield: uiSvg('<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" fill="currentColor" fill-opacity="0.18"/>', 12),
+        tag: uiSvg('<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" fill="currentColor" fill-opacity="0.18"/><circle cx="7.5" cy="7.5" r=".9" fill="currentColor"/>', 12),
+        trophy: uiSvg('<path d="M18 2.5H6v6.8a6 6 0 0 0 12 0V2.5Z" fill="currentColor" fill-opacity="0.22"/><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M5 21.5h14"/><path d="M10 14.8V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20 7 21.5"/><path d="M14 14.8V17c0 .55.47.98.97 1.21C16.15 18.75 17 20 17 21.5"/>', 11),
+        crown: uiSvg('<path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z" fill="currentColor" fill-opacity="0.22"/><path d="M5 21h14"/>', 11),
+        flame: uiSvg('<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" fill="currentColor" fill-opacity="0.22"/>', 12.5),
+        check: uiSvg('<circle cx="12" cy="12" r="9.5" fill="currentColor" fill-opacity="0.16" stroke="none"/><polyline points="17.5 8.5 10.2 15.8 6.5 12.2" stroke-width="2.1"/>', 13),
+        alert: uiSvg('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" fill="currentColor" fill-opacity="0.18"/><path d="M12 9v4"/><path d="M12 17h.01"/>', 13),
+        spark: uiSvg('<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" fill="currentColor" fill-opacity="0.22"/>', 12.5),
+        trash: uiSvg('<path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" fill="currentColor" fill-opacity="0.14"/><path d="M3 6h18"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>', 13),
+        pin: uiSvg('<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" fill="currentColor" fill-opacity="0.18"/><circle cx="12" cy="10" r="3"/>', 11.5),
+        bolt: uiSvg('<path d="M13 2 3.5 13.8h8.2L10.8 22 20.5 10.2h-8.2L13 2z" fill="currentColor" fill-opacity="0.24"/>', 12),
+        clock: uiSvg('<circle cx="12" cy="12" r="9.5" fill="currentColor" fill-opacity="0.16"/><polyline points="12 6.5 12 12 15.8 14"/>', 12),
+        wrench: uiSvg('<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" fill="currentColor" fill-opacity="0.16"/>', 12),
         chevronRight: uiSvg('<path d="m9 18 6-6-6-6"/>', 12),
         chevronLeft: uiSvg('<path d="m15 18-6-6 6-6"/>', 12),
         external: uiSvg('<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>', 11)
+    };
+
+    // Crisp Vector Circular Flags (eliminates ugly/boxy Windows Chrome system flag emojis)
+    const UI_FLAGS = {
+        eu: '<svg class="ufhpc-svg-ico ufhpc-flag-ico" width="13.5" height="13.5" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#1d4ed8" stroke="rgba(255,255,255,0.3)" stroke-width="1"/><g fill="#facc15"><circle cx="12" cy="5.4" r="1.05"/><circle cx="15.3" cy="6.3" r="1.05"/><circle cx="17.7" cy="8.7" r="1.05"/><circle cx="18.6" cy="12" r="1.05"/><circle cx="17.7" cy="15.3" r="1.05"/><circle cx="15.3" cy="17.7" r="1.05"/><circle cx="12" cy="18.6" r="1.05"/><circle cx="8.7" cy="17.7" r="1.05"/><circle cx="6.3" cy="15.3" r="1.05"/><circle cx="5.4" cy="12" r="1.05"/><circle cx="6.3" cy="8.7" r="1.05"/><circle cx="8.7" cy="6.3" r="1.05"/></g></svg>',
+        de: '<svg class="ufhpc-svg-ico ufhpc-flag-ico" width="13.5" height="13.5" viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="htDeClip"><circle cx="12" cy="12" r="10.2"/></clipPath></defs><g clip-path="url(#htDeClip)"><rect x="1" y="1" width="22" height="7.4" fill="#18181b"/><rect x="1" y="8.4" width="22" height="7.2" fill="#dc2626"/><rect x="1" y="15.6" width="22" height="7.4" fill="#facc15"/></g><circle cx="12" cy="12" r="10.2" fill="none" stroke="rgba(148,163,184,0.38)" stroke-width="1"/></svg>'
     };
 
     const STORE_BRAND_COLORS = {
@@ -215,7 +227,46 @@
         tori: '#f43f5e', vinted: '#14b8a6', huuto: '#eab308', ikea: '#2563eb',
         xxl: '#22c55e', motonet: '#ef4444', tokmanni: '#dc2626', puuilo: '#eab308',
         karkkainen: '#3b82f6', hobbyhall: '#8b5cf6', euronics: '#0284c7', veikonkone: '#f59e0b',
-        maxgaming: '#14b8a6', tietokonekauppa: '#6366f1', dustin: '#0ea5e9', swappie: '#10b981'
+        maxgaming: '#14b8a6', tietokonekauppa: '#6366f1', dustin: '#0ea5e9', swappie: '#10b981',
+        csmegastore: '#0ea5e9', compusat: '#2563eb', beesting: '#f59e0b', komplett: '#eab308',
+        cdon: '#10b981', computersalg: '#2563eb', fcomputer: '#0284c7', goblini: '#16a34a'
+    };
+
+    const STORE_DOMAIN_MAP = {
+        jimms: 'jimms.fi', verkkokauppa: 'verkkokauppa.com', gigantti: 'gigantti.fi', power: 'power.fi',
+        proshop: 'proshop.fi', datatronic: 'datatronic.fi', multitronic: 'multitronic.fi',
+        tietokonekauppa: 'tietokonekauppa.fi', datasystems: 'data-systems.fi',
+        komponenttikauppa: 'komponenttikauppa.fi', cruzbroker: 'cruzbroker.fi',
+        maxgaming: 'maxgaming.fi', vpd: 'vpd.fi', puolenkuunpelit: 'puolenkuunpelit.com',
+        veikonkone: 'veikonkone.fi', euronics: 'euronics.fi', karkkainen: 'karkkainen.com',
+        prisma: 'prisma.fi', telia: 'telia.fi', elisa: 'elisa.fi', dna: 'dna.fi',
+        hobbyhall: 'hobbyhall.fi', bigbox: 'bigbox.fi', kasuplan: 'kasuplan.fi',
+        mikromafia: 'mikromafia.fi', terastore: 'terastore.fi', digidreamer: 'digidreamer.fi',
+        csmegastore: 'csmegastore.com', eville: 'e-ville.com', satshop: 'satshop.fi',
+        dustinhome: 'dustinhome.fi', dustin: 'dustin.fi', amazon: 'amazon.de',
+        geizhals: 'geizhals.eu', idealo: 'idealo.de', tori: 'tori.fi', vinted: 'vinted.fi',
+        huuto: 'huuto.net', swappie: 'swappie.com', taitonetti: 'taitonetti.fi', fonum: 'fonum.fi',
+        xxl: 'xxl.fi', varuste: 'varuste.net', intersport: 'intersport.fi', budgetsport: 'budgetsport.fi',
+        haglofs: 'haglofs.com', partioaitta: 'partioaitta.fi', scandinavianoutdoor: 'scandinavianoutdoor.fi',
+        stadium: 'stadium.fi', yliopistonapteekki: 'ya.fi', ya: 'ya.fi', lyko: 'lyko.com',
+        kicks: 'kicks.fi', mustijamirri: 'mustijamirri.fi', zooplus: 'zooplus.fi',
+        petenkoiratarvike: 'petenkoiratarvike.com', adlibris: 'adlibris.com', suomalainen: 'suomalainen.com',
+        taloon: 'taloon.com', netrauta: 'netrauta.fi', skaupat: 's-kaupat.fi', kruoka: 'k-ruoka.fi',
+        fiksuruoka: 'fiksuruoka.fi', matsmart: 'matsmart.fi', ruohonjuuri: 'ruohonjuuri.fi',
+        tokmanni: 'tokmanni.fi', puuilo: 'puuilo.fi', ikea: 'ikea.com', jysk: 'jysk.fi',
+        sotka: 'sotka.fi', asko: 'asko.fi', masku: 'masku.com', isku: 'isku.fi', veke: 'veke.fi',
+        finnishdesignshop: 'finnishdesignshop.fi', krauta: 'k-rauta.fi', bauhaus: 'bauhaus.fi',
+        motonet: 'motonet.fi', biltema: 'biltema.fi', clasohlson: 'clasohlson.com', jula: 'jula.fi',
+        rusta: 'rusta.com', stockmann: 'stockmann.com', nettiauto: 'nettiauto.com', kamux: 'kamux.fi',
+        saka: 'saka.fi', rintajouppi: 'rinta-jouppi.com', autotie: 'autotie.fi', kauto: 'k-auto.fi',
+        hedin: 'hedinautomotive.fi', bilar99e: 'bilar99e.fi', vaihtoplus: 'vaihtoplus.fi',
+        autolle: 'autolle.com', veho: 'veho.fi', delta: 'delta.fi', msauto: 'ms-auto.fi',
+        compusat: 'compusat.fi', beesting: 'beesting.fi', komplett: 'komplett.fi', cdon: 'cdon.fi',
+        computersalg: 'computersalg.fi', fcomputer: 'fcomputer.fi', goblini: 'goblini.fi',
+        rde: 'rde.fi', galaxus: 'galaxus.de', netonnet: 'netonnet.se', hinta: 'hinta.fi',
+        hintaseuranta: 'hintaseuranta.fi', hintaopas: 'hintaopas.fi', mobilede: 'mobile.de',
+        autoscout24: 'autoscout24.com', traficom: 'traficom.fi', '1a': '1a.fi',
+        rajaville: 'rajaville.fi', turatek: 'turatek.fi', tietokone: 'tietokonekauppa.fi'
     };
 
     function getStoreBrandColor(storeName) {
@@ -227,6 +278,110 @@
         for (let i = 0; i < key.length; i++) hash = ((hash << 5) - hash) + key.charCodeAt(i);
         const hue = Math.abs(hash) % 360;
         return `hsl(${hue}, 65%, 56%)`;
+    }
+
+    function getStoreDomain(storeName, offerUrl = '') {
+        if (offerUrl) {
+            try {
+                const u = new URL(offerUrl);
+                const host = u.hostname.replace(/^www\./i, '').toLowerCase();
+                if (host && !host.includes('hinta.fi') && !host.includes('hintaseuranta.fi') && !host.includes('hintaopas.fi')) {
+                    return host;
+                }
+            } catch (_) {}
+        }
+        const raw = String(storeName || '').trim().toLowerCase();
+        const domainInName = raw.match(/\b([a-z0-9-]+\.(?:fi|com|eu|de|se|net|org|nu|dk))\b/i);
+        if (domainInName) return domainInName[1].toLowerCase();
+
+        const norm = raw
+            .replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/å/g, 'a')
+            .replace(/[^a-z0-9]/g, '');
+        if (!norm) return null;
+        if (STORE_DOMAIN_MAP[norm]) return STORE_DOMAIN_MAP[norm];
+        for (const [k, dom] of Object.entries(STORE_DOMAIN_MAP)) {
+            if (k.length >= 3 && (norm.includes(k) || k.includes(norm))) return dom;
+        }
+        if (typeof STORES !== 'undefined' && Array.isArray(STORES)) {
+            for (const s of STORES) {
+                const sKey = String(s.name || '').toLowerCase()
+                    .replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/å/g, 'a')
+                    .replace(/[^a-z0-9]/g, '');
+                if (sKey && (norm === sKey || norm.includes(sKey) || sKey.includes(norm))) {
+                    return s.match;
+                }
+            }
+        }
+        return null;
+    }
+
+    function getStoreLogoUrls(storeName, offerUrl = '', hintaLogoUrl = '') {
+        const domain = getStoreDomain(storeName, offerUrl);
+        const primary = domain
+            ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`
+            : (hintaLogoUrl || '');
+        const fallback = domain
+            ? (hintaLogoUrl || `https://icons.duckduckgo.com/ip3/${encodeURIComponent(domain)}.ico`)
+            : '';
+        return { domain, primary, fallback };
+    }
+
+    function getCurrentPageStoreLogoUrls(storeName) {
+        let pageIcon = '';
+        try {
+            if (typeof document !== 'undefined' && typeof document.querySelectorAll === 'function') {
+                const links = Array.from(document.querySelectorAll('link[rel*="apple-touch-icon" i], link[rel*="icon" i]'));
+                const scored = links
+                    .map(el => {
+                        const href = el.getAttribute('href') || '';
+                        if (!href || href.startsWith('data:image/gif')) return null;
+                        const rel = (el.getAttribute('rel') || '').toLowerCase();
+                        const sizes = (el.getAttribute('sizes') || '').toLowerCase();
+                        let score = rel.includes('apple-touch-icon') ? 40 : 10;
+                        if (/\.svg(\?|$)/i.test(href)) score += 30;
+                        else if (/\.png(\?|$)/i.test(href)) score += 20;
+                        const szM = sizes.match(/(\d+)/);
+                        if (szM) {
+                            const sz = parseInt(szM[1], 10);
+                            if (sz >= 48 && sz <= 192) score += 25;
+                            else if (sz >= 32) score += 15;
+                        }
+                        try {
+                            return { url: new URL(href, location.href).href, score };
+                        } catch (_) {
+                            return null;
+                        }
+                    })
+                    .filter(Boolean)
+                    .sort((a, b) => b.score - a.score);
+                if (scored.length > 0) pageIcon = scored[0].url;
+            }
+        } catch (_) {}
+        const byDomain = getStoreLogoUrls(storeName, typeof location !== 'undefined' ? location.href : '');
+        return {
+            primary: pageIcon || byDomain.primary,
+            fallback: pageIcon ? (byDomain.primary || byDomain.fallback) : byDomain.fallback
+        };
+    }
+
+    function renderStoreLogoHtml(storeName, offerUrl = '', stockStatus = '', hintaLogoUrl = '', variant = 'row') {
+        const initial = escapeHtml((storeName || '?').trim().charAt(0).toUpperCase() || '?');
+        const brandCol = getStoreBrandColor(storeName);
+        const urls = variant === 'header'
+            ? getCurrentPageStoreLogoUrls(storeName)
+            : getStoreLogoUrls(storeName, offerUrl, hintaLogoUrl);
+        const tileClass = variant === 'header'
+            ? 'ufhpc-store-logo-tile is-header'
+            : (variant === 'hub' ? 'ufhpc-store-logo-tile is-hub' : 'ufhpc-store-logo-tile');
+        const imgHtml = urls.primary
+            ? `<img class="ufhpc-store-logo-img" src="${escapeHtml(urls.primary)}" ${urls.fallback ? `data-fallback-src="${escapeHtml(urls.fallback)}"` : ''} referrerpolicy="no-referrer" loading="lazy" alt="" />`
+            : '';
+        const dotHtml = stockStatus ? `<span class="ufhpc-stock-dot ${escapeHtml(stockStatus)}"></span>` : '';
+        return `<span class="${tileClass}"><span class="ufhpc-store-monogram" style="background:${brandCol};">${initial}</span>${imgHtml}${dotHtml}</span>`;
+    }
+
+    function stripLeadingEmoji(str) {
+        return String(str || '').replace(/^[\p{Emoji_Presentation}\p{Extended_Pictographic}\uFE0F\u200D✓●⚠◈⚖\s]+/u, '').trim();
     }
 
     function detectPageIsLightTheme() {
@@ -6748,6 +6903,11 @@
 
             const storeCell = row.querySelector('th.hv--store');
             const storeNameEl = storeCell?.querySelector('.hv-visual-hide') || storeCell;
+            const storeImgEl = storeCell?.querySelector('img');
+            const rawLogoSrc = storeImgEl?.getAttribute('src') || storeImgEl?.getAttribute('data-src') || '';
+            const logoUrl = rawLogoSrc
+                ? (rawLogoSrc.startsWith('http') ? rawLogoSrc : `https://hinta.fi${rawLogoSrc.startsWith('/') ? '' : '/'}${rawLogoSrc}`)
+                : '';
             const prodCell = row.querySelector('td.hv--product');
             const prodText = prodCell ? prodCell.textContent.trim() : '';
             const storeLinkEl = storeCell?.querySelector('a[href]') || prodCell?.querySelector('a[href]');
@@ -6778,6 +6938,7 @@
                     stockStatus,
                     stockLabel: availEl?.getAttribute('title')?.replace(/Saatavuus:\s*/i, '') || '',
                     productTitle: prodText,
+                    logoUrl,
                     isClubOffer: isClubInHinta,
                     clubLabel
                 });
@@ -9763,15 +9924,20 @@
                 align-items: center;
                 gap: 4px;
                 cursor: pointer;
-                padding: 2px 6px;
-                border-radius: 5px;
+                padding: 2.5px 7px;
+                border-radius: 999px;
                 background: rgba(16, 185, 129, 0.12);
-                border: 1px solid rgba(16, 185, 129, 0.25);
-                align-self: flex-start;
-                transition: all 0.12s ease;
+                border: 1px solid rgba(16, 185, 129, 0.28);
+                align-self: flex-end;
+                white-space: nowrap;
+                max-width: 100%;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
             }
             .ufhpc-metric-timing:hover {
                 background: rgba(16, 185, 129, 0.22);
+                border-color: rgba(52, 211, 153, 0.5);
                 color: #a7f3d0;
             }
 
@@ -9889,12 +10055,15 @@
                 gap: 4px;
             }
             .ufhpc-pill-btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
                 background: rgba(255, 255, 255, 0.035);
                 border: 1px solid rgba(255, 255, 255, 0.08);
                 color: #94a3b8;
                 font-size: 9.5px;
                 font-weight: 600;
-                padding: 2.5px 7.5px;
+                padding: 3px 8px;
                 border-radius: 999px;
                 cursor: pointer;
                 transition: all 0.12s ease;
@@ -9977,11 +10146,12 @@
             .ufhpc-lowest-tag {
                 display: inline-flex;
                 align-items: center;
+                gap: 3.5px;
                 flex-shrink: 0;
                 white-space: nowrap;
-                padding: 1.5px 5.5px;
-                border-radius: 5px;
-                font-size: 8.5px;
+                padding: 2px 6.5px;
+                border-radius: 6px;
+                font-size: 9px;
                 font-weight: 800;
                 letter-spacing: 0.02em;
                 background: rgba(16, 185, 129, 0.16);
@@ -9991,11 +10161,12 @@
             .ufhpc-club-tag {
                 display: inline-flex;
                 align-items: center;
+                gap: 3.5px;
                 flex-shrink: 0;
                 white-space: nowrap;
-                padding: 1.5px 5.5px;
-                border-radius: 5px;
-                font-size: 8.5px;
+                padding: 2px 6.5px;
+                border-radius: 6px;
+                font-size: 9px;
                 font-weight: 800;
                 letter-spacing: 0.02em;
                 background: linear-gradient(135deg, rgba(168, 85, 247, 0.32), rgba(245, 158, 11, 0.28));
@@ -10761,6 +10932,9 @@
                 margin-bottom: 4px;
             }
             .ufhpc-eu-title {
+                display: inline-flex;
+                align-items: center;
+                gap: 5.5px;
                 font-size: 10.5px;
                 font-weight: 800;
                 color: #bfdbfe;
@@ -10826,12 +11000,16 @@
             }
             .ufhpc-eu-hub-btn {
                 flex: 1 1 auto;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 5px;
                 text-align: center;
                 text-decoration: none;
                 font-size: 10px;
                 font-weight: 700;
-                padding: 4px 7px;
-                border-radius: 6px;
+                padding: 5px 7px;
+                border-radius: 7px;
                 background: rgba(30, 41, 59, 0.75);
                 color: #cbd5e1;
                 border: 1px solid rgba(148, 163, 184, 0.22);
@@ -11763,6 +11941,9 @@
                 background: linear-gradient(90deg, #10b981 0%, #34d399 22%, #f59e0b 58%, #ef4444 100%);
                 box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
             }
+            .ufhpc-spectrum-track.is-narrow-good {
+                background: linear-gradient(90deg, #059669 0%, #10b981 52%, #34d399 82%, #f59e0b 100%);
+            }
             .ufhpc-spectrum-marker {
                 position: absolute;
                 top: 50%;
@@ -11809,29 +11990,96 @@
                 position: relative;
                 z-index: 1;
             }
-            .ufhpc-store-avatar {
+            .ufhpc-store-avatar,
+            .ufhpc-store-logo-tile {
                 position: relative;
-                width: 22px;
-                height: 22px;
-                border-radius: 7px;
+                width: 24px;
+                height: 24px;
+                border-radius: 7.5px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+                overflow: visible;
+                transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+            }
+            .ufhpc-store-logo-tile.is-header {
+                width: 18px;
+                height: 18px;
+                border-radius: 5.5px;
+            }
+            .ufhpc-store-logo-tile.is-hub {
+                width: 15px;
+                height: 15px;
+                border-radius: 4.5px;
+            }
+            .ufhpc-store-monogram {
+                position: absolute;
+                inset: 0;
+                border-radius: inherit;
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
                 font-size: 10.5px;
                 font-weight: 800;
                 color: #ffffff;
-                flex-shrink: 0;
                 letter-spacing: -0.02em;
                 box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+                transition: opacity 0.18s ease;
             }
-            .ufhpc-store-avatar .ufhpc-stock-dot {
+            .ufhpc-store-logo-tile.is-header .ufhpc-store-monogram {
+                font-size: 9px;
+            }
+            .ufhpc-store-logo-tile.is-hub .ufhpc-store-monogram {
+                font-size: 8px;
+            }
+            .ufhpc-store-logo-tile.has-logo {
+                background: rgba(255, 255, 255, 0.96);
+                border: 1px solid rgba(255, 255, 255, 0.24);
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28), inset 0 1px 0 #ffffff;
+            }
+            .ufhpc-store-logo-tile.has-logo .ufhpc-store-monogram {
+                opacity: 0;
+            }
+            .ufhpc-store-logo-img {
+                position: relative;
+                z-index: 1;
+                width: 17px;
+                height: 17px;
+                object-fit: contain;
+                border-radius: 4px;
+                opacity: 0;
+                transition: opacity 0.18s ease;
+                display: block;
+                pointer-events: none;
+            }
+            .ufhpc-store-logo-tile.is-header .ufhpc-store-logo-img {
+                width: 13px;
+                height: 13px;
+                border-radius: 3px;
+            }
+            .ufhpc-store-logo-tile.is-hub .ufhpc-store-logo-img {
+                width: 11px;
+                height: 11px;
+                border-radius: 2.5px;
+            }
+            .ufhpc-store-logo-img.is-loaded {
+                opacity: 1;
+            }
+            .ufhpc-store-avatar .ufhpc-stock-dot,
+            .ufhpc-store-logo-tile .ufhpc-stock-dot {
                 position: absolute;
-                right: -2px;
-                bottom: -2px;
-                width: 7px;
-                height: 7px;
+                right: -2.5px;
+                bottom: -2.5px;
+                z-index: 2;
+                width: 7.5px;
+                height: 7.5px;
                 border: 1.5px solid #0d111a;
             }
+            .ufhpc-tab.is-active-stores .ufhpc-svg-ico { color: #10b981; }
+            .ufhpc-tab.is-active-used .ufhpc-svg-ico { color: #f43f5e; }
+            .ufhpc-tab.is-active-history .ufhpc-svg-ico { color: #6366f1; }
+            .ufhpc-tab.is-active-bundle .ufhpc-svg-ico { color: #38bdf8; }
             .ufhpc-store-delta {
                 display: inline-flex;
                 align-items: center;
@@ -12086,8 +12334,56 @@
             .ufhpc-wrapper.is-light .ufhpc-tori-row:hover {
                 background: rgba(15, 23, 42, 0.035);
             }
-            .ufhpc-wrapper.is-light .ufhpc-store-avatar .ufhpc-stock-dot {
+            .ufhpc-wrapper.is-light .ufhpc-store-avatar .ufhpc-stock-dot,
+            .ufhpc-wrapper.is-light .ufhpc-store-logo-tile .ufhpc-stock-dot {
                 border-color: #ffffff;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-store-logo-tile.has-logo {
+                background: #ffffff;
+                border-color: rgba(15, 23, 42, 0.12);
+                box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-icon-btn:hover {
+                background: rgba(15, 23, 42, 0.085);
+                color: #0f172a;
+                border-color: rgba(15, 23, 42, 0.22);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-icon-btn.is-active {
+                background: rgba(245, 158, 11, 0.16);
+                color: #b45309;
+                border-color: rgba(217, 119, 6, 0.42);
+                box-shadow: 0 1px 4px rgba(217, 119, 6, 0.14);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-icon-btn.is-active-compare {
+                background: rgba(99, 102, 241, 0.14);
+                color: #4338ca;
+                border-color: rgba(79, 70, 229, 0.36);
+                box-shadow: 0 1px 4px rgba(79, 70, 229, 0.14);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-metric-timing {
+                color: #047857;
+                background: rgba(16, 185, 129, 0.12);
+                border-color: rgba(16, 185, 129, 0.32);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-metric-timing:hover {
+                color: #064e3b;
+                background: rgba(16, 185, 129, 0.24);
+                border-color: rgba(5, 150, 105, 0.52);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-forecast-chip.is-buy_now {
+                background: rgba(16, 185, 129, 0.12);
+                border-color: rgba(16, 185, 129, 0.32);
+                color: #047857;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-forecast-chip.is-buy_now:hover {
+                background: rgba(16, 185, 129, 0.22);
+                color: #064e3b;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-forecast-chip.is-wait_sale,
+            .ufhpc-wrapper.is-light .ufhpc-forecast-chip.is-wait_dip {
+                background: rgba(245, 158, 11, 0.12);
+                border-color: rgba(217, 119, 6, 0.34);
+                color: #b45309;
             }
             .ufhpc-wrapper.is-light .ufhpc-search-box,
             .ufhpc-wrapper.is-light .ufhpc-variant-select {
@@ -12104,6 +12400,11 @@
                 background: rgba(15, 23, 42, 0.06);
                 border-color: rgba(15, 23, 42, 0.12);
                 color: #0f172a;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-search-btn:hover {
+                background: rgba(15, 23, 42, 0.13);
+                border-color: rgba(15, 23, 42, 0.24);
+                color: #020617;
             }
             .ufhpc-wrapper.is-light .ufhpc-ac-menu,
             .ufhpc-wrapper.is-light .ufhpc-watchlist-modal {
@@ -12123,13 +12424,18 @@
                 color: #475569;
             }
             .ufhpc-wrapper.is-light .ufhpc-pill-btn:hover {
+                background: rgba(15, 23, 42, 0.085);
                 color: #0f172a;
-                border-color: rgba(15, 23, 42, 0.2);
+                border-color: rgba(15, 23, 42, 0.22);
             }
             .ufhpc-wrapper.is-light .ufhpc-pill-btn.is-active {
                 background: rgba(16, 185, 129, 0.14);
                 color: #047857;
-                border-color: rgba(16, 185, 129, 0.4);
+                border-color: rgba(16, 185, 129, 0.42);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-pill-btn.is-active:hover {
+                background: rgba(16, 185, 129, 0.22);
+                color: #064e3b;
             }
             .ufhpc-wrapper.is-light .ufhpc-here-tag {
                 background: rgba(15, 23, 42, 0.07);
@@ -12137,6 +12443,14 @@
                 border-color: rgba(15, 23, 42, 0.14);
             }
             .ufhpc-wrapper.is-light .ufhpc-lowest-tag {
+                color: #047857;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-club-tag {
+                background: rgba(147, 51, 234, 0.12);
+                color: #7e22ce;
+                border-color: rgba(147, 51, 234, 0.34);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-nonclub-tag {
                 color: #047857;
             }
             .ufhpc-wrapper.is-light .ufhpc-eu-card {
@@ -12156,13 +12470,69 @@
                 color: #047857;
             }
             .ufhpc-wrapper.is-light .ufhpc-eu-hub-btn {
+                background: rgba(255, 255, 255, 0.72);
+                border-color: rgba(15, 23, 42, 0.12);
+                color: #1e293b;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-eu-hub-btn:hover {
+                background: rgba(37, 99, 235, 0.11);
+                border-color: rgba(37, 99, 235, 0.38);
+                color: #0f172a;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-chart-tab {
                 background: rgba(15, 23, 42, 0.04);
+                border-color: rgba(15, 23, 42, 0.1);
+                color: #475569;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-chart-tab:hover {
+                background: rgba(15, 23, 42, 0.09);
+                color: #0f172a;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-chart-tab.is-active {
+                background: rgba(16, 185, 129, 0.14);
+                color: #047857;
+                border-color: rgba(16, 185, 129, 0.4);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-chart-tab.is-active-tori {
+                background: rgba(244, 63, 94, 0.12);
+                color: #be123c;
+                border-color: rgba(244, 63, 94, 0.38);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-bundle-summary,
+            .ufhpc-wrapper.is-light .ufhpc-component-card {
+                background: rgba(255, 255, 255, 0.76);
+                border-color: rgba(15, 23, 42, 0.09);
+                color: #1e293b;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-component-name,
+            .ufhpc-wrapper.is-light .ufhpc-bundle-summary-head,
+            .ufhpc-wrapper.is-light .ufhpc-bgrid-val {
+                color: #0f172a;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-comp-link-btn,
+            .ufhpc-wrapper.is-light .ufhpc-bch-filter-btn {
+                background: rgba(15, 23, 42, 0.045);
                 border-color: rgba(15, 23, 42, 0.12);
                 color: #334155;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-comp-link-btn:hover,
+            .ufhpc-wrapper.is-light .ufhpc-bch-filter-btn:hover {
+                background: rgba(15, 23, 42, 0.1);
+                border-color: rgba(15, 23, 42, 0.24);
+                color: #0f172a;
             }
             .ufhpc-wrapper.is-light .ufhpc-bargain-quote {
                 background: rgba(15, 23, 42, 0.05);
                 color: #1e293b;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-btn-copy-offer {
+                background: rgba(99, 102, 241, 0.14);
+                color: #4338ca;
+                border-color: rgba(79, 70, 229, 0.35);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-btn-copy-offer:hover {
+                background: rgba(99, 102, 241, 0.24);
+                color: #312e81;
             }
             .ufhpc-wrapper.is-light .ufhpc-chart-title {
                 color: #334155;
@@ -12182,12 +12552,56 @@
             .ufhpc-wrapper.is-light .ufhpc-col-compare {
                 border-left-color: rgba(15, 23, 42, 0.1);
             }
-            .ufhpc-wrapper.is-light .ufhpc-btn-hinta { color: #047857; }
-            .ufhpc-wrapper.is-light .ufhpc-btn-hintaseuranta { color: #0369a1; }
-            .ufhpc-wrapper.is-light .ufhpc-btn-hintaopas { color: #1d4ed8; }
-            .ufhpc-wrapper.is-light .ufhpc-btn-tori { color: #be123c; }
-            .ufhpc-wrapper.is-light .ufhpc-btn-vinted { color: #0f766e; }
-            .ufhpc-wrapper.is-light .ufhpc-btn-huuto { color: #b45309; }
+            .ufhpc-wrapper.is-light .ufhpc-btn:hover {
+                box-shadow: 0 4px 12px rgba(15, 23, 42, 0.10);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-btn.is-secondary {
+                background: rgba(15, 23, 42, 0.045) !important;
+                color: #475569 !important;
+                border: 1px solid rgba(15, 23, 42, 0.12) !important;
+                opacity: 0.88;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-btn.is-secondary:hover {
+                background: rgba(15, 23, 42, 0.10) !important;
+                color: #0f172a !important;
+                border-color: rgba(15, 23, 42, 0.24) !important;
+                opacity: 1;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-btn.is-zero {
+                background: rgba(15, 23, 42, 0.03) !important;
+                color: #64748b !important;
+                border: 1px solid rgba(15, 23, 42, 0.09) !important;
+                opacity: 0.72;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-btn.is-zero:hover {
+                background: rgba(15, 23, 42, 0.085) !important;
+                color: #0f172a !important;
+                border-color: rgba(15, 23, 42, 0.22) !important;
+                opacity: 1;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-btn-hinta { color: #047857; background: rgba(16, 185, 129, 0.13); border-color: rgba(16, 185, 129, 0.38); }
+            .ufhpc-wrapper.is-light .ufhpc-btn-hinta:hover { color: #064e3b; background: rgba(16, 185, 129, 0.23); border-color: rgba(5, 150, 105, 0.52); }
+            .ufhpc-wrapper.is-light .ufhpc-btn-hintaseuranta { color: #0369a1; background: rgba(14, 165, 233, 0.12); border-color: rgba(14, 165, 233, 0.36); }
+            .ufhpc-wrapper.is-light .ufhpc-btn-hintaseuranta:hover { color: #0c4a6e; background: rgba(14, 165, 233, 0.22); border-color: rgba(2, 132, 199, 0.5); }
+            .ufhpc-wrapper.is-light .ufhpc-btn-hintaopas { color: #1d4ed8; background: rgba(59, 130, 246, 0.12); border-color: rgba(59, 130, 246, 0.36); }
+            .ufhpc-wrapper.is-light .ufhpc-btn-hintaopas:hover { color: #1e3a8a; background: rgba(59, 130, 246, 0.22); border-color: rgba(37, 99, 235, 0.5); }
+            .ufhpc-wrapper.is-light .ufhpc-btn-tori { color: #be123c; background: rgba(244, 63, 94, 0.11); border-color: rgba(244, 63, 94, 0.34); }
+            .ufhpc-wrapper.is-light .ufhpc-btn-tori:hover { color: #881337; background: rgba(244, 63, 94, 0.20); border-color: rgba(225, 29, 72, 0.48); }
+            .ufhpc-wrapper.is-light .ufhpc-btn-vinted { color: #0f766e; background: rgba(20, 184, 166, 0.12); border-color: rgba(20, 184, 166, 0.36); }
+            .ufhpc-wrapper.is-light .ufhpc-btn-vinted:hover { color: #134e4a; background: rgba(20, 184, 166, 0.22); border-color: rgba(13, 148, 136, 0.5); }
+            .ufhpc-wrapper.is-light .ufhpc-btn-huuto { color: #b45309; background: rgba(245, 158, 11, 0.13); border-color: rgba(217, 119, 6, 0.38); }
+            .ufhpc-wrapper.is-light .ufhpc-btn-huuto:hover { color: #78350f; background: rgba(245, 158, 11, 0.23); border-color: rgba(180, 83, 9, 0.52); }
+            .ufhpc-wrapper.is-light .ufhpc-btn-intersport { color: #1d4ed8; }
+            .ufhpc-wrapper.is-light .ufhpc-btn-intersport:hover { color: #1e3a8a; background: rgba(37, 99, 235, 0.22); }
+            .ufhpc-wrapper.is-light .ufhpc-btn-budgetsport { color: #c2410c; }
+            .ufhpc-wrapper.is-light .ufhpc-btn-budgetsport:hover { color: #7c2d12; background: rgba(234, 88, 12, 0.22); }
+            .ufhpc-wrapper.is-light .ufhpc-btn-hedin:hover { color: #0369a1; }
+            .ufhpc-wrapper.is-light .ufhpc-btn-auto1:hover { color: #92400e; }
+            .ufhpc-wrapper.is-light .ufhpc-btn-kamux:hover { color: #065f46; }
+            .ufhpc-wrapper.is-light .ufhpc-btn-saka:hover { color: #991b1b; }
+            .ufhpc-wrapper.is-light .ufhpc-btn-rintajouppi:hover { color: #3730a3; }
+            .ufhpc-wrapper.is-light .ufhpc-btn-kauto:hover { color: #9d174d; }
+            .ufhpc-wrapper.is-light .ufhpc-btn-nettiauto:hover { color: #9a3412; }
         `;
     }
 
@@ -12773,7 +13187,7 @@
                 <div class="ufhpc-panel ${this.isExpanded ? 'is-expanded' : ''}">
                     <div class="ufhpc-header-bar">
                         <div class="ufhpc-brand-top">
-                            <span class="ufhpc-brand-store">${BRAND_LOGO_SVG_MINI}${escapeHtml(detectCurrentStore()?.name || t.headerTag)}</span>
+                            <span class="ufhpc-brand-store">${BRAND_LOGO_SVG_MINI}<span class="ufhpc-brand-dot">·</span>${renderStoreLogoHtml(detectCurrentStore()?.name || t.headerTag, location.href, '', '', 'header')}${escapeHtml(detectCurrentStore()?.name || t.headerTag)}</span>
                         </div>
                         <div class="ufhpc-header-btns">
                             <button class="ufhpc-icon-btn ufhpc-btn-close" id="ufhpc-collapse-btn" title="Collapse (Esc)">${UI_ICONS.close}</button>
@@ -12888,12 +13302,11 @@
                         const displayedPrice = this.includeShipping ? (offer.totalPrice || offer.price) : offer.price;
                         const barPct = compMaxPrice > 0 ? Math.max(18, Math.min(100, Math.round((displayedPrice / compMaxPrice) * 100))) : 0;
                         const deltaDiff = (!isCompCheapest && compMinPrice > 0) ? (displayedPrice - compMinPrice) : 0;
-                        const initial = escapeHtml((offer.store || '?').trim().charAt(0).toUpperCase() || '?');
                         return `
                             <a class="ufhpc-store-row ${isCompCheapest ? 'is-cheapest' : ''}" href="${escapeHtml(offer.url)}" target="_blank" rel="noopener noreferrer">
                                 <span class="ufhpc-store-bar" style="--bar-pct:${barPct}%;"></span>
                                 <div class="ufhpc-store-left">
-                                    <span class="ufhpc-store-avatar" style="background:${getStoreBrandColor(offer.store)};">${initial}<span class="ufhpc-stock-dot ${offer.stockStatus}"></span></span>
+                                    ${renderStoreLogoHtml(offer.store, offer.url, offer.stockStatus, offer.logoUrl, 'row')}
                                     <span class="ufhpc-store-name">${escapeHtml(offer.store)}</span>
                                     ${isCompCheapest ? `<span class="ufhpc-lowest-tag">${UI_ICONS.trophy} ${this.lang === 'en' ? 'Lowest' : 'Halvin'}</span>` : ''}
                                 </div>
@@ -13130,7 +13543,7 @@
                         ${dealerRows.map(d => `
                             <a class="ufhpc-veh-dealer-row" href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer">
                                 <div class="ufhpc-veh-dealer-left">
-                                    <span class="ufhpc-veh-dot" style="background: ${d.color};"></span>
+                                    ${renderStoreLogoHtml(d.name, d.url, '', '', 'row')}
                                     <span class="ufhpc-veh-dealer-name">${escapeHtml(d.name)}</span>
                                     <span class="ufhpc-veh-dealer-badge">${escapeHtml(d.tag)}</span>
                                 </div>
@@ -13170,8 +13583,6 @@
                             const displayedPrice = this.includeShipping ? (offer.totalPrice || offer.price) : offer.price;
                             const barPct = maxOfferPrice > 0 ? Math.max(18, Math.min(100, Math.round((displayedPrice / maxOfferPrice) * 100))) : 0;
                             const deltaFromLowest = (!isCheapestOffer && !offer.isClubOffer && minOfferPrice > 0) ? (displayedPrice - minOfferPrice) : 0;
-                            const storeInitial = escapeHtml((offer.store || '?').trim().charAt(0).toUpperCase() || '?');
-                            const brandCol = getStoreBrandColor(offer.store);
                             let shipText = offer.deliveryFee === 0
                                 ? t.freeShipping
                                 : (this.includeShipping
@@ -13184,7 +13595,7 @@
                                 <a class="ufhpc-store-row ${isCurrent ? 'is-current-store' : ''} ${isCheapestOffer ? 'is-cheapest' : ''} ${offer.isClubOffer ? 'is-club-offer' : ''}" href="${escapeHtml(offer.url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(offer.stockLabel)}">
                                     <span class="ufhpc-store-bar" style="--bar-pct:${barPct}%;"></span>
                                     <div class="ufhpc-store-left">
-                                        <span class="ufhpc-store-avatar" style="background:${brandCol};">${storeInitial}<span class="ufhpc-stock-dot ${offer.stockStatus}"></span></span>
+                                        ${renderStoreLogoHtml(offer.store, offer.url, offer.stockStatus, offer.logoUrl, 'row')}
                                         <span class="ufhpc-store-name">${escapeHtml(offer.store)}</span>
                                         ${isCurrent ? `<span class="ufhpc-here-tag">${this.lang === 'en' ? 'Here' : 'Täällä'}</span>` : ''}
                                         ${isCheapestOffer ? `<span class="ufhpc-lowest-tag">${UI_ICONS.trophy} ${this.lang === 'en' ? 'Lowest' : 'Halvin'}</span>` : ''}
@@ -13538,19 +13949,26 @@
             const forecast = !productInfo.isUsedSite
                 ? computePredictivePriceAnalytics(marketProd?.history, lowestPrice || productInfo.currentPrice, this.lang)
                 : null;
+            const forecastTrendIcon = forecast
+                ? (forecast.trendDir === 'falling' ? UI_ICONS.trendDown : (forecast.trendDir === 'rising' ? UI_ICONS.trendUp : UI_ICONS.trendFlat))
+                : '';
+            const forecastTrendText = forecast ? stripLeadingEmoji(forecast.trendLabel) : '';
+            const forecastActionIcon = forecast
+                ? (forecast.action === 'buy_now' ? UI_ICONS.bolt : (forecast.action === 'wait_sale' || forecast.action === 'wait_dip' ? UI_ICONS.clock : UI_ICONS.chart))
+                : '';
             const isCurrentExpensive = verdict.diffEur !== null && verdict.diffEur > 1.0;
             // Suppress standalone chip when current store is expensive so we don't display a green BUY NOW directly under a red TOO EXPENSIVE card
             const forecastChipHtml = (forecast && !isCurrentExpensive && (forecast.action === 'buy_now' || forecast.action === 'wait_sale')) ? `
                 <div class="ufhpc-forecast-chip is-${escapeHtml(forecast.action)}" data-main-tab="history" title="${escapeHtml(forecast.headline)}">
-                    <span>${forecast.icon} ${escapeHtml(forecast.badge)}</span>
-                    <span style="opacity:0.85;">${escapeHtml(forecast.trendLabel)} ❯</span>
+                    <span style="display:inline-flex;align-items:center;gap:5px;">${forecastActionIcon} ${escapeHtml(forecast.badge)}</span>
+                    <span style="display:inline-flex;align-items:center;gap:4px;opacity:0.88;">${forecastTrendIcon} ${escapeHtml(forecastTrendText)} ${UI_ICONS.chevronRight}</span>
                 </div>
             ` : '';
             const forecastCardHtml = forecast ? `
                 <div class="ufhpc-forecast-card is-${escapeHtml(forecast.action)}">
                     <div class="ufhpc-forecast-top">
-                        <span class="ufhpc-forecast-badge">${forecast.icon} ${escapeHtml(forecast.badge)}</span>
-                        <span class="ufhpc-forecast-trend">${escapeHtml(forecast.trendLabel)}</span>
+                        <span class="ufhpc-forecast-badge" style="display:inline-flex;align-items:center;gap:5px;">${forecastActionIcon} ${escapeHtml(forecast.badge)}</span>
+                        <span class="ufhpc-forecast-trend" style="display:inline-flex;align-items:center;gap:4px;">${forecastTrendIcon} ${escapeHtml(forecastTrendText)}</span>
                     </div>
                     <div>${escapeHtml(forecast.headline)}</div>
                 </div>
@@ -13562,15 +13980,15 @@
                 euCrossBorderHtml = `
                     <div class="ufhpc-eu-card">
                         <div class="ufhpc-eu-head">
-                            <span class="ufhpc-eu-title">🇩🇪 ${this.lang === 'en' ? 'Germany & EU Car Market (Import Benchmark)' : 'Saksa & EU-tuontiautojen hintataso'}</span>
+                            <span class="ufhpc-eu-title">${UI_FLAGS.de} ${this.lang === 'en' ? 'Germany & EU Car Market (Import Benchmark)' : 'Saksa & EU-tuontiautojen hintataso'}</span>
                         </div>
                         <div class="ufhpc-eu-hubs">
-                            <a class="ufhpc-eu-hub-btn" href="${escapeHtml(vLinks.mobileDeUrl)}" target="_blank" rel="noopener noreferrer">🇩🇪 Mobile.de (Saksa) ↗</a>
-                            <a class="ufhpc-eu-hub-btn" href="${escapeHtml(vLinks.autoScoutUrl)}" target="_blank" rel="noopener noreferrer">🇪🇺 AutoScout24 (EU) ↗</a>
+                            <a class="ufhpc-eu-hub-btn" href="${escapeHtml(vLinks.mobileDeUrl)}" target="_blank" rel="noopener noreferrer">${UI_FLAGS.de} Mobile.de ↗</a>
+                            <a class="ufhpc-eu-hub-btn" href="${escapeHtml(vLinks.autoScoutUrl)}" target="_blank" rel="noopener noreferrer">${UI_FLAGS.eu} AutoScout24 ↗</a>
                             ${vData?.regPlate ? `
-                                <a class="ufhpc-eu-hub-btn" href="${escapeHtml(vLinks.motonetUrl)}" target="_blank" rel="noopener noreferrer">🔧 Motonet (${escapeHtml(vData.regPlate)}) ↗</a>
-                                <a class="ufhpc-eu-hub-btn" href="${escapeHtml(vLinks.biltemaUrl)}" target="_blank" rel="noopener noreferrer">🚗 Biltema (${escapeHtml(vData.regPlate)}) ↗</a>
-                                ${vLinks.traficomUrl ? `<a class="ufhpc-eu-hub-btn" href="${escapeHtml(vLinks.traficomUrl)}" target="_blank" rel="noopener noreferrer">📋 Traficom (${escapeHtml(vData.regPlate)}) ↗</a>` : ''}
+                                <a class="ufhpc-eu-hub-btn" href="${escapeHtml(vLinks.motonetUrl)}" target="_blank" rel="noopener noreferrer">${renderStoreLogoHtml('Motonet', vLinks.motonetUrl, '', '', 'hub')} Motonet (${escapeHtml(vData.regPlate)}) ↗</a>
+                                <a class="ufhpc-eu-hub-btn" href="${escapeHtml(vLinks.biltemaUrl)}" target="_blank" rel="noopener noreferrer">${renderStoreLogoHtml('Biltema', vLinks.biltemaUrl, '', '', 'hub')} Biltema (${escapeHtml(vData.regPlate)}) ↗</a>
+                                ${vLinks.traficomUrl ? `<a class="ufhpc-eu-hub-btn" href="${escapeHtml(vLinks.traficomUrl)}" target="_blank" rel="noopener noreferrer">${UI_ICONS.shield} Traficom (${escapeHtml(vData.regPlate)}) ↗</a>` : ''}
                             ` : ''}
                         </div>
                     </div>
@@ -13606,10 +14024,11 @@
                     euCrossBorderHtml = `
                         <div class="ufhpc-eu-card ${isCheaperInEu ? 'is-cheaper-eu' : ''}">
                             <div class="ufhpc-eu-head">
-                                <span class="ufhpc-eu-title">🇪🇺 ${this.lang === 'en' ? 'EU / Germany Landed Cost (25.5% FI VAT)' : 'EU / Saksa Suomeen toimitettuna (ALV 25,5%)'}</span>
+                                <span class="ufhpc-eu-title">${UI_FLAGS.eu} ${this.lang === 'en' ? 'EU / Germany Landed Cost (25.5% FI VAT)' : 'EU / Saksa Suomeen toimitettuna (ALV 25,5%)'}</span>
                                 <span class="ufhpc-eu-delta ${isCheaperInEu ? 'is-save' : ''}">${escapeHtml(deltaLabel)}</span>
                             </div>
                             <a class="ufhpc-eu-row" href="${escapeHtml(euData.url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(euData.title)}">
+                                ${renderStoreLogoHtml('Amazon.de', euData.url, '', '', 'row')}
                                 <div style="min-width:0;flex:1;">
                                     <div class="ufhpc-eu-prod">Amazon.de: ${escapeHtml(euData.title)}</div>
                                     <div class="ufhpc-eu-math">${euData.alreadyFiVat
@@ -13620,9 +14039,9 @@
                                 <div class="ufhpc-eu-total">${formatEur(euData.landedTotalEur)} ↗</div>
                             </a>
                             <div class="ufhpc-eu-hubs">
-                                <a class="ufhpc-eu-hub-btn" href="${escapeHtml(euLinks.amazonDeUrl)}" target="_blank" rel="noopener noreferrer">🇩🇪 Amazon.de ↗</a>
-                                <a class="ufhpc-eu-hub-btn" href="${escapeHtml(euLinks.geizhalsUrl)}" target="_blank" rel="noopener noreferrer">🇪🇺 Geizhals.eu ↗</a>
-                                <a class="ufhpc-eu-hub-btn" href="${escapeHtml(euLinks.idealoUrl)}" target="_blank" rel="noopener noreferrer">🇩🇪 Idealo.de ↗</a>
+                                <a class="ufhpc-eu-hub-btn" href="${escapeHtml(euLinks.amazonDeUrl)}" target="_blank" rel="noopener noreferrer">${UI_FLAGS.de} Amazon.de ↗</a>
+                                <a class="ufhpc-eu-hub-btn" href="${escapeHtml(euLinks.geizhalsUrl)}" target="_blank" rel="noopener noreferrer">${UI_FLAGS.eu} Geizhals.eu ↗</a>
+                                <a class="ufhpc-eu-hub-btn" href="${escapeHtml(euLinks.idealoUrl)}" target="_blank" rel="noopener noreferrer">${UI_FLAGS.de} Idealo.de ↗</a>
                             </div>
                         </div>
                     `;
@@ -13630,12 +14049,12 @@
                     euCrossBorderHtml = `
                         <div class="ufhpc-eu-card">
                             <div class="ufhpc-eu-head">
-                                <span class="ufhpc-eu-title">🇪🇺 ${this.lang === 'en' ? 'Check EU / Germany Price ("Suomi-lisä")' : 'Tarkista EU / Saksa -hintataso (Suomi-lisä)'}</span>
+                                <span class="ufhpc-eu-title">${UI_FLAGS.eu} ${this.lang === 'en' ? 'Check EU / Germany Price ("Suomi-lisä")' : 'Tarkista EU / Saksa -hintataso (Suomi-lisä)'}</span>
                             </div>
                             <div class="ufhpc-eu-hubs">
-                                <a class="ufhpc-eu-hub-btn" href="${escapeHtml(euLinks.amazonDeUrl)}" target="_blank" rel="noopener noreferrer">🇩🇪 Amazon.de ↗</a>
-                                <a class="ufhpc-eu-hub-btn" href="${escapeHtml(euLinks.geizhalsUrl)}" target="_blank" rel="noopener noreferrer">🇪🇺 Geizhals.eu ↗</a>
-                                <a class="ufhpc-eu-hub-btn" href="${escapeHtml(euLinks.idealoUrl)}" target="_blank" rel="noopener noreferrer">🇩🇪 Idealo.de ↗</a>
+                                <a class="ufhpc-eu-hub-btn" href="${escapeHtml(euLinks.amazonDeUrl)}" target="_blank" rel="noopener noreferrer">${UI_FLAGS.de} Amazon.de ↗</a>
+                                <a class="ufhpc-eu-hub-btn" href="${escapeHtml(euLinks.geizhalsUrl)}" target="_blank" rel="noopener noreferrer">${UI_FLAGS.eu} Geizhals.eu ↗</a>
+                                <a class="ufhpc-eu-hub-btn" href="${escapeHtml(euLinks.idealoUrl)}" target="_blank" rel="noopener noreferrer">${UI_FLAGS.de} Idealo.de ↗</a>
                             </div>
                         </div>
                     `;
@@ -13975,9 +14394,10 @@
                     const specMax = Math.max(...specPool, productInfo.currentPrice);
                     if (specMax > specMin + 1) {
                         const markerPct = Math.max(2, Math.min(98, ((productInfo.currentPrice - specMin) / (specMax - specMin)) * 100));
+                        const isNarrowGood = verdict.theme.id === 'green' && ((specMax - specMin) / Math.max(1, specMin)) < 0.15;
                         spectrumHtml = `
                             <div class="ufhpc-spectrum" title="${this.lang === 'en' ? 'Current price position within market range' : 'Nykyisen hinnan sijainti markkinahaarukassa'}">
-                                <div class="ufhpc-spectrum-track">
+                                <div class="ufhpc-spectrum-track ${isNarrowGood ? 'is-narrow-good' : ''}">
                                     <span class="ufhpc-spectrum-marker" style="left:${markerPct.toFixed(1)}%;"></span>
                                 </div>
                                 <div class="ufhpc-spectrum-labels">
@@ -14061,7 +14481,7 @@
                     ${updateBannerHtml}
                     <div class="ufhpc-header-bar">
                         <div class="ufhpc-brand-top">
-                            <span class="ufhpc-brand-store">${BRAND_LOGO_SVG_MINI}${escapeHtml(storeName)}</span>
+                            <span class="ufhpc-brand-store">${BRAND_LOGO_SVG_MINI}<span class="ufhpc-brand-dot">·</span>${renderStoreLogoHtml(storeName, location.href, '', '', 'header')}${escapeHtml(storeName)}</span>
                             ${comparison?.matchedQuery ? `<span class="ufhpc-brand-dot">·</span><span class="ufhpc-brand-source">${escapeHtml(comparison.matchedQuery.type)}</span>` : ''}
                             ${comparison?.isLearnedMatch ? `
                                 <span class="ufhpc-learned-pill" title="${escapeHtml(t.learnedMatchTooltip)}">
@@ -14112,7 +14532,7 @@
                                         <span class="ufhpc-hero-sub" title="${escapeHtml(rightMetricSub)}">${escapeHtml(rightMetricSub)}</span>
                                         ${(isCurrentExpensive && forecast && forecast.action === 'buy_now') ? `
                                             <div class="ufhpc-metric-timing" data-main-tab="history" title="${escapeHtml(forecast.headline)}">
-                                                ${UI_ICONS.bolt} ${this.lang === 'en' ? 'Market ATL' : 'Markkinapohja'} · ${escapeHtml(forecast.trendLabel)}
+                                                ${UI_ICONS.bolt}<span>${this.lang === 'en' ? 'Market ATL' : 'Hintapohja'}</span><span>·</span>${forecastTrendIcon}<span>${escapeHtml(forecastTrendText.replace(/\s+trendi?$/i, ''))}</span>
                                             </div>
                                         ` : ''}
                                     </div>
@@ -14428,6 +14848,36 @@
             const searchForm = this.shadow.getElementById('ufhpc-custom-search-form');
             const compareForm = this.shadow.getElementById('ufhpc-compare-search-form');
             const suggestChips = this.shadow.querySelectorAll('.ufhpc-chip[data-suggest]');
+
+            // CSP-safe progressive store logo loader (smooth fade-in + fallback chain to monogram)
+            const logoImgs = this.shadow.querySelectorAll('.ufhpc-store-logo-img');
+            logoImgs.forEach((img) => {
+                const tile = img.closest('.ufhpc-store-logo-tile');
+                const markLoaded = () => {
+                    if (img.naturalWidth > 1 && img.naturalHeight > 1) {
+                        img.classList.add('is-loaded');
+                        if (tile) tile.classList.add('has-logo');
+                    } else {
+                        tryFallback();
+                    }
+                };
+                const tryFallback = () => {
+                    const fb = img.getAttribute('data-fallback-src');
+                    if (fb && !img.dataset.fbTried) {
+                        img.dataset.fbTried = '1';
+                        img.src = fb;
+                    } else {
+                        img.remove();
+                    }
+                };
+                if (img.complete) {
+                    if (img.naturalWidth > 1) markLoaded();
+                    else tryFallback();
+                } else {
+                    img.addEventListener('load', markLoaded, { once: true });
+                    img.addEventListener('error', tryFallback);
+                }
+            });
 
             if (handle) {
                 let startY = 0;
