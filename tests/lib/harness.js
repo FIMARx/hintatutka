@@ -82,6 +82,8 @@ globalThis.__HT_TEST_EXPORTS__ = {
     renderStoreLogoHtml,
     detectPageIsLightTheme,
     filterHistoryPointsByRange,
+    buildMonotoneSmoothPath,
+    localizeChartDateLabel,
     createSidebarStyles,
     I18N
 };

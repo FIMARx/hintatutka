@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         HintaTutka
 // @namespace    https://github.com/FIMARx/hintatutka
-// @version      10.2.1
-// @description  Suomen älykkäin hintatutka (v10.2.1): Firefox & LibreWolf -tuki, kauppojen oikeat logot, CS Megastore .fi, Duotone-ikonit & 98 kauppaa
+// @version      10.3.0
+// @description  Suomen älykkäin hintatutka (v10.3.0): Pro-kaaviot (smooth Bézier + KPI), huippuunsa hiottu Glass UI, Firefox/LibreWolf & 98 kauppaa
 // @author       FIMARx
 // @icon         https://raw.githubusercontent.com/FIMARx/hintatutka/main/extension-mv3/icons/icon128.png
 // @homepageURL  https://github.com/FIMARx/hintatutka
@@ -168,7 +168,7 @@
     // =========================================================================
     // CONFIGURATION & THRESHOLDS
     // =========================================================================
-    const SCRIPT_VERSION = '10.2.1';
+    const SCRIPT_VERSION = '10.3.0';
     const BRAND_LOGO_SVG_MINI = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58 58" width="16" height="16" style="flex-shrink:0;display:block;"><defs><linearGradient id="htMiniBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#065f46"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="htMiniBolt" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect x="1.5" y="1.5" width="55" height="55" rx="14.5" fill="url(#htMiniBg)" stroke="#10b981" stroke-opacity="0.78" stroke-width="2.4"/><circle cx="29" cy="29" r="19.5" fill="none" stroke="#34d399" stroke-opacity="0.36" stroke-width="1.8" stroke-dasharray="4 3"/><path d="M32.5 11L18.5 31H29.5L25.5 47L40.5 26.5H29.5L32.5 11Z" fill="url(#htMiniBolt)"/></svg>`;
     const uiSvg = (paths, size = 14) => `<svg class="ufhpc-svg-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
     // Sculpted Apple SF Symbols / Linear Duotone SVG Icon System (translucent inner tint + precision stroke)
@@ -8991,6 +8991,69 @@
         return filtered.length >= 2 ? filtered : points.slice(-Math.min(points.length, 4));
     }
 
+    function localizeChartDateLabel(label, lang = 'fi') {
+        const s = String(label || '').trim();
+        if (!s) return '';
+        if (/^nyt\s*\/\s*now$/i.test(s) || /^now$/i.test(s) || /^nyt$/i.test(s)) {
+            return lang === 'en' ? 'Now' : 'Nyt';
+        }
+        return s.replace(/\bNyt\s*\/\s*Now\b/gi, lang === 'en' ? 'Now' : 'Nyt');
+    }
+
+    // Fritsch-Carlson monotone piecewise cubic Hermite spline -> SVG path (smooth curve, zero overshoot!)
+    function buildMonotoneSmoothPath(coords) {
+        if (!Array.isArray(coords) || coords.length === 0) return '';
+        if (coords.length === 1) return `M ${coords[0].x} ${coords[0].y}`;
+        if (coords.length === 2) return `M ${coords[0].x} ${coords[0].y} L ${coords[1].x} ${coords[1].y}`;
+
+        const n = coords.length;
+        const dx = new Array(n - 1);
+        const dy = new Array(n - 1);
+        const m = new Array(n - 1);
+        for (let i = 0; i < n - 1; i++) {
+            dx[i] = coords[i + 1].x - coords[i].x;
+            dy[i] = coords[i + 1].y - coords[i].y;
+            m[i] = dx[i] !== 0 ? dy[i] / dx[i] : 0;
+        }
+        const tangents = new Array(n);
+        tangents[0] = m[0];
+        tangents[n - 1] = m[n - 2];
+        for (let i = 1; i < n - 1; i++) {
+            if (m[i - 1] * m[i] <= 0) {
+                tangents[i] = 0;
+            } else {
+                const w1 = dx[i - 1] + 2 * dx[i];
+                const w2 = 2 * dx[i - 1] + dx[i];
+                tangents[i] = (w1 + w2) / (w1 / m[i - 1] + w2 / m[i]);
+            }
+        }
+        for (let i = 0; i < n - 1; i++) {
+            if (Math.abs(m[i]) < 1e-6) {
+                tangents[i] = 0;
+                tangents[i + 1] = 0;
+            } else {
+                const a = tangents[i] / m[i];
+                const b = tangents[i + 1] / m[i];
+                const h = Math.hypot(a, b);
+                if (h > 3) {
+                    const scale = 3 / h;
+                    tangents[i] = scale * a * m[i];
+                    tangents[i + 1] = scale * b * m[i];
+                }
+            }
+        }
+        let d = `M ${coords[0].x} ${coords[0].y}`;
+        for (let i = 0; i < n - 1; i++) {
+            const step = dx[i] / 3;
+            const cp1x = Number((coords[i].x + step).toFixed(1));
+            const cp1y = Number((coords[i].y + tangents[i] * step).toFixed(1));
+            const cp2x = Number((coords[i + 1].x - step).toFixed(1));
+            const cp2y = Number((coords[i + 1].y - tangents[i + 1] * step).toFixed(1));
+            d += ` C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${coords[i + 1].x} ${coords[i + 1].y}`;
+        }
+        return d;
+    }
+
     function buildDualChartSectionHtml(history, toriData, currentPrice, lowestNewPrice, theme, lang, activeTab, prefix = 'main', chartRange = 'all') {
         const hasNewChart = Boolean(history && Array.isArray(history.points) && history.points.length >= 2);
         const hasToriChart = Boolean(toriData && Array.isArray(toriData.items) && toriData.items.length >= 2);
@@ -9002,14 +9065,15 @@
             : (hasNewChart ? 'new' : 'tori');
 
         const t = I18N[lang] || I18N.fi;
-        const width = 308;
-        const height = 104;
-        const padLeft = 8;
-        const padRight = 38;
-        const padTop = 14;
-        const padBottom = 14;
+        const width = 332;
+        const height = 140;
+        const padLeft = 6;
+        const padRight = 46;
+        const padTop = 16;
+        const padBottom = 22;
         const plotW = width - padLeft - padRight;
         const plotH = height - padTop - padBottom;
+        const baseY = padTop + plotH;
 
         const tabSwitcherHtml = (hasNewChart && hasToriChart) ? `
             <div class="ufhpc-chart-tabs">
@@ -9024,14 +9088,17 @@
 
         if (effectiveTab === 'new') {
             const pts = filterHistoryPointsByRange(history.points, chartRange);
-            const allVals = pts.map(p => p.price);
+            const ptPrices = pts.map(p => p.price).filter(v => Number.isFinite(v));
+            const allVals = [...ptPrices];
             if (currentPrice && Number.isFinite(currentPrice)) allVals.push(currentPrice);
 
             const rawMin = Math.min(...allVals);
             const rawMax = Math.max(...allVals);
+            const avgPrice = ptPrices.reduce((acc, v) => acc + v, 0) / Math.max(1, ptPrices.length);
             const minVal = rawMin * 0.96;
             const maxVal = rawMax * 1.04;
             const valSpan = Math.max(1, maxVal - minVal);
+            const midPrice = (rawMax + rawMin) / 2;
 
             const coords = pts.map((p, idx) => {
                 const x = padLeft + (idx / (pts.length - 1)) * plotW;
@@ -9040,72 +9107,128 @@
             });
 
             const linePoints = coords.map(c => `${c.x},${c.y}`).join(' ');
-            const areaPoints = `${coords[0].x},${padTop + plotH} ${linePoints} ${coords[coords.length - 1].x},${padTop + plotH}`;
+            const smoothLinePath = buildMonotoneSmoothPath(coords);
+            const smoothAreaPath = `${smoothLinePath} L ${coords[coords.length - 1].x} ${baseY} L ${coords[0].x} ${baseY} Z`;
             const atlCoord = coords.reduce((best, c) => (c.pt.price < best.pt.price ? c : best), coords[0]);
-            const currentY = currentPrice
+            const latestCoord = coords[coords.length - 1];
+            const currentY = (currentPrice && Number.isFinite(currentPrice))
                 ? Number((padTop + plotH - ((currentPrice - minVal) / valSpan) * plotH).toFixed(1))
                 : null;
+            const avgY = Number((padTop + plotH - ((avgPrice - minVal) / valSpan) * plotH).toFixed(1));
+
+            const startP = pts[0].price;
+            const endP = pts[pts.length - 1].price;
+            const periodPct = startP > 0 ? ((endP - startP) / startP) * 100 : 0;
+            const changeClass = periodPct <= -1.0 ? 'is-down' : (periodPct >= 1.0 ? 'is-up' : '');
+            const changeIcon = periodPct <= -1.0 ? UI_ICONS.trendDown : (periodPct >= 1.0 ? UI_ICONS.trendUp : UI_ICONS.trendFlat);
+            const changeSign = periodPct > 0 ? '+' : '';
+            const changePillText = `${changeSign}${periodPct.toFixed(1).replace('.', ',')}%`;
+
+            const startDateLbl = localizeChartDateLabel(pts[0].dateStr, lang);
+            const midDateLbl = pts.length >= 3 ? localizeChartDateLabel(pts[Math.floor(pts.length / 2)].dateStr, lang) : '';
+            const endDateLbl = localizeChartDateLabel(pts[pts.length - 1].dateStr, lang);
 
             const defaultAtlText = t.chartAtl(
                 formatEur(history.atl.price),
                 history.atl.bestStore,
-                history.atl.dateStr
+                localizeChartDateLabel(history.atl.dateStr, lang)
             );
 
             const rangeBarHtml = (history.points.length >= 3 && prefix === 'main') ? `
-                <div class="ufhpc-chart-ranges">
-                    ${[
-                        { id: '30d', label: lang === 'en' ? '30d' : '30 pv' },
-                        { id: '90d', label: lang === 'en' ? '90d' : '90 pv' },
-                        { id: '1y', label: lang === 'en' ? '1y' : '1 v' },
-                        { id: 'all', label: lang === 'en' ? 'All' : 'Kaikki' }
-                    ].map(r => `
-                        <button type="button" class="ufhpc-chart-range-btn ${chartRange === r.id ? 'is-active' : ''}" data-chart-range="${r.id}">
-                            ${r.label}
-                        </button>
-                    `).join('')}
+                <div class="ufhpc-chart-controls-row">
+                    <div class="ufhpc-chart-ranges" role="group" aria-label="Time range">
+                        ${[
+                            { id: '30d', label: lang === 'en' ? '30d' : '30 pv' },
+                            { id: '90d', label: lang === 'en' ? '90d' : '90 pv' },
+                            { id: '1y', label: lang === 'en' ? '1y' : '1 v' },
+                            { id: 'all', label: lang === 'en' ? 'All' : 'Kaikki' }
+                        ].map(r => `
+                            <button type="button" class="ufhpc-chart-range-btn ${chartRange === r.id ? 'is-active' : ''}" data-chart-range="${r.id}">
+                                ${r.label}
+                            </button>
+                        `).join('')}
+                    </div>
                 </div>
             ` : '';
 
+            const curTagY = currentY !== null ? Math.max(padTop + 6, Math.min(baseY - 6, currentY)) : null;
+
             return `
                 <div class="ufhpc-chart-box" id="ufhpc-chart-box-${prefix}" data-mode="new" data-range="${escapeHtml(chartRange)}">
-                    <div class="ufhpc-chart-header">
-                        <span class="ufhpc-chart-title" id="ufhpc-chart-date-${prefix}">${escapeHtml(t.chartTitle)} (${pts[0].dateStr} – ${pts[pts.length - 1].dateStr})</span>
-                        <span class="ufhpc-chart-price" id="ufhpc-chart-val-${prefix}">${formatEur(pts[pts.length - 1].price)}</span>
+                    <div class="ufhpc-chart-top-row">
+                        <div class="ufhpc-chart-head-left">
+                            <span class="ufhpc-chart-title" id="ufhpc-chart-date-${prefix}">${escapeHtml(t.chartTitle)} (${escapeHtml(startDateLbl)} – ${escapeHtml(endDateLbl)})</span>
+                            <div class="ufhpc-chart-sub" id="ufhpc-chart-sub-${prefix}">${escapeHtml(defaultAtlText)}</div>
+                        </div>
+                        <div class="ufhpc-chart-head-right">
+                            <span class="ufhpc-chart-price" id="ufhpc-chart-val-${prefix}">${formatEur(endP)}</span>
+                            <span class="ufhpc-chart-change-pill ${changeClass}">${changeIcon} ${escapeHtml(changePillText)}</span>
+                        </div>
                     </div>
-                    <div class="ufhpc-chart-sub" id="ufhpc-chart-sub-${prefix}">${escapeHtml(defaultAtlText)}</div>
+                    <div class="ufhpc-chart-kpis">
+                        <div class="ufhpc-chart-kpi" title="${escapeHtml(defaultAtlText)}">
+                            <span class="ufhpc-chart-kpi-lbl">${lang === 'en' ? 'All-Time Low' : 'Alin (ATL)'}</span>
+                            <span class="ufhpc-chart-kpi-val is-atl">${formatEur(history.atl.price)}</span>
+                        </div>
+                        <div class="ufhpc-chart-kpi">
+                            <span class="ufhpc-chart-kpi-lbl">${lang === 'en' ? 'Average' : 'Keskiarvo'}</span>
+                            <span class="ufhpc-chart-kpi-val">${formatEur(avgPrice, 0)}</span>
+                        </div>
+                        <div class="ufhpc-chart-kpi">
+                            <span class="ufhpc-chart-kpi-lbl">${lang === 'en' ? 'Period High' : 'Ylin (ATH)'}</span>
+                            <span class="ufhpc-chart-kpi-val">${formatEur(rawMax, 0)}</span>
+                        </div>
+                    </div>
                     ${rangeBarHtml}
                     ${tabSwitcherHtml}
-                    <div class="ufhpc-svg-wrap" style="height:${height}px;">
+                    <div class="ufhpc-svg-wrap">
                         <div class="ufhpc-chart-tooltip" id="ufhpc-chart-tt-${prefix}">
-                            <div class="ufhpc-chart-tt-price" id="ufhpc-chart-tt-val-${prefix}"></div>
+                            <div class="ufhpc-chart-tt-head">
+                                <span class="ufhpc-chart-tt-price" id="ufhpc-chart-tt-val-${prefix}"></span>
+                                <span class="ufhpc-chart-tt-delta" id="ufhpc-chart-tt-delta-${prefix}"></span>
+                            </div>
                             <div class="ufhpc-chart-tt-meta" id="ufhpc-chart-tt-meta-${prefix}"></div>
                         </div>
-                        <div class="ufhpc-chart-yaxis">
-                            <span>${formatEur(rawMax, 0)}</span>
-                            <span>${formatEur(rawMin, 0)}</span>
-                        </div>
-                        <svg class="ufhpc-svg" id="ufhpc-chart-svg-${prefix}" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">
+                        <svg class="ufhpc-svg" id="ufhpc-chart-svg-${prefix}" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet">
                             <defs>
                                 <linearGradient id="ufhpc-area-grad-${prefix}" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="0%" stop-color="#10b981" stop-opacity="0.32"/>
+                                    <stop offset="0%" stop-color="#10b981" stop-opacity="0.30"/>
+                                    <stop offset="55%" stop-color="#10b981" stop-opacity="0.10"/>
                                     <stop offset="100%" stop-color="#10b981" stop-opacity="0.0"/>
                                 </linearGradient>
+                                <linearGradient id="ufhpc-line-grad-${prefix}" x1="0" y1="0" x2="1" y2="0">
+                                    <stop offset="0%" stop-color="#059669"/>
+                                    <stop offset="100%" stop-color="#10b981"/>
+                                </linearGradient>
                             </defs>
-                            <line x1="${padLeft}" y1="${padTop}" x2="${width - padRight}" y2="${padTop}" stroke="rgba(148,163,184,0.14)" stroke-width="1" stroke-dasharray="2,3"/>
-                            <line x1="${padLeft}" y1="${(padTop + plotH / 2).toFixed(1)}" x2="${width - padRight}" y2="${(padTop + plotH / 2).toFixed(1)}" stroke="rgba(148,163,184,0.09)" stroke-width="1" stroke-dasharray="2,3"/>
-                            <line x1="${padLeft}" y1="${padTop + plotH}" x2="${width - padRight}" y2="${padTop + plotH}" stroke="rgba(148,163,184,0.18)" stroke-width="1"/>
+                            <line x1="${padLeft}" y1="${padTop}" x2="${padLeft + plotW}" y2="${padTop}" stroke="rgba(148,163,184,0.14)" stroke-width="1" stroke-dasharray="2,3"/>
+                            <line x1="${padLeft}" y1="${(padTop + plotH / 2).toFixed(1)}" x2="${padLeft + plotW}" y2="${(padTop + plotH / 2).toFixed(1)}" stroke="rgba(148,163,184,0.10)" stroke-width="1" stroke-dasharray="2,3"/>
+                            <line x1="${padLeft}" y1="${baseY}" x2="${padLeft + plotW}" y2="${baseY}" stroke="rgba(148,163,184,0.20)" stroke-width="1"/>
+                            <line x1="${padLeft}" y1="${avgY}" x2="${padLeft + plotW}" y2="${avgY}" stroke="rgba(148,163,184,0.34)" stroke-width="1" stroke-dasharray="2,4"/>
+                            <text class="ufhpc-chart-yaxis-svg" x="${width - 2}" y="${padTop + 3}" text-anchor="end">${formatEur(rawMax, 0)}</text>
+                            <text class="ufhpc-chart-yaxis-svg" x="${width - 2}" y="${(padTop + plotH / 2 + 3).toFixed(1)}" text-anchor="end">${formatEur(midPrice, 0)}</text>
+                            <text class="ufhpc-chart-yaxis-svg" x="${width - 2}" y="${baseY + 2}" text-anchor="end">${formatEur(rawMin, 0)}</text>
+                            <text class="ufhpc-chart-xaxis-svg" x="${padLeft}" y="${height - 4}" text-anchor="start">${escapeHtml(startDateLbl)}</text>
+                            ${midDateLbl ? `<text class="ufhpc-chart-xaxis-svg" x="${(padLeft + plotW / 2).toFixed(1)}" y="${height - 4}" text-anchor="middle">${escapeHtml(midDateLbl)}</text>` : ''}
+                            <text class="ufhpc-chart-xaxis-svg" x="${padLeft + plotW}" y="${height - 4}" text-anchor="end">${escapeHtml(endDateLbl)}</text>
                             ${currentY !== null ? `
-                                <line x1="${padLeft}" y1="${currentY}" x2="${width - padRight}" y2="${currentY}"
-                                      stroke="${theme.color}" stroke-width="1.2" stroke-dasharray="3,3" opacity="0.85"/>
+                                <line x1="${padLeft}" y1="${currentY}" x2="${padLeft + plotW}" y2="${currentY}"
+                                      stroke="${theme.color}" stroke-width="1.2" stroke-dasharray="3,3" opacity="0.82"/>
+                                <rect class="ufhpc-chart-cur-tag-bg" x="${padLeft + plotW + 3}" y="${(curTagY - 7.5).toFixed(1)}" width="41" height="15" rx="4"/>
+                                <text class="ufhpc-chart-cur-tag-txt" x="${padLeft + plotW + 23.5}" y="${(curTagY + 2.8).toFixed(1)}" text-anchor="middle">${formatEur(currentPrice, 0)}</text>
                             ` : ''}
-                            <polygon points="${areaPoints}" fill="url(#ufhpc-area-grad-${prefix})"/>
-                            <polyline points="${linePoints}" fill="none" stroke="#10b981" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-                            <circle cx="${atlCoord.x}" cy="${atlCoord.y}" r="3.6" fill="#34d399" stroke="#0f1118" stroke-width="1.5"/>
-                            <line id="ufhpc-hover-line-${prefix}" x1="0" y1="${padTop}" x2="0" y2="${padTop + plotH}"
-                                  stroke="rgba(148,163,184,0.6)" stroke-width="1" stroke-dasharray="2,2" visibility="hidden"/>
-                            <circle id="ufhpc-hover-dot-${prefix}" cx="0" cy="0" r="4.5"
-                                    fill="#ffffff" stroke="#10b981" stroke-width="2.5" visibility="hidden"/>
+                            <path d="${smoothAreaPath}" fill="url(#ufhpc-area-grad-${prefix})"/>
+                            <polyline points="${linePoints}" fill="none" stroke="none"/>
+                            <path d="${smoothLinePath}" fill="none" stroke="url(#ufhpc-line-grad-${prefix})" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="${atlCoord.x}" cy="${atlCoord.y}" r="3.6" fill="#10b981" stroke="var(--ht-chart-dot-stroke, #0f1320)" stroke-width="2"/>
+                            <circle class="ufhpc-chart-beacon" cx="${latestCoord.x}" cy="${latestCoord.y}" r="4.5" fill="#10b981" opacity="0.45"/>
+                            <circle cx="${latestCoord.x}" cy="${latestCoord.y}" r="3.2" fill="#34d399" stroke="var(--ht-chart-dot-stroke, #0f1320)" stroke-width="1.8"/>
+                            <line id="ufhpc-hover-line-${prefix}" x1="0" y1="${padTop}" x2="0" y2="${baseY}"
+                                  stroke="rgba(16,185,129,0.55)" stroke-width="1.2" stroke-dasharray="2,2" visibility="hidden"/>
+                            <circle id="ufhpc-hover-halo-${prefix}" cx="0" cy="0" r="8.5"
+                                    fill="#10b981" fill-opacity="0.22" visibility="hidden"/>
+                            <circle id="ufhpc-hover-dot-${prefix}" cx="0" cy="0" r="4.2"
+                                    fill="#ffffff" stroke="#10b981" stroke-width="2.3" visibility="hidden"/>
                         </svg>
                     </div>
                 </div>
@@ -9118,6 +9241,7 @@
 
         const rawMin = Math.min(...allVals);
         const rawMax = Math.max(...allVals);
+        const midPrice = (rawMax + rawMin) / 2;
         const minVal = rawMin * 0.92;
         const maxVal = rawMax * 1.06;
         const valSpan = Math.max(1, maxVal - minVal);
@@ -9129,7 +9253,8 @@
         });
 
         const linePoints = coords.map(c => `${c.x},${c.y}`).join(' ');
-        const areaPoints = `${coords[0].x},${padTop + plotH} ${linePoints} ${coords[coords.length - 1].x},${padTop + plotH}`;
+        const smoothLinePath = buildMonotoneSmoothPath(coords);
+        const smoothAreaPath = `${smoothLinePath} L ${coords[coords.length - 1].x} ${baseY} L ${coords[0].x} ${baseY} Z`;
 
         const newPriceY = (lowestNewPrice && Number.isFinite(lowestNewPrice))
             ? Number((padTop + plotH - ((lowestNewPrice - minVal) / valSpan) * plotH).toFixed(1))
@@ -9140,45 +9265,77 @@
             ? t.toriChartStats(formatEur(stats.minPrice, 0), formatEur(stats.avgPrice, 0), formatEur(stats.medianPrice, 0))
             : t.toriChartClickHint;
 
+        const firstDateLbl = localizeChartDateLabel(chronoItems[0]?.dateStr || '', lang);
+        const lastDateLbl = localizeChartDateLabel(chronoItems[chronoItems.length - 1]?.dateStr || '', lang);
+
         return `
             <div class="ufhpc-chart-box" id="ufhpc-chart-box-${prefix}" data-mode="tori">
-                <div class="ufhpc-chart-header">
-                    <span class="ufhpc-chart-title" id="ufhpc-chart-date-${prefix}">${escapeHtml(t.toriChartTitle(chronoItems.length))}</span>
-                    <span class="ufhpc-chart-price is-tori" id="ufhpc-chart-val-${prefix}">${formatEur(stats?.medianPrice || chronoItems[0].price, 0)}</span>
+                <div class="ufhpc-chart-top-row">
+                    <div class="ufhpc-chart-head-left">
+                        <span class="ufhpc-chart-title" id="ufhpc-chart-date-${prefix}">${escapeHtml(t.toriChartTitle(chronoItems.length))}</span>
+                        <div class="ufhpc-chart-sub" id="ufhpc-chart-sub-${prefix}">${escapeHtml(defaultStatsText)}</div>
+                    </div>
+                    <div class="ufhpc-chart-head-right">
+                        <span class="ufhpc-chart-price is-tori" id="ufhpc-chart-val-${prefix}">${formatEur(stats?.medianPrice || chronoItems[0].price, 0)}</span>
+                    </div>
                 </div>
-                <div class="ufhpc-chart-sub" id="ufhpc-chart-sub-${prefix}">${escapeHtml(defaultStatsText)}</div>
+                ${stats ? `
+                    <div class="ufhpc-chart-kpis">
+                        <div class="ufhpc-chart-kpi">
+                            <span class="ufhpc-chart-kpi-lbl">${lang === 'en' ? 'Lowest Used' : 'Halvin'}</span>
+                            <span class="ufhpc-chart-kpi-val is-tori">${formatEur(stats.minPrice, 0)}</span>
+                        </div>
+                        <div class="ufhpc-chart-kpi">
+                            <span class="ufhpc-chart-kpi-lbl">${lang === 'en' ? 'Median' : 'Mediaani'}</span>
+                            <span class="ufhpc-chart-kpi-val">${formatEur(stats.medianPrice, 0)}</span>
+                        </div>
+                        <div class="ufhpc-chart-kpi">
+                            <span class="ufhpc-chart-kpi-lbl">${lang === 'en' ? 'Average' : 'Keskiarvo'}</span>
+                            <span class="ufhpc-chart-kpi-val">${formatEur(stats.avgPrice, 0)}</span>
+                        </div>
+                    </div>
+                ` : ''}
                 ${tabSwitcherHtml}
-                <div class="ufhpc-svg-wrap" style="height:${height}px;">
+                <div class="ufhpc-svg-wrap">
                     <div class="ufhpc-chart-tooltip" id="ufhpc-chart-tt-${prefix}">
-                        <div class="ufhpc-chart-tt-price is-tori" id="ufhpc-chart-tt-val-${prefix}"></div>
+                        <div class="ufhpc-chart-tt-head">
+                            <span class="ufhpc-chart-tt-price is-tori" id="ufhpc-chart-tt-val-${prefix}"></span>
+                            <span class="ufhpc-chart-tt-delta" id="ufhpc-chart-tt-delta-${prefix}"></span>
+                        </div>
                         <div class="ufhpc-chart-tt-meta" id="ufhpc-chart-tt-meta-${prefix}"></div>
                     </div>
-                    <div class="ufhpc-chart-yaxis">
-                        <span>${formatEur(rawMax, 0)}</span>
-                        <span>${formatEur(rawMin, 0)}</span>
-                    </div>
-                    <svg class="ufhpc-svg" id="ufhpc-chart-svg-${prefix}" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">
+                    <svg class="ufhpc-svg" id="ufhpc-chart-svg-${prefix}" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet">
                         <defs>
                             <linearGradient id="ufhpc-tori-grad-${prefix}" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.32"/>
+                                <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.28"/>
+                                <stop offset="60%" stop-color="#f43f5e" stop-opacity="0.08"/>
                                 <stop offset="100%" stop-color="#f43f5e" stop-opacity="0.0"/>
                             </linearGradient>
                         </defs>
-                        <line x1="${padLeft}" y1="${padTop}" x2="${width - padRight}" y2="${padTop}" stroke="rgba(148,163,184,0.14)" stroke-width="1" stroke-dasharray="2,3"/>
-                        <line x1="${padLeft}" y1="${padTop + plotH}" x2="${width - padRight}" y2="${padTop + plotH}" stroke="rgba(148,163,184,0.18)" stroke-width="1"/>
+                        <line x1="${padLeft}" y1="${padTop}" x2="${padLeft + plotW}" y2="${padTop}" stroke="rgba(148,163,184,0.14)" stroke-width="1" stroke-dasharray="2,3"/>
+                        <line x1="${padLeft}" y1="${(padTop + plotH / 2).toFixed(1)}" x2="${padLeft + plotW}" y2="${(padTop + plotH / 2).toFixed(1)}" stroke="rgba(148,163,184,0.10)" stroke-width="1" stroke-dasharray="2,3"/>
+                        <line x1="${padLeft}" y1="${baseY}" x2="${padLeft + plotW}" y2="${baseY}" stroke="rgba(148,163,184,0.20)" stroke-width="1"/>
+                        <text class="ufhpc-chart-yaxis-svg" x="${width - 2}" y="${padTop + 3}" text-anchor="end">${formatEur(rawMax, 0)}</text>
+                        <text class="ufhpc-chart-yaxis-svg" x="${width - 2}" y="${(padTop + plotH / 2 + 3).toFixed(1)}" text-anchor="end">${formatEur(midPrice, 0)}</text>
+                        <text class="ufhpc-chart-yaxis-svg" x="${width - 2}" y="${baseY + 2}" text-anchor="end">${formatEur(rawMin, 0)}</text>
+                        ${firstDateLbl ? `<text class="ufhpc-chart-xaxis-svg" x="${padLeft}" y="${height - 4}" text-anchor="start">${escapeHtml(firstDateLbl)}</text>` : ''}
+                        ${lastDateLbl ? `<text class="ufhpc-chart-xaxis-svg" x="${padLeft + plotW}" y="${height - 4}" text-anchor="end">${escapeHtml(lastDateLbl)}</text>` : ''}
                         ${newPriceY !== null ? `
-                            <line x1="${padLeft}" y1="${newPriceY}" x2="${width - padRight}" y2="${newPriceY}"
-                                  stroke="#10b981" stroke-width="1.2" stroke-dasharray="3,3" opacity="0.85"/>
+                            <line x1="${padLeft}" y1="${newPriceY}" x2="${padLeft + plotW}" y2="${newPriceY}"
+                                  stroke="#10b981" stroke-width="1.2" stroke-dasharray="3,3" opacity="0.82"/>
                         ` : ''}
-                        <polygon points="${areaPoints}" fill="url(#ufhpc-tori-grad-${prefix})"/>
-                        <polyline points="${linePoints}" fill="none" stroke="#fb7185" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="${smoothAreaPath}" fill="url(#ufhpc-tori-grad-${prefix})"/>
+                        <polyline points="${linePoints}" fill="none" stroke="none"/>
+                        <path d="${smoothLinePath}" fill="none" stroke="#fb7185" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
                         ${coords.map(c => `
-                            <circle cx="${c.x}" cy="${c.y}" r="2.8" fill="${c.item.source === 'vinted' ? '#2dd4bf' : (c.item.source === 'huuto' ? '#fbbf24' : (c.item.hasToriDiili ? '#fda4af' : '#fb7185'))}" stroke="#0f1118" stroke-width="1.2"/>
+                            <circle cx="${c.x}" cy="${c.y}" r="3" fill="${c.item.source === 'vinted' ? '#2dd4bf' : (c.item.source === 'huuto' ? '#fbbf24' : (c.item.hasToriDiili ? '#fda4af' : '#fb7185'))}" stroke="var(--ht-chart-dot-stroke, #0f1320)" stroke-width="1.5"/>
                         `).join('')}
-                        <line id="ufhpc-hover-line-${prefix}" x1="0" y1="${padTop}" x2="0" y2="${padTop + plotH}"
-                              stroke="rgba(148,163,184,0.6)" stroke-width="1" stroke-dasharray="2,2" visibility="hidden"/>
-                        <circle id="ufhpc-hover-dot-${prefix}" cx="0" cy="0" r="4.8"
-                                fill="#ffffff" stroke="#f43f5e" stroke-width="2.5" visibility="hidden"/>
+                        <line id="ufhpc-hover-line-${prefix}" x1="0" y1="${padTop}" x2="0" y2="${baseY}"
+                              stroke="rgba(244,63,94,0.55)" stroke-width="1.2" stroke-dasharray="2,2" visibility="hidden"/>
+                        <circle id="ufhpc-hover-halo-${prefix}" cx="0" cy="0" r="8.5"
+                                fill="#f43f5e" fill-opacity="0.22" visibility="hidden"/>
+                        <circle id="ufhpc-hover-dot-${prefix}" cx="0" cy="0" r="4.4"
+                                fill="#ffffff" stroke="#f43f5e" stroke-width="2.3" visibility="hidden"/>
                     </svg>
                 </div>
             </div>
@@ -9209,18 +9366,21 @@
                 flex-shrink: 0;
             }
             .ufhpc-wrapper {
-                --ht-bg: rgba(11, 14, 22, 0.90);
-                --ht-surface: rgba(255, 255, 255, 0.036);
-                --ht-surface-hover: rgba(255, 255, 255, 0.065);
+                --ht-bg: rgba(11, 14, 22, 0.91);
+                --ht-surface: rgba(255, 255, 255, 0.038);
+                --ht-surface-hover: rgba(255, 255, 255, 0.068);
                 --ht-well: rgba(0, 0, 0, 0.30);
+                --ht-card-bg: rgba(16, 20, 31, 0.72);
+                --ht-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 6px 20px -6px rgba(0, 0, 0, 0.38);
+                --ht-chart-dot-stroke: #0f1320;
                 --ht-border: rgba(255, 255, 255, 0.085);
                 --ht-border-strong: rgba(255, 255, 255, 0.16);
                 --ht-text: #f8fafc;
                 --ht-text-sec: #cbd5e1;
                 --ht-text-muted: #94a3b8;
                 --ht-text-faint: #64748b;
-                --ht-specular: inset 0 1px 0 rgba(255, 255, 255, 0.13);
-                --ht-shadow: 0 24px 64px -12px rgba(0, 0, 0, 0.72), 0 4px 18px rgba(0, 0, 0, 0.38);
+                --ht-specular: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+                --ht-shadow: 0 24px 64px -12px rgba(0, 0, 0, 0.74), 0 4px 18px rgba(0, 0, 0, 0.38);
                 --ht-popover-bg: rgba(17, 21, 33, 0.98);
                 position: fixed;
                 top: var(--sidebar-top, 50%);
@@ -10961,12 +11121,16 @@
                 letter-spacing: 0.02em;
             }
             .ufhpc-eu-delta {
-                font-size: 10px;
+                font-size: 9.5px;
                 font-weight: 800;
-                padding: 1.5px 6px;
+                padding: 2px 7px;
                 border-radius: 999px;
                 background: rgba(148, 163, 184, 0.16);
                 color: #cbd5e1;
+                border: 1px solid rgba(148, 163, 184, 0.22);
+                white-space: nowrap;
+                flex-shrink: 0;
+                font-variant-numeric: tabular-nums;
             }
             .ufhpc-eu-delta.is-save {
                 background: rgba(16, 185, 129, 0.22);
@@ -12194,12 +12358,117 @@
                 border-bottom: none;
             }
 
-            /* Apple Stocks Chart Enhancements (Time Ranges, Y-Axis, Floating Tooltip) */
-            .ufhpc-chart-ranges {
+            /* Apple Stocks / TradingView Pro Chart Enhancements */
+            @keyframes ufhpc-beacon-pulse {
+                0% { r: 4.5; opacity: 0.55; }
+                70% { r: 10.5; opacity: 0; }
+                100% { r: 10.5; opacity: 0; }
+            }
+            .ufhpc-chart-box {
+                background: var(--ht-card-bg);
+                border: 1px solid var(--ht-border);
+                border-radius: 14px;
+                padding: 12px 13px 10px 13px;
+                box-shadow: var(--ht-card-shadow);
+                gap: 8px;
+            }
+            .ufhpc-chart-top-row {
                 display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                gap: 8px;
+            }
+            .ufhpc-chart-head-left {
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+                min-width: 0;
+            }
+            .ufhpc-chart-head-right {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-end;
+                gap: 3px;
+                flex-shrink: 0;
+            }
+            .ufhpc-chart-price {
+                font-size: 16px;
+                font-weight: 800;
+                letter-spacing: -0.025em;
+                line-height: 1.1;
+            }
+            .ufhpc-chart-change-pill {
+                display: inline-flex;
                 align-items: center;
                 gap: 3px;
-                margin-top: 2px;
+                font-size: 9.5px;
+                font-weight: 800;
+                padding: 1.5px 6.5px;
+                border-radius: 999px;
+                font-variant-numeric: tabular-nums;
+                background: var(--ht-surface);
+                color: var(--ht-text-muted);
+                border: 1px solid var(--ht-border);
+            }
+            .ufhpc-chart-change-pill.is-down {
+                background: rgba(16, 185, 129, 0.14);
+                color: #34d399;
+                border-color: rgba(16, 185, 129, 0.34);
+            }
+            .ufhpc-chart-change-pill.is-up {
+                background: rgba(244, 63, 94, 0.14);
+                color: #fb7185;
+                border-color: rgba(244, 63, 94, 0.34);
+            }
+            .ufhpc-chart-kpis {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 6px;
+            }
+            .ufhpc-chart-kpi {
+                display: flex;
+                flex-direction: column;
+                gap: 1.5px;
+                padding: 6px 8px;
+                border-radius: 9px;
+                background: var(--ht-surface);
+                border: 1px solid var(--ht-border);
+                min-width: 0;
+            }
+            .ufhpc-chart-kpi-lbl {
+                font-size: 8.5px;
+                font-weight: 700;
+                letter-spacing: 0.06em;
+                text-transform: uppercase;
+                color: var(--ht-text-faint);
+            }
+            .ufhpc-chart-kpi-val {
+                font-size: 11.5px;
+                font-weight: 800;
+                color: var(--ht-text);
+                font-variant-numeric: tabular-nums;
+                white-space: nowrap;
+            }
+            .ufhpc-chart-kpi-val.is-atl {
+                color: #34d399;
+            }
+            .ufhpc-chart-kpi-val.is-tori {
+                color: #fb7185;
+            }
+            .ufhpc-chart-controls-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 6px;
+            }
+            .ufhpc-chart-ranges {
+                display: inline-flex;
+                align-items: center;
+                gap: 2px;
+                padding: 2.5px;
+                border-radius: 9px;
+                background: var(--ht-well);
+                border: 1px solid var(--ht-border);
             }
             .ufhpc-chart-range-btn {
                 background: transparent;
@@ -12208,34 +12477,60 @@
                 font-family: inherit;
                 font-size: 9.5px;
                 font-weight: 700;
-                padding: 2px 6.5px;
-                border-radius: 6px;
+                padding: 3px 8px;
+                border-radius: 6.5px;
                 cursor: pointer;
                 transition: all 0.14s ease;
             }
             .ufhpc-chart-range-btn:hover {
                 color: var(--ht-text);
-                background: var(--ht-surface);
             }
             .ufhpc-chart-range-btn.is-active {
                 background: var(--ht-surface-hover);
                 border-color: var(--ht-border-strong);
                 color: var(--ht-text);
+                box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
             }
-            .ufhpc-chart-yaxis {
-                position: absolute;
-                right: 4px;
-                top: 2px;
-                bottom: 4px;
-                display: flex;
-                flex-direction: column;
-                justify-content: space-between;
-                pointer-events: none;
+            .ufhpc-svg-wrap {
+                position: relative;
+                width: 100%;
+                height: auto;
+                aspect-ratio: 332 / 140;
+                margin-top: 2px;
+            }
+            .ufhpc-svg {
+                width: 100%;
+                height: 100%;
+                display: block;
+                cursor: crosshair;
+                overflow: visible;
+            }
+            .ufhpc-chart-beacon {
+                animation: ufhpc-beacon-pulse 2.2s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+            }
+            .ufhpc-chart-yaxis-svg {
                 font-size: 8.5px;
                 font-weight: 700;
-                color: var(--ht-text-faint);
+                fill: var(--ht-text-faint);
                 font-variant-numeric: tabular-nums;
-                text-align: right;
+                font-family: inherit;
+            }
+            .ufhpc-chart-xaxis-svg {
+                font-size: 8.5px;
+                font-weight: 600;
+                fill: var(--ht-text-faint);
+                font-variant-numeric: tabular-nums;
+                font-family: inherit;
+            }
+            .ufhpc-chart-cur-tag-bg {
+                fill: var(--status-color, #10b981);
+            }
+            .ufhpc-chart-cur-tag-txt {
+                font-size: 8px;
+                font-weight: 800;
+                fill: #ffffff;
+                font-variant-numeric: tabular-nums;
+                font-family: inherit;
             }
             .ufhpc-chart-tooltip {
                 position: absolute;
@@ -12243,23 +12538,29 @@
                 left: 50%;
                 transform: translateX(-50%);
                 background: var(--ht-popover-bg);
-                backdrop-filter: blur(14px);
+                backdrop-filter: blur(18px) saturate(180%);
+                -webkit-backdrop-filter: blur(18px) saturate(180%);
                 border: 1px solid var(--ht-border-strong);
-                border-radius: 8px;
-                padding: 4px 8px;
-                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+                border-radius: 10px;
+                padding: 5.5px 9px;
+                box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
                 pointer-events: none;
                 opacity: 0;
-                transition: opacity 0.12s ease;
+                transition: opacity 0.12s ease, left 0.08s ease-out;
                 z-index: 10;
                 white-space: nowrap;
-                max-width: 210px;
+                max-width: 230px;
             }
             .ufhpc-chart-tooltip.is-visible {
                 opacity: 1;
             }
+            .ufhpc-chart-tt-head {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+            }
             .ufhpc-chart-tt-price {
-                font-size: 11.5px;
+                font-size: 12px;
                 font-weight: 800;
                 color: #34d399;
                 font-variant-numeric: tabular-nums;
@@ -12267,11 +12568,76 @@
             .ufhpc-chart-tt-price.is-tori {
                 color: #fb7185;
             }
-            .ufhpc-chart-tt-meta {
+            .ufhpc-chart-tt-delta {
                 font-size: 9px;
+                font-weight: 800;
+                padding: 1px 5px;
+                border-radius: 999px;
+                background: var(--ht-surface);
                 color: var(--ht-text-muted);
+                font-variant-numeric: tabular-nums;
+            }
+            .ufhpc-chart-tt-meta {
+                font-size: 9.5px;
+                color: var(--ht-text-muted);
+                margin-top: 1px;
                 overflow: hidden;
                 text-overflow: ellipsis;
+            }
+
+            /* v10.3 Luxury Surface & Micro-Interaction Polish */
+            .ufhpc-hero-card::after {
+                content: '';
+                position: absolute;
+                top: -42px;
+                right: -36px;
+                width: 140px;
+                height: 140px;
+                border-radius: 50%;
+                background: radial-gradient(circle, var(--status-bg, rgba(16, 185, 129, 0.18)) 0%, transparent 72%);
+                pointer-events: none;
+                z-index: 0;
+            }
+            .ufhpc-hero-card > * {
+                position: relative;
+                z-index: 1;
+            }
+            .ufhpc-hero-main-price {
+                font-size: 23.5px;
+                letter-spacing: -0.035em;
+            }
+            .ufhpc-icon-btn:active,
+            .ufhpc-pill-btn:active,
+            .ufhpc-btn:active,
+            .ufhpc-search-btn:active {
+                transform: scale(0.95);
+            }
+            .ufhpc-store-ext {
+                display: inline-flex;
+                align-items: center;
+                color: var(--ht-text-faint);
+                opacity: 0;
+                transform: translateX(-3px);
+                transition: opacity 0.15s ease, transform 0.15s ease, color 0.15s ease;
+                margin-left: 2px;
+            }
+            .ufhpc-store-row:hover .ufhpc-store-ext {
+                opacity: 0.9;
+                transform: translateX(0);
+                color: var(--ht-text);
+            }
+            .ufhpc-forecast-card {
+                border-left: 3px solid #6366f1;
+                box-shadow: var(--ht-card-shadow);
+                border-radius: 12px;
+                padding: 10px 12px;
+            }
+            .ufhpc-forecast-card.is-buy_now {
+                border-left-color: #10b981;
+            }
+            .ufhpc-forecast-card.is-wait_sale,
+            .ufhpc-forecast-card.is-wait_dip {
+                border-left-color: #f59e0b;
             }
 
             /* =====================================================================
@@ -12279,10 +12645,13 @@
                ===================================================================== */
             .ufhpc-wrapper.is-light {
                 color-scheme: light;
-                --ht-bg: rgba(250, 251, 254, 0.90);
+                --ht-bg: rgba(249, 250, 253, 0.92);
                 --ht-surface: rgba(15, 23, 42, 0.036);
                 --ht-surface-hover: rgba(15, 23, 42, 0.075);
-                --ht-well: rgba(15, 23, 42, 0.045);
+                --ht-well: rgba(15, 23, 42, 0.048);
+                --ht-card-bg: rgba(255, 255, 255, 0.86);
+                --ht-card-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 6px 18px -4px rgba(15, 23, 42, 0.06);
+                --ht-chart-dot-stroke: #ffffff;
                 --ht-border: rgba(15, 23, 42, 0.09);
                 --ht-border-strong: rgba(15, 23, 42, 0.16);
                 --ht-text: #0f172a;
@@ -12347,9 +12716,86 @@
             .ufhpc-wrapper.is-light .ufhpc-veh-stat,
             .ufhpc-wrapper.is-light .ufhpc-veh-dealer-row,
             .ufhpc-wrapper.is-light .ufhpc-forecast-card {
-                background: rgba(255, 255, 255, 0.72);
+                background: var(--ht-card-bg);
                 border-color: rgba(15, 23, 42, 0.09);
+                box-shadow: var(--ht-card-shadow);
                 color: #1e293b;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-tab-pane::-webkit-scrollbar-thumb {
+                background: rgba(15, 23, 42, 0.16);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-tab-pane::-webkit-scrollbar-thumb:hover {
+                background: rgba(15, 23, 42, 0.28);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-update-banner {
+                background: linear-gradient(135deg, rgba(236, 253, 245, 0.98), rgba(240, 249, 255, 0.96));
+                border-color: rgba(16, 185, 129, 0.45);
+                box-shadow: 0 4px 16px rgba(16, 185, 129, 0.14);
+                color: #065f46;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-update-banner:hover {
+                background: linear-gradient(135deg, rgba(209, 250, 229, 0.98), rgba(224, 242, 254, 0.96));
+                border-color: rgba(5, 150, 105, 0.6);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-update-banner.is-pending {
+                background: linear-gradient(135deg, rgba(239, 246, 255, 0.98), rgba(238, 242, 255, 0.98));
+                border-color: rgba(59, 130, 246, 0.42);
+                box-shadow: 0 6px 20px rgba(37, 99, 235, 0.13);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-update-banner-title {
+                color: #1e3a8a;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-update-banner-desc {
+                color: #334155;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-btn-reload-now {
+                background: linear-gradient(135deg, #2563eb, #4f46e5);
+                color: #ffffff;
+                border-color: rgba(30, 64, 175, 0.2);
+                box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-update-banner-cta {
+                background: #059669;
+                color: #ffffff;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-update-toast {
+                background: rgba(255, 255, 255, 0.98);
+                border-color: rgba(16, 185, 129, 0.55);
+                box-shadow: 0 18px 44px rgba(15, 23, 42, 0.18);
+                color: #0f172a;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-update-toast-title { color: #065f46; }
+            .ufhpc-wrapper.is-light .ufhpc-update-toast-sub { color: #334155; }
+            .ufhpc-wrapper.is-light .ufhpc-chart-range-btn.is-active {
+                background: #ffffff;
+                color: #0f172a;
+                border-color: rgba(15, 23, 42, 0.12);
+                box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-chart-change-pill.is-down {
+                background: rgba(16, 185, 129, 0.14);
+                color: #047857;
+                border-color: rgba(16, 185, 129, 0.36);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-chart-change-pill.is-up {
+                background: rgba(244, 63, 94, 0.12);
+                color: #be123c;
+                border-color: rgba(244, 63, 94, 0.34);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-chart-kpi-val.is-atl { color: #047857; }
+            .ufhpc-wrapper.is-light .ufhpc-chart-kpi-val.is-tori { color: #be123c; }
+            .ufhpc-wrapper.is-light .ufhpc-chart-tooltip {
+                box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-eu-delta {
+                background: rgba(15, 23, 42, 0.075);
+                color: #334155;
+                border-color: rgba(15, 23, 42, 0.14);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-eu-delta.is-save {
+                background: rgba(16, 185, 129, 0.15);
+                color: #047857;
+                border-color: rgba(16, 185, 129, 0.38);
             }
             .ufhpc-wrapper.is-light .ufhpc-store-row,
             .ufhpc-wrapper.is-light .ufhpc-tori-row {
@@ -13632,6 +14078,7 @@
                                         <span class="ufhpc-store-price-line">
                                             <span class="ufhpc-store-price ${isCheapestOffer ? 'is-lowest-price' : ''}" ${offer.isClubOffer ? 'style="color:#e9d5ff;"' : ''}>${formatEur(displayedPrice)}</span>
                                             ${deltaFromLowest >= 1 ? `<span class="ufhpc-store-delta">+${formatEur(deltaFromLowest, 0)}</span>` : ''}
+                                            <span class="ufhpc-store-ext">${UI_ICONS.external}</span>
                                         </span>
                                         ${shipText ? `<span class="ufhpc-store-ship">${escapeHtml(shipText)}</span>` : ''}
                                     </div>
@@ -14682,12 +15129,14 @@
             const chartBox = this.shadow.getElementById(`ufhpc-chart-box-${prefix}`);
             const svg = this.shadow.getElementById(`ufhpc-chart-svg-${prefix}`);
             const hoverLine = this.shadow.getElementById(`ufhpc-hover-line-${prefix}`);
+            const hoverHalo = this.shadow.getElementById(`ufhpc-hover-halo-${prefix}`);
             const hoverDot = this.shadow.getElementById(`ufhpc-hover-dot-${prefix}`);
             const dateEl = this.shadow.getElementById(`ufhpc-chart-date-${prefix}`);
             const valEl = this.shadow.getElementById(`ufhpc-chart-val-${prefix}`);
             const subEl = this.shadow.getElementById(`ufhpc-chart-sub-${prefix}`);
             const ttEl = this.shadow.getElementById(`ufhpc-chart-tt-${prefix}`);
             const ttValEl = this.shadow.getElementById(`ufhpc-chart-tt-val-${prefix}`);
+            const ttDeltaEl = this.shadow.getElementById(`ufhpc-chart-tt-delta-${prefix}`);
             const ttMetaEl = this.shadow.getElementById(`ufhpc-chart-tt-meta-${prefix}`);
 
             if (chartBox) {
@@ -14722,25 +15171,53 @@
             const mode = chartBox.getAttribute('data-mode');
             const activeRange = chartBox.getAttribute('data-range') || this.chartRange || 'all';
             const t = I18N[this.lang] || I18N.fi;
-            const width = 308;
-            const height = 104;
-            const padLeft = 8;
-            const padRight = 38;
-            const padTop = 14;
-            const padBottom = 14;
+            const width = 332;
+            const height = 140;
+            const padLeft = 6;
+            const padRight = 46;
+            const padTop = 16;
+            const padBottom = 22;
             const plotW = width - padLeft - padRight;
             const plotH = height - padTop - padBottom;
 
-            const positionTooltip = (cxSvg, priceStr, metaStr) => {
+            const positionTooltip = (cxSvg, priceStr, metaStr, refDeltaNum = null) => {
                 if (!ttEl) return;
                 if (ttValEl) ttValEl.textContent = priceStr;
+                if (ttDeltaEl) {
+                    if (refDeltaNum !== null && Number.isFinite(refDeltaNum) && Math.abs(refDeltaNum) >= 1) {
+                        const s = refDeltaNum > 0 ? '+' : '-';
+                        ttDeltaEl.textContent = `${s}${formatEur(Math.abs(refDeltaNum), 0)} vs ${this.lang === 'en' ? 'now' : 'nyt'}`;
+                        ttDeltaEl.style.display = 'inline-block';
+                    } else {
+                        ttDeltaEl.textContent = '';
+                        ttDeltaEl.style.display = 'none';
+                    }
+                }
                 if (ttMetaEl) ttMetaEl.textContent = metaStr;
-                const pctX = Math.max(18, Math.min(76, (cxSvg / width) * 100));
+                const pctX = Math.max(22, Math.min(72, (cxSvg / width) * 100));
                 ttEl.style.left = `${pctX.toFixed(1)}%`;
                 ttEl.classList.add('is-visible');
             };
             const hideTooltip = () => {
                 if (ttEl) ttEl.classList.remove('is-visible');
+            };
+            const setHoverMarkers = (cx, cy, visible) => {
+                const vis = visible ? 'visible' : 'hidden';
+                hoverLine.setAttribute('visibility', vis);
+                hoverDot.setAttribute('visibility', vis);
+                if (hoverHalo) hoverHalo.setAttribute('visibility', vis);
+                if (visible) {
+                    const fx = cx.toFixed(1);
+                    const fy = cy.toFixed(1);
+                    hoverLine.setAttribute('x1', fx);
+                    hoverLine.setAttribute('x2', fx);
+                    hoverDot.setAttribute('cx', fx);
+                    hoverDot.setAttribute('cy', fy);
+                    if (hoverHalo) {
+                        hoverHalo.setAttribute('cx', fx);
+                        hoverHalo.setAttribute('cy', fy);
+                    }
+                }
             };
 
             if (mode === 'new' && history && Array.isArray(history.points) && history.points.length >= 2) {
@@ -14751,9 +15228,9 @@
                 const maxVal = Math.max(...allVals) * 1.04;
                 const valSpan = Math.max(1, maxVal - minVal);
 
-                const defaultTitle = `${t.chartTitle} (${pts[0].dateStr} – ${pts[pts.length - 1].dateStr})`;
+                const defaultTitle = `${t.chartTitle} (${localizeChartDateLabel(pts[0].dateStr, this.lang)} – ${localizeChartDateLabel(pts[pts.length - 1].dateStr, this.lang)})`;
                 const defaultVal = formatEur(pts[pts.length - 1].price);
-                const defaultSub = t.chartAtl(formatEur(history.atl.price), history.atl.bestStore, history.atl.dateStr);
+                const defaultSub = t.chartAtl(formatEur(history.atl.price), history.atl.bestStore, localizeChartDateLabel(history.atl.dateStr, this.lang));
 
                 svg.addEventListener('mousemove', (e) => {
                     const rect = svg.getBoundingClientRect();
@@ -14766,30 +15243,24 @@
 
                     const cx = padLeft + (idx / (pts.length - 1)) * plotW;
                     const cy = padTop + plotH - ((pt.price - minVal) / valSpan) * plotH;
+                    setHoverMarkers(cx, cy, true);
 
-                    hoverLine.setAttribute('x1', cx.toFixed(1));
-                    hoverLine.setAttribute('x2', cx.toFixed(1));
-                    hoverLine.setAttribute('visibility', 'visible');
-
-                    hoverDot.setAttribute('cx', cx.toFixed(1));
-                    hoverDot.setAttribute('cy', cy.toFixed(1));
-                    hoverDot.setAttribute('visibility', 'visible');
-
-                    const dateText = pt.subtitle ? `${pt.fullTitle} (${pt.subtitle})` : pt.fullTitle;
+                    const cleanFull = localizeChartDateLabel(pt.fullTitle || pt.dateStr, this.lang);
+                    const dateText = pt.subtitle ? `${cleanFull} (${pt.subtitle})` : cleanFull;
                     const priceText = formatEur(pt.price);
                     const subText = (pt.topOffers && pt.topOffers.length > 0)
                         ? pt.topOffers.slice(0, 2).map(o => `${o.store}: ${formatEur(o.value)}`).join(' · ')
                         : (pt.storeCount || defaultSub);
+                    const refDiff = (currentPrice && Number.isFinite(currentPrice)) ? (pt.price - currentPrice) : null;
 
                     if (dateEl) dateEl.textContent = dateText;
                     if (valEl) valEl.textContent = priceText;
                     if (subEl) subEl.textContent = subText;
-                    positionTooltip(cx, priceText, `${pt.dateStr || dateText}${pt.topOffers?.[0]?.store ? ` · ${pt.topOffers[0].store}` : ''}`);
+                    positionTooltip(cx, priceText, `${localizeChartDateLabel(pt.dateStr || dateText, this.lang)}${pt.topOffers?.[0]?.store ? ` · ${pt.topOffers[0].store}` : ''}`, refDiff);
                 });
 
                 svg.addEventListener('mouseleave', () => {
-                    hoverLine.setAttribute('visibility', 'hidden');
-                    hoverDot.setAttribute('visibility', 'hidden');
+                    setHoverMarkers(0, 0, false);
                     hideTooltip();
                     if (dateEl) dateEl.textContent = defaultTitle;
                     if (valEl) valEl.textContent = defaultVal;
@@ -14824,24 +15295,18 @@
                     hoveredItem = item;
                     const cx = padLeft + (idx / (chronoItems.length - 1)) * plotW;
                     const cy = padTop + plotH - ((item.price - minVal) / valSpan) * plotH;
-
-                    hoverLine.setAttribute('x1', cx.toFixed(1));
-                    hoverLine.setAttribute('x2', cx.toFixed(1));
-                    hoverLine.setAttribute('visibility', 'visible');
-
-                    hoverDot.setAttribute('cx', cx.toFixed(1));
-                    hoverDot.setAttribute('cy', cy.toFixed(1));
-                    hoverDot.setAttribute('visibility', 'visible');
+                    setHoverMarkers(cx, cy, true);
 
                     const priceText = formatEur(item.price, 0);
-                    const metaText = `${item.dateStr || 'Tori.fi'} · ${item.location}`;
+                    const metaText = `${localizeChartDateLabel(item.dateStr || 'Tori.fi', this.lang)} · ${item.location}`;
+                    const refDiff = (lowestNewPrice && Number.isFinite(lowestNewPrice)) ? (item.price - lowestNewPrice) : null;
                     if (dateEl) dateEl.textContent = metaText;
                     if (valEl) valEl.textContent = priceText;
                     if (subEl) {
                         const diiliTag = item.hasToriDiili ? ' [ToriDiili]' : '';
                         subEl.textContent = `${item.title}${diiliTag}`;
                     }
-                    positionTooltip(cx, priceText, metaText);
+                    positionTooltip(cx, priceText, metaText, refDiff);
                 });
 
                 svg.addEventListener('click', () => {
@@ -14852,8 +15317,7 @@
 
                 svg.addEventListener('mouseleave', () => {
                     hoveredItem = null;
-                    hoverLine.setAttribute('visibility', 'hidden');
-                    hoverDot.setAttribute('visibility', 'hidden');
+                    setHoverMarkers(0, 0, false);
                     hideTooltip();
                     if (dateEl) dateEl.textContent = defaultTitle;
                     if (valEl) valEl.textContent = defaultVal;

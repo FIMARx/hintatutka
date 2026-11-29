@@ -81,8 +81,14 @@ test('v10 UI 4: buildDualChartSectionHtml renders Apple Stocks range pills, Y-ax
     assert.ok(html.includes('data-chart-range="90d"'));
     assert.ok(html.includes('data-chart-range="1y"'));
     assert.ok(html.includes('data-chart-range="all"'));
-    assert.ok(html.includes('class="ufhpc-chart-yaxis"'));
+    assert.ok(html.includes('class="ufhpc-chart-yaxis-svg"'));
+    assert.ok(html.includes('class="ufhpc-chart-xaxis-svg"'));
+    assert.ok(html.includes('class="ufhpc-chart-kpis"'));
+    assert.ok(html.includes('class="ufhpc-chart-change-pill'));
+    assert.ok(html.includes('class="ufhpc-chart-beacon"'));
+    assert.ok(html.includes('preserveAspectRatio="xMidYMid meet"'), 'SVG must preserve aspect ratio so circles stay round');
     assert.ok(html.includes('id="ufhpc-chart-tt-main"'));
+    assert.ok(html.includes('<path d="M '));
     assert.ok(html.includes('<polyline'));
     assert.ok(html.includes('<circle'));
 });
@@ -105,7 +111,7 @@ test('v10 UI 5: createSidebarStyles includes v10 floating glass, light mode, her
         '@keyframes ufhpc-shimmer',
         '@keyframes ufhpc-pane-in',
         '.ufhpc-chart-tooltip',
-        '.ufhpc-chart-yaxis',
+        '.ufhpc-chart-yaxis-svg',
         '.ufhpc-kbd'
     ]) {
         assert.ok(css.includes(token), `Missing expected CSS selector/token: ${token}`);
@@ -182,12 +188,12 @@ test('v10 UI 7: purgeLegacyCaches preserves v10 theme and chart range preference
     assert.strictEqual(storage.getItem('ufhpc_v97_stale'), null);
 });
 
-test('v10 UI 8: MV3 Popup has Quick Search, Watchlist Dashboard with delete/delta, collapsible Advanced drawer & v10.2.1 badge', () => {
+test('v10 UI 8: MV3 Popup has Quick Search, Watchlist Dashboard with delete/delta, collapsible Advanced drawer & v10.3.0 badge', () => {
     const popupHtml = readFileSync(join(ROOT_DIR, 'extension-mv3/popup.html'), 'utf8');
     const popupJs = readFileSync(join(ROOT_DIR, 'extension-mv3/popup.js'), 'utf8');
 
     assert.ok(!popupHtml.includes('MV3 v9.4'), 'Stale MV3 v9.4 badge must be removed');
-    assert.ok(popupHtml.includes('v10.2.1'), 'Popup must display v10.2.1');
+    assert.ok(popupHtml.includes('v10.3.0'), 'Popup must display v10.3.0');
     assert.ok(popupHtml.includes('id="quick-search-form"'), 'Quick Hinta.fi search bar missing');
     assert.ok(popupHtml.includes('id="quick-search-input"'), 'Quick search input missing');
     assert.ok(popupHtml.includes('<details class="adv-drawer"'), 'Collapsible Advanced drawer missing');
@@ -253,4 +259,24 @@ test('v10.1 UI 10: Duotone SVG icons, vector flags, and Light Mode hover contras
     assert.ok(css.includes('.ufhpc-wrapper.is-light .ufhpc-search-btn:hover'), 'Light mode search button hover fix missing');
     assert.ok(css.includes('.ufhpc-spectrum-track.is-narrow-good'), 'Narrow-spread harmonious green spectrum track missing');
     assert.ok(css.includes('.ufhpc-tab-pane > *') && css.includes('min-height: 46px;'), 'Store row non-shrinking spacing safeguard missing');
+});
+
+test('v10.3 UI 11: Monotone smooth cubic curve, date localization, Light Mode update banner & EU delta contrast fixes', () => {
+    const { exports: HT } = loadHintaTutka();
+    const path = HT.buildMonotoneSmoothPath([
+        { x: 6, y: 80 },
+        { x: 100, y: 40 },
+        { x: 200, y: 65 },
+        { x: 286, y: 20 }
+    ]);
+    assert.ok(path.startsWith('M 6 80 C '), `Expected smooth cubic Bézier path, got: ${path}`);
+    assert.ok(path.includes('286 20'), 'Smooth path must end at final point');
+    assert.strictEqual(HT.localizeChartDateLabel('Nyt / Now', 'fi'), 'Nyt');
+    assert.strictEqual(HT.localizeChartDateLabel('Nyt / Now', 'en'), 'Now');
+
+    const css = HT.createSidebarStyles();
+    assert.ok(css.includes('.ufhpc-wrapper.is-light .ufhpc-update-banner.is-pending'), 'Light Mode pending update banner contrast fix missing');
+    assert.ok(css.includes('.ufhpc-wrapper.is-light .ufhpc-update-banner-title'), 'Light Mode update banner title contrast fix missing');
+    assert.ok(css.includes('.ufhpc-wrapper.is-light .ufhpc-eu-delta'), 'Light Mode EU delta badge contrast fix missing');
+    assert.ok(css.includes('.ufhpc-store-ext'), 'Hover-reveal external link arrow styling missing');
 });
