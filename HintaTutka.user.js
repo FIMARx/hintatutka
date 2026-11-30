@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         HintaTutka
 // @namespace    https://github.com/FIMARx/hintatutka
-// @version      10.12.3
-// @description  Suomen älykkäin hintatutka (v10.12.3): 107 kauppaa, auto- & mp-hintakäyrä, vuosimallikäyrä, hintaseuranta, kamerat & Firefox/LibreWolf
+// @version      10.12.4
+// @description  Suomen älykkäin hintatutka (v10.12.4): 107 kauppaa, auto- & mp-hintakäyrä, vuosimallikäyrä, hintaseuranta, kamerat & Firefox/LibreWolf
 // @author       FIMARx
 // @icon         https://raw.githubusercontent.com/FIMARx/hintatutka/main/extension-mv3/icons/icon128.png
 // @homepageURL  https://github.com/FIMARx/hintatutka
@@ -202,7 +202,7 @@
     // =========================================================================
     // CONFIGURATION & THRESHOLDS
     // =========================================================================
-    const SCRIPT_VERSION = '10.12.3';
+    const SCRIPT_VERSION = '10.12.4';
     const BRAND_LOGO_SVG_MINI = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58 58" width="16" height="16" style="flex-shrink:0;display:block;"><defs><linearGradient id="htMiniBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#065f46"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="htMiniBolt" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect x="1.5" y="1.5" width="55" height="55" rx="14.5" fill="url(#htMiniBg)" stroke="#10b981" stroke-opacity="0.78" stroke-width="2.4"/><circle cx="29" cy="29" r="19.5" fill="none" stroke="#34d399" stroke-opacity="0.36" stroke-width="1.8" stroke-dasharray="4 3"/><path d="M32.5 11L18.5 31H29.5L25.5 47L40.5 26.5H29.5L32.5 11Z" fill="url(#htMiniBolt)"/></svg>`;
     const uiSvg = (paths, size = 14) => `<svg class="ufhpc-svg-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
     // Sculpted Apple SF Symbols / Linear Duotone SVG Icon System (translucent inner tint + precision stroke)
@@ -5300,17 +5300,16 @@
         const safeLo = Number.isFinite(lo) ? Math.max(0, lo) : 0;
         const safeHi = Number.isFinite(hi) ? Math.max(safeLo + 500, hi) : 10000;
         const rawSpan = Math.max(500, safeHi - safeLo);
-        const loPad = Math.max(0, safeLo - rawSpan * 0.03);
-        const hiPad = safeHi + rawSpan * 0.03;
+        const loPad = Math.max(0, safeLo - rawSpan * 0.015);
         const steps = safeHi < 2000
             ? [250, 500, 1000]
-            : [1000, 2000, 5000, 10000, 15000, 20000, 25000, 50000, 100000];
+            : [1000, 2000, 5000, 10000, 20000, 25000, 50000, 100000];
         let chosen = null;
         let minP = 0;
         let maxP = 0;
         for (const step of steps) {
             const cMin = Math.max(0, Math.floor(loPad / step) * step);
-            let cMax = Math.ceil(hiPad / step) * step;
+            let cMax = Math.ceil(safeHi / step) * step;
             let intervals = Math.round((cMax - cMin) / step);
             if (intervals < 2) {
                 cMax = cMin + step * 2;
@@ -5326,7 +5325,7 @@
         if (!chosen) {
             chosen = Math.max(100000, Math.ceil(rawSpan / 3 / 50000) * 50000);
             minP = Math.max(0, Math.floor(loPad / chosen) * chosen);
-            maxP = Math.ceil(hiPad / chosen) * chosen;
+            maxP = Math.ceil(safeHi / chosen) * chosen;
             if (maxP <= minP) maxP = minP + chosen * 2;
         }
         const ticks = [];
@@ -5391,6 +5390,31 @@
         return formatEur(eur, 0);
     }
 
+    function getVehicleFlagTextColor(hexColor) {
+        const c = String(hexColor || '').trim().toLowerCase();
+        if (c === '#f59e0b' || c === '#eab308' || c === '#fbbf24' || c === '#facc15') return '#0f172a';
+        return '#ffffff';
+    }
+
+    function buildVehiclePriceFlagSvg(plotRight, tagY, priceEur, fillColor) {
+        const x0 = plotRight + 2;
+        const x1 = plotRight + 6;
+        const x2 = plotRight + 47;
+        const top = Number((tagY - 7.5).toFixed(1));
+        const bot = Number((tagY + 7.5).toFixed(1));
+        const mid = Number(tagY.toFixed(1));
+        const r = 3.5;
+        const d = `M ${x0} ${mid} L ${x1} ${top} L ${x2 - r} ${top} Q ${x2} ${top} ${x2} ${(top + r).toFixed(1)} L ${x2} ${(bot - r).toFixed(1)} Q ${x2} ${bot} ${x2 - r} ${bot} L ${x1} ${bot} Z`;
+        const textCol = getVehicleFlagTextColor(fillColor);
+        const cxText = Number(((x1 + x2) / 2).toFixed(1));
+        return `
+            <g class="ufhpc-vhc-price-flag">
+                <path d="${d}" fill="${fillColor}"/>
+                <text x="${cxText}" y="${(tagY + 2.7).toFixed(1)}" text-anchor="middle" font-size="7.4" font-weight="800" fill="${textCol}" style="font-variant-numeric:tabular-nums;">${escapeHtml(formatVehiclePillPrice(priceEur))}</text>
+            </g>
+        `;
+    }
+
     function buildVehicleDepreciationChartHtml(vData, currentPrice, theme, lang = 'fi') {
         const dep = vData?.depreciation || calculateVehicleDepreciation(currentPrice, vData?.year, vData?.mileage);
         if (!dep || !dep.points || dep.points.length < 2) {
@@ -5403,10 +5427,10 @@
 
         const pts = dep.points;
         const width = 332;
-        const height = 136;
+        const height = 144;
         const padLeft = 16;
         const padRight = 48;
-        const padTop = 12;
+        const padTop = 14;
         const padBottom = 22;
         const plotW = width - padLeft - padRight;
         const plotH = height - padTop - padBottom;
@@ -5467,6 +5491,11 @@
                                 <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.24"/>
                                 <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.0"/>
                             </linearGradient>
+                            <linearGradient id="ufhpc-vhc-beam-grad" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.0"/>
+                                <stop offset="40%" stop-color="#38bdf8" stop-opacity="0.24"/>
+                                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.03"/>
+                            </linearGradient>
                         </defs>
                         ${yTicks.map(v => {
                             const yy = yOf(v);
@@ -5478,19 +5507,21 @@
                             `;
                         }).join('')}
                         <line x1="${padLeft}" y1="${curCoord.y.toFixed(1)}" x2="${padLeft + plotW}" y2="${curCoord.y.toFixed(1)}" stroke="${curPillColor}" stroke-width="1.15" stroke-dasharray="3 3" opacity="0.68"/>
-                        <rect x="${padLeft + plotW + 3}" y="${(curTagY - 7.5).toFixed(1)}" width="44" height="15" rx="4" fill="${curPillColor}"/>
-                        <text x="${padLeft + plotW + 25}" y="${(curTagY + 2.7).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" fill="#ffffff" style="font-variant-numeric:tabular-nums;">${escapeHtml(formatVehiclePillPrice(curCoord.p.price))}</text>
+                        <line x1="${curCoord.x.toFixed(1)}" y1="${curCoord.y.toFixed(1)}" x2="${curCoord.x.toFixed(1)}" y2="${baseY}" stroke="${curPillColor}" stroke-width="1" stroke-dasharray="2 3" opacity="0.32"/>
+                        ${buildVehiclePriceFlagSvg(padLeft + plotW, curTagY, curCoord.p.price, curPillColor)}
                         <path d="${areaD}" fill="url(#ufhpc-veh-grad)"/>
+                        <path d="${pathD}" fill="none" stroke="#0ea5e9" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.18"/>
                         <path d="${pathD}" fill="none" stroke="#0ea5e9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <rect id="ufhpc-veh-xhair-beam" x="0" y="${padTop}" width="12" height="${plotH}" fill="url(#ufhpc-vhc-beam-grad)" style="display:none;pointer-events:none;"/>
                         <line class="ufhpc-vhc-crosshair" id="ufhpc-veh-xhair-v" x1="0" y1="${padTop}" x2="0" y2="${baseY}" style="display:none;"/>
                         <circle id="ufhpc-veh-hover-halo" cx="0" cy="0" r="8" fill="#0ea5e9" fill-opacity="0.22" style="display:none;pointer-events:none;"/>
                         <circle id="ufhpc-veh-hover-dot" cx="0" cy="0" r="3.8" fill="#ffffff" stroke="#0ea5e9" stroke-width="2.1" style="display:none;pointer-events:none;"/>
                         ${coords.map(c => `
                             <g class="ufhpc-vhc-dep-grp" data-cx="${c.x.toFixed(1)}" data-cy="${c.y.toFixed(1)}" data-year="${c.p.year}" data-price="${Math.round(c.p.price)}" data-km="${c.p.mileage !== null && c.p.mileage !== undefined ? Math.round(c.p.mileage) : ''}" data-cur="${c.p.isCurrent ? '1' : '0'}">
                                 ${c.p.isCurrent ? `
-                                    <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="7.5" fill="${curPillColor}" fill-opacity="0.22"/>
+                                    <circle class="ufhpc-chart-beacon" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="7.5" fill="${curPillColor}" fill-opacity="0.24"/>
                                     <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.1" fill="${curPillColor}" stroke="#ffffff" stroke-width="1.8"/>
-                                ` : (coords.length <= 8 ? `<circle class="ufhpc-veh-dot-pt" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="2.1" stroke="#0ea5e9" stroke-width="1.5"/>` : '')}
+                                ` : (coords.length <= 8 ? `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="2.3" fill="#0ea5e9" stroke="var(--ht-chart-dot-stroke, #0f1320)" stroke-width="1.5"/>` : '')}
                             </g>
                             ${visibleTickSet.has(c.idx) ? `<text class="ufhpc-veh-axis-lbl ${c.p.isCurrent ? 'is-current' : ''}" x="${c.x.toFixed(1)}" y="${(height - 5).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="${c.p.isCurrent ? '700' : '600'}">${c.p.year}</text>` : ''}
                         `).join('')}
@@ -5621,11 +5652,10 @@
                 <div class="ufhpc-vhc-top">
                     <div class="ufhpc-vhc-top-left">
                         <span class="ufhpc-chart-title" style="display:inline-flex;align-items:center;gap:5px;">${UI_ICONS.chart} ${lang === 'en' ? 'Market Chart' : 'Markkinakäyrä'}</span>
-                        <span class="ufhpc-chart-change-pill ${pillCls}">${escapeHtml(pillText)}</span>
                     </div>
                     <span class="ufhpc-vhc-src-pill">${isMoto ? 'Nettimoto' : 'Autotie · Autotalli'}</span>
                 </div>
-                <div class="ufhpc-chart-kpis">
+                <div class="ufhpc-chart-kpis ufhpc-vhc-kpis-slim">
                     <div class="ufhpc-chart-kpi">
                         <span class="ufhpc-chart-kpi-lbl">${lang === 'en' ? 'Lowest Listed' : 'Alin myynnissä'}</span>
                         <span class="ufhpc-chart-kpi-val is-atl">${formatEur(vStats.minPrice, 0)}</span>
@@ -5676,11 +5706,11 @@
             </div>
         `;
 
-        // 3. Unified Apple-Stocks SVG Charts (one crisp curve + soft gradient + right Y-axis & price pill + smooth hover scrub)
+        // 3. Unified Apple-Stocks SVG Charts (one crisp glowing curve + gradient + right TradingView price flag + smooth hover beam)
         let bodyHtml = '';
         const width = 332;
-        const height = 148;
-        const padTop = 12;
+        const height = 158;
+        const padTop = 14;
         const padBottom = 22;
         const padRight = 48;
         const plotH = height - padTop - padBottom;
@@ -5747,6 +5777,11 @@
                                 <stop offset="0%" stop-color="#10b981"/>
                                 <stop offset="100%" stop-color="#0ea5e9"/>
                             </linearGradient>
+                            <linearGradient id="ufhpc-vhc-beam-grad" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#10b981" stop-opacity="0.0"/>
+                                <stop offset="40%" stop-color="#10b981" stop-opacity="0.22"/>
+                                <stop offset="100%" stop-color="#10b981" stop-opacity="0.03"/>
+                            </linearGradient>
                         </defs>
                         ${yTicks.map(v => {
                             const yy = yOf(v);
@@ -5761,13 +5796,16 @@
                         <text class="ufhpc-chart-xaxis-svg" x="${(padLeft + plotW / 2).toFixed(1)}" y="${height - 5}" text-anchor="middle">${lang === 'en' ? 'Median' : 'Mediaani'}</text>
                         <text class="ufhpc-chart-xaxis-svg" x="${padLeft + plotW}" y="${height - 5}" text-anchor="end">${lang === 'en' ? 'Highest' : 'Kallein'}</text>
                         <path d="${areaPath}" fill="url(#ufhpc-vhc-curve-grad)"/>
+                        <path d="${curvePath}" fill="none" stroke="url(#ufhpc-vhc-curve-stroke)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.20"/>
                         <path d="${curvePath}" fill="none" stroke="url(#ufhpc-vhc-curve-stroke)" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
-                        <circle cx="${coords[0].x}" cy="${coords[0].y}" r="3.2" fill="#10b981" stroke="var(--ht-chart-dot-stroke, #0f1320)" stroke-width="1.8"/>
+                        <circle cx="${coords[0].x}" cy="${coords[0].y}" r="3.1" fill="#10b981" stroke="var(--ht-chart-dot-stroke, #0f1320)" stroke-width="1.7"/>
+                        <circle cx="${coords[n - 1].x}" cy="${coords[n - 1].y}" r="2.7" fill="#0ea5e9" stroke="var(--ht-chart-dot-stroke, #0f1320)" stroke-width="1.6"/>
                         ${hasCurPt ? `
                             <line x1="${padLeft}" y1="${curY}" x2="${padLeft + plotW}" y2="${curY}" stroke="${curBeaconColor}" stroke-width="1.15" stroke-dasharray="3 3" opacity="0.72"/>
-                            <rect x="${padLeft + plotW + 3}" y="${(curTagY - 7.5).toFixed(1)}" width="44" height="15" rx="4" fill="${curBeaconColor}"/>
-                            <text x="${padLeft + plotW + 25}" y="${(curTagY + 2.7).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" fill="#ffffff" style="font-variant-numeric:tabular-nums;">${escapeHtml(formatVehiclePillPrice(currentPrice))}</text>
+                            <line x1="${curX}" y1="${curY}" x2="${curX}" y2="${baseY}" stroke="${curBeaconColor}" stroke-width="1" stroke-dasharray="2 3" opacity="0.34"/>
+                            ${buildVehiclePriceFlagSvg(padLeft + plotW, curTagY, currentPrice, curBeaconColor)}
                         ` : ''}
+                        <rect id="ufhpc-veh-xhair-beam" x="0" y="${padTop}" width="12" height="${plotH}" fill="url(#ufhpc-vhc-beam-grad)" style="display:none;pointer-events:none;"/>
                         <line class="ufhpc-vhc-crosshair" id="ufhpc-veh-xhair-v" x1="0" y1="${padTop}" x2="0" y2="${baseY}" style="display:none;"/>
                         <circle id="ufhpc-veh-hover-halo" cx="0" cy="0" r="8" fill="#10b981" fill-opacity="0.22" style="display:none;pointer-events:none;"/>
                         <circle id="ufhpc-veh-hover-dot" cx="0" cy="0" r="3.8" fill="#ffffff" stroke="#10b981" stroke-width="2.1" style="display:none;pointer-events:none;"/>
@@ -5775,7 +5813,7 @@
                         ${hasCurPt ? `
                             <g class="ufhpc-vhc-current-beacon ufhpc-vhc-this-grp" data-cx="${curX}" data-cy="${curY}" style="cursor:pointer;">
                                 <circle cx="${curX}" cy="${curY}" r="9.5" fill="transparent"/>
-                                <circle cx="${curX}" cy="${curY}" r="7.5" fill="${curBeaconColor}" fill-opacity="0.24"/>
+                                <circle class="ufhpc-chart-beacon" cx="${curX}" cy="${curY}" r="7.5" fill="${curBeaconColor}" fill-opacity="0.24"/>
                                 <circle cx="${curX}" cy="${curY}" r="4.2" fill="${curBeaconColor}" stroke="#ffffff" stroke-width="1.9"/>
                             </g>
                         ` : ''}
@@ -5791,7 +5829,7 @@
             const padLeft = 18;
             const plotW = width - padLeft - padRight;
             const hasCurYr = Boolean(currentPrice && currentPrice > 0 && vData?.year && vData.year >= 1995);
-            // Scale tightly to model-year medians (+ current car) — no wild single-car maxPrice shark-fin bloat!
+            // Scale tightly to model-year medians (+ current car) — zero wasted top void
             const rawMinP = Math.min(...yearPoints.map(p => p.medianPrice), ...(hasCurYr ? [currentPrice] : []));
             const rawMaxP = Math.max(...yearPoints.map(p => p.medianPrice), ...(hasCurYr ? [currentPrice] : []));
             const { minP, maxP, ticks: yTicks } = niceVehiclePriceScale(rawMinP, rawMaxP);
@@ -5869,6 +5907,11 @@
                                 <stop offset="70%" stop-color="#0ea5e9" stop-opacity="0.05"/>
                                 <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.0"/>
                             </linearGradient>
+                            <linearGradient id="ufhpc-vhc-beam-grad" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.0"/>
+                                <stop offset="40%" stop-color="#38bdf8" stop-opacity="0.24"/>
+                                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.03"/>
+                            </linearGradient>
                         </defs>
                         ${yTicks.map(v => {
                             const yy = yOf(v);
@@ -5880,25 +5923,27 @@
                             `;
                         }).join('')}
                         <path d="${medAreaPath}" fill="url(#ufhpc-vhc-med-grad)"/>
+                        <path d="${medPath}" fill="none" stroke="#0ea5e9" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.20"/>
                         <path d="${medPath}" fill="none" stroke="#0ea5e9" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
                         ${hasCurYr ? `
                             <line x1="${padLeft}" y1="${curY}" x2="${padLeft + plotW}" y2="${curY}" stroke="${curBeaconColor}" stroke-width="1.15" stroke-dasharray="3 3" opacity="0.72"/>
-                            <rect x="${padLeft + plotW + 3}" y="${(curTagY - 7.5).toFixed(1)}" width="44" height="15" rx="4" fill="${curBeaconColor}"/>
-                            <text x="${padLeft + plotW + 25}" y="${(curTagY + 2.7).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" fill="#ffffff" style="font-variant-numeric:tabular-nums;">${escapeHtml(formatVehiclePillPrice(currentPrice))}</text>
+                            <line x1="${curX}" y1="${curY}" x2="${curX}" y2="${baseY}" stroke="${curBeaconColor}" stroke-width="1" stroke-dasharray="2 3" opacity="0.34"/>
+                            ${buildVehiclePriceFlagSvg(padLeft + plotW, curTagY, currentPrice, curBeaconColor)}
                         ` : ''}
+                        <rect id="ufhpc-veh-xhair-beam" x="0" y="${padTop}" width="12" height="${plotH}" fill="url(#ufhpc-vhc-beam-grad)" style="display:none;pointer-events:none;"/>
                         <line class="ufhpc-vhc-crosshair" id="ufhpc-veh-xhair-v" x1="0" y1="${padTop}" x2="0" y2="${baseY}" style="display:none;"/>
                         <circle id="ufhpc-veh-hover-halo" cx="0" cy="0" r="8" fill="#0ea5e9" fill-opacity="0.22" style="display:none;pointer-events:none;"/>
                         <circle id="ufhpc-veh-hover-dot" cx="0" cy="0" r="3.8" fill="#ffffff" stroke="#0ea5e9" stroke-width="2.1" style="display:none;pointer-events:none;"/>
                         ${medCoords.map((c, idx) => `
                             <g class="ufhpc-vhc-yr-grp" data-vhc-yr-idx="${idx}" data-cx="${c.x}" data-cy="${c.y}">
-                                ${n <= 10 ? `<circle class="ufhpc-veh-dot-pt" cx="${c.x}" cy="${c.y}" r="2.3" stroke="#0ea5e9" stroke-width="1.6"/>` : ''}
+                                ${n <= 10 ? `<circle cx="${c.x}" cy="${c.y}" r="2.4" fill="#0ea5e9" stroke="var(--ht-chart-dot-stroke, #0f1320)" stroke-width="1.5"/>` : ''}
                             </g>
                             ${visYrIdx.has(idx) ? `<text class="ufhpc-chart-xaxis-svg" x="${c.x}" y="${height - 5}" text-anchor="middle">${c.p.year}</text>` : ''}
                         `).join('')}
                         ${hasCurYr ? `
                             <g class="ufhpc-vhc-current-beacon ufhpc-vhc-this-grp" data-cx="${curX}" data-cy="${curY}" style="cursor:pointer;">
                                 <circle cx="${curX}" cy="${curY}" r="9.5" fill="transparent"/>
-                                <circle cx="${curX}" cy="${curY}" r="7.5" fill="${curBeaconColor}" fill-opacity="0.24"/>
+                                <circle class="ufhpc-chart-beacon" cx="${curX}" cy="${curY}" r="7.5" fill="${curBeaconColor}" fill-opacity="0.24"/>
                                 <circle cx="${curX}" cy="${curY}" r="4.2" fill="${curBeaconColor}" stroke="#ffffff" stroke-width="1.9"/>
                             </g>
                         ` : ''}
@@ -16216,9 +16261,70 @@
                 background: rgba(16, 185, 129, 0.12);
                 border-color: rgba(16, 185, 129, 0.32);
             }
+            .ufhpc-vhc-card .ufhpc-chart-kpis.ufhpc-vhc-kpis-slim {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 0;
+                background: var(--ht-surface);
+                border: 1px solid var(--ht-border);
+                border-radius: 10px;
+                padding: 4.5px 0;
+            }
+            .ufhpc-vhc-card .ufhpc-chart-kpis.ufhpc-vhc-kpis-slim .ufhpc-chart-kpi {
+                background: transparent;
+                border: none;
+                border-radius: 0;
+                padding: 1px 8px;
+                gap: 1px;
+                align-items: center;
+                text-align: center;
+            }
+            .ufhpc-vhc-card .ufhpc-chart-kpis.ufhpc-vhc-kpis-slim .ufhpc-chart-kpi + .ufhpc-chart-kpi {
+                border-left: 1px solid var(--ht-border);
+            }
+            .ufhpc-chart-tabs.ufhpc-vhc-subtabs {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 3px;
+                padding: 3px;
+                border-radius: 10px;
+                background: var(--ht-well);
+                border: 1px solid var(--ht-border);
+                margin-top: 0;
+            }
+            .ufhpc-vhc-subtabs .ufhpc-chart-tab {
+                background: transparent;
+                border: 1px solid transparent;
+                border-radius: 7.5px;
+                padding: 4.5px 4px;
+                font-size: 10px;
+                font-weight: 700;
+                color: var(--ht-text-muted);
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .ufhpc-vhc-subtabs .ufhpc-chart-tab:hover:not(:disabled) {
+                color: var(--ht-text);
+                background: var(--ht-surface);
+            }
+            .ufhpc-vhc-subtabs .ufhpc-chart-tab.is-active {
+                background: rgba(255, 255, 255, 0.11);
+                border-color: rgba(255, 255, 255, 0.14);
+                color: #f8fafc;
+                box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+            }
             .ufhpc-vhc-subtabs button:disabled {
                 opacity: 0.42;
                 cursor: not-allowed;
+            }
+            .ufhpc-vhc-price-flag {
+                filter: drop-shadow(0 1.5px 3px rgba(0, 0, 0, 0.28));
+            }
+            .ufhpc-tt-open-cue {
+                color: #38bdf8;
+                font-weight: 700;
+                margin-left: 3px;
             }
             .ufhpc-vhc-stage {
                 position: relative;
@@ -17988,6 +18094,24 @@
                 background: rgba(244, 63, 94, 0.12);
                 color: #be123c;
                 border-color: rgba(244, 63, 94, 0.38);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-vhc-subtabs .ufhpc-chart-tab {
+                background: transparent;
+                border-color: transparent;
+                color: #475569;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-vhc-subtabs .ufhpc-chart-tab:hover:not(:disabled) {
+                background: rgba(15, 23, 42, 0.05);
+                color: #0f172a;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-vhc-subtabs .ufhpc-chart-tab.is-active {
+                background: #ffffff;
+                border-color: rgba(15, 23, 42, 0.10);
+                color: #0f172a;
+                box-shadow: 0 1px 4px rgba(15, 23, 42, 0.10);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-tt-open-cue {
+                color: #0284c7;
             }
             .ufhpc-wrapper.is-light .ufhpc-bundle-summary,
             .ufhpc-wrapper.is-light .ufhpc-component-card {
@@ -20487,15 +20611,16 @@
 
             const mode = stage.getAttribute('data-chart-mode');
             const xhairV = this.shadow.getElementById('ufhpc-veh-xhair-v');
+            const xhairBeam = this.shadow.getElementById('ufhpc-veh-xhair-beam');
             const hoverHalo = this.shadow.getElementById('ufhpc-veh-hover-halo');
             const hoverDot = this.shadow.getElementById('ufhpc-veh-hover-dot');
-            const svgVbH = mode === 'depreciation' ? 136 : 148;
+            const svgVbH = mode === 'depreciation' ? 144 : 158;
 
             const positionTooltip = (svgX, svgY) => {
                 const stageRect = stage.getBoundingClientRect();
                 const svgRect = svg.getBoundingClientRect();
                 const stageW = stage.clientWidth || stageRect.width || 332;
-                const stageH = stage.clientHeight || stageRect.height || 164;
+                const stageH = stage.clientHeight || stageRect.height || 174;
                 const svgOffsetX = svgRect.width > 0 ? (svgRect.left - stageRect.left) : 0;
                 const svgOffsetY = svgRect.height > 0 ? (svgRect.top - stageRect.top) : 0;
                 const dotPxX = svgOffsetX + (svgX / 332) * (svgRect.width || stageW);
@@ -20513,6 +20638,7 @@
             };
 
             const setHoverMarker = (cx, cy, showDot = true) => {
+                if (xhairBeam) { xhairBeam.setAttribute('x', (cx - 6).toFixed(1)); xhairBeam.style.display = 'block'; }
                 if (xhairV) { xhairV.setAttribute('x1', cx.toFixed(1)); xhairV.setAttribute('x2', cx.toFixed(1)); xhairV.style.display = 'block'; }
                 if (hoverHalo) { hoverHalo.setAttribute('cx', cx.toFixed(1)); hoverHalo.setAttribute('cy', cy.toFixed(1)); hoverHalo.style.display = showDot ? 'block' : 'none'; }
                 if (hoverDot) { hoverDot.setAttribute('cx', cx.toFixed(1)); hoverDot.setAttribute('cy', cy.toFixed(1)); hoverDot.style.display = showDot ? 'block' : 'none'; }
@@ -20520,6 +20646,7 @@
 
             const hideTooltip = () => {
                 tt.classList.remove('is-visible');
+                if (xhairBeam) xhairBeam.style.display = 'none';
                 if (xhairV) xhairV.style.display = 'none';
                 if (hoverHalo) hoverHalo.style.display = 'none';
                 if (hoverDot) hoverDot.style.display = 'none';
@@ -20568,9 +20695,11 @@
                     const cy = parseFloat(grp.getAttribute('data-cy') || '0');
                     setHoverMarker(cx, cy, true);
                     const diff = (currentPrice && currentPrice > 0) ? (pt.price - currentPrice) : null;
-                    const deltaBadge = (diff !== null && Math.abs(diff) >= 50)
-                        ? `<span class="ufhpc-chart-tt-delta">${diff > 0 ? '+' : '-'}${formatEur(Math.abs(diff), 0)}</span>`
-                        : `<span class="ufhpc-chart-tt-delta">#${idx + 1} / ${sortedPts.length}</span>`;
+                    const deltaStr = (diff !== null && Math.abs(diff) >= 50)
+                        ? `${diff > 0 ? '+' : '-'}${formatEur(Math.abs(diff), 0)} · `
+                        : '';
+                    const deltaBadge = `<span class="ufhpc-chart-tt-delta">${deltaStr}#${idx + 1}/${sortedPts.length}</span>`;
+                    const openCue = pt.url ? `<span class="ufhpc-tt-open-cue">${this.lang === 'en' ? 'Open ↗' : 'Avaa ↗'}</span>` : '';
                     const subMeta = [
                         pt.year ? String(pt.year) : null,
                         (pt.mileage !== null && pt.mileage !== undefined) ? formatKm(pt.mileage) : null,
@@ -20581,7 +20710,7 @@
                             <span class="ufhpc-chart-tt-price">${formatEur(pt.price, 0)}</span>
                             ${deltaBadge}
                         </div>
-                        <div class="ufhpc-chart-tt-meta">${escapeHtml(pt.store || pt.source || '')}</div>
+                        <div class="ufhpc-chart-tt-meta">${escapeHtml(pt.store || pt.source || '')}${openCue}</div>
                         ${subMeta ? `<div class="ufhpc-chart-tt-meta">${escapeHtml(subMeta)}</div>` : ''}
                     `;
                     positionTooltip(cx, cy);

@@ -1666,14 +1666,18 @@ test('v10.12 Interactive Vehicle Price Charts (Hintapilvi km/€, Vuosimallit Ba
     assert.ok(cloudHtml.includes('class="ufhpc-chart-box ufhpc-vhc-card"'), 'Vehicle history must share unified Apple-Stocks .ufhpc-chart-box card');
     assert.ok(cloudHtml.includes('data-chart-mode="cloud"'), 'Market curve mode must render smooth price curve');
     assert.ok(cloudHtml.includes('Hintakäyrä'), 'Tab 1 must be cleanly labeled Hintakäyrä');
-    assert.ok(cloudHtml.includes('Markkinakäyrä') && !cloudHtml.includes('Hintahistoria &amp; Markkinakäyrä'), 'Compact single-row header title must avoid wrapping');
-    assert.ok(cloudHtml.includes('class="ufhpc-chart-kpis"') && cloudHtml.includes('Alin myynnissä') && cloudHtml.includes('ufhpc-chart-kpi-val is-atl') && cloudHtml.includes('Mediaani') && cloudHtml.includes('Ylin myynnissä'), 'Must render Alin (emerald is-atl) / Mediaani / Ylin KPI cards');
-    assert.ok(cloudHtml.includes('aspect-ratio:332/148'), 'SVG must use fluid aspect-ratio without horizontal letterboxing');
+    assert.ok(cloudHtml.includes('Markkinakäyrä') && !cloudHtml.includes('Hintahistoria &amp; Markkinakäyrä') && !cloudHtml.includes('ufhpc-chart-change-pill'), 'Header must stay crisp without duplicating the verdict delta pill');
+    assert.ok(cloudHtml.includes('class="ufhpc-chart-kpis ufhpc-vhc-kpis-slim"') && cloudHtml.includes('Alin myynnissä') && cloudHtml.includes('ufhpc-chart-kpi-val is-atl') && cloudHtml.includes('Mediaani') && cloudHtml.includes('Ylin myynnissä'), 'Must render slim unified Alin (emerald is-atl) / Mediaani / Ylin stat strip');
+    assert.ok(cloudHtml.includes('aspect-ratio:332/158'), 'SVG must use generous fluid 332x158 aspect-ratio without horizontal letterboxing');
+    assert.ok(cloudHtml.includes('class="ufhpc-vhc-price-flag"') && cloudHtml.includes('id="ufhpc-veh-xhair-beam"'), 'Must render pointed TradingView price flag and soft vertical hover beam');
     assert.ok(cloudHtml.includes('url(#ufhpc-vhc-curve-grad)') && cloudHtml.includes('id="ufhpc-veh-hover-dot"'), 'Must render smooth area gradient and Apple-Stocks scrub hover dot');
     assert.ok(cloudHtml.includes('class="ufhpc-vhc-pt-grp"'), 'Must render scrubbable sorted comparable targets');
-    assert.ok(cloudHtml.includes('ufhpc-vhc-current-beacon ufhpc-vhc-this-grp'), 'Must highlight current car with interactive beacon');
+    assert.ok(cloudHtml.includes('ufhpc-vhc-current-beacon ufhpc-vhc-this-grp') && cloudHtml.includes('class="ufhpc-chart-beacon"'), 'Must highlight current car with breathing interactive beacon');
     assert.ok(cloudHtml.includes('id="ufhpc-veh-chart-tt"'), 'Must render interactive floating hover tooltip');
     assert.ok(cloudHtml.includes('Hinta laskenut') && cloudHtml.includes('950'), 'Must render price-drop tracking banner');
+    // Verify amber TradingView price flag uses high-contrast dark ink (#0f172a)
+    const amberCloudHtml = HT.buildVehicleHistorySectionHtml(targetCar, ranked.offers, ranked.stats, 12000, { color: '#f59e0b' }, 'fi', 'cloud', snap1);
+    assert.ok(amberCloudHtml.includes('fill="#0f172a"'), 'Amber price flag must use crisp dark ink for AAA contrast');
     // Verify clean rounded whole-thousand right-aligned Y-axis ticks (no jagged decimals)
     const yTickMatches = [...cloudHtml.matchAll(/class="ufhpc-chart-yaxis-svg"[^>]*>([^<]+)</g)].map(m => m[1]);
     assert.ok(yTickMatches.length >= 2, 'Must render right-aligned Y-axis price ticks');
@@ -1691,9 +1695,10 @@ test('v10.12 Interactive Vehicle Price Charts (Hintapilvi km/€, Vuosimallit Ba
     assert.ok(!yearsHtml.includes('text-anchor="start"'), 'All year X-axis labels must be centered directly beneath evenly-spaced slots');
     const css = HT.createSidebarStyles();
     assert.ok(css.includes('.ufhpc-chart-tooltip.ufhpc-vhc-tt'), 'Vehicle chart tooltip override must out-specify base .ufhpc-chart-tooltip');
+    assert.ok(css.includes('.ufhpc-chart-tabs.ufhpc-vhc-subtabs') && css.includes('.ufhpc-vhc-kpis-slim'), 'Must include recessed segmented sub-tabs and slim KPI strip CSS');
 
     // 3. Arvonalenema (5-Yr Forecast) view inside Historia tab with interactive hover scrub
     const depHtml = HT.buildVehicleHistorySectionHtml(targetCar, ranked.offers, ranked.stats, 8950, { color: '#10b981' }, 'fi', 'depreciation', snap1);
     assert.ok(depHtml.includes('class="ufhpc-veh-table-body"'), 'Depreciation sub-tab must render scrollable trajectory table');
-    assert.ok(depHtml.includes('aspect-ratio:332/136') && depHtml.includes('data-chart-mode="depreciation"'), 'Depreciation chart must be interactive with fluid 332x136 aspect ratio');
+    assert.ok(depHtml.includes('aspect-ratio:332/144') && depHtml.includes('data-chart-mode="depreciation"'), 'Depreciation chart must be interactive with fluid 332x144 aspect ratio');
 });
