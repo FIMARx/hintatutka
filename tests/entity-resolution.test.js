@@ -1661,30 +1661,39 @@ test('v10.12 Interactive Vehicle Price Charts (Hintapilvi km/€, Vuosimallit Ba
     assert.strictEqual(snap1.lowestSeen, 8950);
     assert.strictEqual(snap1.priceDropEur, 950);
 
-    // 1. Hintapilvi (km / €) interactive SVG view
+    // 1. Hintapilvi (km / €) interactive SVG view — unified Apple-Stocks .ufhpc-chart-box card
     const cloudHtml = HT.buildVehicleHistorySectionHtml(targetCar, ranked.offers, ranked.stats, 8950, { color: '#10b981' }, 'fi', 'cloud', snap1);
+    assert.ok(cloudHtml.includes('class="ufhpc-chart-box ufhpc-vhc-card"'), 'Vehicle history must share unified Apple-Stocks .ufhpc-chart-box card');
     assert.ok(cloudHtml.includes('data-chart-mode="cloud"'), 'Cloud mode must render Hintapilvi scatter chart');
     assert.ok(cloudHtml.includes('Markkinakäyrä') && !cloudHtml.includes('Hintahistoria &amp; Markkinakäyrä'), 'Compact single-row header title must avoid wrapping');
     assert.ok(cloudHtml.includes('class="ufhpc-chart-kpis"') && cloudHtml.includes('Alin myynnissä') && cloudHtml.includes('ufhpc-chart-kpi-val is-atl') && cloudHtml.includes('Mediaani') && cloudHtml.includes('Ylin myynnissä'), 'Must render Alin (emerald is-atl) / Mediaani / Ylin KPI cards');
-    assert.ok(cloudHtml.includes('aspect-ratio:332/150'), 'SVG must use fluid aspect-ratio without horizontal letterboxing');
+    assert.ok(cloudHtml.includes('aspect-ratio:332/148'), 'SVG must use fluid aspect-ratio without horizontal letterboxing');
     assert.ok(cloudHtml.includes('class="ufhpc-vhc-pt-grp"'), 'Must render interactive clickable comparable scatter points');
     assert.ok(cloudHtml.includes('class="ufhpc-vhc-trend"'), 'Must render OLS market fair-value trendline');
-    assert.ok(cloudHtml.includes('class="ufhpc-vhc-current-beacon"'), 'Must highlight current car with beacon');
+    assert.ok(cloudHtml.includes('ufhpc-vhc-current-beacon ufhpc-vhc-this-grp'), 'Must highlight current car with interactive beacon');
     assert.ok(cloudHtml.includes('id="ufhpc-veh-chart-tt"'), 'Must render interactive floating hover tooltip');
     assert.ok(cloudHtml.includes('Hinta laskenut') && cloudHtml.includes('950'), 'Must render price-drop tracking banner');
-    // Verify clean rounded whole-thousand ticks (no jagged decimals like 45,8 t€)
-    const yTickMatches = [...cloudHtml.matchAll(/class="ufhpc-veh-axis-lbl"[^>]*>([^<]+t€)</g)].map(m => m[1]);
-    assert.ok(yTickMatches.length >= 2, 'Must render Y-axis t€ ticks');
-    assert.ok(yTickMatches.every(lbl => /^\d+\s+t€$/.test(lbl)), `Expected clean whole-thousand Y ticks, got: ${yTickMatches.join(', ')}`);
+    // Verify clean rounded whole-thousand right-aligned Y-axis ticks (no jagged decimals like 45,8 t€)
+    const yTickMatches = [...cloudHtml.matchAll(/class="ufhpc-chart-yaxis-svg"[^>]*>([^<]+)</g)].map(m => m[1]);
+    assert.ok(yTickMatches.length >= 2, 'Must render right-aligned Y-axis price ticks');
+    assert.ok(yTickMatches.every(lbl => /^(\d+\s+t€|0\s*€)$/.test(lbl)), `Expected clean whole-thousand Y ticks, got: ${yTickMatches.join(', ')}`);
+    // Verify sparse 2-point Hintapilvi hides Markkinatrendi legend and auto-defaults to Vuosimallit when activeSubTab is null
+    const sparseCloudHtml = HT.buildVehicleHistorySectionHtml(targetCar, ranked.offers.slice(0, 2), ranked.stats, 8950, { color: '#10b981' }, 'fi', 'cloud', snap1);
+    assert.ok(!sparseCloudHtml.includes('Markkinatrendi'), 'Must NOT advertise Markkinatrendi in legend when n < 3 and no trendline is drawn');
+    const autoDefaultHtml = HT.buildVehicleHistorySectionHtml(targetCar, ranked.offers.slice(0, 2), ranked.stats, 8950, { color: '#10b981' }, 'fi', null, snap1);
+    assert.ok(autoDefaultHtml.includes('data-chart-mode="years"'), 'When only 2 same-year comparables exist, auto-default must open rich Vuosimallit view');
 
-    // 2. Vuosimallit (By Year) interactive SVG view
+    // 2. Vuosimallit (By Year) interactive SVG view with centered X labels & tight Y scale
     const yearsHtml = HT.buildVehicleHistorySectionHtml(targetCar, ranked.offers, ranked.stats, 8950, { color: '#10b981' }, 'fi', 'years', snap1);
     assert.ok(yearsHtml.includes('data-chart-mode="years"'), 'Years mode must render multi-year market price band');
     assert.ok(yearsHtml.includes('class="ufhpc-vhc-yr-grp"'), 'Must render interactive model-year hover targets');
+    assert.ok(yearsHtml.includes('url(#ufhpc-vhc-med-grad)'), 'Years chart must render smooth vertical area gradient');
+    assert.ok(!yearsHtml.includes('class="ufhpc-chart-xaxis-svg"') || !yearsHtml.includes('text-anchor="start"'), 'All X-axis labels must be centered directly beneath dots/ticks');
     const css = HT.createSidebarStyles();
     assert.ok(css.includes('.ufhpc-chart-tooltip.ufhpc-vhc-tt'), 'Vehicle chart tooltip override must out-specify base .ufhpc-chart-tooltip');
 
     // 3. Arvonalenema (5-Yr Forecast) view inside Historia tab
     const depHtml = HT.buildVehicleHistorySectionHtml(targetCar, ranked.offers, ranked.stats, 8950, { color: '#10b981' }, 'fi', 'depreciation', snap1);
     assert.ok(depHtml.includes('class="ufhpc-veh-table-body"'), 'Depreciation sub-tab must render scrollable trajectory table');
+    assert.ok(depHtml.includes('aspect-ratio:332/136'), 'Depreciation chart must use fluid 332x136 aspect ratio');
 });

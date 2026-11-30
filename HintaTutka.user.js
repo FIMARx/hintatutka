@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         HintaTutka
 // @namespace    https://github.com/FIMARx/hintatutka
-// @version      10.12.1
-// @description  Suomen älykkäin hintatutka (v10.12.1): 107 kauppaa, auto- & mp-hintapilvi, vuosimallikäyrä, hintaseuranta, kamerat & Firefox/LibreWolf
+// @version      10.12.2
+// @description  Suomen älykkäin hintatutka (v10.12.2): 107 kauppaa, auto- & mp-hintapilvi, vuosimallikäyrä, hintaseuranta, kamerat & Firefox/LibreWolf
 // @author       FIMARx
 // @icon         https://raw.githubusercontent.com/FIMARx/hintatutka/main/extension-mv3/icons/icon128.png
 // @homepageURL  https://github.com/FIMARx/hintatutka
@@ -202,7 +202,7 @@
     // =========================================================================
     // CONFIGURATION & THRESHOLDS
     // =========================================================================
-    const SCRIPT_VERSION = '10.12.1';
+    const SCRIPT_VERSION = '10.12.2';
     const BRAND_LOGO_SVG_MINI = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58 58" width="16" height="16" style="flex-shrink:0;display:block;"><defs><linearGradient id="htMiniBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#065f46"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="htMiniBolt" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect x="1.5" y="1.5" width="55" height="55" rx="14.5" fill="url(#htMiniBg)" stroke="#10b981" stroke-opacity="0.78" stroke-width="2.4"/><circle cx="29" cy="29" r="19.5" fill="none" stroke="#34d399" stroke-opacity="0.36" stroke-width="1.8" stroke-dasharray="4 3"/><path d="M32.5 11L18.5 31H29.5L25.5 47L40.5 26.5H29.5L32.5 11Z" fill="url(#htMiniBolt)"/></svg>`;
     const uiSvg = (paths, size = 14) => `<svg class="ufhpc-svg-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
     // Sculpted Apple SF Symbols / Linear Duotone SVG Icon System (translucent inner tint + precision stroke)
@@ -5296,6 +5296,101 @@
         return vData;
     }
 
+    function niceVehiclePriceScale(lo, hi) {
+        const safeLo = Number.isFinite(lo) ? Math.max(0, lo) : 0;
+        const safeHi = Number.isFinite(hi) ? Math.max(safeLo + 500, hi) : 10000;
+        const rawSpan = Math.max(500, safeHi - safeLo);
+        const loPad = Math.max(0, safeLo - rawSpan * 0.03);
+        const hiPad = safeHi + rawSpan * 0.03;
+        const steps = safeHi < 2000
+            ? [250, 500, 1000]
+            : [1000, 2000, 5000, 10000, 15000, 20000, 25000, 50000, 100000];
+        let chosen = null;
+        let minP = 0;
+        let maxP = 0;
+        for (const step of steps) {
+            const cMin = Math.max(0, Math.floor(loPad / step) * step);
+            let cMax = Math.ceil(hiPad / step) * step;
+            let intervals = Math.round((cMax - cMin) / step);
+            if (intervals < 2) {
+                cMax = cMin + step * 2;
+                intervals = 2;
+            }
+            if (intervals <= 4) {
+                chosen = step;
+                minP = cMin;
+                maxP = cMax;
+                break;
+            }
+        }
+        if (!chosen) {
+            chosen = Math.max(100000, Math.ceil(rawSpan / 3 / 50000) * 50000);
+            minP = Math.max(0, Math.floor(loPad / chosen) * chosen);
+            maxP = Math.ceil(hiPad / chosen) * chosen;
+            if (maxP <= minP) maxP = minP + chosen * 2;
+        }
+        const ticks = [];
+        for (let v = maxP; v >= minP - 0.1; v -= chosen) {
+            ticks.push(Math.round(v));
+        }
+        return { minP, maxP, step: chosen, ticks };
+    }
+
+    function niceVehicleKmScale(lo, hi) {
+        const safeLo = Number.isFinite(lo) ? Math.max(0, lo) : 0;
+        const safeHi = Number.isFinite(hi) ? Math.max(safeLo + 10000, hi) : 100000;
+        const rawSpan = Math.max(10000, safeHi - safeLo);
+        const loPad = Math.max(0, safeLo - rawSpan * 0.04);
+        const hiPad = safeHi + rawSpan * 0.04;
+        const steps = [5000, 10000, 20000, 25000, 50000, 100000, 200000];
+        let chosen = null;
+        let minKm = 0;
+        let maxKm = 0;
+        for (const step of steps) {
+            const cMin = Math.max(0, Math.floor(loPad / step) * step);
+            let cMax = Math.ceil(hiPad / step) * step;
+            let intervals = Math.round((cMax - cMin) / step);
+            if (intervals < 2) {
+                cMax = cMin + step * 2;
+                intervals = 2;
+            }
+            if (intervals <= 4) {
+                chosen = step;
+                minKm = cMin;
+                maxKm = cMax;
+                break;
+            }
+        }
+        if (!chosen) {
+            chosen = Math.max(100000, Math.ceil(rawSpan / 3 / 50000) * 50000);
+            minKm = Math.max(0, Math.floor(loPad / chosen) * chosen);
+            maxKm = Math.ceil(hiPad / chosen) * chosen;
+            if (maxKm <= minKm) maxKm = minKm + chosen * 2;
+        }
+        const ticks = [];
+        for (let v = minKm; v <= maxKm + 0.1; v += chosen) {
+            ticks.push(Math.round(v));
+        }
+        return { minKm, maxKm, step: chosen, ticks };
+    }
+
+    function formatVehicleAxisPrice(eur) {
+        if (!Number.isFinite(eur)) return '—';
+        if (eur === 0) return '0 €';
+        if (eur >= 1000) {
+            const k = eur / 1000;
+            const rounded = Math.abs(k - Math.round(k)) < 0.05 ? String(Math.round(k)) : k.toFixed(1).replace('.', ',');
+            return `${rounded} t€`;
+        }
+        return formatEur(eur, 0);
+    }
+
+    function formatVehiclePillPrice(eur) {
+        if (!Number.isFinite(eur)) return '—';
+        if (eur >= 100000) return `${Math.round(eur / 1000)} t€`;
+        return formatEur(eur, 0);
+    }
+
     function buildVehicleDepreciationChartHtml(vData, currentPrice, theme, lang = 'fi') {
         const dep = vData?.depreciation || calculateVehicleDepreciation(currentPrice, vData?.year, vData?.mileage);
         if (!dep || !dep.points || dep.points.length < 2) {
@@ -5307,35 +5402,37 @@
         }
 
         const pts = dep.points;
-        const width = 308;
-        const height = 118;
-        const padLeft = 14;
-        const padRight = 14;
-        const padTop = 18;
+        const width = 332;
+        const height = 136;
+        const padLeft = 16;
+        const padRight = 48;
+        const padTop = 12;
         const padBottom = 22;
         const plotW = width - padLeft - padRight;
         const plotH = height - padTop - padBottom;
+        const baseY = padTop + plotH;
 
         const prices = pts.map(p => p.price);
-        const minPrice = Math.min(...prices) * 0.94;
-        const maxPrice = Math.max(...prices) * 1.05;
-        const span = Math.max(1, maxPrice - minPrice);
+        const { minP, maxP, ticks: yTicks } = niceVehiclePriceScale(Math.min(...prices), Math.max(...prices));
+        const span = Math.max(1, maxP - minP);
+        const yOf = (pr) => padTop + plotH - ((pr - minP) / span) * plotH;
 
         const coords = pts.map((p, idx) => ({
             x: padLeft + (idx / (pts.length - 1)) * plotW,
-            y: padTop + plotH - ((p.price - minPrice) / span) * plotH,
+            y: yOf(p.price),
             p,
             idx
         }));
 
-        const pathD = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
-        const areaD = `${pathD} L ${coords[coords.length - 1].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} Z`;
+        const pathD = buildMonotoneSmoothPath(coords);
+        const areaD = `${pathD} L ${coords[coords.length - 1].x.toFixed(1)} ${baseY.toFixed(1)} L ${coords[0].x.toFixed(1)} ${baseY.toFixed(1)} Z`;
 
         const curIdx = Math.max(0, coords.findIndex(c => c.p.isCurrent));
         const curCoord = coords[curIdx] || coords[0];
-        const curLabelX = Math.max(padLeft + 26, Math.min(width - padRight - 26, curCoord.x));
+        const curTagY = Math.max(padTop + 7.5, Math.min(baseY - 7.5, curCoord.y));
+        const curPillColor = theme?.color || '#10b981';
 
-        // Pick non-overlapping X-axis year labels (max ~5-6 evenly spaced ticks, always including current year)
+        // Pick non-overlapping X-axis year labels (max ~5 evenly spaced ticks, always including current year)
         const visibleTickSet = new Set([curIdx]);
         const selectedXs = [coords[curIdx].x];
         const tryAddTick = (idx, minGap) => {
@@ -5348,11 +5445,10 @@
         };
         tryAddTick(0, 30);
         tryAddTick(coords.length - 1, 30);
-        const stepGuess = Math.max(1, Math.round(coords.length / 5));
+        const stepGuess = Math.max(1, Math.round(coords.length / 4));
         for (let i = stepGuess; i < coords.length - 1; i += stepGuess) {
             tryAddTick(i, 42);
         }
-        // Secondary pass to fill wide gaps cleanly
         for (let i = 1; i < coords.length - 1; i++) {
             tryAddTick(i, 48);
         }
@@ -5363,27 +5459,35 @@
                     <span class="ufhpc-chart-title" style="display:inline-flex;align-items:center;gap:5px;">${UI_ICONS.chart} ${lang === 'en' ? 'Depreciation (5-Yr)' : 'Arvonalenemakäyrä'}</span>
                     <span class="ufhpc-veh-new-pill">${lang === 'en' ? 'As new' : 'Uutena'} ~${formatEur(dep.estimatedNewPrice, 0)}</span>
                 </div>
-                <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" class="ufhpc-chart-svg" style="width:100%;height:${height}px;display:block;">
+                <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" class="ufhpc-chart-svg" style="width:100%;height:auto;aspect-ratio:${width}/${height};display:block;">
                     <defs>
                         <linearGradient id="ufhpc-veh-grad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32"/>
-                            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02"/>
+                            <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.26"/>
+                            <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.01"/>
                         </linearGradient>
                     </defs>
-                    <line class="ufhpc-veh-grid-line" x1="${padLeft}" y1="${padTop}" x2="${width - padRight}" y2="${padTop}" stroke-dasharray="3 3"/>
-                    <line class="ufhpc-veh-grid-line" x1="${padLeft}" y1="${padTop + plotH / 2}" x2="${width - padRight}" y2="${padTop + plotH / 2}" stroke-dasharray="3 3"/>
-                    <line class="ufhpc-veh-grid-base" x1="${padLeft}" y1="${padTop + plotH}" x2="${width - padRight}" y2="${padTop + plotH}"/>
+                    ${yTicks.map(v => {
+                        const yy = yOf(v);
+                        const isBase = v === minP;
+                        const hideLbl = Math.abs(yy - curTagY) < 12;
+                        return `
+                            <line class="${isBase ? 'ufhpc-veh-grid-base' : 'ufhpc-veh-grid-line'}" x1="${padLeft}" y1="${yy.toFixed(1)}" x2="${padLeft + plotW}" y2="${yy.toFixed(1)}" ${isBase ? '' : 'stroke-dasharray="2 3"'}/>
+                            ${!hideLbl ? `<text class="ufhpc-chart-yaxis-svg" x="${width - 2}" y="${(yy + 3).toFixed(1)}" text-anchor="end">${escapeHtml(formatVehicleAxisPrice(v))}</text>` : ''}
+                        `;
+                    }).join('')}
+                    <line x1="${padLeft}" y1="${curCoord.y.toFixed(1)}" x2="${padLeft + plotW}" y2="${curCoord.y.toFixed(1)}" stroke="${curPillColor}" stroke-width="1.15" stroke-dasharray="3 3" opacity="0.72"/>
+                    <rect x="${padLeft + plotW + 3}" y="${(curTagY - 7.5).toFixed(1)}" width="44" height="15" rx="4" fill="${curPillColor}"/>
+                    <text x="${padLeft + plotW + 25}" y="${(curTagY + 2.7).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" fill="#ffffff" style="font-variant-numeric:tabular-nums;">${escapeHtml(formatVehiclePillPrice(curCoord.p.price))}</text>
                     <path d="${areaD}" fill="url(#ufhpc-veh-grad)"/>
-                    <path d="${pathD}" fill="none" stroke="#0ea5e9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="${pathD}" fill="none" stroke="#0ea5e9" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"/>
                     ${coords.map(c => `
                         ${c.p.isCurrent ? `
-                            <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="7.5" fill="none" stroke="#10b981" stroke-width="1.5" stroke-opacity="0.5"/>
-                            <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.2" fill="#10b981" stroke="#ffffff" stroke-width="1.8"/>
-                            <text class="ufhpc-veh-cur-lbl" x="${curLabelX.toFixed(1)}" y="${Math.max(12, c.y - 9).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700">${formatEur(c.p.price, 0)}</text>
+                            <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="7.5" fill="${curPillColor}" fill-opacity="0.22"/>
+                            <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.2" fill="${curPillColor}" stroke="#ffffff" stroke-width="1.8"/>
                         ` : `
-                            <circle class="ufhpc-veh-dot-pt" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="2.6" stroke="#0ea5e9" stroke-width="1.7"/>
+                            <circle class="ufhpc-veh-dot-pt" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="2.4" stroke="#0ea5e9" stroke-width="1.6"/>
                         `}
-                        ${visibleTickSet.has(c.idx) ? `<text class="ufhpc-veh-axis-lbl ${c.p.isCurrent ? 'is-current' : ''}" x="${c.x.toFixed(1)}" y="${(height - 5).toFixed(1)}" text-anchor="${c.idx === 0 ? 'start' : (c.idx === coords.length - 1 ? 'end' : 'middle')}" font-size="9.5" font-weight="${c.p.isCurrent ? '700' : '500'}">${c.p.year}</text>` : ''}
+                        ${visibleTickSet.has(c.idx) ? `<text class="ufhpc-veh-axis-lbl ${c.p.isCurrent ? 'is-current' : ''}" x="${c.x.toFixed(1)}" y="${(height - 5).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="${c.p.isCurrent ? '700' : '600'}">${c.p.year}</text>` : ''}
                     `).join('')}
                 </svg>
             </div>
@@ -5453,7 +5557,7 @@
         `;
     }
 
-    function buildVehicleHistorySectionHtml(vData, offers, vStats, currentPrice, theme, lang = 'fi', activeSubTab = 'cloud', priceSnapshots = null) {
+    function buildVehicleHistorySectionHtml(vData, offers, vStats, currentPrice, theme, lang = 'fi', activeSubTab = null, priceSnapshots = null) {
         const isMoto = (vData?.vehicleKind === 'motorcycle') || (vStats?.vehicleKind === 'motorcycle');
         const list = Array.isArray(offers) ? offers : [];
         const kmPoints = list
@@ -5471,39 +5575,10 @@
 
         const hasCloud = kmPoints.length >= 2;
         const hasYears = yearPoints.length >= 2;
-        let subTab = activeSubTab || 'cloud';
+        let subTab = activeSubTab || (kmPoints.length >= 3 ? 'cloud' : (hasYears ? 'years' : (hasCloud ? 'cloud' : 'depreciation')));
         if (subTab === 'cloud' && !hasCloud) subTab = hasYears ? 'years' : 'depreciation';
         if (subTab === 'years' && !hasYears) subTab = hasCloud ? 'cloud' : 'depreciation';
 
-        const fmtShortK = (eur) => {
-            if (!Number.isFinite(eur)) return '—';
-            if (eur === 0) return '0 €';
-            if (eur >= 1000) {
-                const k = eur / 1000;
-                const rounded = Math.abs(k - Math.round(k)) < 0.05 ? String(Math.round(k)) : k.toFixed(1).replace('.', ',');
-                return `${rounded} t€`;
-            }
-            return formatEur(eur, 0);
-        };
-        const nicePriceBounds = (lo, hi) => {
-            const rawSpan = Math.max(1000, hi - lo);
-            const step = rawSpan > 50000 ? 10000 : (rawSpan > 20000 ? 5000 : (rawSpan > 6000 ? 2000 : 1000));
-            const minV = Math.max(0, Math.floor((lo - rawSpan * 0.08) / step) * step);
-            let maxV = Math.ceil((hi + rawSpan * 0.08) / step) * step;
-            // Ensure midpoint (minV + maxV)/2 is also a clean half-step or whole thousand
-            if (((maxV - minV) / step) % 2 !== 0) maxV += step;
-            return { minP: minV, maxP: Math.max(minV + step * 2, maxV) };
-        };
-        const niceKmBounds = (lo, hi) => {
-            const rawSpan = Math.max(10000, hi - lo);
-            const step = rawSpan > 120000 ? 20000 : (rawSpan > 45000 ? 10000 : 5000);
-            const minV = Math.max(0, Math.floor((lo - rawSpan * 0.06) / step) * step);
-            let maxV = Math.ceil((hi + rawSpan * 0.06) / step) * step;
-            const steps = Math.max(3, Math.ceil((maxV - minV) / step));
-            const cleanSteps = Math.ceil(steps / 3) * 3;
-            maxV = minV + cleanSteps * step;
-            return { minKm: minV, maxKm: maxV };
-        };
         const fmtShortKm = (km) => {
             if (!Number.isFinite(km)) return '—';
             if (km >= 1000) return `${Math.round(km / 1000)} tkm`;
@@ -5554,7 +5629,6 @@
         // Tracked listing price-history pill (dealer price drops / revisit tracking)
         let snapshotBarHtml = '';
         if (priceSnapshots && Array.isArray(priceSnapshots.snapshots) && (priceSnapshots.priceDropEur > 0 || priceSnapshots.snapshots.length >= 2)) {
-            const first = priceSnapshots.snapshots[0];
             const latest = priceSnapshots.snapshots[priceSnapshots.snapshots.length - 1];
             const dropText = priceSnapshots.priceDropEur > 0
                 ? (lang === 'en'
@@ -5585,34 +5659,30 @@
             </div>
         `;
 
-        // 3. Body per active sub-tab
+        // 3. Unified Apple-Stocks SVG geometry (right-aligned Y-axis + current-price pill + centered X-ticks)
         let bodyHtml = '';
         const width = 332;
-        const height = 150;
-        const padLeft = 36;
-        const padRight = 12;
-        const padTop = 18;
+        const height = 148;
+        const padLeft = 18;
+        const padRight = 48;
+        const padTop = 12;
         const padBottom = 22;
         const plotW = width - padLeft - padRight;
         const plotH = height - padTop - padBottom;
+        const baseY = padTop + plotH;
 
         if (subTab === 'cloud' && hasCloud) {
             const hasCurPt = Boolean(currentPrice && currentPrice > 0 && vData?.mileage !== null && vData?.mileage !== undefined && Number.isFinite(Number(vData.mileage)));
             const allKms = kmPoints.map(p => p.mileage).concat(hasCurPt ? [Number(vData.mileage)] : []);
             const allPrices = kmPoints.map(p => p.price).concat(hasCurPt ? [currentPrice] : []);
 
-            const rawMinKm = Math.min(...allKms);
-            const rawMaxKm = Math.max(...allKms);
-            const { minKm, maxKm } = niceKmBounds(rawMinKm, rawMaxKm);
-
-            const rawMinP = Math.min(...allPrices);
-            const rawMaxP = Math.max(...allPrices);
-            const { minP, maxP } = nicePriceBounds(rawMinP, rawMaxP);
+            const { minKm, maxKm, ticks: xTicks } = niceVehicleKmScale(Math.min(...allKms), Math.max(...allKms));
+            const { minP, maxP, ticks: yTicks } = niceVehiclePriceScale(Math.min(...allPrices), Math.max(...allPrices));
 
             const xOf = (km) => padLeft + ((km - minKm) / Math.max(1, maxKm - minKm)) * plotW;
             const yOf = (pr) => padTop + plotH - ((pr - minP) / Math.max(1, maxP - minP)) * plotH;
 
-            // Compute linear trendline across competing market points
+            // Compute linear trendline across competing market points (only when statistically meaningful n >= 3)
             let trendLineHtml = '';
             if (kmPoints.length >= 3) {
                 const n = kmPoints.length;
@@ -5632,15 +5702,11 @@
                 }
             }
 
-            const yTicks = [maxP, (minP + maxP) / 2, minP];
-            const xTicks = [minKm, minKm + (maxKm - minKm) / 3, minKm + (2 * (maxKm - minKm)) / 3, maxKm];
             const cheapestP = Math.min(...kmPoints.map(p => p.price));
-
             const curBeaconColor = theme?.color || '#10b981';
             const curX = hasCurPt ? xOf(Number(vData.mileage)) : null;
             const curY = hasCurPt ? yOf(currentPrice) : null;
-            const curLblX = hasCurPt ? Math.max(padLeft + 24, Math.min(width - padRight - 24, curX)) : null;
-            const curLblY = hasCurPt ? (curY > padTop + 18 ? curY - 10 : curY + 18) : null;
+            const curTagY = hasCurPt ? Math.max(padTop + 7.5, Math.min(baseY - 7.5, curY)) : null;
 
             bodyHtml = `
                 <div class="ufhpc-vhc-stage" id="ufhpc-veh-chart-stage" data-chart-mode="cloud">
@@ -5648,41 +5714,47 @@
                     <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" class="ufhpc-chart-svg" id="ufhpc-veh-chart-svg" style="width:100%;height:auto;aspect-ratio:${width}/${height};display:block;">
                         ${yTicks.map(v => {
                             const yy = yOf(v);
+                            const isBase = v === minP;
+                            const hideLbl = curTagY !== null && Math.abs(yy - curTagY) < 12;
                             return `
-                                <line class="ufhpc-veh-grid-line" x1="${padLeft}" y1="${yy.toFixed(1)}" x2="${width - padRight}" y2="${yy.toFixed(1)}" stroke-dasharray="3 3"/>
-                                <text class="ufhpc-veh-axis-lbl" x="${padLeft - 5}" y="${(yy + 3).toFixed(1)}" text-anchor="end" font-size="8.5">${escapeHtml(fmtShortK(v))}</text>
+                                <line class="${isBase ? 'ufhpc-veh-grid-base' : 'ufhpc-veh-grid-line'}" x1="${padLeft}" y1="${yy.toFixed(1)}" x2="${padLeft + plotW}" y2="${yy.toFixed(1)}" ${isBase ? '' : 'stroke-dasharray="2 3"'}/>
+                                ${!hideLbl ? `<text class="ufhpc-chart-yaxis-svg" x="${width - 2}" y="${(yy + 3).toFixed(1)}" text-anchor="end">${escapeHtml(formatVehicleAxisPrice(v))}</text>` : ''}
                             `;
                         }).join('')}
-                        <line class="ufhpc-veh-grid-base" x1="${padLeft}" y1="${padTop + plotH}" x2="${width - padRight}" y2="${padTop + plotH}"/>
-                        ${xTicks.map((kmVal, i) => `
-                            <text class="ufhpc-veh-axis-lbl" x="${xOf(kmVal).toFixed(1)}" y="${(height - 5).toFixed(1)}" text-anchor="${i === 0 ? 'start' : (i === xTicks.length - 1 ? 'end' : 'middle')}" font-size="8.5">${escapeHtml(fmtShortKm(kmVal))}</text>
+                        ${xTicks.map((kmVal) => `
+                            <text class="ufhpc-chart-xaxis-svg" x="${xOf(kmVal).toFixed(1)}" y="${(height - 5).toFixed(1)}" text-anchor="middle">${escapeHtml(fmtShortKm(kmVal))}</text>
                         `).join('')}
                         ${trendLineHtml}
-                        <line class="ufhpc-vhc-crosshair" id="ufhpc-veh-xhair-v" x1="0" y1="${padTop}" x2="0" y2="${padTop + plotH}" style="display:none;"/>
-                        <line class="ufhpc-vhc-crosshair" id="ufhpc-veh-xhair-h" x1="${padLeft}" y1="0" x2="${width - padRight}" y2="0" style="display:none;"/>
+                        ${hasCurPt ? `
+                            <line x1="${padLeft}" y1="${curY.toFixed(1)}" x2="${padLeft + plotW}" y2="${curY.toFixed(1)}" stroke="${curBeaconColor}" stroke-width="1.15" stroke-dasharray="3 3" opacity="0.72"/>
+                            <rect x="${padLeft + plotW + 3}" y="${(curTagY - 7.5).toFixed(1)}" width="44" height="15" rx="4" fill="${curBeaconColor}"/>
+                            <text x="${padLeft + plotW + 25}" y="${(curTagY + 2.7).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" fill="#ffffff" style="font-variant-numeric:tabular-nums;">${escapeHtml(formatVehiclePillPrice(currentPrice))}</text>
+                        ` : ''}
+                        <line class="ufhpc-vhc-crosshair" id="ufhpc-veh-xhair-v" x1="0" y1="${padTop}" x2="0" y2="${baseY}" style="display:none;"/>
+                        <line class="ufhpc-vhc-crosshair" id="ufhpc-veh-xhair-h" x1="${padLeft}" y1="0" x2="${padLeft + plotW}" y2="0" style="display:none;"/>
                         ${kmPoints.map((pt, idx) => {
                             const cx = xOf(pt.mileage);
                             const cy = yOf(pt.price);
                             const isMin = pt.price === cheapestP;
                             return `
                                 <g class="ufhpc-vhc-pt-grp" data-vhc-idx="${idx}" data-vhc-url="${escapeHtml(pt.url)}" style="cursor:pointer;">
-                                    <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="8.5" fill="transparent"/>
-                                    <circle class="ufhpc-vhc-pt ${isMin ? 'is-lowest' : ''}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isMin ? '4' : '3.4'}"/>
+                                    <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="9" fill="transparent"/>
+                                    <circle class="ufhpc-vhc-pt ${isMin ? 'is-lowest' : ''}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isMin ? '4.1' : '3.5'}"/>
                                 </g>
                             `;
                         }).join('')}
                         ${hasCurPt ? `
-                            <g class="ufhpc-vhc-current-beacon">
-                                <circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="9" fill="${curBeaconColor}" fill-opacity="0.22"/>
-                                <circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="4.8" fill="${curBeaconColor}" stroke="#ffffff" stroke-width="2"/>
-                                <text class="ufhpc-veh-cur-lbl" x="${curLblX.toFixed(1)}" y="${curLblY.toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" style="fill:${curBeaconColor};">${formatEur(currentPrice, 0)}</text>
+                            <g class="ufhpc-vhc-current-beacon ufhpc-vhc-this-grp" data-cx="${curX.toFixed(1)}" data-cy="${curY.toFixed(1)}" style="cursor:pointer;">
+                                <circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="10.5" fill="transparent"/>
+                                <circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="8.5" fill="${curBeaconColor}" fill-opacity="0.22"/>
+                                <circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="4.6" fill="${curBeaconColor}" stroke="#ffffff" stroke-width="2"/>
                             </g>
                         ` : ''}
                     </svg>
                     <div class="ufhpc-vhc-legend">
                         <span><i class="ufhpc-vhc-leg-dot is-this" style="background:${curBeaconColor};"></i>${isMoto ? (lang === 'en' ? 'This bike' : 'Tämä pyörä') : (lang === 'en' ? 'This car' : 'Tämä auto')}</span>
                         <span><i class="ufhpc-vhc-leg-dot is-market"></i>${lang === 'en' ? 'Comparable' : 'Vastaavat'} (${kmPoints.length})</span>
-                        <span><i class="ufhpc-vhc-leg-line"></i>${lang === 'en' ? 'Fair trend' : 'Markkinatrendi'}</span>
+                        ${trendLineHtml ? `<span><i class="ufhpc-vhc-leg-line"></i>${lang === 'en' ? 'Fair trend' : 'Markkinatrendi'}</span>` : ''}
                     </div>
                 </div>
             `;
@@ -5692,7 +5764,7 @@
             const maxYr = Math.max(...yearPoints.map(p => p.year), ...(hasCurYr ? [vData.year] : []));
             const rawMinP = Math.min(...yearPoints.map(p => p.minPrice), ...(hasCurYr ? [currentPrice] : []));
             const rawMaxP = Math.max(...yearPoints.map(p => p.maxPrice), ...(hasCurYr ? [currentPrice] : []));
-            const { minP, maxP } = nicePriceBounds(rawMinP, rawMaxP);
+            const { minP, maxP, ticks: yTicks } = niceVehiclePriceScale(rawMinP, rawMaxP);
 
             const xOfYr = (yr) => padLeft + ((yr - minYr) / Math.max(1, maxYr - minYr)) * plotW;
             const yOf = (pr) => padTop + plotH - ((pr - minP) / Math.max(1, maxP - minP)) * plotH;
@@ -5702,58 +5774,76 @@
             const maxCoords = yearPoints.map(p => ({ x: xOfYr(p.year), y: yOf(p.maxPrice), p }));
 
             const medPath = buildMonotoneSmoothPath(medCoords);
-            const minLine = minCoords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
-            const bandPoly = [
-                ...maxCoords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`),
-                ...minCoords.slice().reverse().map(c => `L ${c.x.toFixed(1)} ${c.y.toFixed(1)}`),
-                'Z'
-            ].join(' ');
+            const medAreaPath = `${medPath} L ${medCoords[medCoords.length - 1].x.toFixed(1)} ${baseY.toFixed(1)} L ${medCoords[0].x.toFixed(1)} ${baseY.toFixed(1)} Z`;
+            const minLine = buildMonotoneSmoothPath(minCoords);
+            const maxPath = buildMonotoneSmoothPath(maxCoords);
+            const bandPoly = `${maxPath} ${minCoords.slice().reverse().map(c => `L ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ')} Z`;
 
-            // Pick max 5 non-overlapping year tick labels
+            // Pick clean non-overlapping centered year tick labels (always including first, last, and current car year if space allows)
             const visYrIdx = new Set([0, yearPoints.length - 1]);
             const selXs = [medCoords[0].x, medCoords[medCoords.length - 1].x];
+            if (hasCurYr) {
+                const curMatchIdx = yearPoints.findIndex(p => p.year === vData.year);
+                if (curMatchIdx > 0 && curMatchIdx < yearPoints.length - 1 && selXs.every(sx => Math.abs(sx - medCoords[curMatchIdx].x) >= 32)) {
+                    visYrIdx.add(curMatchIdx);
+                    selXs.push(medCoords[curMatchIdx].x);
+                }
+            }
             for (let i = 1; i < medCoords.length - 1; i++) {
-                if (selXs.every(sx => Math.abs(sx - medCoords[i].x) >= 46)) {
+                if (visYrIdx.has(i)) continue;
+                if (selXs.every(sx => Math.abs(sx - medCoords[i].x) >= 42)) {
                     visYrIdx.add(i);
                     selXs.push(medCoords[i].x);
                 }
             }
 
-            const yTicks = [maxP, (minP + maxP) / 2, minP];
             const curBeaconColor = theme?.color || '#10b981';
             const curX = hasCurYr ? xOfYr(vData.year) : null;
             const curY = hasCurYr ? yOf(currentPrice) : null;
-            const curLblX = hasCurYr ? Math.max(padLeft + 24, Math.min(width - padRight - 24, curX)) : null;
-            const curLblY = hasCurYr ? (curY > padTop + 16 ? curY - 9 : curY + 17) : null;
+            const curTagY = hasCurYr ? Math.max(padTop + 7.5, Math.min(baseY - 7.5, curY)) : null;
 
             bodyHtml = `
                 <div class="ufhpc-vhc-stage" id="ufhpc-veh-chart-stage" data-chart-mode="years">
                     <div class="ufhpc-chart-tooltip ufhpc-vhc-tt" id="ufhpc-veh-chart-tt"></div>
                     <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" class="ufhpc-chart-svg" id="ufhpc-veh-chart-svg" style="width:100%;height:auto;aspect-ratio:${width}/${height};display:block;">
+                        <defs>
+                            <linearGradient id="ufhpc-vhc-med-grad" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.22"/>
+                                <stop offset="75%" stop-color="#0ea5e9" stop-opacity="0.04"/>
+                                <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.0"/>
+                            </linearGradient>
+                        </defs>
                         ${yTicks.map(v => {
                             const yy = yOf(v);
+                            const isBase = v === minP;
+                            const hideLbl = curTagY !== null && Math.abs(yy - curTagY) < 12;
                             return `
-                                <line class="ufhpc-veh-grid-line" x1="${padLeft}" y1="${yy.toFixed(1)}" x2="${width - padRight}" y2="${yy.toFixed(1)}" stroke-dasharray="3 3"/>
-                                <text class="ufhpc-veh-axis-lbl" x="${padLeft - 5}" y="${(yy + 3).toFixed(1)}" text-anchor="end" font-size="8.5">${escapeHtml(fmtShortK(v))}</text>
+                                <line class="${isBase ? 'ufhpc-veh-grid-base' : 'ufhpc-veh-grid-line'}" x1="${padLeft}" y1="${yy.toFixed(1)}" x2="${padLeft + plotW}" y2="${yy.toFixed(1)}" ${isBase ? '' : 'stroke-dasharray="2 3"'}/>
+                                ${!hideLbl ? `<text class="ufhpc-chart-yaxis-svg" x="${width - 2}" y="${(yy + 3).toFixed(1)}" text-anchor="end">${escapeHtml(formatVehicleAxisPrice(v))}</text>` : ''}
                             `;
                         }).join('')}
-                        <line class="ufhpc-veh-grid-base" x1="${padLeft}" y1="${padTop + plotH}" x2="${width - padRight}" y2="${padTop + plotH}"/>
-                        <path d="${bandPoly}" fill="rgba(14, 165, 233, 0.14)"/>
-                        <path d="${minLine}" fill="none" stroke="#10b981" stroke-width="1.35" stroke-dasharray="3 3" stroke-opacity="0.8"/>
-                        <path d="${medPath}" fill="none" stroke="#0ea5e9" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-                        <line class="ufhpc-vhc-crosshair" id="ufhpc-veh-xhair-v" x1="0" y1="${padTop}" x2="0" y2="${padTop + plotH}" style="display:none;"/>
+                        <path d="${bandPoly}" fill="rgba(14, 165, 233, 0.10)"/>
+                        <path d="${medAreaPath}" fill="url(#ufhpc-vhc-med-grad)"/>
+                        <path d="${minLine}" fill="none" stroke="#10b981" stroke-width="1.3" stroke-dasharray="3 3" stroke-opacity="0.82"/>
+                        <path d="${medPath}" fill="none" stroke="#0ea5e9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                        ${hasCurYr ? `
+                            <line x1="${padLeft}" y1="${curY.toFixed(1)}" x2="${padLeft + plotW}" y2="${curY.toFixed(1)}" stroke="${curBeaconColor}" stroke-width="1.15" stroke-dasharray="3 3" opacity="0.72"/>
+                            <rect x="${padLeft + plotW + 3}" y="${(curTagY - 7.5).toFixed(1)}" width="44" height="15" rx="4" fill="${curBeaconColor}"/>
+                            <text x="${padLeft + plotW + 25}" y="${(curTagY + 2.7).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" fill="#ffffff" style="font-variant-numeric:tabular-nums;">${escapeHtml(formatVehiclePillPrice(currentPrice))}</text>
+                        ` : ''}
+                        <line class="ufhpc-vhc-crosshair" id="ufhpc-veh-xhair-v" x1="0" y1="${padTop}" x2="0" y2="${baseY}" style="display:none;"/>
                         ${medCoords.map((c, idx) => `
                             <g class="ufhpc-vhc-yr-grp" data-vhc-yr-idx="${idx}">
                                 <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="9" fill="transparent"/>
-                                <circle class="ufhpc-veh-dot-pt" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.1" stroke="#0ea5e9" stroke-width="1.8"/>
+                                <circle class="ufhpc-veh-dot-pt" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="2.9" stroke="#0ea5e9" stroke-width="1.75"/>
                             </g>
-                            ${visYrIdx.has(idx) ? `<text class="ufhpc-veh-axis-lbl" x="${c.x.toFixed(1)}" y="${(height - 5).toFixed(1)}" text-anchor="${idx === 0 ? 'start' : (idx === medCoords.length - 1 ? 'end' : 'middle')}" font-size="9">${c.p.year}</text>` : ''}
+                            ${visYrIdx.has(idx) ? `<text class="ufhpc-chart-xaxis-svg" x="${c.x.toFixed(1)}" y="${(height - 5).toFixed(1)}" text-anchor="middle">${c.p.year}</text>` : ''}
                         `).join('')}
                         ${hasCurYr ? `
-                            <g class="ufhpc-vhc-current-beacon">
-                                <circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="8.5" fill="${curBeaconColor}" fill-opacity="0.22"/>
-                                <circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="4.6" fill="${curBeaconColor}" stroke="#ffffff" stroke-width="1.8"/>
-                                <text class="ufhpc-veh-cur-lbl" x="${curLblX.toFixed(1)}" y="${curLblY.toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" style="fill:${curBeaconColor};">${formatEur(currentPrice, 0)}</text>
+                            <g class="ufhpc-vhc-current-beacon ufhpc-vhc-this-grp" data-cx="${curX.toFixed(1)}" data-cy="${curY.toFixed(1)}" style="cursor:pointer;">
+                                <circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="10.5" fill="transparent"/>
+                                <circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="8" fill="${curBeaconColor}" fill-opacity="0.22"/>
+                                <circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="4.4" fill="${curBeaconColor}" stroke="#ffffff" stroke-width="1.9"/>
                             </g>
                         ` : ''}
                     </svg>
@@ -5777,7 +5867,7 @@
         ` : '';
 
         return `
-            <div class="ufhpc-vhc-card">
+            <div class="ufhpc-chart-box ufhpc-vhc-card">
                 ${kpiHeaderHtml}
                 ${snapshotBarHtml}
                 ${subTabsHtml}
@@ -16083,10 +16173,17 @@
             }
             .ufhpc-vhc-stage {
                 position: relative;
-                background: rgba(15, 23, 42, 0.58);
-                border: 1px solid rgba(255, 255, 255, 0.08);
-                border-radius: 10px;
-                padding: 8px 6px 6px;
+                background: transparent;
+                border: none;
+                border-radius: 0;
+                padding: 2px 0 0;
+            }
+            .ufhpc-vhc-card .ufhpc-veh-chart-wrap {
+                background: transparent;
+                border: none;
+                box-shadow: none;
+                padding: 2px 0 0;
+                border-radius: 0;
             }
             .ufhpc-vhc-trend {
                 stroke: rgba(56, 189, 248, 0.65);
@@ -17394,10 +17491,11 @@
                 background: rgba(16, 185, 129, 0.12);
                 color: #047857;
             }
-            .ufhpc-wrapper.is-light .ufhpc-vhc-stage {
-                background: var(--ht-card-bg);
-                border-color: rgba(15, 23, 42, 0.09);
-                box-shadow: var(--ht-card-shadow);
+            .ufhpc-wrapper.is-light .ufhpc-vhc-stage,
+            .ufhpc-wrapper.is-light .ufhpc-vhc-card .ufhpc-veh-chart-wrap {
+                background: transparent;
+                border-color: transparent;
+                box-shadow: none;
             }
             .ufhpc-wrapper.is-light .ufhpc-vhc-src-pill {
                 background: rgba(15, 23, 42, 0.05);
@@ -18003,7 +18101,7 @@
             this.bundleHistoryFilter = 'all';
             this.vehSortBy = 'price_asc';
             this.showVehSortMenu = false;
-            this.vehChartTab = 'cloud';
+            this.vehChartTab = null;
             this.vehTransFilter = 'all';
             this.vehFuelFilter = 'all';
             this.vehLowerKmOnly = false;
@@ -20317,21 +20415,21 @@
                 const stageRect = stage.getBoundingClientRect();
                 const svgRect = svg.getBoundingClientRect();
                 const stageW = stage.clientWidth || stageRect.width || 332;
-                const stageH = stage.clientHeight || stageRect.height || 166;
+                const stageH = stage.clientHeight || stageRect.height || 164;
                 const svgOffsetX = svgRect.width > 0 ? (svgRect.left - stageRect.left) : 0;
                 const svgOffsetY = svgRect.height > 0 ? (svgRect.top - stageRect.top) : 0;
                 const dotPxX = svgOffsetX + (svgX / 332) * (svgRect.width || stageW);
-                const dotPxY = svgOffsetY + (svgY / 150) * (svgRect.height || Math.min(stageH, 154));
+                const dotPxY = svgOffsetY + (svgY / 148) * (svgRect.height || Math.min(stageH, 152));
                 tt.classList.add('is-visible');
                 const ttW = tt.offsetWidth || 156;
                 const ttH = tt.offsetHeight || 44;
-                const leftPx = Math.max(6, Math.min(stageW - ttW - 6, dotPxX - ttW / 2));
-                const topPx = (dotPxY - ttH - 10) >= 6
+                const leftPx = Math.max(4, Math.min(stageW - ttW - 4, dotPxX - ttW / 2));
+                const topPx = (dotPxY - ttH - 10) >= 4
                     ? (dotPxY - ttH - 10)
-                    : Math.min(stageH - ttH - 6, dotPxY + 12);
+                    : Math.min(stageH - ttH - 4, dotPxY + 12);
                 tt.style.right = 'auto';
                 tt.style.left = `${Math.round(leftPx)}px`;
-                tt.style.top = `${Math.round(Math.max(6, topPx))}px`;
+                tt.style.top = `${Math.round(Math.max(4, topPx))}px`;
             };
 
             const hideTooltip = () => {
@@ -20339,6 +20437,35 @@
                 if (xhairV) xhairV.style.display = 'none';
                 if (xhairH) xhairH.style.display = 'none';
             };
+
+            const isMoto = (vData?.vehicleKind === 'motorcycle') || (vStats?.vehicleKind === 'motorcycle');
+            const thisGrp = svg.querySelector('.ufhpc-vhc-this-grp');
+            if (thisGrp && currentPrice && currentPrice > 0) {
+                const tcx = parseFloat(thisGrp.getAttribute('data-cx') || '0');
+                const tcy = parseFloat(thisGrp.getAttribute('data-cy') || '0');
+                const showThisTooltip = () => {
+                    if (xhairV) { xhairV.setAttribute('x1', tcx.toFixed(1)); xhairV.setAttribute('x2', tcx.toFixed(1)); xhairV.style.display = 'block'; }
+                    if (xhairH) { xhairH.setAttribute('y1', tcy.toFixed(1)); xhairH.setAttribute('y2', tcy.toFixed(1)); xhairH.style.display = 'block'; }
+                    const thisLbl = isMoto
+                        ? (this.lang === 'en' ? 'This bike' : 'Tämä pyörä')
+                        : (this.lang === 'en' ? 'This car' : 'Tämä auto');
+                    const subMeta = [
+                        vData?.year ? String(vData.year) : null,
+                        (vData?.mileage !== null && vData?.mileage !== undefined) ? formatKm(vData.mileage) : null,
+                        vData?.regPlate || null
+                    ].filter(Boolean).join(' · ');
+                    tt.innerHTML = `
+                        <div class="ufhpc-chart-tt-head">
+                            <span class="ufhpc-chart-tt-price">${formatEur(currentPrice, 0)}</span>
+                            <span class="ufhpc-chart-tt-delta">${escapeHtml(thisLbl)}</span>
+                        </div>
+                        ${subMeta ? `<div class="ufhpc-chart-tt-meta">${escapeHtml(subMeta)}</div>` : ''}
+                    `;
+                    positionTooltip(tcx, tcy);
+                };
+                thisGrp.addEventListener('mouseenter', showThisTooltip);
+                thisGrp.addEventListener('mousemove', (e) => { e.stopPropagation(); showThisTooltip(); });
+            }
 
             if (mode === 'cloud') {
                 const kmPoints = (Array.isArray(offers) ? offers : []).filter(
@@ -20408,6 +20535,7 @@
                 });
                 svg.addEventListener('mousemove', (e) => {
                     if (yrGroups.length === 0) return;
+                    if (e.target && e.target.closest && e.target.closest('.ufhpc-vhc-this-grp')) return;
                     const rect = svg.getBoundingClientRect();
                     if (!rect.width) return;
                     const relX = ((e.clientX - rect.left) / rect.width) * 332;
