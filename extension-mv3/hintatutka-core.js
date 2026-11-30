@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         HintaTutka
 // @namespace    https://github.com/FIMARx/hintatutka
-// @version      10.12.0
-// @description  Suomen älykkäin hintatutka (v10.12.0): 107 kauppaa, auto- & mp-hintapilvi, vuosimallikäyrä, hintaseuranta, kamerat & Firefox/LibreWolf
+// @version      10.12.1
+// @description  Suomen älykkäin hintatutka (v10.12.1): 107 kauppaa, auto- & mp-hintapilvi, vuosimallikäyrä, hintaseuranta, kamerat & Firefox/LibreWolf
 // @author       FIMARx
 // @icon         https://raw.githubusercontent.com/FIMARx/hintatutka/main/extension-mv3/icons/icon128.png
 // @homepageURL  https://github.com/FIMARx/hintatutka
@@ -202,7 +202,7 @@
     // =========================================================================
     // CONFIGURATION & THRESHOLDS
     // =========================================================================
-    const SCRIPT_VERSION = '10.12.0';
+    const SCRIPT_VERSION = '10.12.1';
     const BRAND_LOGO_SVG_MINI = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58 58" width="16" height="16" style="flex-shrink:0;display:block;"><defs><linearGradient id="htMiniBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#065f46"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="htMiniBolt" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect x="1.5" y="1.5" width="55" height="55" rx="14.5" fill="url(#htMiniBg)" stroke="#10b981" stroke-opacity="0.78" stroke-width="2.4"/><circle cx="29" cy="29" r="19.5" fill="none" stroke="#34d399" stroke-opacity="0.36" stroke-width="1.8" stroke-dasharray="4 3"/><path d="M32.5 11L18.5 31H29.5L25.5 47L40.5 26.5H29.5L32.5 11Z" fill="url(#htMiniBolt)"/></svg>`;
     const uiSvg = (paths, size = 14) => `<svg class="ufhpc-svg-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
     // Sculpted Apple SF Symbols / Linear Duotone SVG Icon System (translucent inner tint + precision stroke)
@@ -5477,8 +5477,32 @@
 
         const fmtShortK = (eur) => {
             if (!Number.isFinite(eur)) return '—';
-            if (eur >= 10000) return `${(eur / 1000).toFixed(eur % 1000 === 0 ? 0 : 1).replace('.', ',')} t€`;
-            return `${Math.round(eur / 100) * 100 >= 1000 ? `${(eur / 1000).toFixed(1).replace('.', ',')} t€` : formatEur(eur, 0)}`;
+            if (eur === 0) return '0 €';
+            if (eur >= 1000) {
+                const k = eur / 1000;
+                const rounded = Math.abs(k - Math.round(k)) < 0.05 ? String(Math.round(k)) : k.toFixed(1).replace('.', ',');
+                return `${rounded} t€`;
+            }
+            return formatEur(eur, 0);
+        };
+        const nicePriceBounds = (lo, hi) => {
+            const rawSpan = Math.max(1000, hi - lo);
+            const step = rawSpan > 50000 ? 10000 : (rawSpan > 20000 ? 5000 : (rawSpan > 6000 ? 2000 : 1000));
+            const minV = Math.max(0, Math.floor((lo - rawSpan * 0.08) / step) * step);
+            let maxV = Math.ceil((hi + rawSpan * 0.08) / step) * step;
+            // Ensure midpoint (minV + maxV)/2 is also a clean half-step or whole thousand
+            if (((maxV - minV) / step) % 2 !== 0) maxV += step;
+            return { minP: minV, maxP: Math.max(minV + step * 2, maxV) };
+        };
+        const niceKmBounds = (lo, hi) => {
+            const rawSpan = Math.max(10000, hi - lo);
+            const step = rawSpan > 120000 ? 20000 : (rawSpan > 45000 ? 10000 : 5000);
+            const minV = Math.max(0, Math.floor((lo - rawSpan * 0.06) / step) * step);
+            let maxV = Math.ceil((hi + rawSpan * 0.06) / step) * step;
+            const steps = Math.max(3, Math.ceil((maxV - minV) / step));
+            const cleanSteps = Math.ceil(steps / 3) * 3;
+            maxV = minV + cleanSteps * step;
+            return { minKm: minV, maxKm: maxV };
         };
         const fmtShortKm = (km) => {
             if (!Number.isFinite(km)) return '—';
@@ -5504,7 +5528,7 @@
             kpiHeaderHtml = `
                 <div class="ufhpc-vhc-top">
                     <div class="ufhpc-vhc-top-left">
-                        <span class="ufhpc-chart-title" style="display:inline-flex;align-items:center;gap:5px;">${UI_ICONS.chart} ${lang === 'en' ? 'Market Price Chart' : 'Hintahistoria & Markkinakäyrä'}</span>
+                        <span class="ufhpc-chart-title" style="display:inline-flex;align-items:center;gap:5px;">${UI_ICONS.chart} ${lang === 'en' ? 'Market Chart' : 'Markkinakäyrä'}</span>
                         <span class="ufhpc-chart-change-pill ${pillCls}">${escapeHtml(pillText)}</span>
                     </div>
                     <span class="ufhpc-vhc-src-pill">${isMoto ? 'Nettimoto' : 'Autotie · Autotalli'}</span>
@@ -5512,7 +5536,7 @@
                 <div class="ufhpc-chart-kpis">
                     <div class="ufhpc-chart-kpi">
                         <span class="ufhpc-chart-kpi-lbl">${lang === 'en' ? 'Lowest Listed' : 'Alin myynnissä'}</span>
-                        <span class="ufhpc-chart-kpi-val is-low">${formatEur(vStats.minPrice, 0)}</span>
+                        <span class="ufhpc-chart-kpi-val is-atl">${formatEur(vStats.minPrice, 0)}</span>
                     </div>
                     <div class="ufhpc-chart-kpi">
                         <span class="ufhpc-chart-kpi-lbl">${lang === 'en' ? 'Market Median' : 'Mediaani'}</span>
@@ -5563,12 +5587,12 @@
 
         // 3. Body per active sub-tab
         let bodyHtml = '';
-        const width = 316;
-        const height = 152;
-        const padLeft = 44;
-        const padRight = 14;
+        const width = 332;
+        const height = 150;
+        const padLeft = 36;
+        const padRight = 12;
         const padTop = 18;
-        const padBottom = 24;
+        const padBottom = 22;
         const plotW = width - padLeft - padRight;
         const plotH = height - padTop - padBottom;
 
@@ -5579,15 +5603,11 @@
 
             const rawMinKm = Math.min(...allKms);
             const rawMaxKm = Math.max(...allKms);
-            const kmPad = Math.max(5000, Math.round((rawMaxKm - rawMinKm) * 0.08));
-            const minKm = Math.max(0, rawMinKm - kmPad);
-            const maxKm = Math.max(minKm + 10000, rawMaxKm + kmPad);
+            const { minKm, maxKm } = niceKmBounds(rawMinKm, rawMaxKm);
 
             const rawMinP = Math.min(...allPrices);
             const rawMaxP = Math.max(...allPrices);
-            const pPad = Math.max(300, Math.round((rawMaxP - rawMinP) * 0.12));
-            const minP = Math.max(0, rawMinP - pPad);
-            const maxP = Math.max(minP + 1000, rawMaxP + pPad);
+            const { minP, maxP } = nicePriceBounds(rawMinP, rawMaxP);
 
             const xOf = (km) => padLeft + ((km - minKm) / Math.max(1, maxKm - minKm)) * plotW;
             const yOf = (pr) => padTop + plotH - ((pr - minP) / Math.max(1, maxP - minP)) * plotH;
@@ -5619,13 +5639,13 @@
             const curBeaconColor = theme?.color || '#10b981';
             const curX = hasCurPt ? xOf(Number(vData.mileage)) : null;
             const curY = hasCurPt ? yOf(currentPrice) : null;
-            const curLblX = hasCurPt ? Math.max(padLeft + 28, Math.min(width - padRight - 28, curX)) : null;
+            const curLblX = hasCurPt ? Math.max(padLeft + 24, Math.min(width - padRight - 24, curX)) : null;
             const curLblY = hasCurPt ? (curY > padTop + 18 ? curY - 10 : curY + 18) : null;
 
             bodyHtml = `
                 <div class="ufhpc-vhc-stage" id="ufhpc-veh-chart-stage" data-chart-mode="cloud">
                     <div class="ufhpc-chart-tooltip ufhpc-vhc-tt" id="ufhpc-veh-chart-tt"></div>
-                    <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" class="ufhpc-chart-svg" id="ufhpc-veh-chart-svg" style="width:100%;height:${height}px;display:block;">
+                    <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" class="ufhpc-chart-svg" id="ufhpc-veh-chart-svg" style="width:100%;height:auto;aspect-ratio:${width}/${height};display:block;">
                         ${yTicks.map(v => {
                             const yy = yOf(v);
                             return `
@@ -5672,9 +5692,7 @@
             const maxYr = Math.max(...yearPoints.map(p => p.year), ...(hasCurYr ? [vData.year] : []));
             const rawMinP = Math.min(...yearPoints.map(p => p.minPrice), ...(hasCurYr ? [currentPrice] : []));
             const rawMaxP = Math.max(...yearPoints.map(p => p.maxPrice), ...(hasCurYr ? [currentPrice] : []));
-            const pPad = Math.max(300, Math.round((rawMaxP - rawMinP) * 0.12));
-            const minP = Math.max(0, rawMinP - pPad);
-            const maxP = Math.max(minP + 1000, rawMaxP + pPad);
+            const { minP, maxP } = nicePriceBounds(rawMinP, rawMaxP);
 
             const xOfYr = (yr) => padLeft + ((yr - minYr) / Math.max(1, maxYr - minYr)) * plotW;
             const yOf = (pr) => padTop + plotH - ((pr - minP) / Math.max(1, maxP - minP)) * plotH;
@@ -5695,7 +5713,7 @@
             const visYrIdx = new Set([0, yearPoints.length - 1]);
             const selXs = [medCoords[0].x, medCoords[medCoords.length - 1].x];
             for (let i = 1; i < medCoords.length - 1; i++) {
-                if (selXs.every(sx => Math.abs(sx - medCoords[i].x) >= 42)) {
+                if (selXs.every(sx => Math.abs(sx - medCoords[i].x) >= 46)) {
                     visYrIdx.add(i);
                     selXs.push(medCoords[i].x);
                 }
@@ -5705,12 +5723,13 @@
             const curBeaconColor = theme?.color || '#10b981';
             const curX = hasCurYr ? xOfYr(vData.year) : null;
             const curY = hasCurYr ? yOf(currentPrice) : null;
-            const curLblX = hasCurYr ? Math.max(padLeft + 28, Math.min(width - padRight - 28, curX)) : null;
+            const curLblX = hasCurYr ? Math.max(padLeft + 24, Math.min(width - padRight - 24, curX)) : null;
+            const curLblY = hasCurYr ? (curY > padTop + 16 ? curY - 9 : curY + 17) : null;
 
             bodyHtml = `
                 <div class="ufhpc-vhc-stage" id="ufhpc-veh-chart-stage" data-chart-mode="years">
                     <div class="ufhpc-chart-tooltip ufhpc-vhc-tt" id="ufhpc-veh-chart-tt"></div>
-                    <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" class="ufhpc-chart-svg" id="ufhpc-veh-chart-svg" style="width:100%;height:${height}px;display:block;">
+                    <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" class="ufhpc-chart-svg" id="ufhpc-veh-chart-svg" style="width:100%;height:auto;aspect-ratio:${width}/${height};display:block;">
                         ${yTicks.map(v => {
                             const yy = yOf(v);
                             return `
@@ -5734,7 +5753,7 @@
                             <g class="ufhpc-vhc-current-beacon">
                                 <circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="8.5" fill="${curBeaconColor}" fill-opacity="0.22"/>
                                 <circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="4.6" fill="${curBeaconColor}" stroke="#ffffff" stroke-width="1.8"/>
-                                <text class="ufhpc-veh-cur-lbl" x="${curLblX.toFixed(1)}" y="${Math.max(12, curY - 9).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" style="fill:${curBeaconColor};">${formatEur(currentPrice, 0)}</text>
+                                <text class="ufhpc-veh-cur-lbl" x="${curLblX.toFixed(1)}" y="${curLblY.toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" style="fill:${curBeaconColor};">${formatEur(currentPrice, 0)}</text>
                             </g>
                         ` : ''}
                     </svg>
@@ -16005,13 +16024,20 @@
                 align-items: center;
                 justify-content: space-between;
                 gap: 6px;
+                flex-wrap: nowrap;
             }
             .ufhpc-vhc-top-left {
                 display: inline-flex;
                 align-items: center;
-                gap: 6px;
+                gap: 5px;
                 min-width: 0;
-                flex-wrap: wrap;
+                flex-wrap: nowrap;
+                overflow: hidden;
+            }
+            .ufhpc-vhc-top-left .ufhpc-chart-title,
+            .ufhpc-vhc-top-left .ufhpc-chart-change-pill {
+                white-space: nowrap;
+                flex-shrink: 0;
             }
             .ufhpc-vhc-src-pill {
                 font-size: 9px;
@@ -16089,9 +16115,29 @@
                 stroke: #ffffff;
                 stroke-width: 2;
             }
-            .ufhpc-vhc-tt {
+            .ufhpc-chart-tooltip.ufhpc-vhc-tt {
                 pointer-events: none;
-                max-width: 215px;
+                transform: none;
+                right: auto;
+                max-width: 196px;
+                padding: 5.5px 8.5px;
+                border-radius: 8px;
+                z-index: 25;
+                line-height: 1.3;
+                white-space: nowrap;
+                transition: opacity 0.12s ease;
+            }
+            .ufhpc-chart-tooltip.ufhpc-vhc-tt .ufhpc-chart-tt-price {
+                font-size: 11.5px;
+                line-height: 1.2;
+            }
+            .ufhpc-chart-tooltip.ufhpc-vhc-tt .ufhpc-chart-tt-meta {
+                font-size: 9.5px;
+                line-height: 1.28;
+                color: var(--ht-text-muted);
+                overflow: hidden;
+                text-overflow: ellipsis;
+                max-width: 180px;
             }
             .ufhpc-vhc-legend {
                 display: flex;
@@ -20268,12 +20314,24 @@
             const xhairH = this.shadow.getElementById('ufhpc-veh-xhair-h');
 
             const positionTooltip = (svgX, svgY) => {
-                const pctX = Math.max(8, Math.min(92, (svgX / 316) * 100));
-                const alignRight = pctX > 62;
-                tt.style.left = alignRight ? 'auto' : `${Math.max(4, pctX - 4).toFixed(1)}%`;
-                tt.style.right = alignRight ? `${Math.max(4, 100 - pctX - 4).toFixed(1)}%` : 'auto';
-                tt.style.top = svgY < 62 ? `${Math.min(72, (svgY / 152) * 100 + 10).toFixed(1)}%` : `${Math.max(4, (svgY / 152) * 100 - 38).toFixed(1)}%`;
+                const stageRect = stage.getBoundingClientRect();
+                const svgRect = svg.getBoundingClientRect();
+                const stageW = stage.clientWidth || stageRect.width || 332;
+                const stageH = stage.clientHeight || stageRect.height || 166;
+                const svgOffsetX = svgRect.width > 0 ? (svgRect.left - stageRect.left) : 0;
+                const svgOffsetY = svgRect.height > 0 ? (svgRect.top - stageRect.top) : 0;
+                const dotPxX = svgOffsetX + (svgX / 332) * (svgRect.width || stageW);
+                const dotPxY = svgOffsetY + (svgY / 150) * (svgRect.height || Math.min(stageH, 154));
                 tt.classList.add('is-visible');
+                const ttW = tt.offsetWidth || 156;
+                const ttH = tt.offsetHeight || 44;
+                const leftPx = Math.max(6, Math.min(stageW - ttW - 6, dotPxX - ttW / 2));
+                const topPx = (dotPxY - ttH - 10) >= 6
+                    ? (dotPxY - ttH - 10)
+                    : Math.min(stageH - ttH - 6, dotPxY + 12);
+                tt.style.right = 'auto';
+                tt.style.left = `${Math.round(leftPx)}px`;
+                tt.style.top = `${Math.round(Math.max(6, topPx))}px`;
             };
 
             const hideTooltip = () => {
@@ -20299,8 +20357,8 @@
                         if (xhairV) { xhairV.setAttribute('x1', cx.toFixed(1)); xhairV.setAttribute('x2', cx.toFixed(1)); xhairV.style.display = 'block'; }
                         if (xhairH) { xhairH.setAttribute('y1', cy.toFixed(1)); xhairH.setAttribute('y2', cy.toFixed(1)); xhairH.style.display = 'block'; }
                         const diff = (currentPrice && currentPrice > 0) ? (pt.price - currentPrice) : null;
-                        const diffStr = (diff !== null && Math.abs(diff) >= 50)
-                            ? ` (${diff > 0 ? '+' : '-'}${formatEur(Math.abs(diff), 0)})`
+                        const deltaBadge = (diff !== null && Math.abs(diff) >= 50)
+                            ? `<span class="ufhpc-chart-tt-delta">${diff > 0 ? '+' : '-'}${formatEur(Math.abs(diff), 0)}</span>`
                             : '';
                         const subMeta = [
                             pt.year ? String(pt.year) : null,
@@ -20308,9 +20366,12 @@
                             pt.regPlate || null
                         ].filter(Boolean).join(' · ');
                         tt.innerHTML = `
-                            <div class="ufhpc-chart-tt-price">${formatEur(pt.price, 0)}<span style="font-size:9.5px;opacity:0.85;">${escapeHtml(diffStr)}</span></div>
-                            <div class="ufhpc-chart-tt-date">${escapeHtml(pt.store || pt.source || '')}</div>
-                            <div class="ufhpc-chart-tt-date" style="opacity:0.8;">${escapeHtml(subMeta)}</div>
+                            <div class="ufhpc-chart-tt-head">
+                                <span class="ufhpc-chart-tt-price">${formatEur(pt.price, 0)}</span>
+                                ${deltaBadge}
+                            </div>
+                            <div class="ufhpc-chart-tt-meta">${escapeHtml(pt.store || pt.source || '')}</div>
+                            <div class="ufhpc-chart-tt-meta">${escapeHtml(subMeta)}</div>
                         `;
                         positionTooltip(cx, cy);
                     });
@@ -20334,9 +20395,11 @@
                     const cy = parseFloat(dot?.getAttribute('cy') || '0');
                     if (xhairV) { xhairV.setAttribute('x1', cx.toFixed(1)); xhairV.setAttribute('x2', cx.toFixed(1)); xhairV.style.display = 'block'; }
                     tt.innerHTML = `
-                        <div class="ufhpc-chart-tt-price">${this.lang === 'en' ? 'Med.' : 'Mediaani'} ${formatEur(pt.medianPrice, 0)}</div>
-                        <div class="ufhpc-chart-tt-date">${pt.year} · ${pt.count} ${this.lang === 'en' ? 'listed' : 'ilmoitusta'}</div>
-                        <div class="ufhpc-chart-tt-date" style="opacity:0.85;">${this.lang === 'en' ? 'Low' : 'Alin'} ${formatEur(pt.minPrice, 0)} · ${this.lang === 'en' ? 'High' : 'Ylin'} ${formatEur(pt.maxPrice, 0)}</div>
+                        <div class="ufhpc-chart-tt-head">
+                            <span class="ufhpc-chart-tt-price">${formatEur(pt.medianPrice, 0)}</span>
+                            <span class="ufhpc-chart-tt-delta">${pt.year} · ${pt.count} kpl</span>
+                        </div>
+                        <div class="ufhpc-chart-tt-meta">${this.lang === 'en' ? 'Low' : 'Alin'} ${formatEur(pt.minPrice, 0)} · ${this.lang === 'en' ? 'High' : 'Ylin'} ${formatEur(pt.maxPrice, 0)}</div>
                     `;
                     positionTooltip(cx, cy);
                 };
@@ -20347,7 +20410,7 @@
                     if (yrGroups.length === 0) return;
                     const rect = svg.getBoundingClientRect();
                     if (!rect.width) return;
-                    const relX = ((e.clientX - rect.left) / rect.width) * 316;
+                    const relX = ((e.clientX - rect.left) / rect.width) * 332;
                     let bestIdx = 0;
                     let bestDist = Infinity;
                     yrGroups.forEach((grp, idx) => {
