@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         HintaTutka
 // @namespace    https://github.com/FIMARx/hintatutka
-// @version      10.11.1
-// @description  Suomen älykkäin hintatutka (v10.11.1): 107 kauppaa, auto- & mp-vertailu suodatuksella (hinta, km, vuosimalli, vaihteisto), kamerat & Firefox/LibreWolf
+// @version      10.12.0
+// @description  Suomen älykkäin hintatutka (v10.12.0): 107 kauppaa, auto- & mp-hintapilvi, vuosimallikäyrä, hintaseuranta, kamerat & Firefox/LibreWolf
 // @author       FIMARx
 // @icon         https://raw.githubusercontent.com/FIMARx/hintatutka/main/extension-mv3/icons/icon128.png
 // @homepageURL  https://github.com/FIMARx/hintatutka
@@ -202,7 +202,7 @@
     // =========================================================================
     // CONFIGURATION & THRESHOLDS
     // =========================================================================
-    const SCRIPT_VERSION = '10.11.1';
+    const SCRIPT_VERSION = '10.12.0';
     const BRAND_LOGO_SVG_MINI = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58 58" width="16" height="16" style="flex-shrink:0;display:block;"><defs><linearGradient id="htMiniBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#065f46"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="htMiniBolt" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect x="1.5" y="1.5" width="55" height="55" rx="14.5" fill="url(#htMiniBg)" stroke="#10b981" stroke-opacity="0.78" stroke-width="2.4"/><circle cx="29" cy="29" r="19.5" fill="none" stroke="#34d399" stroke-opacity="0.36" stroke-width="1.8" stroke-dasharray="4 3"/><path d="M32.5 11L18.5 31H29.5L25.5 47L40.5 26.5H29.5L32.5 11Z" fill="url(#htMiniBolt)"/></svg>`;
     const uiSvg = (paths, size = 14) => `<svg class="ufhpc-svg-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
     // Sculpted Apple SF Symbols / Linear Duotone SVG Icon System (translucent inner tint + precision stroke)
@@ -511,6 +511,7 @@
         storageKeyLearnedMappings: 'ufhpc_learned_mappings_v77',
         storageKeyLearnedAliases: 'ufhpc_learned_aliases_v77',
         storageKeyRejectedMatches: 'ufhpc_rejected_matches_v106',
+        storageKeyVehicleHistory: 'ufhpc_veh_price_hist_v1',
         maxStoresShown: 8,
         maxToriShown: 4
     };
@@ -4192,6 +4193,7 @@
                 regPlate,
                 regPlateNorm,
                 vin,
+                previousPrice: (Number.isFinite(Number(item.EdellinenHinta)) && Number(item.EdellinenHinta) > price) ? Math.round(Number(item.EdellinenHinta)) : null,
                 url,
                 isAuction
             });
@@ -4385,6 +4387,35 @@
         }
 
         let candidates = Array.from(dedupedMap.values());
+        const allYearCandidates = [...candidates];
+
+        // Build real multi-year Finnish market stats BEFORE narrowing to ±3 yrs (powers interactive Vuosimallit price chart!)
+        const yearGroups = new Map();
+        const nowYrRef = new Date().getFullYear();
+        for (const c of allYearCandidates) {
+            if (!c.year || c.year < 1995 || c.year > nowYrRef + 1) continue;
+            if (!yearGroups.has(c.year)) yearGroups.set(c.year, []);
+            yearGroups.get(c.year).push(c);
+        }
+        const marketByYear = Array.from(yearGroups.entries())
+            .sort((a, b) => a[0] - b[0])
+            .map(([yr, arr]) => {
+                const yrPrices = arr.map(x => x.price).sort((a, b) => a - b);
+                const mIdx = Math.floor(yrPrices.length / 2);
+                const yrMed = yrPrices.length % 2 === 1
+                    ? yrPrices[mIdx]
+                    : Math.round((yrPrices[mIdx - 1] + yrPrices[mIdx]) / 2);
+                const kms = arr.map(x => x.mileage).filter(k => k !== null && k !== undefined && Number.isFinite(k));
+                const avgKm = kms.length > 0 ? Math.round(kms.reduce((a, b) => a + b, 0) / kms.length) : null;
+                return {
+                    year: yr,
+                    count: arr.length,
+                    minPrice: yrPrices[0],
+                    medianPrice: yrMed,
+                    maxPrice: yrPrices[yrPrices.length - 1],
+                    avgMileage: avgKm
+                };
+            });
 
         // 5. Filter to relevant model-year cohort (±3 yrs, widen to ±5 yrs if < 2 results)
         let yearWindow = null;
@@ -4453,6 +4484,8 @@
                     wrongModelFilteredCount,
                     sameFuelFiltered,
                     yearWindow,
+                    marketByYear,
+                    mileageFairPrice: null,
                     vehicleKind: isMoto ? 'motorcycle' : 'car'
                 }
             };
@@ -4464,6 +4497,31 @@
             ? prices[mid]
             : Math.round((prices[mid - 1] + prices[mid]) / 2);
         const avgPrice = Math.round(prices.reduce((acc, p) => acc + p, 0) / prices.length);
+
+        // Estimate mileage-adjusted fair market price via simple OLS linear regression on (mileage, price)
+        let mileageFairPrice = null;
+        const kmPts = offers.filter(o => o.mileage !== null && o.mileage !== undefined && Number.isFinite(o.mileage));
+        if (targetKm !== null && kmPts.length >= 3) {
+            const n = kmPts.length;
+            const meanX = kmPts.reduce((s, p) => s + p.mileage, 0) / n;
+            const meanY = kmPts.reduce((s, p) => s + p.price, 0) / n;
+            let num = 0;
+            let den = 0;
+            for (const p of kmPts) {
+                num += (p.mileage - meanX) * (p.price - meanY);
+                den += (p.mileage - meanX) * (p.mileage - meanX);
+            }
+            if (den > 1000000) {
+                const slope = num / den;
+                // Only use regression if slope is non-positive (higher mileage -> lower/equal price)
+                if (slope <= 0) {
+                    const est = Math.round(meanY + slope * (targetKm - meanX));
+                    if (est >= prices[0] * 0.5 && est <= prices[prices.length - 1] * 1.4) {
+                        mileageFairPrice = est;
+                    }
+                }
+            }
+        }
 
         return {
             offers,
@@ -4479,8 +4537,89 @@
                 wrongModelFilteredCount,
                 sameFuelFiltered,
                 yearWindow,
+                marketByYear,
+                mileageFairPrice,
                 vehicleKind: isMoto ? 'motorcycle' : 'car'
             }
+        };
+    }
+
+    function getVehicleHistoryKey(vData, pageUrl = '') {
+        const normPlate = normalizeRegPlate(vData?.regPlate);
+        if (normPlate) return `plate:${normPlate}`;
+        if (vData?.listingId) return `id:${vData.listingId}`;
+        const cleanUrl = String(pageUrl || (typeof location !== 'undefined' ? location.pathname : '')).split('?')[0].toLowerCase().trim();
+        return cleanUrl ? `path:${cleanUrl}` : null;
+    }
+
+    function recordVehiclePriceSnapshot(vData, currentPrice, pageUrl = '') {
+        if (!Number.isFinite(currentPrice) || currentPrice <= 0) return null;
+        const key = getVehicleHistoryKey(vData, pageUrl);
+        if (!key) return null;
+        const today = new Date().toISOString().slice(0, 10);
+        let store = {};
+        try {
+            const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(CONFIG.storageKeyVehicleHistory) : null;
+            if (raw) store = JSON.parse(raw) || {};
+        } catch (_) {
+            store = {};
+        }
+
+        const entry = store[key] && Array.isArray(store[key].snapshots)
+            ? store[key]
+            : { title: vData?.makeModel || '', regPlate: vData?.regPlate || null, snapshots: [], updatedAt: Date.now() };
+
+        // Record explicit on-page previous/dropped price before current price if detected
+        if (vData?.previousPrice && vData.previousPrice > currentPrice + 50 && !entry.snapshots.some(s => s.isPrevious && s.price === vData.previousPrice)) {
+            entry.snapshots.unshift({ date: today, price: Math.round(vData.previousPrice), isPrevious: true });
+        }
+
+        const lastSnap = entry.snapshots[entry.snapshots.length - 1];
+        if (lastSnap && lastSnap.date === today && !lastSnap.isPrevious) {
+            if (lastSnap.price !== Math.round(currentPrice)) {
+                entry.snapshots.push({ date: today, price: Math.round(currentPrice) });
+            }
+        } else {
+            entry.snapshots.push({ date: today, price: Math.round(currentPrice) });
+        }
+
+        if (entry.snapshots.length > 30) {
+            entry.snapshots = entry.snapshots.slice(-30);
+        }
+        entry.updatedAt = Date.now();
+        if (vData?.makeModel) entry.title = vData.makeModel;
+        if (vData?.regPlate) entry.regPlate = vData.regPlate;
+        store[key] = entry;
+
+        // Keep storage compact (max 150 tracked vehicles)
+        const allKeys = Object.keys(store);
+        if (allKeys.length > 150) {
+            allKeys
+                .sort((a, b) => (store[a]?.updatedAt || 0) - (store[b]?.updatedAt || 0))
+                .slice(0, allKeys.length - 150)
+                .forEach(oldK => delete store[oldK]);
+        }
+        try {
+            if (typeof localStorage !== 'undefined') {
+                localStorage.setItem(CONFIG.storageKeyVehicleHistory, JSON.stringify(store));
+            }
+        } catch (_) {}
+
+        const allPrices = entry.snapshots.map(s => s.price).filter(p => Number.isFinite(p) && p > 0);
+        const firstPrice = allPrices[0] || currentPrice;
+        const lowestSeen = allPrices.length > 0 ? Math.min(...allPrices) : currentPrice;
+        const highestSeen = allPrices.length > 0 ? Math.max(...allPrices) : currentPrice;
+        const priceDropEur = firstPrice > currentPrice ? (firstPrice - currentPrice) : 0;
+        const priceDropPct = firstPrice > 0 && priceDropEur > 0 ? +((priceDropEur / firstPrice) * 100).toFixed(1) : 0;
+
+        return {
+            key,
+            snapshots: entry.snapshots,
+            firstPrice,
+            lowestSeen,
+            highestSeen,
+            priceDropEur,
+            priceDropPct
         };
     }
 
@@ -4967,6 +5106,7 @@
             bodyType: null,
             vin: null,
             seller: null,
+            previousPrice: null,
             isAuctionListing: false,
             depreciation: null
         };
@@ -5129,6 +5269,16 @@
         }
         if (!vData.isAuctionListing) {
             vData.isAuctionListing = /\b(?:myydään\s+huutokaupalla|huutokaupat\.com)\b/i.test(`${rawTitle} ${rootText.slice(0, 2600)}`);
+        }
+        // Detect on-page dealer price drop / old price (e.g. "Edellinen hinta 9 900 €" or crossed-out <del> price)
+        if (!vData.previousPrice && currentPrice && currentPrice > 0) {
+            const prevPriceMatch = rootText.slice(0, 2600).match(/(?:edellinen\s+hinta|alkuperäinen\s+hinta|vanha\s+hinta|alennettu\s+hinnasta)\s*[:\s]*([\d\s\u00a0]{3,10})\s*€/i);
+            if (prevPriceMatch) {
+                const parsedPrev = parsePriceNumber(prevPriceMatch[1]);
+                if (parsedPrev && parsedPrev > currentPrice + 50 && parsedPrev < currentPrice * 2.5) {
+                    vData.previousPrice = Math.round(parsedPrev);
+                }
+            }
         }
 
         const concise = extractConciseVehicleQuery(rawTitle, vData.brand, vData.model);
@@ -5300,6 +5450,321 @@
             ${svgHtml}
             ${statsHtml}
             ${tableHtml}
+        `;
+    }
+
+    function buildVehicleHistorySectionHtml(vData, offers, vStats, currentPrice, theme, lang = 'fi', activeSubTab = 'cloud', priceSnapshots = null) {
+        const isMoto = (vData?.vehicleKind === 'motorcycle') || (vStats?.vehicleKind === 'motorcycle');
+        const list = Array.isArray(offers) ? offers : [];
+        const kmPoints = list
+            .filter(o => Number.isFinite(o?.price) && o.price > 0 && o.mileage !== null && o.mileage !== undefined && Number.isFinite(Number(o.mileage)))
+            .map(o => ({
+                mileage: Number(o.mileage),
+                price: Number(o.price),
+                year: o.year || null,
+                store: o.store || '',
+                regPlate: o.regPlate || null,
+                source: o.source || '',
+                url: o.url || ''
+            }));
+        const yearPoints = Array.isArray(vStats?.marketByYear) ? vStats.marketByYear : [];
+
+        const hasCloud = kmPoints.length >= 2;
+        const hasYears = yearPoints.length >= 2;
+        let subTab = activeSubTab || 'cloud';
+        if (subTab === 'cloud' && !hasCloud) subTab = hasYears ? 'years' : 'depreciation';
+        if (subTab === 'years' && !hasYears) subTab = hasCloud ? 'cloud' : 'depreciation';
+
+        const fmtShortK = (eur) => {
+            if (!Number.isFinite(eur)) return '—';
+            if (eur >= 10000) return `${(eur / 1000).toFixed(eur % 1000 === 0 ? 0 : 1).replace('.', ',')} t€`;
+            return `${Math.round(eur / 100) * 100 >= 1000 ? `${(eur / 1000).toFixed(1).replace('.', ',')} t€` : formatEur(eur, 0)}`;
+        };
+        const fmtShortKm = (km) => {
+            if (!Number.isFinite(km)) return '—';
+            if (km >= 1000) return `${Math.round(km / 1000)} tkm`;
+            return `${Math.round(km)} km`;
+        };
+
+        // 1. Top KPI Summary Header (Alin / Mediaani / Ylin — matching retail Historia tab!)
+        let kpiHeaderHtml = '';
+        if (vStats && vStats.count >= 1 && vStats.medianPrice > 0) {
+            const diffMed = (currentPrice && currentPrice > 0) ? (currentPrice - vStats.medianPrice) : null;
+            const diffPct = (diffMed !== null && vStats.medianPrice > 0) ? (diffMed / vStats.medianPrice) * 100 : null;
+            const pillCls = diffPct !== null ? (diffPct <= -10 ? 'is-down' : (diffPct > 10 ? 'is-up' : 'is-flat')) : 'is-flat';
+            const pillText = diffMed !== null
+                ? `${diffMed > 0 ? '+' : ''}${formatEur(diffMed, 0)} (${diffPct > 0 ? '+' : ''}${diffPct.toFixed(0)}%)`
+                : `${vStats.count} ${lang === 'en' ? 'listed' : 'myynnissä'}`;
+            const fairKmNote = (vStats.mileageFairPrice && currentPrice > 0)
+                ? `<div class="ufhpc-vhc-fair-note">${lang === 'en'
+                    ? `Mileage-adjusted fair value (${formatKm(vData?.mileage)}): ~${formatEur(vStats.mileageFairPrice, 0)}`
+                    : `Kilometrikorjattu markkina-arvio (${formatKm(vData?.mileage)}): ~${formatEur(vStats.mileageFairPrice, 0)}`}</div>`
+                : '';
+
+            kpiHeaderHtml = `
+                <div class="ufhpc-vhc-top">
+                    <div class="ufhpc-vhc-top-left">
+                        <span class="ufhpc-chart-title" style="display:inline-flex;align-items:center;gap:5px;">${UI_ICONS.chart} ${lang === 'en' ? 'Market Price Chart' : 'Hintahistoria & Markkinakäyrä'}</span>
+                        <span class="ufhpc-chart-change-pill ${pillCls}">${escapeHtml(pillText)}</span>
+                    </div>
+                    <span class="ufhpc-vhc-src-pill">${isMoto ? 'Nettimoto' : 'Autotie · Autotalli'}</span>
+                </div>
+                <div class="ufhpc-chart-kpis">
+                    <div class="ufhpc-chart-kpi">
+                        <span class="ufhpc-chart-kpi-lbl">${lang === 'en' ? 'Lowest Listed' : 'Alin myynnissä'}</span>
+                        <span class="ufhpc-chart-kpi-val is-low">${formatEur(vStats.minPrice, 0)}</span>
+                    </div>
+                    <div class="ufhpc-chart-kpi">
+                        <span class="ufhpc-chart-kpi-lbl">${lang === 'en' ? 'Market Median' : 'Mediaani'}</span>
+                        <span class="ufhpc-chart-kpi-val">${formatEur(vStats.medianPrice, 0)}</span>
+                    </div>
+                    <div class="ufhpc-chart-kpi">
+                        <span class="ufhpc-chart-kpi-lbl">${lang === 'en' ? 'Highest Listed' : 'Ylin myynnissä'}</span>
+                        <span class="ufhpc-chart-kpi-val">${formatEur(vStats.maxPrice, 0)}</span>
+                    </div>
+                </div>
+                ${fairKmNote}
+            `;
+        }
+
+        // Tracked listing price-history pill (dealer price drops / revisit tracking)
+        let snapshotBarHtml = '';
+        if (priceSnapshots && Array.isArray(priceSnapshots.snapshots) && (priceSnapshots.priceDropEur > 0 || priceSnapshots.snapshots.length >= 2)) {
+            const first = priceSnapshots.snapshots[0];
+            const latest = priceSnapshots.snapshots[priceSnapshots.snapshots.length - 1];
+            const dropText = priceSnapshots.priceDropEur > 0
+                ? (lang === 'en'
+                    ? `Price dropped: ${formatEur(priceSnapshots.firstPrice, 0)} → ${formatEur(latest.price, 0)} (-${formatEur(priceSnapshots.priceDropEur, 0)} / -${priceSnapshots.priceDropPct}%)`
+                    : `Hinta laskenut: ${formatEur(priceSnapshots.firstPrice, 0)} → ${formatEur(latest.price, 0)} (-${formatEur(priceSnapshots.priceDropEur, 0)} / -${priceSnapshots.priceDropPct}%)`)
+                : (lang === 'en'
+                    ? `Tracked listing (${priceSnapshots.snapshots.length} checks): lowest ${formatEur(priceSnapshots.lowestSeen, 0)}, highest ${formatEur(priceSnapshots.highestSeen, 0)}`
+                    : `Seurattu ilmoitus (${priceSnapshots.snapshots.length} havaintoa): alin ${formatEur(priceSnapshots.lowestSeen, 0)}, ylin ${formatEur(priceSnapshots.highestSeen, 0)}`);
+            snapshotBarHtml = `
+                <div class="ufhpc-vhc-snap-bar ${priceSnapshots.priceDropEur > 0 ? 'is-drop' : ''}">
+                    ${UI_ICONS.clock}<span>${escapeHtml(dropText)}</span>
+                </div>
+            `;
+        }
+
+        // 2. Sub-Tab Switcher (Hintapilvi | Vuosimallit | Arvonalenema)
+        const subTabsHtml = `
+            <div class="ufhpc-chart-tabs ufhpc-vhc-subtabs">
+                <button type="button" class="ufhpc-chart-tab ${subTab === 'cloud' ? 'is-active' : ''}" data-veh-chart-tab="cloud" ${!hasCloud ? 'disabled' : ''}>
+                    ${lang === 'en' ? 'Price vs km' : 'Hintapilvi'} ${hasCloud ? `(${kmPoints.length})` : ''}
+                </button>
+                <button type="button" class="ufhpc-chart-tab ${subTab === 'years' ? 'is-active' : ''}" data-veh-chart-tab="years" ${!hasYears ? 'disabled' : ''}>
+                    ${lang === 'en' ? 'By Year' : 'Vuosimallit'} ${hasYears ? `(${yearPoints.length})` : ''}
+                </button>
+                <button type="button" class="ufhpc-chart-tab ${subTab === 'depreciation' ? 'is-active' : ''}" data-veh-chart-tab="depreciation">
+                    ${lang === 'en' ? '5-Yr Forecast' : 'Arvonalenema'}
+                </button>
+            </div>
+        `;
+
+        // 3. Body per active sub-tab
+        let bodyHtml = '';
+        const width = 316;
+        const height = 152;
+        const padLeft = 44;
+        const padRight = 14;
+        const padTop = 18;
+        const padBottom = 24;
+        const plotW = width - padLeft - padRight;
+        const plotH = height - padTop - padBottom;
+
+        if (subTab === 'cloud' && hasCloud) {
+            const hasCurPt = Boolean(currentPrice && currentPrice > 0 && vData?.mileage !== null && vData?.mileage !== undefined && Number.isFinite(Number(vData.mileage)));
+            const allKms = kmPoints.map(p => p.mileage).concat(hasCurPt ? [Number(vData.mileage)] : []);
+            const allPrices = kmPoints.map(p => p.price).concat(hasCurPt ? [currentPrice] : []);
+
+            const rawMinKm = Math.min(...allKms);
+            const rawMaxKm = Math.max(...allKms);
+            const kmPad = Math.max(5000, Math.round((rawMaxKm - rawMinKm) * 0.08));
+            const minKm = Math.max(0, rawMinKm - kmPad);
+            const maxKm = Math.max(minKm + 10000, rawMaxKm + kmPad);
+
+            const rawMinP = Math.min(...allPrices);
+            const rawMaxP = Math.max(...allPrices);
+            const pPad = Math.max(300, Math.round((rawMaxP - rawMinP) * 0.12));
+            const minP = Math.max(0, rawMinP - pPad);
+            const maxP = Math.max(minP + 1000, rawMaxP + pPad);
+
+            const xOf = (km) => padLeft + ((km - minKm) / Math.max(1, maxKm - minKm)) * plotW;
+            const yOf = (pr) => padTop + plotH - ((pr - minP) / Math.max(1, maxP - minP)) * plotH;
+
+            // Compute linear trendline across competing market points
+            let trendLineHtml = '';
+            if (kmPoints.length >= 3) {
+                const n = kmPoints.length;
+                const mx = kmPoints.reduce((s, p) => s + p.mileage, 0) / n;
+                const my = kmPoints.reduce((s, p) => s + p.price, 0) / n;
+                let num = 0;
+                let den = 0;
+                for (const p of kmPoints) {
+                    num += (p.mileage - mx) * (p.price - my);
+                    den += (p.mileage - mx) * (p.mileage - mx);
+                }
+                if (den > 1000000) {
+                    const slope = num / den;
+                    const y1Val = Math.max(minP, Math.min(maxP, my + slope * (minKm - mx)));
+                    const y2Val = Math.max(minP, Math.min(maxP, my + slope * (maxKm - mx)));
+                    trendLineHtml = `<line class="ufhpc-vhc-trend" x1="${xOf(minKm).toFixed(1)}" y1="${yOf(y1Val).toFixed(1)}" x2="${xOf(maxKm).toFixed(1)}" y2="${yOf(y2Val).toFixed(1)}" stroke-dasharray="4 3"/>`;
+                }
+            }
+
+            const yTicks = [maxP, (minP + maxP) / 2, minP];
+            const xTicks = [minKm, minKm + (maxKm - minKm) / 3, minKm + (2 * (maxKm - minKm)) / 3, maxKm];
+            const cheapestP = Math.min(...kmPoints.map(p => p.price));
+
+            const curBeaconColor = theme?.color || '#10b981';
+            const curX = hasCurPt ? xOf(Number(vData.mileage)) : null;
+            const curY = hasCurPt ? yOf(currentPrice) : null;
+            const curLblX = hasCurPt ? Math.max(padLeft + 28, Math.min(width - padRight - 28, curX)) : null;
+            const curLblY = hasCurPt ? (curY > padTop + 18 ? curY - 10 : curY + 18) : null;
+
+            bodyHtml = `
+                <div class="ufhpc-vhc-stage" id="ufhpc-veh-chart-stage" data-chart-mode="cloud">
+                    <div class="ufhpc-chart-tooltip ufhpc-vhc-tt" id="ufhpc-veh-chart-tt"></div>
+                    <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" class="ufhpc-chart-svg" id="ufhpc-veh-chart-svg" style="width:100%;height:${height}px;display:block;">
+                        ${yTicks.map(v => {
+                            const yy = yOf(v);
+                            return `
+                                <line class="ufhpc-veh-grid-line" x1="${padLeft}" y1="${yy.toFixed(1)}" x2="${width - padRight}" y2="${yy.toFixed(1)}" stroke-dasharray="3 3"/>
+                                <text class="ufhpc-veh-axis-lbl" x="${padLeft - 5}" y="${(yy + 3).toFixed(1)}" text-anchor="end" font-size="8.5">${escapeHtml(fmtShortK(v))}</text>
+                            `;
+                        }).join('')}
+                        <line class="ufhpc-veh-grid-base" x1="${padLeft}" y1="${padTop + plotH}" x2="${width - padRight}" y2="${padTop + plotH}"/>
+                        ${xTicks.map((kmVal, i) => `
+                            <text class="ufhpc-veh-axis-lbl" x="${xOf(kmVal).toFixed(1)}" y="${(height - 5).toFixed(1)}" text-anchor="${i === 0 ? 'start' : (i === xTicks.length - 1 ? 'end' : 'middle')}" font-size="8.5">${escapeHtml(fmtShortKm(kmVal))}</text>
+                        `).join('')}
+                        ${trendLineHtml}
+                        <line class="ufhpc-vhc-crosshair" id="ufhpc-veh-xhair-v" x1="0" y1="${padTop}" x2="0" y2="${padTop + plotH}" style="display:none;"/>
+                        <line class="ufhpc-vhc-crosshair" id="ufhpc-veh-xhair-h" x1="${padLeft}" y1="0" x2="${width - padRight}" y2="0" style="display:none;"/>
+                        ${kmPoints.map((pt, idx) => {
+                            const cx = xOf(pt.mileage);
+                            const cy = yOf(pt.price);
+                            const isMin = pt.price === cheapestP;
+                            return `
+                                <g class="ufhpc-vhc-pt-grp" data-vhc-idx="${idx}" data-vhc-url="${escapeHtml(pt.url)}" style="cursor:pointer;">
+                                    <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="8.5" fill="transparent"/>
+                                    <circle class="ufhpc-vhc-pt ${isMin ? 'is-lowest' : ''}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isMin ? '4' : '3.4'}"/>
+                                </g>
+                            `;
+                        }).join('')}
+                        ${hasCurPt ? `
+                            <g class="ufhpc-vhc-current-beacon">
+                                <circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="9" fill="${curBeaconColor}" fill-opacity="0.22"/>
+                                <circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="4.8" fill="${curBeaconColor}" stroke="#ffffff" stroke-width="2"/>
+                                <text class="ufhpc-veh-cur-lbl" x="${curLblX.toFixed(1)}" y="${curLblY.toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" style="fill:${curBeaconColor};">${formatEur(currentPrice, 0)}</text>
+                            </g>
+                        ` : ''}
+                    </svg>
+                    <div class="ufhpc-vhc-legend">
+                        <span><i class="ufhpc-vhc-leg-dot is-this" style="background:${curBeaconColor};"></i>${isMoto ? (lang === 'en' ? 'This bike' : 'Tämä pyörä') : (lang === 'en' ? 'This car' : 'Tämä auto')}</span>
+                        <span><i class="ufhpc-vhc-leg-dot is-market"></i>${lang === 'en' ? 'Comparable' : 'Vastaavat'} (${kmPoints.length})</span>
+                        <span><i class="ufhpc-vhc-leg-line"></i>${lang === 'en' ? 'Fair trend' : 'Markkinatrendi'}</span>
+                    </div>
+                </div>
+            `;
+        } else if (subTab === 'years' && hasYears) {
+            const hasCurYr = Boolean(currentPrice && currentPrice > 0 && vData?.year && vData.year >= 1995);
+            const minYr = Math.min(...yearPoints.map(p => p.year), ...(hasCurYr ? [vData.year] : []));
+            const maxYr = Math.max(...yearPoints.map(p => p.year), ...(hasCurYr ? [vData.year] : []));
+            const rawMinP = Math.min(...yearPoints.map(p => p.minPrice), ...(hasCurYr ? [currentPrice] : []));
+            const rawMaxP = Math.max(...yearPoints.map(p => p.maxPrice), ...(hasCurYr ? [currentPrice] : []));
+            const pPad = Math.max(300, Math.round((rawMaxP - rawMinP) * 0.12));
+            const minP = Math.max(0, rawMinP - pPad);
+            const maxP = Math.max(minP + 1000, rawMaxP + pPad);
+
+            const xOfYr = (yr) => padLeft + ((yr - minYr) / Math.max(1, maxYr - minYr)) * plotW;
+            const yOf = (pr) => padTop + plotH - ((pr - minP) / Math.max(1, maxP - minP)) * plotH;
+
+            const medCoords = yearPoints.map(p => ({ x: xOfYr(p.year), y: yOf(p.medianPrice), p }));
+            const minCoords = yearPoints.map(p => ({ x: xOfYr(p.year), y: yOf(p.minPrice), p }));
+            const maxCoords = yearPoints.map(p => ({ x: xOfYr(p.year), y: yOf(p.maxPrice), p }));
+
+            const medPath = buildMonotoneSmoothPath(medCoords);
+            const minLine = minCoords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
+            const bandPoly = [
+                ...maxCoords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`),
+                ...minCoords.slice().reverse().map(c => `L ${c.x.toFixed(1)} ${c.y.toFixed(1)}`),
+                'Z'
+            ].join(' ');
+
+            // Pick max 5 non-overlapping year tick labels
+            const visYrIdx = new Set([0, yearPoints.length - 1]);
+            const selXs = [medCoords[0].x, medCoords[medCoords.length - 1].x];
+            for (let i = 1; i < medCoords.length - 1; i++) {
+                if (selXs.every(sx => Math.abs(sx - medCoords[i].x) >= 42)) {
+                    visYrIdx.add(i);
+                    selXs.push(medCoords[i].x);
+                }
+            }
+
+            const yTicks = [maxP, (minP + maxP) / 2, minP];
+            const curBeaconColor = theme?.color || '#10b981';
+            const curX = hasCurYr ? xOfYr(vData.year) : null;
+            const curY = hasCurYr ? yOf(currentPrice) : null;
+            const curLblX = hasCurYr ? Math.max(padLeft + 28, Math.min(width - padRight - 28, curX)) : null;
+
+            bodyHtml = `
+                <div class="ufhpc-vhc-stage" id="ufhpc-veh-chart-stage" data-chart-mode="years">
+                    <div class="ufhpc-chart-tooltip ufhpc-vhc-tt" id="ufhpc-veh-chart-tt"></div>
+                    <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" class="ufhpc-chart-svg" id="ufhpc-veh-chart-svg" style="width:100%;height:${height}px;display:block;">
+                        ${yTicks.map(v => {
+                            const yy = yOf(v);
+                            return `
+                                <line class="ufhpc-veh-grid-line" x1="${padLeft}" y1="${yy.toFixed(1)}" x2="${width - padRight}" y2="${yy.toFixed(1)}" stroke-dasharray="3 3"/>
+                                <text class="ufhpc-veh-axis-lbl" x="${padLeft - 5}" y="${(yy + 3).toFixed(1)}" text-anchor="end" font-size="8.5">${escapeHtml(fmtShortK(v))}</text>
+                            `;
+                        }).join('')}
+                        <line class="ufhpc-veh-grid-base" x1="${padLeft}" y1="${padTop + plotH}" x2="${width - padRight}" y2="${padTop + plotH}"/>
+                        <path d="${bandPoly}" fill="rgba(14, 165, 233, 0.14)"/>
+                        <path d="${minLine}" fill="none" stroke="#10b981" stroke-width="1.35" stroke-dasharray="3 3" stroke-opacity="0.8"/>
+                        <path d="${medPath}" fill="none" stroke="#0ea5e9" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+                        <line class="ufhpc-vhc-crosshair" id="ufhpc-veh-xhair-v" x1="0" y1="${padTop}" x2="0" y2="${padTop + plotH}" style="display:none;"/>
+                        ${medCoords.map((c, idx) => `
+                            <g class="ufhpc-vhc-yr-grp" data-vhc-yr-idx="${idx}">
+                                <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="9" fill="transparent"/>
+                                <circle class="ufhpc-veh-dot-pt" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.1" stroke="#0ea5e9" stroke-width="1.8"/>
+                            </g>
+                            ${visYrIdx.has(idx) ? `<text class="ufhpc-veh-axis-lbl" x="${c.x.toFixed(1)}" y="${(height - 5).toFixed(1)}" text-anchor="${idx === 0 ? 'start' : (idx === medCoords.length - 1 ? 'end' : 'middle')}" font-size="9">${c.p.year}</text>` : ''}
+                        `).join('')}
+                        ${hasCurYr ? `
+                            <g class="ufhpc-vhc-current-beacon">
+                                <circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="8.5" fill="${curBeaconColor}" fill-opacity="0.22"/>
+                                <circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="4.6" fill="${curBeaconColor}" stroke="#ffffff" stroke-width="1.8"/>
+                                <text class="ufhpc-veh-cur-lbl" x="${curLblX.toFixed(1)}" y="${Math.max(12, curY - 9).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" style="fill:${curBeaconColor};">${formatEur(currentPrice, 0)}</text>
+                            </g>
+                        ` : ''}
+                    </svg>
+                    <div class="ufhpc-vhc-legend">
+                        <span><i class="ufhpc-vhc-leg-dot is-this" style="background:${curBeaconColor};"></i>${isMoto ? (lang === 'en' ? 'This bike' : 'Tämä pyörä') : (lang === 'en' ? 'This car' : 'Tämä auto')}</span>
+                        <span><i class="ufhpc-vhc-leg-line is-solid"></i>${lang === 'en' ? 'Median / yr' : 'Mediaani / v'}</span>
+                        <span><i class="ufhpc-vhc-leg-line is-low"></i>${lang === 'en' ? 'Lowest / yr' : 'Alin / v'}</span>
+                    </div>
+                </div>
+            `;
+        } else {
+            bodyHtml = buildVehicleDepreciationChartHtml(vData, currentPrice, theme, lang);
+        }
+
+        const footnoteHtml = (subTab !== 'depreciation') ? `
+            <div class="ufhpc-vhc-footnote">
+                ${lang === 'en'
+                    ? `Live Finnish market snapshot (${isMoto ? 'Nettimoto' : 'Autotie & Autotalli'}) — hover points for details${subTab === 'cloud' ? ' or click to open' : ''}.`
+                    : `Reaaliaikainen Suomen markkinadata (${isMoto ? 'Nettimoto' : 'Autotie & Autotalli'}) — vie hiiri pisteen päälle${subTab === 'cloud' ? ' tai klikkaa avataksesi' : ''}.`}
+            </div>
+        ` : '';
+
+        return `
+            <div class="ufhpc-vhc-card">
+                ${kpiHeaderHtml}
+                ${snapshotBarHtml}
+                ${subTabsHtml}
+                ${bodyHtml}
+                ${footnoteHtml}
+            </div>
         `;
     }
 
@@ -15530,6 +15995,148 @@
                 color: #34d399;
                 font-weight: 700;
             }
+            .ufhpc-vhc-card {
+                display: flex;
+                flex-direction: column;
+                gap: 7px;
+            }
+            .ufhpc-vhc-top {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 6px;
+            }
+            .ufhpc-vhc-top-left {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                min-width: 0;
+                flex-wrap: wrap;
+            }
+            .ufhpc-vhc-src-pill {
+                font-size: 9px;
+                font-weight: 700;
+                color: #94a3b8;
+                padding: 2px 6px;
+                border-radius: 999px;
+                background: rgba(255, 255, 255, 0.05);
+                border: 1px solid rgba(255, 255, 255, 0.08);
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+            .ufhpc-vhc-fair-note {
+                font-size: 10px;
+                font-weight: 600;
+                color: #7dd3fc;
+                background: rgba(56, 189, 248, 0.09);
+                border: 1px solid rgba(56, 189, 248, 0.22);
+                border-radius: 7px;
+                padding: 4.5px 8px;
+                font-variant-numeric: tabular-nums;
+            }
+            .ufhpc-vhc-snap-bar {
+                display: flex;
+                align-items: center;
+                gap: 5px;
+                font-size: 10px;
+                font-weight: 600;
+                color: #94a3b8;
+                background: rgba(255, 255, 255, 0.04);
+                border: 1px solid rgba(255, 255, 255, 0.08);
+                border-radius: 7px;
+                padding: 5px 8px;
+            }
+            .ufhpc-vhc-snap-bar.is-drop {
+                color: #34d399;
+                background: rgba(16, 185, 129, 0.12);
+                border-color: rgba(16, 185, 129, 0.32);
+            }
+            .ufhpc-vhc-subtabs button:disabled {
+                opacity: 0.42;
+                cursor: not-allowed;
+            }
+            .ufhpc-vhc-stage {
+                position: relative;
+                background: rgba(15, 23, 42, 0.58);
+                border: 1px solid rgba(255, 255, 255, 0.08);
+                border-radius: 10px;
+                padding: 8px 6px 6px;
+            }
+            .ufhpc-vhc-trend {
+                stroke: rgba(56, 189, 248, 0.65);
+                stroke-width: 1.6;
+            }
+            .ufhpc-vhc-crosshair {
+                stroke: rgba(148, 163, 184, 0.45);
+                stroke-width: 1;
+                stroke-dasharray: 2 2;
+                pointer-events: none;
+            }
+            .ufhpc-vhc-pt {
+                fill: rgba(14, 165, 233, 0.38);
+                stroke: #38bdf8;
+                stroke-width: 1.6;
+                transition: r 0.12s ease, fill 0.12s ease;
+            }
+            .ufhpc-vhc-pt.is-lowest {
+                fill: rgba(16, 185, 129, 0.38);
+                stroke: #34d399;
+                stroke-width: 1.8;
+            }
+            .ufhpc-vhc-pt-grp:hover .ufhpc-vhc-pt,
+            .ufhpc-vhc-pt.is-hovered {
+                fill: #38bdf8;
+                stroke: #ffffff;
+                stroke-width: 2;
+            }
+            .ufhpc-vhc-tt {
+                pointer-events: none;
+                max-width: 215px;
+            }
+            .ufhpc-vhc-legend {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 12px;
+                margin-top: 4px;
+                font-size: 9.5px;
+                color: #94a3b8;
+            }
+            .ufhpc-vhc-legend span {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+            }
+            .ufhpc-vhc-leg-dot {
+                display: inline-block;
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+            }
+            .ufhpc-vhc-leg-dot.is-market {
+                background: #0ea5e9;
+            }
+            .ufhpc-vhc-leg-line {
+                display: inline-block;
+                width: 12px;
+                height: 0;
+                border-top: 2px dashed rgba(56, 189, 248, 0.85);
+            }
+            .ufhpc-vhc-leg-line.is-solid {
+                border-top-style: solid;
+                border-top-color: #0ea5e9;
+            }
+            .ufhpc-vhc-leg-line.is-low {
+                border-top-style: dashed;
+                border-top-color: #10b981;
+            }
+            .ufhpc-vhc-footnote {
+                font-size: 9.5px;
+                color: #64748b;
+                text-align: center;
+                line-height: 1.35;
+                padding: 0 4px;
+            }
             .ufhpc-veh-val {
                 font-variant-numeric: tabular-nums;
             }
@@ -16741,6 +17348,46 @@
                 background: rgba(16, 185, 129, 0.12);
                 color: #047857;
             }
+            .ufhpc-wrapper.is-light .ufhpc-vhc-stage {
+                background: var(--ht-card-bg);
+                border-color: rgba(15, 23, 42, 0.09);
+                box-shadow: var(--ht-card-shadow);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-vhc-src-pill {
+                background: rgba(15, 23, 42, 0.05);
+                border-color: rgba(15, 23, 42, 0.1);
+                color: #475569;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-vhc-fair-note {
+                background: rgba(2, 132, 199, 0.08);
+                border-color: rgba(2, 132, 199, 0.24);
+                color: #0369a1;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-vhc-snap-bar {
+                background: rgba(15, 23, 42, 0.04);
+                border-color: rgba(15, 23, 42, 0.09);
+                color: #475569;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-vhc-snap-bar.is-drop {
+                background: rgba(5, 150, 105, 0.1);
+                border-color: rgba(5, 150, 105, 0.3);
+                color: #047857;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-vhc-pt {
+                fill: rgba(2, 132, 199, 0.28);
+                stroke: #0284c7;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-vhc-pt.is-lowest {
+                fill: rgba(5, 150, 105, 0.28);
+                stroke: #059669;
+            }
+            .ufhpc-wrapper.is-light .ufhpc-vhc-trend {
+                stroke: rgba(2, 132, 199, 0.6);
+            }
+            .ufhpc-wrapper.is-light .ufhpc-vhc-legend,
+            .ufhpc-wrapper.is-light .ufhpc-vhc-footnote {
+                color: #64748b;
+            }
             .ufhpc-wrapper.is-light .ufhpc-veh-sort-trigger {
                 background: #ffffff;
                 border-color: rgba(15, 23, 42, 0.13);
@@ -17310,6 +17957,7 @@
             this.bundleHistoryFilter = 'all';
             this.vehSortBy = 'price_asc';
             this.showVehSortMenu = false;
+            this.vehChartTab = 'cloud';
             this.vehTransFilter = 'all';
             this.vehFuelFilter = 'all';
             this.vehLowerKmOnly = false;
@@ -19015,7 +19663,18 @@
                 `;
             } else if (effectiveMainTab === 'history') {
                 if (isVehicle) {
-                    const chartHtml = buildVehicleDepreciationChartHtml(vData, productInfo.currentPrice, theme, this.lang);
+                    const vStats = marketProd?.vehicleMarketStats || productInfo.vehicleMarketStats || null;
+                    const vehPriceSnapshots = recordVehiclePriceSnapshot(vData, productInfo.currentPrice);
+                    const chartHtml = buildVehicleHistorySectionHtml(
+                        vData,
+                        offers,
+                        vStats,
+                        productInfo.currentPrice,
+                        theme,
+                        this.lang,
+                        this.vehChartTab,
+                        vehPriceSnapshots
+                    );
                     tabPaneContentHtml = `
                         ${chartHtml}
                     `;
@@ -19485,7 +20144,7 @@
                                 </button>
                                 ` : ''}
                                 <button type="button" class="ufhpc-tab ${effectiveMainTab === 'history' ? 'is-active is-active-history' : ''}" data-main-tab="history">
-                                    <span class="ufhpc-tab-label">${UI_ICONS.chart} ${isVehicle ? (this.lang === 'en' ? 'Depreciation' : 'Arvonalenema') : escapeHtml(t.tabHistory)}</span>
+                                    <span class="ufhpc-tab-label">${UI_ICONS.chart} ${escapeHtml(t.tabHistory)}</span>
                                 </button>
                             </div>
 
@@ -19540,11 +20199,20 @@
                     } catch (_) {}
                 }
             }
+            if (isVehicle && productInfo.currentPrice > 0) {
+                // Record local snapshot even while user stays on Vastaavat tab so revisits build price history automatically
+                recordVehiclePriceSnapshot(vData, productInfo.currentPrice);
+            }
             if (effectiveMainTab === 'history') {
-                const hasMainNewChart = Boolean(marketProd?.history?.points?.length >= 2);
-                const hasMainToriChart = Boolean(toriData?.items?.length >= 2);
-                if (hasMainNewChart || hasMainToriChart) {
-                    this.bindDualChartEvents(marketProd?.history || null, toriData, productInfo.currentPrice, lowestPrice, 'main');
+                if (isVehicle) {
+                    const vStats = marketProd?.vehicleMarketStats || productInfo.vehicleMarketStats || null;
+                    this.bindVehicleChartEvents(vData, offers, vStats, productInfo.currentPrice);
+                } else {
+                    const hasMainNewChart = Boolean(marketProd?.history?.points?.length >= 2);
+                    const hasMainToriChart = Boolean(toriData?.items?.length >= 2);
+                    if (hasMainNewChart || hasMainToriChart) {
+                        this.bindDualChartEvents(marketProd?.history || null, toriData, productInfo.currentPrice, lowestPrice, 'main');
+                    }
                 }
                 if (productInfo.bundleData && Array.isArray(productInfo.bundleData.components)) {
                     productInfo.bundleData.components.forEach((comp, idx) => {
@@ -19574,6 +20242,123 @@
                 const compProd = this.compareComparison.product;
                 const { lowestPrice: compLowest } = getFilteredOffersAndLowest(compProd, this.includeShipping, this.inStockOnly);
                 this.bindDualChartEvents(compProd?.history, this.compareComparison.tori, compLowest, compLowest, 'comp');
+            }
+        }
+
+        bindVehicleChartEvents(vData, offers, vStats, currentPrice) {
+            const subBtns = this.shadow?.querySelectorAll('[data-veh-chart-tab]') || [];
+            subBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    if (btn.disabled) return;
+                    const nextTab = btn.getAttribute('data-veh-chart-tab');
+                    if (nextTab && nextTab !== this.vehChartTab) {
+                        this.vehChartTab = nextTab;
+                        this.refreshView();
+                    }
+                });
+            });
+
+            const stage = this.shadow?.getElementById('ufhpc-veh-chart-stage');
+            const svg = this.shadow?.getElementById('ufhpc-veh-chart-svg');
+            const tt = this.shadow?.getElementById('ufhpc-veh-chart-tt');
+            if (!stage || !svg || !tt) return;
+
+            const mode = stage.getAttribute('data-chart-mode');
+            const xhairV = this.shadow.getElementById('ufhpc-veh-xhair-v');
+            const xhairH = this.shadow.getElementById('ufhpc-veh-xhair-h');
+
+            const positionTooltip = (svgX, svgY) => {
+                const pctX = Math.max(8, Math.min(92, (svgX / 316) * 100));
+                const alignRight = pctX > 62;
+                tt.style.left = alignRight ? 'auto' : `${Math.max(4, pctX - 4).toFixed(1)}%`;
+                tt.style.right = alignRight ? `${Math.max(4, 100 - pctX - 4).toFixed(1)}%` : 'auto';
+                tt.style.top = svgY < 62 ? `${Math.min(72, (svgY / 152) * 100 + 10).toFixed(1)}%` : `${Math.max(4, (svgY / 152) * 100 - 38).toFixed(1)}%`;
+                tt.classList.add('is-visible');
+            };
+
+            const hideTooltip = () => {
+                tt.classList.remove('is-visible');
+                if (xhairV) xhairV.style.display = 'none';
+                if (xhairH) xhairH.style.display = 'none';
+            };
+
+            if (mode === 'cloud') {
+                const kmPoints = (Array.isArray(offers) ? offers : []).filter(
+                    o => Number.isFinite(o?.price) && o.price > 0 && o.mileage !== null && o.mileage !== undefined && Number.isFinite(Number(o.mileage))
+                );
+                const ptGroups = svg.querySelectorAll('.ufhpc-vhc-pt-grp');
+                ptGroups.forEach((grp) => {
+                    const idx = parseInt(grp.getAttribute('data-vhc-idx'), 10);
+                    const pt = kmPoints[idx];
+                    if (!pt) return;
+                    const dot = grp.querySelector('.ufhpc-vhc-pt');
+                    const cx = parseFloat(dot?.getAttribute('cx') || '0');
+                    const cy = parseFloat(dot?.getAttribute('cy') || '0');
+
+                    grp.addEventListener('mouseenter', () => {
+                        if (xhairV) { xhairV.setAttribute('x1', cx.toFixed(1)); xhairV.setAttribute('x2', cx.toFixed(1)); xhairV.style.display = 'block'; }
+                        if (xhairH) { xhairH.setAttribute('y1', cy.toFixed(1)); xhairH.setAttribute('y2', cy.toFixed(1)); xhairH.style.display = 'block'; }
+                        const diff = (currentPrice && currentPrice > 0) ? (pt.price - currentPrice) : null;
+                        const diffStr = (diff !== null && Math.abs(diff) >= 50)
+                            ? ` (${diff > 0 ? '+' : '-'}${formatEur(Math.abs(diff), 0)})`
+                            : '';
+                        const subMeta = [
+                            pt.year ? String(pt.year) : null,
+                            formatKm(pt.mileage),
+                            pt.regPlate || null
+                        ].filter(Boolean).join(' · ');
+                        tt.innerHTML = `
+                            <div class="ufhpc-chart-tt-price">${formatEur(pt.price, 0)}<span style="font-size:9.5px;opacity:0.85;">${escapeHtml(diffStr)}</span></div>
+                            <div class="ufhpc-chart-tt-date">${escapeHtml(pt.store || pt.source || '')}</div>
+                            <div class="ufhpc-chart-tt-date" style="opacity:0.8;">${escapeHtml(subMeta)}</div>
+                        `;
+                        positionTooltip(cx, cy);
+                    });
+                    grp.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        if (pt.url) {
+                            window.open(pt.url, '_blank', 'noopener,noreferrer');
+                        }
+                    });
+                });
+                svg.addEventListener('mouseleave', hideTooltip);
+            } else if (mode === 'years') {
+                const yearPoints = Array.isArray(vStats?.marketByYear) ? vStats.marketByYear : [];
+                const yrGroups = Array.from(svg.querySelectorAll('.ufhpc-vhc-yr-grp'));
+                const showYearIdx = (idx) => {
+                    const pt = yearPoints[idx];
+                    const grp = yrGroups[idx];
+                    if (!pt || !grp) return;
+                    const dot = grp.querySelector('.ufhpc-veh-dot-pt');
+                    const cx = parseFloat(dot?.getAttribute('cx') || '0');
+                    const cy = parseFloat(dot?.getAttribute('cy') || '0');
+                    if (xhairV) { xhairV.setAttribute('x1', cx.toFixed(1)); xhairV.setAttribute('x2', cx.toFixed(1)); xhairV.style.display = 'block'; }
+                    tt.innerHTML = `
+                        <div class="ufhpc-chart-tt-price">${this.lang === 'en' ? 'Med.' : 'Mediaani'} ${formatEur(pt.medianPrice, 0)}</div>
+                        <div class="ufhpc-chart-tt-date">${pt.year} · ${pt.count} ${this.lang === 'en' ? 'listed' : 'ilmoitusta'}</div>
+                        <div class="ufhpc-chart-tt-date" style="opacity:0.85;">${this.lang === 'en' ? 'Low' : 'Alin'} ${formatEur(pt.minPrice, 0)} · ${this.lang === 'en' ? 'High' : 'Ylin'} ${formatEur(pt.maxPrice, 0)}</div>
+                    `;
+                    positionTooltip(cx, cy);
+                };
+                yrGroups.forEach((grp, idx) => {
+                    grp.addEventListener('mouseenter', () => showYearIdx(idx));
+                });
+                svg.addEventListener('mousemove', (e) => {
+                    if (yrGroups.length === 0) return;
+                    const rect = svg.getBoundingClientRect();
+                    if (!rect.width) return;
+                    const relX = ((e.clientX - rect.left) / rect.width) * 316;
+                    let bestIdx = 0;
+                    let bestDist = Infinity;
+                    yrGroups.forEach((grp, idx) => {
+                        const dot = grp.querySelector('.ufhpc-veh-dot-pt');
+                        const cx = parseFloat(dot?.getAttribute('cx') || '0');
+                        const dist = Math.abs(cx - relX);
+                        if (dist < bestDist) { bestDist = dist; bestIdx = idx; }
+                    });
+                    showYearIdx(bestIdx);
+                });
+                svg.addEventListener('mouseleave', hideTooltip);
             }
         }
 

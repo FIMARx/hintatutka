@@ -127,7 +127,9 @@ globalThis.__HT_TEST_EXPORTS__ = {
     buildMotorbikeNettimotoSlugs,
     doesVehicleListingMatchTargetModel,
     parseNettimotoListingsHtml,
-    applyVehicleComparablesFilterAndSort
+    applyVehicleComparablesFilterAndSort,
+    recordVehiclePriceSnapshot,
+    buildVehicleHistorySectionHtml
 };
 `;
 

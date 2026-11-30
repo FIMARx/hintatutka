@@ -1369,7 +1369,7 @@ test('v10.9 Vehicle Verdict & Redesigned Sidebar GUI (No Fake EDULLINEN, No ~HAK
     assert.ok(!html.includes('~Haku') && !html.includes('~Match'), 'Vehicle header must NEVER show misleading ~Haku pill');
     assert.ok(html.includes('Auto · 2'), 'Vehicle header must display clean compact verified Auto count pill');
     assert.ok(!html.includes('data-main-tab="used"'), 'Empty Käytetyt 0 tab must be hidden for vehicles');
-    assert.ok(html.includes('Vastaavat') && html.includes('Arvonalenema'), 'Vehicle tabs must show Vastaavat and Arvonalenema');
+    assert.ok(html.includes('Vastaavat') && html.includes('Historia'), 'Vehicle tabs must show Vastaavat and Historia');
     assert.ok(html.includes('MARKKINAMEDIAANI'), 'Hero card must show real MARKKINAMEDIAANI when comparables exist');
     assert.ok(html.includes('class="ufhpc-spectrum"'), 'Hero card must display Market Price Spectrum Gauge for comparable cars');
     assert.ok(html.includes('class="ufhpc-veh-comp-row'), 'Live comparable dealer car cards must be rendered');
@@ -1623,4 +1623,60 @@ test('v10.11 Vehicle Sort & Filter Engine: All 7 Sort Modes, Quick Filters, Accu
     const firstCard = html.match(/<a class="ufhpc-veh-comp-row[\s\S]*?<\/a>/)?.[0] || '';
     assert.ok(firstCard.includes('66'), 'First card in price_desc sort must be the 66 000 € car');
     assert.ok(!firstCard.includes('Halvin'), 'Most expensive card in price_desc sort must NOT wear the Halvin badge');
+});
+
+test('v10.12 Interactive Vehicle Price Charts (Hintapilvi km/€, Vuosimallit Band, OLS Fair Value & Price-Drop Snapshot Tracker)', () => {
+    const { exports: HT } = loadHintaTutka({ host: 'www.nettiauto.com', pathname: '/skoda/octavia/16055555' });
+
+    const targetCar = {
+        brand: 'Skoda',
+        model: 'Octavia',
+        makeModel: 'Skoda Octavia',
+        year: 2017,
+        mileage: 190000,
+        fuel: 'Bensiini',
+        regPlate: 'NKS-151',
+        previousPrice: 9900,
+        vehicleKind: 'car'
+    };
+
+    const rawMultiYear = [
+        { source: 'Autotie', brand: 'Skoda', model: 'Octavia', title: 'Skoda Octavia 2014', dealer: 'Dealer 1', price: 6500, year: 2014, mileage: 250000, fuel: 'Bensiini', regPlate: 'AAA-101', url: 'https://a/1' },
+        { source: 'Autotie', brand: 'Skoda', model: 'Octavia', title: 'Skoda Octavia 2016', dealer: 'Dealer 2', price: 10900, year: 2016, mileage: 210000, fuel: 'Bensiini', regPlate: 'AAA-102', url: 'https://a/2' },
+        { source: 'Autotalli', brand: 'Skoda', model: 'Octavia', title: 'Skoda Octavia 2017', dealer: 'SAKA Oulu', price: 8900, year: 2017, mileage: 270000, fuel: 'Bensiini', regPlate: 'YKE-276', url: 'https://a/3' },
+        { source: 'Autotalli', brand: 'Skoda', model: 'Octavia', title: 'Skoda Octavia 2017', dealer: 'Kamux', price: 13500, year: 2017, mileage: 140000, fuel: 'Bensiini', regPlate: 'AAA-104', url: 'https://a/4' },
+        { source: 'Autotie', brand: 'Skoda', model: 'Octavia', title: 'Skoda Octavia 2018', dealer: 'K-Auto', price: 15900, year: 2018, mileage: 95000, fuel: 'Bensiini', regPlate: 'AAA-105', url: 'https://a/5' },
+        { source: 'Autotalli', brand: 'Skoda', model: 'Octavia', title: 'Skoda Octavia 2021', dealer: 'Hedin', price: 21900, year: 2021, mileage: 65000, fuel: 'Bensiini', regPlate: 'AAA-106', url: 'https://a/6' }
+    ];
+
+    const ranked = HT.filterAndRankComparableVehicles(rawMultiYear, targetCar, 8950);
+    assert.ok(Array.isArray(ranked.stats.marketByYear) && ranked.stats.marketByYear.length === 5, 'marketByYear must preserve all 5 model years (2014..2021) BEFORE ±3 yr cohort filter');
+    assert.strictEqual(ranked.stats.marketByYear[0].year, 2014);
+    assert.strictEqual(ranked.stats.marketByYear[ranked.stats.marketByYear.length - 1].year, 2021);
+    assert.ok(ranked.stats.mileageFairPrice && ranked.stats.mileageFairPrice > 9000 && ranked.stats.mileageFairPrice < 16000, `OLS mileage-adjusted fair price for 190k km should be realistic, got ${ranked.stats.mileageFairPrice}`);
+
+    // Local listing price-drop snapshot tracker
+    const snap1 = HT.recordVehiclePriceSnapshot(targetCar, 8950);
+    assert.strictEqual(snap1.firstPrice, 9900, 'Must capture on-page previousPrice (9 900 €) as earlier point');
+    assert.strictEqual(snap1.lowestSeen, 8950);
+    assert.strictEqual(snap1.priceDropEur, 950);
+
+    // 1. Hintapilvi (km / €) interactive SVG view
+    const cloudHtml = HT.buildVehicleHistorySectionHtml(targetCar, ranked.offers, ranked.stats, 8950, { color: '#10b981' }, 'fi', 'cloud', snap1);
+    assert.ok(cloudHtml.includes('data-chart-mode="cloud"'), 'Cloud mode must render Hintapilvi scatter chart');
+    assert.ok(cloudHtml.includes('class="ufhpc-chart-kpis"') && cloudHtml.includes('Alin myynnissä') && cloudHtml.includes('Mediaani') && cloudHtml.includes('Ylin myynnissä'), 'Must render Alin / Mediaani / Ylin KPI cards');
+    assert.ok(cloudHtml.includes('class="ufhpc-vhc-pt-grp"'), 'Must render interactive clickable comparable scatter points');
+    assert.ok(cloudHtml.includes('class="ufhpc-vhc-trend"'), 'Must render OLS market fair-value trendline');
+    assert.ok(cloudHtml.includes('class="ufhpc-vhc-current-beacon"'), 'Must highlight current car with beacon');
+    assert.ok(cloudHtml.includes('id="ufhpc-veh-chart-tt"'), 'Must render interactive floating hover tooltip');
+    assert.ok(cloudHtml.includes('Hinta laskenut') && cloudHtml.includes('950'), 'Must render price-drop tracking banner');
+
+    // 2. Vuosimallit (By Year) interactive SVG view
+    const yearsHtml = HT.buildVehicleHistorySectionHtml(targetCar, ranked.offers, ranked.stats, 8950, { color: '#10b981' }, 'fi', 'years', snap1);
+    assert.ok(yearsHtml.includes('data-chart-mode="years"'), 'Years mode must render multi-year market price band');
+    assert.ok(yearsHtml.includes('class="ufhpc-vhc-yr-grp"'), 'Must render interactive model-year hover targets');
+
+    // 3. Arvonalenema (5-Yr Forecast) view inside Historia tab
+    const depHtml = HT.buildVehicleHistorySectionHtml(targetCar, ranked.offers, ranked.stats, 8950, { color: '#10b981' }, 'fi', 'depreciation', snap1);
+    assert.ok(depHtml.includes('class="ufhpc-veh-table-body"'), 'Depreciation sub-tab must render scrollable trajectory table');
 });
