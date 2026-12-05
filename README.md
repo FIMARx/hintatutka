@@ -14,7 +14,8 @@
 
 <p>
   <a href="#-quick-install--download-telemetry"><b>📦 Install &amp; Downloads</b></a> •
-  <a href="https://fimarx.github.io/hintatutka/"><b>🌾 Web Harvester Studio</b></a> •
+  <a href="https://fimarx.github.io/hintatutka/"><b>🛍️ Storefront Website</b></a> •
+  <a href="https://fimarx.github.io/hintatutka/studio.html"><b>🌾 Harvester Studio</b></a> •
   <a href="#-core-intelligence-engines-v110"><b>✨ v11.0 Engines</b></a> •
   <a href="#-architecture--shield-pipeline"><b>🏗️ Architecture</b></a> •
   <a href="#-supported-stores-161"><b>🏪 161 Stores</b></a> •

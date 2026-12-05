@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /**
- * HintaTutka — GitHub Pages Studio & Harvester Builder
- * Compiles the interactive web harvester and store directory from studio-template.html into docs/index.html.
+ * HintaTutka — GitHub Pages Storefront & Harvester Studio Builder
+ * Compiles:
+ *   1. scripts/playstore-template.html -> docs/index.html  (Google Play Store-style Storefront)
+ *   2. scripts/studio-template.html    -> docs/studio.html (Web Harvester Studio & Store Registry)
  */
 
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -23,10 +25,15 @@ const storesData = HT.STORES.map(s => ({
     selectors: s.selectors
 }));
 
-let template = readFileSync(join(__dirname, 'studio-template.html'), 'utf8');
+const buildDate = new Date().toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric'
+});
 
 const replacements = {
     '__SCRIPT_VERSION__': HT.SCRIPT_VERSION,
+    '__BUILD_DATE__': buildDate,
     '__TOTAL_STORES__': String(storesData.length),
     '__COUNT_ALL__': String(storesData.length),
     '__COUNT_ELECTRONICS__': String(storesData.filter(s => s.category === 'electronics').length),
@@ -39,11 +46,16 @@ const replacements = {
     '/* __REGISTERED_STORES_JSON__ */': JSON.stringify(storesData, null, 2)
 };
 
-for (const [key, val] of Object.entries(replacements)) {
-    template = template.replaceAll(key, val);
+function compileTemplate(templateFile, outputFile, label) {
+    let html = readFileSync(join(__dirname, templateFile), 'utf8');
+    for (const [key, val] of Object.entries(replacements)) {
+        html = html.replaceAll(key, val);
+    }
+    writeFileSync(join(DOCS_DIR, outputFile), html, 'utf8');
+    console.log(`✔ Successfully generated docs/${outputFile} (${label})`);
+    console.log(`  File size: ${(html.length / 1024).toFixed(1)} KB`);
 }
 
-writeFileSync(join(DOCS_DIR, 'index.html'), template, 'utf8');
-console.log('✔ Successfully generated docs/index.html (GitHub Pages Studio & Harvester)');
-console.log(`  File size: ${(template.length / 1024).toFixed(1)} KB`);
-console.log(`  Stores embedded: ${storesData.length}`);
+compileTemplate('playstore-template.html', 'index.html', 'Google Play Store-style Storefront');
+compileTemplate('studio-template.html', 'studio.html', 'GitHub Pages Harvester Studio');
+console.log(`  Stores embedded: ${storesData.length} (v${HT.SCRIPT_VERSION})`);

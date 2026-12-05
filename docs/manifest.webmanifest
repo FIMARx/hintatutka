@@ -1,14 +1,14 @@
 {
-  "name": "HintaTutka Studio",
+  "name": "HintaTutka — Price Intelligence Store",
   "short_name": "HintaTutka",
-  "description": "Retail DOM Skeleton Harvester & 98-Store Registry",
+  "description": "Real-time Finnish, Nordic & EU price comparison across 161 stores, live vehicle charts, EU VAT landed cost & price-drop alerts.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0a0e17",
-  "theme_color": "#0a0e17",
+  "background_color": "#ffffff",
+  "theme_color": "#01875f",
   "icons": [
     {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>",
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 58'><rect width='58' height='58' rx='14' fill='%23065f46'/><path d='M32.5 11L18.5 31H29.5L25.5 47L40.5 26.5H29.5L32.5 11Z' fill='%23a7f3d0'/></svg>",
       "sizes": "192x192 512x512",
       "type": "image/svg+xml"
     }

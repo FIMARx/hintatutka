@@ -339,8 +339,8 @@ test('regression 2, 8, 9, 15, 25: userscript sidebar safeguards, MV3 manifest/ba
     assert.ok(userJs.includes('hasMainNewChart || hasMainToriChart'), 'Used/Tori chart events must bind even without Hinta.fi history');
 });
 
-test('regression 17: Studio template & built docs/index.html escape untrusted scraped HTML fields', () => {
-    const docsHtml = readFileSync(join(ROOT_DIR, 'docs', 'index.html'), 'utf8');
+test('regression 17: Studio template & built docs/studio.html escape untrusted scraped HTML fields', () => {
+    const docsHtml = readFileSync(join(ROOT_DIR, 'docs', 'studio.html'), 'utf8');
     assert.ok(docsHtml.includes("escapeHtml(jsonLd.ean)"), 'Studio must escape jsonLd.ean');
     assert.ok(docsHtml.includes("escapeHtml(rejectedInstallment)"), 'Studio must escape rejectedInstallment');
     assert.ok(docsHtml.includes("escapeHtml(c.raw)"), 'Studio must escape hardware component raw text');

@@ -1,0 +1,2226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HintaTutka — Finnish, Nordic &amp; EU Price Intelligence (__TOTAL_STORES__ Stores)</title>
+    <meta name="description" content="Real-time Finnish, Nordic &amp; EU price comparison overlay across __TOTAL_STORES__ stores — live car, boat &amp; moto charts, Amazon.de &amp; Amazon.se 25.5% VAT landed cost, used arbitrage &amp; price-drop alerts.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 58'><rect width='58' height='58' rx='14' fill='%23065f46'/><path d='M32.5 11L18.5 31H29.5L25.5 47L40.5 26.5H29.5L32.5 11Z' fill='%23a7f3d0'/></svg>">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#01875f">
+    <style>
+        :root {
+            --bg-page: #ffffff;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f8f9fa;
+            --bg-chip: #ffffff;
+            --bg-chip-hover: #f1f3f4;
+            --bg-rail-dark: #202124;
+            --bg-rail-card: #2d2e30;
+            --bg-rail-card-hover: #383a3d;
+            --border-hairline: #dadce0;
+            --border-light: #e8eaed;
+            --text-primary: #202124;
+            --text-secondary: #5f6368;
+            --text-muted: #70757a;
+            --play-green: #01875f;
+            --play-green-hover: #01704f;
+            --play-green-soft: #e6f4ea;
+            --play-green-ink: #137333;
+            --accent-amber: #b06000;
+            --accent-amber-soft: #fef7e0;
+            --shadow-icon: 0 12px 32px rgba(32, 33, 36, 0.16), 0 2px 6px rgba(32, 33, 36, 0.08);
+            --shadow-card: 0 1px 3px rgba(32, 33, 36, 0.08), 0 4px 14px rgba(32, 33, 36, 0.06);
+            --shadow-arrow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --font-sans: 'Google Sans', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        [data-theme="dark"] {
+            --bg-page: #121316;
+            --bg-surface: #1b1d21;
+            --bg-subtle: #181a1f;
+            --bg-chip: #202227;
+            --bg-chip-hover: #2a2d34;
+            --bg-rail-dark: #1d1f24;
+            --bg-rail-card: #282b31;
+            --bg-rail-card-hover: #32363e;
+            --border-hairline: #32363f;
+            --border-light: #262930;
+            --text-primary: #e8eaed;
+            --text-secondary: #9aa0a6;
+            --text-muted: #80868b;
+            --play-green: #00a173;
+            --play-green-hover: #00b883;
+            --play-green-soft: rgba(0, 161, 115, 0.18);
+            --play-green-ink: #6ee7b7;
+            --accent-amber: #fde68a;
+            --accent-amber-soft: rgba(245, 158, 11, 0.18);
+            --shadow-icon: 0 16px 36px rgba(0, 0, 0, 0.5);
+            --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.35);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--bg-page);
+            color: var(--text-primary);
+            line-height: 1.55;
+            -webkit-font-smoothing: antialiased;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        /* ===================================================================== */
+        /* TOP PLAY-STYLE NAVIGATION BAR                                         */
+        /* ===================================================================== */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 60;
+            background: var(--bg-page);
+            border-bottom: 1px solid var(--border-light);
+            backdrop-filter: blur(12px);
+        }
+
+        .topbar-inner {
+            max-width: 1220px;
+            margin: 0 auto;
+            height: 64px;
+            padding: 0 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            min-width: 0;
+        }
+
+        .store-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1.15rem;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+            flex-shrink: 0;
+        }
+
+        .store-brand-sub {
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .top-nav {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .top-nav a {
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .top-nav a:hover {
+            background: var(--bg-chip-hover);
+            color: var(--text-primary);
+        }
+
+        .top-nav a.is-active {
+            color: var(--play-green);
+            font-weight: 600;
+        }
+
+        .topbar-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .ctrl-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 36px;
+            padding: 0 12px;
+            border-radius: 999px;
+            border: 1px solid var(--border-hairline);
+            background: var(--bg-chip);
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            font-weight: 600;
+            transition: all 0.15s ease;
+        }
+
+        .ctrl-btn:hover {
+            background: var(--bg-chip-hover);
+            color: var(--text-primary);
+        }
+
+        /* ===================================================================== */
+        /* MAIN CONTAINER & PLAY STORE HERO                                      */
+        /* ===================================================================== */
+        .page-wrap {
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 36px 28px 80px;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 260px;
+            gap: 48px;
+            align-items: start;
+            margin-bottom: 38px;
+        }
+
+        .app-title {
+            font-size: clamp(2.4rem, 4.5vw, 3.6rem);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        .dev-line {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            margin-bottom: 22px;
+        }
+
+        .dev-name {
+            color: var(--play-green);
+            font-size: 1rem;
+            font-weight: 600;
+            width: fit-content;
+        }
+
+        .dev-name:hover {
+            text-decoration: underline;
+        }
+
+        .dev-meta {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+        }
+
+        /* Play Store Vertical Divider Stats Strip */
+        .stats-strip {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0;
+            margin-bottom: 28px;
+        }
+
+        .stat-cell {
+            padding: 4px 24px 4px 0;
+            margin-right: 24px;
+            border-right: 1px solid var(--border-hairline);
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .stat-cell:last-child {
+            border-right: none;
+            margin-right: 0;
+            padding-right: 0;
+        }
+
+        .stat-val {
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.76rem;
+            color: var(--text-secondary);
+        }
+
+        /* Action Buttons Row (Matches Google Play Install Row) */
+        .action-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .btn-play-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            height: 44px;
+            padding: 0 26px;
+            border-radius: 8px;
+            border: none;
+            background: var(--play-green);
+            color: #ffffff;
+            font-size: 0.92rem;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+        }
+
+        .btn-play-primary:hover {
+            background: var(--play-green-hover);
+            box-shadow: 0 2px 8px rgba(1, 135, 95, 0.28);
+        }
+
+        .btn-play-outline {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            height: 44px;
+            padding: 0 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border-hairline);
+            background: var(--bg-surface);
+            color: var(--play-green);
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .btn-play-outline:hover {
+            background: var(--play-green-soft);
+            border-color: var(--play-green);
+        }
+
+        .btn-play-text {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            height: 44px;
+            padding: 0 14px;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            color: var(--play-green);
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: background 0.15s ease;
+        }
+
+        .btn-play-text:hover {
+            background: var(--play-green-soft);
+        }
+
+        .hero-footnote {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            max-width: 650px;
+            line-height: 1.55;
+        }
+
+        .hero-footnote a {
+            color: var(--play-green);
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+
+        /* Large Play Store App Icon */
+        .hero-icon-col {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .app-icon-large {
+            width: 240px;
+            height: 240px;
+            border-radius: 48px;
+            box-shadow: var(--shadow-icon);
+            overflow: hidden;
+            flex-shrink: 0;
+            transition: transform 0.25s ease;
+        }
+
+        .app-icon-large:hover {
+            transform: translateY(-3px);
+        }
+
+        /* ===================================================================== */
+        /* MAIN 2-COLUMN BODY (PLAY STORE LEFT CONTENT + RIGHT RAIL)             */
+        /* ===================================================================== */
+        .body-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 344px;
+            gap: 48px;
+            align-items: start;
+        }
+
+        .main-col {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        /* Screenshot Carousel (Play Store Signature Strip) */
+        .carousel-shell {
+            position: relative;
+        }
+
+        .carousel-track {
+            display: flex;
+            gap: 14px;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            padding: 4px 2px 12px;
+            scrollbar-width: none;
+        }
+
+        .carousel-track::-webkit-scrollbar {
+            display: none;
+        }
+
+        .shot-card {
+            flex: 0 0 218px;
+            scroll-snap-align: start;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid var(--border-light);
+            background: #060b16;
+            box-shadow: var(--shadow-card);
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+            padding: 0;
+        }
+
+        .shot-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.2);
+        }
+
+        .shot-card img {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .carousel-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 1px solid var(--border-light);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            box-shadow: var(--shadow-arrow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+
+        .carousel-arrow:hover {
+            transform: translateY(-50%) scale(1.06);
+            background: var(--bg-subtle);
+        }
+
+        .carousel-arrow.prev { left: -18px; }
+        .carousel-arrow.next { right: -18px; }
+
+        /* Play Store Section Headers ("About this app ->") */
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .section-title-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.35rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: -0.015em;
+            background: transparent;
+            border: none;
+            padding: 0;
+        }
+
+        .section-arrow {
+            color: var(--text-secondary);
+            transition: transform 0.15s ease;
+        }
+
+        .section-title-link:hover .section-arrow {
+            transform: translateX(3px);
+            color: var(--play-green);
+        }
+
+        .about-copy {
+            font-size: 0.94rem;
+            color: var(--text-secondary);
+            line-height: 1.68;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .about-copy strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        /* How It Works 3-Step Visual Strip */
+        .how-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .how-card {
+            padding: 16px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-hairline);
+            background: var(--bg-subtle);
+        }
+
+        .how-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--play-green-soft);
+            color: var(--play-green-ink);
+            font-size: 0.8rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .how-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .how-desc {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* Play Store Metadata Grid */
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px 28px;
+            margin-bottom: 22px;
+        }
+
+        .meta-label {
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .meta-val {
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+        }
+
+        /* Play Store Pill Tags */
+        .chip-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .play-chip {
+            display: inline-flex;
+            align-items: center;
+            height: 32px;
+            padding: 0 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border-hairline);
+            background: var(--bg-chip);
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            font-weight: 500;
+        }
+
+        /* What's New Card */
+        .whats-new-card {
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-md);
+            padding: 20px 22px;
+            background: var(--bg-surface);
+        }
+
+        .whats-new-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .ver-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 11px;
+            border-radius: 999px;
+            background: var(--play-green-soft);
+            color: var(--play-green-ink);
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .whats-new-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .whats-new-list li {
+            position: relative;
+            padding-left: 18px;
+        }
+
+        .whats-new-list li::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 9px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--play-green);
+        }
+
+        .whats-new-list strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .changelog-more {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 0.84rem;
+        }
+
+        .changelog-more a {
+            color: var(--play-green);
+            font-weight: 600;
+        }
+
+        .changelog-more a:hover {
+            text-decoration: underline;
+        }
+
+        /* Data Safety Card (Play Store Signature Section) */
+        .safety-card {
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-md);
+            padding: 20px 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background: var(--bg-surface);
+        }
+
+        .safety-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+        }
+
+        .safety-ico {
+            width: 22px;
+            height: 22px;
+            color: var(--text-secondary);
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .safety-title {
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .safety-sub {
+            font-size: 0.83rem;
+            color: var(--text-secondary);
+        }
+
+        /* Supported Stores Interactive Directory */
+        .stores-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .store-search-input {
+            flex: 1 1 240px;
+            height: 40px;
+            padding: 0 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border-hairline);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+
+        .store-search-input:focus {
+            border-color: var(--play-green);
+        }
+
+        .cat-filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+
+        .cat-chip {
+            height: 32px;
+            padding: 0 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-hairline);
+            background: var(--bg-chip);
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.15s ease;
+        }
+
+        .cat-chip:hover {
+            background: var(--bg-chip-hover);
+            color: var(--text-primary);
+        }
+
+        .cat-chip.active {
+            background: var(--play-green-soft);
+            border-color: var(--play-green);
+            color: var(--play-green-ink);
+        }
+
+        .stores-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+            gap: 8px;
+        }
+
+        .store-pill-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 9px 12px;
+            border-radius: 9px;
+            border: 1px solid var(--border-light);
+            background: var(--bg-surface);
+            font-size: 0.83rem;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+
+        .store-pill-link:hover {
+            border-color: var(--play-green);
+            background: var(--bg-subtle);
+        }
+
+        .store-pill-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .store-pill-domain {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .stores-toggle-wrap {
+            margin-top: 14px;
+            text-align: center;
+        }
+
+        /* ===================================================================== */
+        /* RIGHT RAIL (EXACT GOOGLE PLAY STORE RATING + DARK INSTALL CARD)       */
+        /* ===================================================================== */
+        .right-rail {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            position: sticky;
+            top: 84px;
+        }
+
+        .rail-badge-card {
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-md);
+            padding: 16px 18px;
+            background: var(--bg-surface);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .mit-box {
+            width: 38px;
+            height: 38px;
+            border-radius: 6px;
+            background: #137333;
+            color: #ffffff;
+            font-size: 0.8rem;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .rail-badge-title {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .rail-badge-sub {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+
+        /* Dark Play-on-PC Style Card */
+        .rail-dark-card {
+            border-radius: var(--radius-lg);
+            background: var(--bg-rail-dark);
+            color: #e8eaed;
+            padding: 22px;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16);
+        }
+
+        .rail-dark-head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+
+        .rail-dark-sub {
+            font-size: 0.84rem;
+            color: #bdc1c6;
+            line-height: 1.5;
+            margin-bottom: 18px;
+        }
+
+        .install-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .install-tile {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: var(--bg-rail-card);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #f8fafc;
+            transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+        }
+
+        .install-tile:hover {
+            background: var(--bg-rail-card-hover);
+            border-color: rgba(52, 211, 153, 0.45);
+            transform: translateY(-1px);
+        }
+
+        .install-tile-left {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+        }
+
+        .install-ico {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .install-ico.firefox { background: rgba(249, 115, 22, 0.18); color: #fb923c; }
+        .install-ico.chrome { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+        .install-ico.userscript { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+        .install-ico.github { background: rgba(255, 255, 255, 0.12); color: #f8fafc; }
+
+        .install-name {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .install-desc {
+            font-size: 0.75rem;
+            color: #9aa0a6;
+        }
+
+        .soon-tag {
+            font-size: 0.66rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: rgba(251, 191, 36, 0.2);
+            color: #fde68a;
+        }
+
+        .rail-divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 18px 0;
+        }
+
+        .rail-perks {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            font-size: 0.84rem;
+            color: #dadce0;
+        }
+
+        .rail-perks li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .rail-perks svg {
+            width: 17px;
+            height: 17px;
+            color: #34d399;
+            flex-shrink: 0;
+        }
+
+        .rail-req-title {
+            font-size: 0.94rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+
+        .rail-req-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            font-size: 0.8rem;
+            color: #bdc1c6;
+        }
+
+        .rail-req-list strong {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .studio-link-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 16px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            background: rgba(52, 211, 153, 0.12);
+            border: 1px solid rgba(52, 211, 153, 0.35);
+            color: #6ee7b7;
+            font-size: 0.82rem;
+            font-weight: 700;
+            transition: background 0.15s ease;
+        }
+
+        .studio-link-btn:hover {
+            background: rgba(52, 211, 153, 0.22);
+        }
+
+        /* ===================================================================== */
+        /* MODALS (SCREENSHOT LIGHTBOX & INSTALL GUIDE)                          */
+        /* ===================================================================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(6px);
+            z-index: 120;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 560px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 16px;
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            border: 1px solid var(--border-hairline);
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+            padding: 24px;
+        }
+
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .modal-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid var(--border-hairline);
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 14px 0 18px;
+        }
+
+        .modal-step {
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+        }
+
+        .modal-step strong {
+            color: var(--text-primary);
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .modal-step code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.82rem;
+            padding: 2px 6px;
+            border-radius: 5px;
+            background: var(--play-green-soft);
+            color: var(--play-green-ink);
+        }
+
+        /* Lightbox */
+        .lightbox-inner {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            max-width: 440px;
+            width: 100%;
+        }
+
+        .lightbox-img {
+            width: 100%;
+            max-height: 80vh;
+            object-fit: contain;
+            border-radius: 18px;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+        }
+
+        .lightbox-caption {
+            color: #f8fafc;
+            font-size: 0.92rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .lightbox-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .lightbox-btn {
+            height: 38px;
+            padding: 0 16px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(15, 23, 42, 0.85);
+            color: #ffffff;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .lightbox-btn:hover {
+            background: rgba(30, 41, 59, 0.95);
+        }
+
+        /* Footer */
+        .site-footer {
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 24px 28px 48px;
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+        }
+
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        .footer-links a:hover {
+            color: var(--play-green);
+        }
+
+        /* ===================================================================== */
+        /* RESPONSIVE                                                            */
+        /* ===================================================================== */
+        @media (max-width: 980px) {
+            .hero-grid {
+                grid-template-columns: 1fr 140px;
+                gap: 24px;
+            }
+            .app-icon-large {
+                width: 140px;
+                height: 140px;
+                border-radius: 30px;
+            }
+            .body-grid {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+            .right-rail {
+                position: static;
+            }
+            .carousel-arrow {
+                display: none;
+            }
+        }
+
+        @media (max-width: 680px) {
+            .topbar-inner {
+                padding: 0 16px;
+            }
+            .top-nav {
+                display: none;
+            }
+            .page-wrap {
+                padding: 24px 16px 64px;
+            }
+            .hero-grid {
+                grid-template-columns: 1fr;
+            }
+            .hero-icon-col {
+                order: -1;
+                justify-content: flex-start;
+            }
+            .app-icon-large {
+                width: 88px;
+                height: 88px;
+                border-radius: 20px;
+            }
+            .how-grid {
+                grid-template-columns: 1fr;
+            }
+            .meta-grid {
+                grid-template-columns: 1fr;
+            }
+            .shot-card {
+                flex: 0 0 190px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Google Play Store-style Navigation -->
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="topbar-left">
+                <a href="#top" class="store-brand">
+                    <svg width="28" height="28" viewBox="0 0 58 58" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="navBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#065f46"/>
+                                <stop offset="100%" stop-color="#0f172a"/>
+                            </linearGradient>
+                        </defs>
+                        <rect x="1" y="1" width="56" height="56" rx="14" fill="url(#navBg)" stroke="#10b981" stroke-width="2"/>
+                        <path d="M32.5 11L18.5 31H29.5L25.5 47L40.5 26.5H29.5L32.5 11Z" fill="#a7f3d0"/>
+                    </svg>
+                    <span>HintaTutka <span class="store-brand-sub">Store</span></span>
+                </a>
+                <nav class="top-nav" aria-label="Page sections">
+                    <a href="#screenshots" class="is-active" data-i18n="navScreenshots">Screenshots</a>
+                    <a href="#about" data-i18n="navAbout">About</a>
+                    <a href="#whats-new" data-i18n="navWhatsNew">What's new</a>
+                    <a href="#stores" data-i18n="navStores">__TOTAL_STORES__ Stores</a>
+                    <a href="studio.html" data-i18n="navStudio">Harvester Studio ↗</a>
+                </nav>
+            </div>
+            <div class="topbar-controls">
+                <button type="button" id="lang-toggle-btn" class="ctrl-btn" onclick="toggleLanguage()" aria-label="Switch language">FI / EN</button>
+                <button type="button" id="theme-toggle-btn" class="ctrl-btn" onclick="toggleTheme()" aria-label="Toggle dark mode">Dark</button>
+            </div>
+        </div>
+    </header>
+
+    <main id="top" class="page-wrap">
+        <!-- =============================================================== -->
+        <!-- PLAY STORE HERO HEADER                                          -->
+        <!-- =============================================================== -->
+        <section class="hero-grid">
+            <div>
+                <h1 class="app-title">HintaTutka</h1>
+                <div class="dev-line">
+                    <a class="dev-name" href="https://github.com/FIMARx/hintatutka" target="_blank" rel="noopener noreferrer">FIMARx</a>
+                    <span class="dev-meta" data-i18n="heroMeta">Free &amp; open-source · Zero ads · Zero tracking</span>
+                </div>
+
+                <!-- Vertical-Divider Stats Strip -->
+                <div class="stats-strip">
+                    <div class="stat-cell">
+                        <span class="stat-val">v__SCRIPT_VERSION__</span>
+                        <span class="stat-label" data-i18n="statVersion">Latest release</span>
+                    </div>
+                    <div class="stat-cell">
+                        <span class="stat-val">__TOTAL_STORES__</span>
+                        <span class="stat-label" data-i18n="statStores">Supported stores</span>
+                    </div>
+                    <div class="stat-cell">
+                        <span class="stat-val" id="live-downloads-val">100% Free</span>
+                        <span class="stat-label" id="live-downloads-label" data-i18n="statDownloads">MIT Open Source</span>
+                    </div>
+                    <div class="stat-cell">
+                        <span class="stat-val">0 ms CLS</span>
+                        <span class="stat-label" data-i18n="statPrivacy">Local · No telemetry</span>
+                    </div>
+                </div>
+
+                <!-- Primary Google Play CTA Buttons -->
+                <div class="action-row">
+                    <button type="button" id="hero-install-btn" class="btn-play-primary" onclick="openInstallModal('auto')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        <span id="hero-install-label" data-i18n="btnInstall">Install HintaTutka</span>
+                    </button>
+                    <button type="button" class="btn-play-outline" onclick="openInstallModal('all')" data-i18n="btnMoreInstall">
+                        Install on more browsers
+                    </button>
+                    <a class="btn-play-text" href="https://github.com/FIMARx/hintatutka" target="_blank" rel="noopener noreferrer">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.16-.02-2.1-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.26 5.67.42.36.79 1.07.79 2.15 0 1.56-.01 2.81-.01 3.19 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+                        <span data-i18n="btnGithub">View on GitHub</span>
+                    </a>
+                </div>
+
+                <p class="hero-footnote" data-i18n="heroFootnote">
+                    Available as a Firefox / LibreWolf add-on (.xpi — Mozilla Store listing coming soon), Chromium MV3 extension (.zip), and Tampermonkey / Violentmonkey userscript. Runs 100% locally with zero telemetry.
+                    <a href="https://github.com/FIMARx/hintatutka/releases/latest" target="_blank" rel="noopener noreferrer">Release notes ↗</a>
+                </p>
+            </div>
+
+            <!-- Glossy 240x240 App Icon -->
+            <div class="hero-icon-col">
+                <div class="app-icon-large" role="img" aria-label="HintaTutka App Icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="100%" height="100%">
+                        <defs>
+                            <linearGradient id="bigBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#065f46"/>
+                                <stop offset="55%" stop-color="#0b2838"/>
+                                <stop offset="100%" stop-color="#0a1120"/>
+                            </linearGradient>
+                            <radialGradient id="bigGlow" cx="50%" cy="32%" r="62%">
+                                <stop offset="0%" stop-color="#34d399" stop-opacity="0.35"/>
+                                <stop offset="100%" stop-color="#0a1120" stop-opacity="0"/>
+                            </radialGradient>
+                            <linearGradient id="bigBolt" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#ecfdf5"/>
+                                <stop offset="45%" stop-color="#6ee7b7"/>
+                                <stop offset="100%" stop-color="#10b981"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="240" height="240" fill="url(#bigBg)"/>
+                        <rect width="240" height="240" fill="url(#bigGlow)"/>
+                        <circle cx="120" cy="120" r="90" fill="none" stroke="#34d399" stroke-opacity="0.22" stroke-width="3" stroke-dasharray="12 10"/>
+                        <circle cx="120" cy="120" r="64" fill="none" stroke="#6ee7b7" stroke-opacity="0.18" stroke-width="2"/>
+                        <path d="M134 42L75 128H122L105 198L169 109H122L134 42Z" fill="url(#bigBolt)"/>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- MAIN 2-COLUMN PLAY STORE LAYOUT                                 -->
+        <!-- =============================================================== -->
+        <div class="body-grid">
+            <!-- LEFT CONTENT COLUMN -->
+            <div class="main-col">
+                <!-- 1. Promotional Store Screenshot Carousel -->
+                <section id="screenshots" class="carousel-shell" aria-label="App screenshots">
+                    <button type="button" class="carousel-arrow prev" onclick="scrollCarousel(-1)" aria-label="Previous screenshots">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                    </button>
+                    <div id="screenshot-carousel" class="carousel-track">
+                        <button type="button" class="shot-card" onclick="openLightbox(0)">
+                            <img src="screenshots/01-price-verdict.svg" alt="Instant Price Verdict across 161 stores" loading="eager">
+                        </button>
+                        <button type="button" class="shot-card" onclick="openLightbox(1)">
+                            <img src="screenshots/02-vehicle-charts.svg" alt="Live Car, Boat and Motorbike Market Curves" loading="eager">
+                        </button>
+                        <button type="button" class="shot-card" onclick="openLightbox(2)">
+                            <img src="screenshots/03-eu-crossborder.svg" alt="Dual EU VAT Optimizer Amazon.de and Amazon.se" loading="lazy">
+                        </button>
+                        <button type="button" class="shot-card" onclick="openLightbox(3)">
+                            <img src="screenshots/04-used-arbitrage.svg" alt="Used Arbitrage and Flip Radar on Tori, Vinted, Huuto and MPB" loading="lazy">
+                        </button>
+                        <button type="button" class="shot-card" onclick="openLightbox(4)">
+                            <img src="screenshots/05-pc-deconstructor.svg" alt="Gaming PC Component Deconstructor" loading="lazy">
+                        </button>
+                        <button type="button" class="shot-card" onclick="openLightbox(5)">
+                            <img src="screenshots/06-price-alerts.svg" alt="Autonomous Background Price-Drop Alerts" loading="lazy">
+                        </button>
+                    </div>
+                    <button type="button" class="carousel-arrow next" onclick="scrollCarousel(1)" aria-label="Next screenshots">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </button>
+                </section>
+
+                <!-- 2. About This Extension -->
+                <section id="about">
+                    <div class="section-head">
+                        <button type="button" class="section-title-link" onclick="openInstallModal('all')">
+                            <span data-i18n="aboutTitle">About this extension</span>
+                            <svg class="section-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                        </button>
+                    </div>
+
+                    <div class="about-copy">
+                        <p data-i18n="aboutP1">
+                            <strong>HintaTutka</strong> is a real-time price intelligence overlay that sits quietly on <strong>__TOTAL_STORES__ Finnish, Nordic, and EU storefronts</strong>. The moment you open a product page or vehicle listing, it automatically compares the live price against competing Finnish retailers, price history (ATL/ATH), used marketplaces, and EU cross-border landed costs — so you immediately know whether a deal is genuinely cheap or quietly overpriced.
+                        </p>
+                        <p data-i18n="aboutP2">
+                            Built for everyday shoppers, PC builders, camera enthusiasts, and car/boat/motorbike buyers alike: HintaTutka converts <strong>Amazon.de</strong> and <strong>Amazon.se</strong> prices to exact Finland delivered totals (25.5% ALV + shipping), plots Apple-Stocks-style market curves for <strong>Nettiauto, Autotie, Autotalli, Nettimoto, Nettivene, Nettikaravaani &amp; Nettikone</strong> with registration-plate deduplication, deconstructs prebuilt gaming PCs part-by-part, audits fake loyalty "club discounts", and watches your Watchlist in the background with native OS price-drop notifications.
+                        </p>
+                    </div>
+
+                    <!-- How It Works 3-Step Strip -->
+                    <div class="how-grid">
+                        <div class="how-card">
+                            <span class="how-num">1</span>
+                            <div class="how-title" data-i18n="how1Title">Browse normally</div>
+                            <p class="how-desc" data-i18n="how1Desc">Open any product on Verkkokauppa, Gigantti, Jimm's, Thomann, Zalando, Nettiauto, or 155+ other stores.</p>
+                        </div>
+                        <div class="how-card">
+                            <span class="how-num">2</span>
+                            <div class="how-title" data-i18n="how2Title">Instant 0.3s market scan</div>
+                            <p class="how-desc" data-i18n="how2Desc">Matches exact GS1 EAN barcodes, model codes, specs, or vehicle plates across Finland &amp; EU with zero page shift.</p>
+                        </div>
+                        <div class="how-card">
+                            <span class="how-num">3</span>
+                            <div class="how-title" data-i18n="how3Title">Decide or track drops</div>
+                            <p class="how-desc" data-i18n="how3Desc">See Green/Amber/Red verdicts, interactive price charts, used flips, or star items for 3-hour price-drop alerts.</p>
+                        </div>
+                    </div>
+
+                    <!-- Play Store Metadata Grid -->
+                    <div class="meta-grid">
+                        <div>
+                            <div class="meta-label" data-i18n="metaUpdatedLabel">Updated on</div>
+                            <div class="meta-val">__BUILD_DATE__</div>
+                        </div>
+                        <div>
+                            <div class="meta-label" data-i18n="metaAvailableLabel">Available on</div>
+                            <div class="meta-val">Firefox, LibreWolf, Chrome, Edge, Brave, Userscript</div>
+                        </div>
+                        <div>
+                            <div class="meta-label" data-i18n="metaVersionLabel">Current version</div>
+                            <div class="meta-val">v__SCRIPT_VERSION__</div>
+                        </div>
+                        <div>
+                            <div class="meta-label" data-i18n="metaLicenseLabel">License &amp; verification</div>
+                            <div class="meta-val">MIT · 185 automated tests · SHA-256 verified</div>
+                        </div>
+                    </div>
+
+                    <!-- Category Chips -->
+                    <div class="chip-row">
+                        <span class="play-chip" data-i18n="chip1">Price Comparison</span>
+                        <span class="play-chip" data-i18n="chip2">Shopping</span>
+                        <span class="play-chip" data-i18n="chip3">Cars, Moto &amp; Boats</span>
+                        <span class="play-chip" data-i18n="chip4">EU VAT Calculator</span>
+                        <span class="play-chip" data-i18n="chip5">Privacy-First</span>
+                        <span class="play-chip" data-i18n="chip6">Open Source</span>
+                    </div>
+                </section>
+
+                <!-- 3. What's New (Latest Update Changes) -->
+                <section id="whats-new">
+                    <div class="section-head">
+                        <h2 class="section-title-link" style="cursor:default">
+                            <span data-i18n="whatsNewTitle">What's new</span>
+                        </h2>
+                    </div>
+                    <div class="whats-new-card">
+                        <div class="whats-new-top">
+                            <span class="ver-pill">v__SCRIPT_VERSION__ · __BUILD_DATE__</span>
+                            <span style="font-size:0.82rem;color:var(--text-secondary)" data-i18n="whatsNewTag">Major milestone release</span>
+                        </div>
+                        <ul class="whats-new-list">
+                            <li data-i18n="wn1"><strong>54 New Storefronts (107 → __TOTAL_STORES__ Stores):</strong> Added Tori Autot, J. Rinta-Jouppi, Kiesi, LänsiAuto, Wetteri, Thomann, F-Musiikki, Zalando, Boozt, Bike-Discount, Bike24, IKH, Stark, Byggmax, Apple/Samsung/Lenovo Store FI, Amazon.se, MPB.com, and more.</li>
+                            <li data-i18n="wn2"><strong>Amazon.se Cross-Border + MPB + 7 Direct Scrapers:</strong> Compares Amazon.de &amp; Amazon.se side by side with exact 25.5% Finnish ALV + shipping math, pulls live MPB used camera gear, and adds direct scrapers for Thomann, Kärkkäinen, Biltema, Bauhaus, Jula, XXL, and Musti ja Mirri.</li>
+                            <li data-i18n="wn3"><strong>Boats, Campers &amp; Machinery Engine:</strong> Live comparable-market curves &amp; operating-hour (`h`) analytics now work on Nettivene, Nettikaravaani, and Nettikone alongside Nettiauto, Autotie, Autotalli &amp; Nettimoto.</li>
+                            <li data-i18n="wn4"><strong>Autonomous Background Price-Drop Alerts:</strong> Chrome MV3 and Firefox/LibreWolf extensions check your Watchlist every 3 hours via alarms, fire clickable desktop notifications when prices drop, and add Alerts ON/OFF + manual Check controls in the popup.</li>
+                        </ul>
+                        <div class="changelog-more">
+                            <span style="color:var(--text-secondary)" data-i18n="wnPrev">Previously in v10.12: Apple-Stocks &amp; TradingView vehicle charts, smooth Hintakäyrä scrubbing &amp; custom comparable filters.</span>
+                            <a href="https://github.com/FIMARx/hintatutka/releases" target="_blank" rel="noopener noreferrer" data-i18n="wnAllReleases">All releases on GitHub ↗</a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. Data Safety (Google Play Signature Trust Section) -->
+                <section id="data-safety">
+                    <div class="section-head">
+                        <h2 class="section-title-link" style="cursor:default">
+                            <span data-i18n="safetyHeading">Data safety</span>
+                        </h2>
+                    </div>
+                    <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:14px" data-i18n="safetyIntro">
+                        Privacy is built into HintaTutka's architecture. Everything runs directly in your browser without developer servers, accounts, or analytics.
+                    </p>
+                    <div class="safety-card">
+                        <div class="safety-row">
+                            <svg class="safety-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                            <div>
+                                <div class="safety-title" data-i18n="safety1Title">No data shared with third parties</div>
+                                <div class="safety-sub" data-i18n="safety1Sub">HintaTutka never sells data, injects affiliate trackers, or sends telemetry to any analytics endpoint.</div>
+                            </div>
+                        </div>
+                        <div class="safety-row">
+                            <svg class="safety-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                            <div>
+                                <div class="safety-title" data-i18n="safety2Title">No personal data collected</div>
+                                <div class="safety-sub" data-i18n="safety2Sub">Your Watchlist, theme, language, and short-lived price caches remain strictly in local browser storage.</div>
+                            </div>
+                        </div>
+                        <div class="safety-row">
+                            <svg class="safety-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                            <div>
+                                <div class="safety-title" data-i18n="safety3Title">100% auditable unminified open source</div>
+                                <div class="safety-sub" data-i18n="safety3Sub">Every release builds with 100% SHA-256 byte parity between the Userscript, Chrome MV3, and Firefox/LibreWolf packages.</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. Supported Stores Interactive Directory -->
+                <section id="stores">
+                    <div class="section-head">
+                        <h2 class="section-title-link" style="cursor:default">
+                            <span data-i18n="storesHeading">Supported stores (__TOTAL_STORES__)</span>
+                        </h2>
+                    </div>
+                    <div class="stores-toolbar">
+                        <input id="store-search-input" class="store-search-input" type="search" placeholder="Search 161 stores (e.g. Verkkokauppa, Nettiauto, Thomann, Amazon.se)..." oninput="renderStoresDirectory()">
+                    </div>
+                    <div class="cat-filter-row" id="store-cat-filters">
+                        <button type="button" class="cat-chip active" data-cat="all" onclick="setStoreCategory('all')">All (__COUNT_ALL__)</button>
+                        <button type="button" class="cat-chip" data-cat="electronics" onclick="setStoreCategory('electronics')">Tech &amp; Retail (__COUNT_ELECTRONICS__)</button>
+                        <button type="button" class="cat-chip" data-cat="vehicles" onclick="setStoreCategory('vehicles')">Vehicles &amp; Boats (__COUNT_VEHICLES__)</button>
+                        <button type="button" class="cat-chip" data-cat="sports" onclick="setStoreCategory('sports')">Sports &amp; Outdoor (__COUNT_SPORTS__)</button>
+                        <button type="button" class="cat-chip" data-cat="grocery" onclick="setStoreCategory('grocery')">Grocery &amp; Health (__COUNT_GROCERY__)</button>
+                        <button type="button" class="cat-chip" data-cat="furniture" onclick="setStoreCategory('furniture')">Furniture (__COUNT_FURNITURE__)</button>
+                        <button type="button" class="cat-chip" data-cat="used" onclick="setStoreCategory('used')">Used (__COUNT_USED__)</button>
+                        <button type="button" class="cat-chip" data-cat="refurbished" onclick="setStoreCategory('refurbished')">Refurbished (__COUNT_REFURBISHED__)</button>
+                    </div>
+                    <div id="stores-grid" class="stores-grid"></div>
+                    <div class="stores-toggle-wrap">
+                        <button type="button" id="toggle-all-stores-btn" class="btn-play-outline" onclick="toggleShowAllStores()" data-i18n="btnShowAllStores">
+                            Show all __TOTAL_STORES__ stores
+                        </button>
+                    </div>
+                </section>
+            </div>
+
+            <!-- =========================================================== -->
+            <!-- RIGHT RAIL (EXACT PLAY STORE RATING + DARK GET-APP CARD)    -->
+            <!-- =========================================================== -->
+            <aside class="right-rail" aria-label="Download and compatibility">
+                <!-- Open-Source Rating Badge Card (Play Store PEGI card equivalent) -->
+                <div class="rail-badge-card">
+                    <div class="mit-box">MIT</div>
+                    <div>
+                        <div class="rail-badge-title" data-i18n="railMitTitle">100% Free &amp; Open Source</div>
+                        <div class="rail-badge-sub" data-i18n="railMitSub">Zero ads · Zero telemetry · Audited on GitHub</div>
+                    </div>
+                </div>
+
+                <!-- Dark Play-on-PC Style Install & Highlights Card -->
+                <div class="rail-dark-card">
+                    <div class="rail-dark-head">
+                        <svg width="22" height="22" viewBox="0 0 58 58" aria-hidden="true">
+                            <rect width="58" height="58" rx="14" fill="#065f46"/>
+                            <path d="M32.5 11L18.5 31H29.5L25.5 47L40.5 26.5H29.5L32.5 11Z" fill="#a7f3d0"/>
+                        </svg>
+                        <span data-i18n="railTitle">Get HintaTutka</span>
+                    </div>
+                    <p class="rail-dark-sub" data-i18n="railSub">
+                        Install on your browser in seconds. Every package runs the exact same verified v__SCRIPT_VERSION__ engine.
+                    </p>
+
+                    <div class="install-stack">
+                        <!-- 1. Firefox Store (Coming Soon) + Direct .xpi -->
+                        <button type="button" class="install-tile" onclick="openInstallModal('firefox')">
+                            <div class="install-tile-left">
+                                <span class="install-ico firefox">
+                                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+                                </span>
+                                <div style="text-align:left">
+                                    <div class="install-name">
+                                        <span data-i18n="optFirefox">Firefox Store</span>
+                                        <span class="soon-tag" data-i18n="soonBadge">Soon · .xpi ready</span>
+                                    </div>
+                                    <div class="install-desc" data-i18n="optFirefoxSub">Firefox, LibreWolf &amp; Floorp (.xpi)</div>
+                                </div>
+                            </div>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9aa0a6" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+                        </button>
+
+                        <!-- 2. Chrome / Edge / Brave MV3 -->
+                        <button type="button" class="install-tile" onclick="openInstallModal('chrome')">
+                            <div class="install-tile-left">
+                                <span class="install-ico chrome">
+                                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="21.17" y1="8" x2="12" y2="8"/><line x1="3.95" y1="6.06" x2="8.54" y2="14"/><line x1="10.88" y1="21.94" x2="15.46" y2="14"/></svg>
+                                </span>
+                                <div style="text-align:left">
+                                    <div class="install-name" data-i18n="optChrome">Extension MV3 (.zip)</div>
+                                    <div class="install-desc" data-i18n="optChromeSub">Chrome, Edge, Brave, Opera &amp; Vivaldi</div>
+                                </div>
+                            </div>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9aa0a6" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+                        </button>
+
+                        <!-- 3. Tampermonkey / Violentmonkey Userscript -->
+                        <a class="install-tile" href="https://github.com/FIMARx/hintatutka/releases/latest/download/HintaTutka.user.js">
+                            <div class="install-tile-left">
+                                <span class="install-ico userscript">
+                                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                                </span>
+                                <div style="text-align:left">
+                                    <div class="install-name" data-i18n="optUserscript">Tampermonkey Script</div>
+                                    <div class="install-desc" data-i18n="optUserscriptSub">1-click install (.user.js) · Auto-updates</div>
+                                </div>
+                            </div>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9aa0a6" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        </a>
+
+                        <!-- 4. View Source on GitHub -->
+                        <a class="install-tile" href="https://github.com/FIMARx/hintatutka" target="_blank" rel="noopener noreferrer">
+                            <div class="install-tile-left">
+                                <span class="install-ico github">
+                                    <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.16-.02-2.1-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.26 5.67.42.36.79 1.07.79 2.15 0 1.56-.01 2.81-.01 3.19 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+                                </span>
+                                <div style="text-align:left">
+                                    <div class="install-name" data-i18n="optGithub">View Code on GitHub</div>
+                                    <div class="install-desc">FIMARx/hintatutka · MIT License</div>
+                                </div>
+                            </div>
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9aa0a6" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                        </a>
+                    </div>
+
+                    <div class="rail-divider"></div>
+
+                    <ul class="rail-perks">
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                            <span data-i18n="perk1">Zero-CLS instant verdict badges</span>
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                            <span data-i18n="perk2">Apple-Stocks price &amp; vehicle curves</span>
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                            <span data-i18n="perk3">Amazon.de &amp; .se 25.5% VAT landed math</span>
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                            <span data-i18n="perk4">Autonomous 3h price-drop notifications</span>
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                            <span data-i18n="perk5">100% local · No account required</span>
+                        </li>
+                    </ul>
+
+                    <div class="rail-divider"></div>
+
+                    <div class="rail-req-title" data-i18n="reqTitle">Compatibility &amp; details</div>
+                    <ul class="rail-req-list">
+                        <li><strong>Browsers:</strong> Firefox / LibreWolf 109+, Chrome / Edge / Brave 102+, Safari (Userscript)</li>
+                        <li><strong>Package size:</strong> ~280 KB (.xpi / .zip)</li>
+                        <li><strong>Version:</strong> v__SCRIPT_VERSION__ (__BUILD_DATE__)</li>
+                        <li><strong>Verification:</strong> 185 tests · 100,000-product matrix</li>
+                    </ul>
+
+                    <a href="studio.html" class="studio-link-btn">
+                        <span data-i18n="openStudio">Developer: Web Harvester Studio</span>
+                        <span>↗</span>
+                    </a>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div>HintaTutka v__SCRIPT_VERSION__ · Built by <a href="https://github.com/FIMARx" target="_blank" rel="noopener noreferrer" style="color:var(--play-green);font-weight:600">FIMARx</a> · MIT License</div>
+        <div class="footer-links">
+            <a href="https://github.com/FIMARx/hintatutka" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://github.com/FIMARx/hintatutka/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+            <a href="https://github.com/FIMARx/hintatutka/blob/main/STORE_PUBLISHING.md" target="_blank" rel="noopener noreferrer">Store Publishing</a>
+            <a href="studio.html">Web Harvester Studio</a>
+        </div>
+    </footer>
+
+    <!-- =================================================================== -->
+    <!-- INSTALL GUIDE MODAL                                                 -->
+    <!-- =================================================================== -->
+    <div id="install-modal" class="modal-backdrop" onclick="handleBackdropClick(event, 'install-modal')">
+        <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
+            <div class="modal-head">
+                <h3 id="install-modal-title" class="modal-title">Install HintaTutka v__SCRIPT_VERSION__</h3>
+                <button type="button" class="modal-close" onclick="closeInstallModal()" aria-label="Close">×</button>
+            </div>
+            <div id="install-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- SCREENSHOT LIGHTBOX MODAL                                           -->
+    <!-- =================================================================== -->
+    <div id="lightbox-modal" class="modal-backdrop" onclick="handleBackdropClick(event, 'lightbox-modal')">
+        <div class="lightbox-inner" role="dialog" aria-modal="true" aria-label="Screenshot preview">
+            <img id="lightbox-img" class="lightbox-img" src="screenshots/01-price-verdict.svg" alt="HintaTutka screenshot">
+            <div id="lightbox-caption" class="lightbox-caption"></div>
+            <div class="lightbox-controls">
+                <button type="button" class="lightbox-btn" onclick="stepLightbox(-1)">‹ Prev</button>
+                <button type="button" class="lightbox-btn" onclick="closeLightbox()">Close</button>
+                <button type="button" class="lightbox-btn" onclick="stepLightbox(1)">Next ›</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SCRIPT_VERSION = '__SCRIPT_VERSION__';
+        const REGISTERED_STORES = /* __REGISTERED_STORES_JSON__ */;
+
+        const SCREENSHOTS = [
+            {
+                src: 'screenshots/01-price-verdict.svg',
+                en: 'Instant Price Verdict — Hero Summary Card, Spectrum Gauge & proportional store bars across __TOTAL_STORES__ stores.',
+                fi: 'Välitön hintatuomio — Hero-kortti, hintahaarukka ja kaupparivit __TOTAL_STORES__ verkkokaupassa.'
+            },
+            {
+                src: 'screenshots/02-vehicle-charts.svg',
+                en: 'Live Vehicle Market Curves — Apple-Stocks & TradingView charts for cars, motorbikes, boats, campers & machinery.',
+                fi: 'Reaaliaikaiset ajoneuvokäyrät — Hintakäyrä, Vuosimallit ja Arvonalenema autoille, pyörille, veneille ja työkoneille.'
+            },
+            {
+                src: 'screenshots/03-eu-crossborder.svg',
+                en: 'Dual EU VAT Optimizer — Compares Amazon.de & Amazon.se side-by-side with exact 25.5% Finnish ALV & shipping.',
+                fi: 'EU ALV-laskuri — Vertaa Amazon.de ja Amazon.se -hinnat rinnakkain 25,5 % Suomen ALV:lla ja toimituksella.'
+            },
+            {
+                src: 'screenshots/04-used-arbitrage.svg',
+                en: 'Used Market & Flip Arbitrage — Tori.fi, Vinted, Huuto.net & MPB.com with Tukey IQR filtering & Bargaining Advisor.',
+                fi: 'Käytettyjen arbitraasi — Tori.fi, Vinted, Huuto.net ja MPB.com sekä valmis tinkausviestiapuri.'
+            },
+            {
+                src: 'screenshots/05-pc-deconstructor.svg',
+                en: 'Prebuilt Gaming PC Deconstructor — Breaks down every part and compares DIY sum against the bundle price.',
+                fi: 'Pelikoneen osakohtainen purkaja — Vertaa valmiskoneen hintaa yksittäisten komponenttien halvimpaan yhteishintaan.'
+            },
+            {
+                src: 'screenshots/06-price-alerts.svg',
+                en: 'Autonomous Price-Drop Alerts — 3-hour background Watchlist checks with clickable OS notifications & toolbar badge.',
+                fi: 'Automaattiset hinnanlaskuhälytykset — 3 tunnin taustatarkistus ja klikattavat käyttöjärjestelmäilmoitukset.'
+            }
+        ];
+
+        const RELEASE_BASE = 'https://github.com/FIMARx/hintatutka/releases/latest/download/';
+        const DOWNLOAD_URLS = {
+            firefox: RELEASE_BASE + 'HintaTutka-Firefox-Extension.xpi',
+            chrome: RELEASE_BASE + 'HintaTutka-MV3-Extension.zip',
+            userscript: RELEASE_BASE + 'HintaTutka.user.js',
+            github: 'https://github.com/FIMARx/hintatutka'
+        };
+
+        const I18N_MAP = {
+            en: {
+                navScreenshots: 'Screenshots',
+                navAbout: 'About',
+                navWhatsNew: "What's new",
+                navStores: '__TOTAL_STORES__ Stores',
+                navStudio: 'Harvester Studio ↗',
+                heroMeta: 'Free & open-source · Zero ads · Zero tracking',
+                statVersion: 'Latest release',
+                statStores: 'Supported stores',
+                statDownloads: 'MIT Open Source',
+                statPrivacy: 'Local · No telemetry',
+                btnInstall: 'Install HintaTutka',
+                btnMoreInstall: 'Install on more browsers',
+                btnGithub: 'View on GitHub',
+                heroFootnoteHtml: 'Available as a Firefox / LibreWolf add-on (.xpi — Mozilla Store listing coming soon), Chromium MV3 extension (.zip), and Tampermonkey / Violentmonkey userscript. Runs 100% locally with zero telemetry. <a href="https://github.com/FIMARx/hintatutka/releases/latest" target="_blank" rel="noopener noreferrer">Release notes ↗</a>',
+                aboutTitle: 'About this extension',
+                aboutP1Html: '<strong>HintaTutka</strong> is a real-time price intelligence overlay that sits quietly on <strong>__TOTAL_STORES__ Finnish, Nordic, and EU storefronts</strong>. The moment you open a product page or vehicle listing, it automatically compares the live price against competing Finnish retailers, price history (ATL/ATH), used marketplaces, and EU cross-border landed costs — so you immediately know whether a deal is genuinely cheap or quietly overpriced.',
+                aboutP2Html: 'Built for everyday shoppers, PC builders, camera enthusiasts, and car/boat/motorbike buyers alike: HintaTutka converts <strong>Amazon.de</strong> and <strong>Amazon.se</strong> prices to exact Finland delivered totals (25.5% ALV + shipping), plots Apple-Stocks-style market curves for <strong>Nettiauto, Autotie, Autotalli, Nettimoto, Nettivene, Nettikaravaani &amp; Nettikone</strong> with registration-plate deduplication, deconstructs prebuilt gaming PCs part-by-part, audits fake loyalty "club discounts", and watches your Watchlist in the background with native OS price-drop notifications.',
+                how1Title: 'Browse normally',
+                how1Desc: "Open any product on Verkkokauppa, Gigantti, Jimm's, Thomann, Zalando, Nettiauto, or 155+ other stores.",
+                how2Title: 'Instant 0.3s market scan',
+                how2Desc: 'Matches exact GS1 EAN barcodes, model codes, specs, or vehicle plates across Finland & EU with zero page shift.',
+                how3Title: 'Decide or track drops',
+                how3Desc: 'See Green/Amber/Red verdicts, interactive price charts, used flips, or star items for 3-hour price-drop alerts.',
+                metaUpdatedLabel: 'Updated on',
+                metaAvailableLabel: 'Available on',
+                metaVersionLabel: 'Current version',
+                metaLicenseLabel: 'License & verification',
+                chip1: 'Price Comparison',
+                chip2: 'Shopping',
+                chip3: 'Cars, Moto & Boats',
+                chip4: 'EU VAT Calculator',
+                chip5: 'Privacy-First',
+                chip6: 'Open Source',
+                whatsNewTitle: "What's new",
+                whatsNewTag: 'Major milestone release',
+                wn1Html: '<strong>54 New Storefronts (107 → __TOTAL_STORES__ Stores):</strong> Added Tori Autot, J. Rinta-Jouppi, Kiesi, LänsiAuto, Wetteri, Thomann, F-Musiikki, Zalando, Boozt, Bike-Discount, Bike24, IKH, Stark, Byggmax, Apple/Samsung/Lenovo Store FI, Amazon.se, MPB.com, and more.',
+                wn2Html: '<strong>Amazon.se Cross-Border + MPB + 7 Direct Scrapers:</strong> Compares Amazon.de &amp; Amazon.se side by side with exact 25.5% Finnish ALV + shipping math, pulls live MPB used camera gear, and adds direct scrapers for Thomann, Kärkkäinen, Biltema, Bauhaus, Jula, XXL, and Musti ja Mirri.',
+                wn3Html: '<strong>Boats, Campers &amp; Machinery Engine:</strong> Live comparable-market curves &amp; operating-hour (h) analytics now work on Nettivene, Nettikaravaani, and Nettikone alongside Nettiauto, Autotie, Autotalli &amp; Nettimoto.',
+                wn4Html: '<strong>Autonomous Background Price-Drop Alerts:</strong> Chrome MV3 and Firefox/LibreWolf extensions check your Watchlist every 3 hours via alarms, fire clickable desktop notifications when prices drop, and add Alerts ON/OFF + manual Check controls in the popup.',
+                wnPrev: 'Previously in v10.12: Apple-Stocks & TradingView vehicle charts, smooth Hintakäyrä scrubbing & custom comparable filters.',
+                wnAllReleases: 'All releases on GitHub ↗',
+                safetyHeading: 'Data safety',
+                safetyIntro: "Privacy is built into HintaTutka's architecture. Everything runs directly in your browser without developer servers, accounts, or analytics.",
+                safety1Title: 'No data shared with third parties',
+                safety1Sub: 'HintaTutka never sells data, injects affiliate trackers, or sends telemetry to any analytics endpoint.',
+                safety2Title: 'No personal data collected',
+                safety2Sub: 'Your Watchlist, theme, language, and short-lived price caches remain strictly in local browser storage.',
+                safety3Title: '100% auditable unminified open source',
+                safety3Sub: 'Every release builds with 100% SHA-256 byte parity between the Userscript, Chrome MV3, and Firefox/LibreWolf packages.',
+                storesHeading: 'Supported stores (__TOTAL_STORES__)',
+                btnShowAllStores: 'Show all __TOTAL_STORES__ stores',
+                btnShowFewerStores: 'Show fewer stores',
+                railMitTitle: '100% Free & Open Source',
+                railMitSub: 'Zero ads · Zero telemetry · Audited on GitHub',
+                railTitle: 'Get HintaTutka',
+                railSub: 'Install on your browser in seconds. Every package runs the exact same verified v__SCRIPT_VERSION__ engine.',
+                optFirefox: 'Firefox Store',
+                soonBadge: 'Soon · .xpi ready',
+                optFirefoxSub: 'Firefox, LibreWolf & Floorp (.xpi)',
+                optChrome: 'Extension MV3 (.zip)',
+                optChromeSub: 'Chrome, Edge, Brave, Opera & Vivaldi',
+                optUserscript: 'Tampermonkey Script',
+                optUserscriptSub: '1-click install (.user.js) · Auto-updates',
+                optGithub: 'View Code on GitHub',
+                perk1: 'Zero-CLS instant verdict badges',
+                perk2: 'Apple-Stocks price & vehicle curves',
+                perk3: 'Amazon.de & .se 25.5% VAT landed math',
+                perk4: 'Autonomous 3h price-drop notifications',
+                perk5: '100% local · No account required',
+                reqTitle: 'Compatibility & details',
+                openStudio: 'Developer: Web Harvester Studio'
+            },
+            fi: {
+                navScreenshots: 'Kuvat',
+                navAbout: 'Tietoa',
+                navWhatsNew: 'Uutta',
+                navStores: '__TOTAL_STORES__ kauppaa',
+                navStudio: 'Harvester Studio ↗',
+                heroMeta: 'Ilmainen & avoin lähdekoodi · Ei mainoksia · Ei seurantaa',
+                statVersion: 'Uusin versio',
+                statStores: 'Tuettua kauppaa',
+                statDownloads: 'MIT Avoin koodi',
+                statPrivacy: 'Paikallinen · Ei telemetriaa',
+                btnInstall: 'Asenna HintaTutka',
+                btnMoreInstall: 'Lisää asennustapoja',
+                btnGithub: 'Katso koodi GitHubissa',
+                heroFootnoteHtml: 'Saatavilla Firefox / LibreWolf -laajennuksena (.xpi — Firefox-kauppajulkaisu tulossa pian), Chromium MV3 -laajennuksena (.zip) sekä Tampermonkey / Violentmonkey -skriptinä. Toimii 100 % paikallisesti ilman seurantaa. <a href="https://github.com/FIMARx/hintatutka/releases/latest" target="_blank" rel="noopener noreferrer">Julkaisutiedot ↗</a>',
+                aboutTitle: 'Tietoja laajennuksesta',
+                aboutP1Html: '<strong>HintaTutka</strong> on reaaliaikainen hintavertailulaajennus, joka toimii huomaamattomasti <strong>__TOTAL_STORES__ suomalaisessa, pohjoismaisessa ja EU-verkkokaupassa</strong>. Heti kun avaat tuote- tai ajoneuvosivun, se vertaa hinnan automaattisesti kilpaileviin kauppoihin, hintahistoriaan (ATL/ATH), käytettyjen markkinoihin ja EU-toimitushintoihin — joten näet sekunnissa, onko tarjous aidosti halpa vai ylihintainen.',
+                aboutP2Html: 'Suunniteltu kaikille ostajille, PC-rakentajille, kuvaajille sekä autojen, pyörien ja veneiden etsijöille: HintaTutka laskee <strong>Amazon.de</strong>- ja <strong>Amazon.se</strong>-hinnat tarkalleen Suomen 25,5 % ALV:lla ja postikuluilla, piirtää interaktiiviset markkinakäyrät <strong>Nettiautoon, Autotielle, Autotallille, Nettimotoon, Nettiveneeseen, Nettikaravaaniin ja Nettikoneeseen</strong> rekisterinumerosuodatuksella, purkaa valmispelikoneet osakohtaisesti, paljastaa näennäiset klubialet ja valvoo Seurantalistaasi taustalla hinnanlaskuhälytyksillä.',
+                how1Title: 'Selaa normaalisti',
+                how1Desc: "Avaa tuote- tai ajoneuvosivu Verkkokaupassa, Gigantissa, Jimm'sissä, Thomannilla, Nettiautossa tai 155+ muussa kaupassa.",
+                how2Title: 'Välitön 0,3 s markkinahaku',
+                how2Desc: 'Vertaa GS1 EAN-koodit, mallikoodit ja rekisterinumerot Suomesta ja EU:sta ilman sivun pomppimista (0-CLS).',
+                how3Title: 'Päätä tai seuraa hintaa',
+                how3Desc: 'Näe Edullinen/OK/Kallis-tuomio, interaktiiviset käyrät, käytetyt löydöt tai aktivoi 3 h hinnanlaskuhälytykset.',
+                metaUpdatedLabel: 'Päivitetty',
+                metaAvailableLabel: 'Saatavilla',
+                metaVersionLabel: 'Nykyinen versio',
+                metaLicenseLabel: 'Lisenssi & varmistus',
+                chip1: 'Hintavertailu',
+                chip2: 'Ostokset',
+                chip3: 'Autot, pyörät & veneet',
+                chip4: 'EU ALV-laskuri',
+                chip5: 'Yksityisyys edellä',
+                chip6: 'Avoin lähdekoodi',
+                whatsNewTitle: 'Uutta versiossa v__SCRIPT_VERSION__',
+                whatsNewTag: 'Iso julkaisu',
+                wn1Html: '<strong>54 uutta verkkokauppaa (107 → __TOTAL_STORES__ kauppaa):</strong> Lisätty Tori Autot, J. Rinta-Jouppi, Kiesi, LänsiAuto, Wetteri, Thomann, F-Musiikki, Zalando, Boozt, Bike-Discount, Bike24, IKH, Stark, Byggmax, Apple/Samsung/Lenovo Store FI, Amazon.se, MPB.com ja paljon muuta.',
+                wn2Html: '<strong>Amazon.se + MPB + 7 suoraa kauppahakua:</strong> Vertaa Amazon.de- ja Amazon.se-hinnat rinnakkain 25,5 % ALV:lla, hakee käytetyt kamerat MPB.comista ja lisää suorat haut Thomannille, Kärkkäiselle, Biltemaan, Bauhausiin, Julaan, XXL:ään ja Musti ja Mirriin.',
+                wn3Html: '<strong>Veneet, karavaanit &amp; työkoneet:</strong> Reaaliaikaiset vastaavat ilmoitukset, ajotunnit (h) ja Hintakäyrä-kaaviot toimivat nyt myös Nettiveneessä, Nettikaravaanissa ja Nettikoneessa.',
+                wn4Html: '<strong>Automaattiset taustahälytykset hinnanlaskuista:</strong> Chrome MV3- ja Firefox/LibreWolf-laajennukset tarkistavat Seurantalistasi 3 tunnin välein ja lähettävät klikattavan työpöytäilmoituksen hinnan laskiessa.',
+                wnPrev: 'Aiemmin v10.12:ssa: Apple-Stocks & TradingView -ajoneuvokaaviot, sulava Hintakäyrä-selaus ja vastaavien suodatus.',
+                wnAllReleases: 'Kaikki julkaisut GitHubissa ↗',
+                safetyHeading: 'Tietoturva ja yksityisyys',
+                safetyIntro: 'Yksityisyys on sisäänrakennettu HintaTutkaan. Kaikki toimii suoraan selaimessasi ilman taustapalvelimia, tilejä tai analytiikkaa.',
+                safety1Title: 'Tietoja ei jaeta kolmansille osapuolille',
+                safety1Sub: 'HintaTutka ei koskaan myy tietoja, lisää affiliate-seurantaa tai lähetä telemetriaa.',
+                safety2Title: 'Henkilötietoja ei kerätä',
+                safety2Sub: 'Seurantalista, teema, kieli ja välimuisti säilytetään yksinomaan selaimesi paikallisessa muistissa.',
+                safety3Title: '100 % tarkistettava avoin lähdekoodi',
+                safety3Sub: 'Jokainen julkaisu varmennetaan 100 % SHA-256-tarkistussummalla Userscript-, Chrome MV3- ja Firefox/LibreWolf-pakettien välillä.',
+                storesHeading: 'Tuetut verkkokaupat (__TOTAL_STORES__)',
+                btnShowAllStores: 'Näytä kaikki __TOTAL_STORES__ kauppaa',
+                btnShowFewerStores: 'Näytä vähemmän kauppoja',
+                railMitTitle: '100 % Ilmainen & avoin',
+                railMitSub: 'Ei mainoksia · Ei seurantaa · GitHubissa',
+                railTitle: 'Lataa HintaTutka',
+                railSub: 'Valitse selaimesi ja asenna sekunneissa. Kaikki versiot ajavat täysin samaa v__SCRIPT_VERSION__-moottoria.',
+                optFirefox: 'Firefox-kauppa',
+                soonBadge: 'Pian · .xpi valmis',
+                optFirefoxSub: 'Firefox, LibreWolf & Floorp (.xpi)',
+                optChrome: 'Laajennus MV3 (.zip)',
+                optChromeSub: 'Chrome, Edge, Brave, Opera & Vivaldi',
+                optUserscript: 'Tampermonkey-skripti',
+                optUserscriptSub: '1-klikkauksen asennus (.user.js)',
+                optGithub: 'Katso koodi GitHubissa',
+                perk1: 'Zero-CLS hintatuomio heti sivulla',
+                perk2: 'Apple-Stocks hinta- ja ajoneuvokäyrät',
+                perk3: 'Amazon.de & .se 25,5 % ALV -laskuri',
+                perk4: 'Automaattiset 3 h hinnanlaskuhälytykset',
+                perk5: '100 % paikallinen · Ei kirjautumista',
+                reqTitle: 'Yhteensopivuus ja tiedot',
+                openStudio: 'Kehittäjille: Web Harvester Studio'
+            }
+        };
+
+        let currentLang = 'en';
+        let activeCategory = 'all';
+        let showAllStores = false;
+        let lightboxIdx = 0;
+
+        function escapeHtml(raw) {
+            return String(raw || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function detectBrowserKind() {
+            const ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent.toLowerCase() : '';
+            if (ua.includes('firefox') || ua.includes('librewolf') || ua.includes('floorp')) return 'firefox';
+            if (ua.includes('safari') && !ua.includes('chrome') && !ua.includes('chromium') && !ua.includes('edg')) return 'userscript';
+            return 'chrome';
+        }
+
+        function updateSmartInstallButton() {
+            const labelEl = document.getElementById('hero-install-label');
+            if (!labelEl) return;
+            const kind = detectBrowserKind();
+            if (currentLang === 'fi') {
+                labelEl.textContent = kind === 'firefox'
+                    ? 'Asenna Firefox / LibreWolf'
+                    : (kind === 'userscript' ? 'Asenna Userscript (.user.js)' : 'Asenna Chrome / Edge (MV3)');
+            } else {
+                labelEl.textContent = kind === 'firefox'
+                    ? 'Install for Firefox / LibreWolf'
+                    : (kind === 'userscript' ? 'Install Userscript (.user.js)' : 'Install for Chrome / Edge');
+            }
+        }
+
+        function applyLanguage(lang) {
+            currentLang = lang === 'fi' ? 'fi' : 'en';
+            const dict = I18N_MAP[currentLang];
+            document.documentElement.lang = currentLang;
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key + 'Html']) el.innerHTML = dict[key + 'Html'];
+                else if (dict[key]) el.textContent = dict[key];
+            });
+            const langBtn = document.getElementById('lang-toggle-btn');
+            if (langBtn) langBtn.textContent = currentLang === 'fi' ? 'EN' : 'FI';
+            updateSmartInstallButton();
+            const toggleBtn = document.getElementById('toggle-all-stores-btn');
+            if (toggleBtn) {
+                toggleBtn.textContent = showAllStores ? dict.btnShowFewerStores : dict.btnShowAllStores;
+            }
+            try { localStorage.setItem('ht_web_lang', currentLang); } catch (_) {}
+        }
+
+        function toggleLanguage() {
+            applyLanguage(currentLang === 'en' ? 'fi' : 'en');
+        }
+
+        function applyTheme(mode) {
+            const isDark = mode === 'dark';
+            if (isDark) document.documentElement.setAttribute('data-theme', 'dark');
+            else document.documentElement.removeAttribute('data-theme');
+            const btn = document.getElementById('theme-toggle-btn');
+            if (btn) btn.textContent = isDark ? 'Light' : 'Dark';
+            try { localStorage.setItem('ht_web_theme', isDark ? 'dark' : 'light'); } catch (_) {}
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            applyTheme(isDark ? 'light' : 'dark');
+        }
+
+        function scrollCarousel(dir) {
+            const track = document.getElementById('screenshot-carousel');
+            if (!track) return;
+            track.scrollBy({ left: dir * 460, behavior: 'smooth' });
+        }
+
+        function renderLightbox() {
+            const shot = SCREENSHOTS[lightboxIdx] || SCREENSHOTS[0];
+            const img = document.getElementById('lightbox-img');
+            const cap = document.getElementById('lightbox-caption');
+            if (img) {
+                img.src = shot.src;
+                img.alt = shot[currentLang] || shot.en;
+            }
+            if (cap) cap.textContent = `${lightboxIdx + 1} / ${SCREENSHOTS.length} — ${shot[currentLang] || shot.en}`;
+        }
+
+        function openLightbox(idx) {
+            lightboxIdx = (idx + SCREENSHOTS.length) % SCREENSHOTS.length;
+            renderLightbox();
+            const modal = document.getElementById('lightbox-modal');
+            if (modal) modal.classList.add('open');
+        }
+
+        function stepLightbox(delta) {
+            lightboxIdx = (lightboxIdx + delta + SCREENSHOTS.length) % SCREENSHOTS.length;
+            renderLightbox();
+        }
+
+        function closeLightbox() {
+            const modal = document.getElementById('lightbox-modal');
+            if (modal) modal.classList.remove('open');
+        }
+
+        function openInstallModal(mode) {
+            const resolved = mode === 'auto' ? detectBrowserKind() : mode;
+            const titleEl = document.getElementById('install-modal-title');
+            const bodyEl = document.getElementById('install-modal-body');
+            const modal = document.getElementById('install-modal');
+            if (!titleEl || !bodyEl || !modal) return;
+
+            if (resolved === 'firefox') {
+                titleEl.textContent = currentLang === 'fi'
+                    ? 'Asenna Firefox / LibreWolf (.xpi)'
+                    : 'Install on Firefox / LibreWolf (.xpi)';
+                bodyEl.innerHTML = `
+                    <p style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:14px">
+                        ${currentLang === 'fi'
+                            ? 'Virallinen <strong>Firefox Add-ons (AMO)</strong> -kauppajulkaisu on tulossa pian. Voit asentaa allekirjoittamattoman .xpi-paketin heti LibreWolfiin tai Firefoxiin:'
+                            : 'Official <strong>Mozilla Firefox Add-ons (AMO)</strong> store listing is coming soon. You can download and install the native .xpi package right now:'}
+                    </p>
+                    <div class="action-row">
+                        <a class="btn-play-primary" href="${DOWNLOAD_URLS.firefox}">Download HintaTutka-Firefox-Extension.xpi</a>
+                        <a class="btn-play-outline" href="${DOWNLOAD_URLS.userscript}">Or Violentmonkey (.user.js)</a>
+                    </div>
+                    <div class="modal-steps">
+                        <div class="modal-step"><strong>1. LibreWolf / Firefox Dev / Nightly / ESR</strong>Open <code>about:config</code> and set <code>xpinstall.signatures.required</code> to <code>false</code> (one-time setup until AMO signing is live).</div>
+                        <div class="modal-step"><strong>2. Install Add-on From File</strong>Open <code>about:addons</code> → gear icon (⚙) → <strong>Install Add-on From File...</strong> → pick <code>HintaTutka-Firefox-Extension.xpi</code>.</div>
+                        <div class="modal-step"><strong>3. Standard Firefox (Zero config alternative)</strong>Install Violentmonkey from AMO and click <strong>Tampermonkey / Violentmonkey Script</strong> above for 1-click auto-updating install.</div>
+                    </div>
+                `;
+            } else if (resolved === 'chrome') {
+                titleEl.textContent = currentLang === 'fi'
+                    ? 'Asenna Chrome / Edge / Brave (MV3 .zip)'
+                    : 'Install on Chrome, Edge & Brave (MV3 .zip)';
+                bodyEl.innerHTML = `
+                    <p style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:14px">
+                        ${currentLang === 'fi'
+                            ? 'Natiivi Manifest V3 -laajennus taustatyöntekijällä ja 3 tunnin hinnanlaskuhälytyksillä.'
+                            : 'Native Manifest V3 extension with off-main-thread Service Worker and autonomous 3-hour Watchlist price-drop alerts.'}
+                    </p>
+                    <div class="action-row">
+                        <a class="btn-play-primary" href="${DOWNLOAD_URLS.chrome}">Download HintaTutka-MV3-Extension.zip</a>
+                        <a class="btn-play-outline" href="${DOWNLOAD_URLS.userscript}">Or Tampermonkey (.user.js)</a>
+                    </div>
+                    <div class="modal-steps">
+                        <div class="modal-step"><strong>1. Extract the ZIP</strong>Unzip <code>HintaTutka-MV3-Extension.zip</code> to any permanent folder on your computer.</div>
+                        <div class="modal-step"><strong>2. Open Extensions</strong>Visit <code>chrome://extensions</code> (or <code>edge://extensions</code> / <code>brave://extensions</code>) and enable <strong>Developer mode</strong>.</div>
+                        <div class="modal-step"><strong>3. Load Unpacked</strong>Click <strong>Load unpacked</strong> and select the extracted folder. Pin the green lightning icon to your toolbar!</div>
+                    </div>
+                `;
+            } else {
+                titleEl.textContent = currentLang === 'fi'
+                    ? `Valitse asennustapa (v${SCRIPT_VERSION})`
+                    : `Choose how to install HintaTutka (v${SCRIPT_VERSION})`;
+                bodyEl.innerHTML = `
+                    <div class="modal-steps">
+                        <div class="modal-step">
+                            <strong>Firefox / LibreWolf / Floorp (.xpi) — Firefox Store coming soon</strong>
+                            Native WebExtension with background Watchlist price alerts.<br/>
+                            <a href="${DOWNLOAD_URLS.firefox}" style="color:var(--play-green);font-weight:700">Download .xpi directly ↓</a> ·
+                            <button type="button" onclick="openInstallModal('firefox')" style="border:none;background:none;color:var(--play-green);font-weight:700;text-decoration:underline">Setup steps</button>
+                        </div>
+                        <div class="modal-step">
+                            <strong>Chrome / Edge / Brave / Opera (MV3 .zip)</strong>
+                            Off-main-thread Service Worker + 3-hour desktop price-drop notifications.<br/>
+                            <a href="${DOWNLOAD_URLS.chrome}" style="color:var(--play-green);font-weight:700">Download MV3 .zip ↓</a> ·
+                            <button type="button" onclick="openInstallModal('chrome')" style="border:none;background:none;color:var(--play-green);font-weight:700;text-decoration:underline">Setup steps</button>
+                        </div>
+                        <div class="modal-step">
+                            <strong>Tampermonkey / Violentmonkey Userscript (All Browsers + Safari)</strong>
+                            Fastest 1-click install with automatic script updates.<br/>
+                            <a href="${DOWNLOAD_URLS.userscript}" style="color:var(--play-green);font-weight:700">Install HintaTutka.user.js ↓</a>
+                        </div>
+                        <div class="modal-step">
+                            <strong>Source Code &amp; Release Checksums on GitHub</strong>
+                            Inspect every line of unminified code or build locally.<br/>
+                            <a href="${DOWNLOAD_URLS.github}" target="_blank" rel="noopener noreferrer" style="color:var(--play-green);font-weight:700">Open github.com/FIMARx/hintatutka ↗</a>
+                        </div>
+                    </div>
+                `;
+            }
+            modal.classList.add('open');
+        }
+
+        function closeInstallModal() {
+            const modal = document.getElementById('install-modal');
+            if (modal) modal.classList.remove('open');
+        }
+
+        function handleBackdropClick(evt, modalId) {
+            if (evt.target && evt.target.id === modalId) {
+                if (modalId === 'install-modal') closeInstallModal();
+                if (modalId === 'lightbox-modal') closeLightbox();
+            }
+        }
+
+        function setStoreCategory(cat) {
+            activeCategory = cat;
+            document.querySelectorAll('#store-cat-filters .cat-chip').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-cat') === cat);
+            });
+            renderStoresDirectory();
+        }
+
+        function toggleShowAllStores() {
+            showAllStores = !showAllStores;
+            const dict = I18N_MAP[currentLang];
+            const btn = document.getElementById('toggle-all-stores-btn');
+            if (btn) btn.textContent = showAllStores ? dict.btnShowFewerStores : dict.btnShowAllStores;
+            renderStoresDirectory();
+        }
+
+        function renderStoresDirectory() {
+            const grid = document.getElementById('stores-grid');
+            const searchEl = document.getElementById('store-search-input');
+            const toggleBtn = document.getElementById('toggle-all-stores-btn');
+            if (!grid) return;
+
+            const query = (searchEl ? searchEl.value : '').trim().toLowerCase();
+            const filtered = REGISTERED_STORES.filter(s => {
+                const catOk = activeCategory === 'all' || s.category === activeCategory;
+                const qOk = !query || s.name.toLowerCase().includes(query) || s.match.toLowerCase().includes(query);
+                return catOk && qOk;
+            });
+
+            const limit = (showAllStores || query.length > 0 || activeCategory !== 'all') ? filtered.length : 24;
+            const slice = filtered.slice(0, limit);
+
+            if (slice.length === 0) {
+                grid.innerHTML = '<div style="grid-column:1/-1;padding:18px;text-align:center;color:var(--text-secondary);font-size:0.9rem">No matching stores found.</div>';
+            } else {
+                grid.innerHTML = slice.map(s => {
+                    const safeName = escapeHtml(s.name);
+                    const safeMatch = escapeHtml(s.match);
+                    const href = `https://${encodeURI(s.match)}`;
+                    return `<a class="store-pill-link" href="${href}" target="_blank" rel="noopener noreferrer">
+                        <div style="min-width:0">
+                            <div class="store-pill-name">${safeName}</div>
+                            <div class="store-pill-domain">${safeMatch}</div>
+                        </div>
+                        <span style="color:var(--text-muted);font-size:0.8rem">↗</span>
+                    </a>`;
+                }).join('');
+            }
+
+            if (toggleBtn) {
+                toggleBtn.style.display = (query.length > 0 || activeCategory !== 'all' || filtered.length <= 24) ? 'none' : 'inline-flex';
+            }
+        }
+
+        async function hydrateLiveDownloadTelemetry() {
+            try {
+                const res = await fetch('https://api.github.com/repos/FIMARx/hintatutka/releases?per_page=30');
+                if (!res.ok) return;
+                const releases = await res.json();
+                if (!Array.isArray(releases)) return;
+                let total = 0;
+                for (const rel of releases) {
+                    if (!Array.isArray(rel.assets)) continue;
+                    for (const a of rel.assets) total += (Number(a.download_count) || 0);
+                }
+                if (total > 0) {
+                    const valEl = document.getElementById('live-downloads-val');
+                    const lblEl = document.getElementById('live-downloads-label');
+                    if (valEl) valEl.textContent = total >= 1000 ? `${(total / 1000).toFixed(1)}K+` : `${total}+`;
+                    if (lblEl) lblEl.textContent = currentLang === 'fi' ? 'Latausta' : 'Downloads';
+                }
+            } catch (_) {}
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeInstallModal();
+                closeLightbox();
+            } else {
+                const lb = document.getElementById('lightbox-modal');
+                if (lb && lb.classList.contains('open')) {
+                    if (e.key === 'ArrowRight') stepLightbox(1);
+                    if (e.key === 'ArrowLeft') stepLightbox(-1);
+                }
+            }
+        });
+
+        // Boot
+        (function initPlayStorePage() {
+            let savedLang = 'en';
+            let savedTheme = 'light';
+            try {
+                savedLang = localStorage.getItem('ht_web_lang') || ((navigator.language || '').toLowerCase().startsWith('fi') ? 'fi' : 'en');
+                savedTheme = localStorage.getItem('ht_web_theme') || 'light';
+            } catch (_) {}
+            applyTheme(savedTheme);
+            applyLanguage(savedLang);
+            renderStoresDirectory();
+            hydrateLiveDownloadTelemetry();
+        })();
+    </script>
+</body>
+</html>

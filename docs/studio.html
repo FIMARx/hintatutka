@@ -1,0 +1,3790 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HintaTutka Studio — Retail DOM Skeleton Harvester & 161-Store Registry</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#0a0e17">
+    <style>
+        :root {
+            --bg-main: #0a0e17;
+            --bg-card: #111827;
+            --bg-elevated: #1f2937;
+            --border: #374151;
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-yellow: #f59e0b;
+            --accent-purple: #8b5cf6;
+            --accent-red: #ef4444;
+            --accent-orange: #f97316;
+            --accent-cyan: #06b6d4;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 1.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            font-size: 1.75rem;
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+
+        .brand-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .badge-version {
+            font-size: 0.7rem;
+            padding: 0.15rem 0.5rem;
+            background: rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 9999px;
+            font-weight: 600;
+            vertical-align: middle;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+            background-color: var(--bg-elevated);
+        }
+
+        .tab-btn.active {
+            color: white;
+            background-color: var(--accent-blue);
+        }
+
+        main {
+            flex: 1;
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 1024px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 1.25rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.75rem;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.15s ease;
+            background: var(--accent-blue);
+            color: white;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            background: #2563eb;
+            box-shadow: 0 2px 10px rgba(37, 99, 235, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--text-muted);
+        }
+
+        .btn-sm {
+            padding: 0.35rem 0.75rem;
+            font-size: 0.75rem;
+        }
+
+        .btn-success {
+            background: var(--accent-green);
+        }
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .preset-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .pill {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .pill:hover {
+            background: rgba(59, 130, 246, 0.15);
+            color: var(--text-primary);
+            border-color: var(--accent-blue);
+        }
+
+        textarea.code-input {
+            width: 100%;
+            height: 320px;
+            background: var(--bg-main);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            color: #e2e8f0;
+            font-family: "JetBrains Mono", Consolas, "Courier New", monospace;
+            font-size: 0.85rem;
+            padding: 1rem;
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+
+        textarea.code-input:focus {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 1rem;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-top: 0.25rem;
+            word-break: break-all;
+        }
+
+        .stat-badge {
+            display: inline-block;
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 0.25rem;
+        }
+
+        .badge-green { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+        .badge-yellow { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+        .badge-blue { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+        .badge-purple { background: rgba(139, 92, 246, 0.15); color: #c084fc; border: 1px solid rgba(139, 92, 246, 0.3); }
+        .badge-orange { background: rgba(249, 115, 22, 0.15); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.3); }
+        .badge-cyan { background: rgba(6, 182, 212, 0.15); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.3); }
+
+        .code-block {
+            background: var(--bg-main);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            font-family: "JetBrains Mono", Consolas, monospace;
+            font-size: 0.8rem;
+            overflow-x: auto;
+            position: relative;
+            margin-bottom: 1rem;
+            color: #e2e8f0;
+            white-space: pre-wrap;
+        }
+
+        .copy-overlay {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+        }
+
+        table.styled-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+        }
+
+        table.styled-table th, table.styled-table td {
+            padding: 0.6rem 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        table.styled-table th {
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        table.styled-table tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            color: white;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+            outline: none;
+        }
+
+        .search-bar:focus {
+            border-color: var(--accent-blue);
+        }
+
+        .store-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1rem;
+        }
+
+        .store-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 1.25rem;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+
+        .store-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent-blue);
+        }
+
+        .store-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.5rem;
+        }
+
+        .store-name {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .store-domain {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-family: monospace;
+        }
+
+        .selector-tag {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #93c5fd;
+            font-family: monospace;
+            font-size: 0.7rem;
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            margin: 0.2rem 0.2rem 0.2rem 0;
+            word-break: break-all;
+        }
+
+        .warning-box {
+            background: rgba(245, 158, 11, 0.1);
+            border-left: 4px solid var(--accent-yellow);
+            padding: 0.75rem 1rem;
+            border-radius: 0.25rem;
+            font-size: 0.85rem;
+            color: #fde68a;
+            margin-bottom: 1rem;
+        }
+
+        .success-box {
+            background: rgba(16, 185, 129, 0.1);
+            border-left: 4px solid var(--accent-green);
+            padding: 0.75rem 1rem;
+            border-radius: 0.25rem;
+            font-size: 0.85rem;
+            color: #a7f3d0;
+            margin-bottom: 1rem;
+        }
+
+        .audit-check-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            padding: 0.4rem 0.75rem;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            gap: 0.5rem;
+        }
+        .audit-check-pass { color: #34d399; }
+        .audit-check-warn { color: #fbbf24; }
+        .audit-check-fail { color: #f87171; }
+        .audit-check-neutral { color: #94a3b8; }
+
+        .dealer-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.25rem 0.6rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 4px;
+            font-size: 0.75rem;
+            color: #93c5fd;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+        .dealer-pill:hover {
+            background: rgba(59, 130, 246, 0.2);
+            border-color: #60a5fa;
+            color: #ffffff;
+        }
+
+        .inspector-node {
+            cursor: pointer;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            transition: background 0.1s ease;
+        }
+        .inspector-node:hover {
+            background: rgba(59, 130, 246, 0.15);
+            outline: 1px dashed var(--accent-blue);
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-content">
+        <div class="brand">
+            <span class="logo-icon">⚡</span>
+            <div>
+                <div class="brand-title">HintaTutka <span class="badge-version">v11.0.0 Studio</span></div>
+                <div class="brand-subtitle">Retail DOM Skeleton Harvester & 161-Store Registry</div>
+            </div>
+        </div>
+
+        <nav class="nav-tabs">
+            <a class="tab-btn" href="index.html" style="text-decoration:none;display:inline-flex;align-items:center">← Storefront</a>
+            <button class="tab-btn active" data-tab="harvester" onclick="switchTab('harvester', this)">🌾 Harvester Studio</button>
+            <button class="tab-btn" data-tab="tester" onclick="switchTab('tester', this)">🎯 Selector Playground</button>
+            <button class="tab-btn" data-tab="stores" onclick="switchTab('stores', this)">🏪 161-Store Directory</button>
+            <button class="tab-btn" data-tab="guide" onclick="switchTab('guide', this)">📖 Integration Guide</button>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <!-- TAB 1: HARVESTER STUDIO -->
+    <div id="tab-harvester" class="tab-content active">
+        <div class="grid-2">
+            <!-- INPUT COLUMN -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">📥 HTML Source Input</div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button class="btn btn-sm btn-secondary" onclick="saveCurrentAsPreset()">💾 Save Preset</button>
+                        <button class="btn btn-sm btn-secondary" onclick="clearInput()">Clear</button>
+                    </div>
+                </div>
+
+                <div class="preset-bar">
+                    <span style="font-size: 0.75rem; color: var(--text-muted); align-self: center;">Quick Presets:</span>
+                    <button class="pill" onclick="loadPreset('power')">Power (table)</button>
+                    <button class="pill" onclick="loadPreset('gigantti')">Gigantti (dl/dt/dd)</button>
+                    <button class="pill" onclick="loadPreset('jimms')">Jimm's (br lines)</button>
+                    <button class="pill" onclick="loadPreset('verkkokauppa')">Verkkokauppa (ul/li)</button>
+                    <button class="pill" onclick="loadPreset('grocery')">Grocery (€/kg)</button>
+                    <button class="pill" onclick="loadPreset('nettiauto')">🚗 Nettiauto (Skoda)</button>
+                    <button class="pill" onclick="loadPreset('newstore')">✨ New Store</button>
+                    <a href="javascript:(function(){try{const h=document.documentElement.outerHTML;navigator.clipboard.writeText(h).then(()=>alert('✅ Sivun koko DOM kopioitu leikepöydälle! Liitä se Harvester Studioon (Ctrl+V).'));}catch(e){alert('Virhe: '+e.message);}})();" class="pill" style="color: #60a5fa; border-color: rgba(59, 130, 246, 0.4); text-decoration: none;" title="Raahaa kirjanmerkkeihin ja klikkaa millä tahansa suojatulla sivulla (esim. Nettiauto) kopioidaksesi sivun DOM:in leikepöydälle!">📌 Harvester Bookmarklet</a>
+                </div>
+
+                <div id="customPresetsContainer" class="preset-bar" style="margin-top: -0.5rem;"></div>
+
+                <textarea id="htmlInput" class="code-input" placeholder="Paste product page HTML source code here (Inspect Element -> Edit as HTML or View Source) or drop a .html file..." ondragover="handleTextareaDragOver(event)" ondrop="handleTextareaDrop(event)"></textarea>
+
+                <div style="margin-top: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                    <label class="btn btn-secondary btn-sm" style="cursor: pointer;">
+                        📁 Upload HTML File
+                        <input type="file" id="fileUpload" accept=".html,.htm,.txt" style="display: none;" onchange="handleFileUpload(event)">
+                    </label>
+
+                    <button class="btn" onclick="runHarvest()">⚡ Harvest Skeleton & Generate</button>
+                </div>
+            </div>
+
+            <!-- OUTPUT COLUMN -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">📊 Harvested Skeleton Report</div>
+                    <div id="reportActions" style="display: none; gap: 0.5rem;">
+                        <button class="btn btn-sm btn-success" onclick="downloadFixture()">💾 Download Fixture</button>
+                        <button class="btn btn-sm btn-secondary" onclick="openGitHubIssue()">🚀 Submit to GitHub</button>
+                    </div>
+                </div>
+
+                <div id="emptyState" style="text-align: center; padding: 4rem 1rem; color: var(--text-muted);">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">🌾</div>
+                    <div style="font-size: 1.1rem; font-weight: 600; color: var(--text-secondary);">No HTML Analyzed Yet</div>
+                    <div style="font-size: 0.85rem; max-width: 360px; margin: 0.5rem auto;">Select a Quick Preset above or paste your product page HTML to harvest its DOM skeleton, prices, and specs.</div>
+                </div>
+
+                <div id="reportContainer" style="display: none;">
+                    <!-- CONFIDENCE & QUALITY AUDIT SECTION -->
+                    <div id="auditSection" style="margin-bottom: 1.25rem; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 0.5rem; padding: 1rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+                            <div>
+                                <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Harvester Confidence &amp; Quality Audit</div>
+                                <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.25rem;">
+                                    <span id="resAuditScore" style="font-size: 1.4rem; font-weight: 800; color: #34d399;">0%</span>
+                                    <span id="resAuditTier" class="stat-badge badge-green">PLATINUM</span>
+                                </div>
+                            </div>
+                            <span style="font-size: 0.75rem; color: var(--text-secondary);">Automated Regression &amp; Trap Shield</span>
+                        </div>
+                        <div id="auditChecklist" style="display: flex; flex-direction: column; gap: 0.35rem;"></div>
+                    </div>
+
+                    <div class="stat-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Store Identity</div>
+                            <div class="stat-value" id="resStoreName">-</div>
+                            <div id="resStoreStatus" class="stat-badge badge-blue">-</div>
+                            <div id="platformBadge" style="margin-top: 0.35rem; display: none;"></div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-label">Cash Price</div>
+                            <div class="stat-value" id="resPrice" style="color: #34d399;">-</div>
+                            <div id="resPriceSelector" class="stat-badge badge-green">-</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-label">Category</div>
+                            <div class="stat-value" id="resCategory">-</div>
+                            <div id="resCategoryBadge" class="stat-badge badge-purple">-</div>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 1rem;">
+                        <div class="stat-label">Product Title</div>
+                        <div style="font-size: 1rem; font-weight: 600; margin-top: 0.25rem;" id="resTitle">-</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted); font-family: monospace;" id="resTitleSelector">-</div>
+                    </div>
+
+                    <!-- SCHEMA.ORG & IDENTIFIERS SECTION -->
+                    <div id="schemaSection" style="display: none; margin-bottom: 1rem; background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 0.5rem; padding: 0.85rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                            <div style="font-size: 0.85rem; font-weight: 700; color: #34d399; display: flex; align-items: center; gap: 0.4rem;">
+                                📦 Schema.org / JSON-LD Tuotetunnisteet
+                            </div>
+                            <span class="stat-badge badge-green">Authoritative Metadata</span>
+                        </div>
+                        <div id="schemaMetadata" style="display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem;"></div>
+                    </div>
+
+                    <div id="unitPriceBox" class="success-box" style="display: none;"></div>
+                    <div id="installmentWarningBox" class="warning-box" style="display: none;"></div>
+
+                    <!-- AUTOMOTIVE VEHICLE INTELLIGENCE SECTION -->
+                    <div id="vehicleSection" style="display: none; margin-bottom: 1.25rem; background: rgba(249, 115, 22, 0.05); border: 1px solid rgba(249, 115, 22, 0.25); border-radius: 0.5rem; padding: 1rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                            <div style="font-size: 0.95rem; font-weight: 700; color: #fb923c; display: flex; align-items: center; gap: 0.5rem;">
+                                🚗 Ajoneuvotiedot &amp; Arvonalenemalaskelma
+                            </div>
+                            <span class="stat-badge badge-orange">Automotive Intelligence</span>
+                        </div>
+                        
+                        <div id="vehicleSpecsGrid" class="stat-grid" style="margin-bottom: 1rem;"></div>
+
+                        <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 0.4rem;">5 Vuoden Arvonalenemakäyrä (Ennuste)</div>
+                        <div id="vehicleDeprecChart" style="margin-bottom: 1rem; background: rgba(0,0,0,0.4); border-radius: 6px; padding: 0.75rem; border: 1px solid rgba(255,255,255,0.08);"></div>
+
+                        <div id="vehicleRunningCosts" style="margin-bottom: 1rem; background: rgba(0,0,0,0.3); border-radius: 6px; padding: 0.75rem; border: 1px solid rgba(255,255,255,0.05); font-size: 0.8rem; line-height: 1.6;"></div>
+
+                        <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 0.4rem;">Autoliikkeiden Hintavertailu &amp; Traficom (1-Klikkaus)</div>
+                        <div id="vehicleDealerLinks" style="display: flex; flex-wrap: wrap; gap: 0.4rem;"></div>
+                    </div>
+
+                    <!-- HARDWARE BREAKDOWN IF PC -->
+                    <div id="hardwareSection" style="display: none; margin-bottom: 1.5rem;">
+                        <div class="card-title" style="font-size: 0.95rem; margin-bottom: 0.5rem;">🖥️ Deconstructed PC Components</div>
+                        <div id="pcPerformanceBox" style="margin-bottom: 0.75rem; padding: 0.75rem; border-radius: 6px; background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.25); font-size: 0.8rem; line-height: 1.5;"></div>
+                        <table class="styled-table" id="hardwareTable">
+                            <thead>
+                                <tr><th>Role</th><th>Extracted Model Query</th><th>Raw Source Spec</th></tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+
+                    <!-- LIVE HINTATUTKA SIMULATION WIDGET -->
+                    <div id="simulationSection" style="margin-bottom: 1.5rem; border-color: rgba(59, 130, 246, 0.4);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                            <div class="stat-label">Live HintaTutka Simulation (How Users Experience This Store)</div>
+                            <span class="stat-badge badge-blue">Extension Preview</span>
+                        </div>
+                        <div style="background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 8px; padding: 1rem; box-shadow: 0 10px 25px rgba(0,0,0,0.5);">
+                            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 0.5rem; margin-bottom: 0.75rem;">
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <span style="color: #38bdf8; font-size: 1.1rem; font-weight: 700;">⚡ HintaTutka</span>
+                                    <span id="simStoreTitle" style="font-size: 0.75rem; color: #94a3b8; font-family: monospace;">store.fi</span>
+                                </div>
+                                <span style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; font-size: 0.7rem; padding: 0.15rem 0.4rem; border-radius: 4px; font-weight: 600;">ACTIVE</span>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; background: rgba(0,0,0,0.3); padding: 0.75rem; border-radius: 6px; margin-bottom: 0.75rem;">
+                                <div>
+                                    <div style="font-size: 0.7rem; color: #94a3b8; text-transform: uppercase; font-weight: 600;">TÄMÄ SIVU</div>
+                                    <div id="simPrice" style="font-size: 1.25rem; font-weight: 700; color: #34d399;">—</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 0.7rem; color: #94a3b8; text-transform: uppercase; font-weight: 600;">VERTAILU / UUTENA</div>
+                                    <div id="simComparison" style="font-size: 1.1rem; font-weight: 700; color: #38bdf8;">—</div>
+                                </div>
+                            </div>
+                            <div id="simDetails" style="font-size: 0.8rem; color: #cbd5e1; line-height: 1.5;"></div>
+                        </div>
+                    </div>
+
+                    <!-- CODE SNIPPET STORES -->
+                    <div class="stat-label">Generated STORES Configuration (HintaTutka.user.js)</div>
+                    <div class="code-block">
+                        <button class="btn btn-sm btn-secondary copy-overlay" onclick="copySnippet('storesSnippet')">📋 Copy</button>
+                        <code id="storesSnippet">// Run harvest to generate</code>
+                    </div>
+
+                    <!-- CODE SNIPPET SELECTORS.JSON -->
+                    <div class="stat-label">Generated Hot-Patch Override (selectors.json)</div>
+                    <div class="code-block">
+                        <button class="btn btn-sm btn-secondary copy-overlay" onclick="copySnippet('jsonSnippet')">📋 Copy</button>
+                        <code id="jsonSnippet">// Run harvest to generate</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: SELECTOR PLAYGROUND -->
+    <div id="tab-tester" class="tab-content">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">🎯 Live CSS Selector Playground</div>
+            </div>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                Test any CSS selector directly against the loaded HTML source code to verify matches, text extraction, and price parsing before deploying.
+            </p>
+
+            <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+                <input type="text" id="customSelectorInput" class="search-bar" style="margin-bottom: 0;" placeholder="Enter CSS Selector (e.g. [data-testid=&quot;price&quot;], .product-price, dl dt)...">
+                <button class="btn" onclick="testCustomSelector()">Test Selector</button>
+            </div>
+
+            <div id="selectorTestResult" style="display: none; margin-top: 1rem;">
+                <div class="stat-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Matches Found</div>
+                        <div class="stat-value" id="testMatchCount">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Parsed Number</div>
+                        <div class="stat-value" id="testParsedPrice">-</div>
+                    </div>
+                </div>
+
+                <div class="stat-label" style="margin-top: 1rem;">Matched Elements Content</div>
+                <div class="code-block" id="testMatchedText" style="max-height: 250px;"></div>
+            </div>
+
+            <!-- VISUAL POINT-AND-CLICK INSPECTOR -->
+            <div style="margin-top: 1.5rem; border-top: 1px solid var(--border); padding-top: 1.25rem;">
+                <div class="card-header" style="border-bottom: none; padding-bottom: 0.25rem;">
+                    <div class="card-title" style="font-size: 1rem;">🔍 Visual Point-and-Click DOM Inspector</div>
+                    <span class="stat-badge badge-purple">Interactive Element Picker</span>
+                </div>
+                <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
+                    Hover and click any element in the rendered document below to automatically synthesize the shortest, collision-free selector:
+                </p>
+                <div id="pickedElementBox" style="display: none; margin-bottom: 0.75rem; padding: 0.75rem 1rem; background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 6px;">
+                    <div style="font-size: 0.75rem; color: #93c5fd; font-weight: 600;">OPTIMAL GENERATED SELECTOR:</div>
+                    <div id="pickedSelectorDisplay" style="font-family: monospace; font-size: 0.95rem; font-weight: 700; color: #60a5fa; margin: 0.25rem 0;"></div>
+                    <div id="pickedSelectorStats" style="font-size: 0.8rem; color: var(--text-secondary);"></div>
+                </div>
+                <div id="inspectorContainer" style="border: 1px solid var(--border); border-radius: 6px; max-height: 380px; overflow: auto; background: #ffffff; color: #111827; padding: 1rem;">
+                    <div id="inspectorTree" style="font-size: 0.85rem;">Load HTML or a preset in Harvester Studio to inspect elements here.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 3: STORES DIRECTORY -->
+    <div id="tab-stores" class="tab-content">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h2 style="font-size: 1.5rem; font-weight: 700;">🏪 161 Supported Finnish & EU Stores</h2>
+                <p style="font-size: 0.85rem; color: var(--text-secondary);">Complete registry of live price scraping rules, category hints, and selector fallbacks.</p>
+            </div>
+
+            <div class="preset-bar" style="margin-bottom: 0;">
+                <button class="pill" onclick="filterStores('all')">All (161)</button>
+                <button class="pill" onclick="filterStores('electronics')">Electronics (90)</button>
+                <button class="pill" onclick="filterStores('vehicles')">Vehicles (28)</button>
+                <button class="pill" onclick="filterStores('grocery')">Grocery (12)</button>
+                <button class="pill" onclick="filterStores('sports')">Sports (14)</button>
+                <button class="pill" onclick="filterStores('furniture')">Furniture (9)</button>
+                <button class="pill" onclick="filterStores('used')">Used (3)</button>
+                <button class="pill" onclick="filterStores('refurbished')">Refurbished (5)</button>
+            </div>
+        </div>
+
+        <input type="text" id="storeSearchInput" class="search-bar" placeholder="🔍 Search stores by name or domain (e.g. Gigantti, Power, IKEA, Telia)..." oninput="renderStoreList()">
+
+        <div class="store-grid" id="storesContainer"></div>
+    </div>
+
+    <!-- TAB 4: INTEGRATION GUIDE -->
+    <div id="tab-guide" class="tab-content">
+        <div class="card">
+            <h2 style="font-size: 1.4rem; font-weight: 700; margin-bottom: 1rem;">📖 How to Add a New Store to HintaTutka</h2>
+            
+            <div style="display: grid; gap: 1.5rem;">
+                <div>
+                    <h3 style="font-size: 1rem; font-weight: 600; color: #60a5fa; margin-bottom: 0.25rem;">Step 1: Harvest the Store DOM</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary);">
+                        Open any product page in your browser. Right-click anywhere on the page and select <b>Inspect</b> or <b>View Page Source</b>.
+                        Copy the HTML and paste it into the <b>Harvester Studio</b> tab above, or use the CLI:
+                    </p>
+                    <div class="code-block">node scripts/harvest-store.mjs https://www.newstore.fi/product/12345</div>
+                </div>
+
+                <div>
+                    <h3 style="font-size: 1rem; font-weight: 600; color: #60a5fa; margin-bottom: 0.25rem;">Step 2: Hot-Patch via selectors.json (Zero Reinstall)</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary);">
+                        Add the generated selector block to <code>selectors.json</code>. The userscript and Chrome extension automatically fetch this file every 12 hours, giving all users instant support without requiring a script update!
+                    </p>
+                </div>
+
+                <div>
+                    <h3 style="font-size: 1rem; font-weight: 600; color: #60a5fa; margin-bottom: 0.25rem;">Step 3: Save Test Fixture & Verify</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary);">
+                        Save the HTML snapshot into <code>tests/fixtures/</code> and run the test suite to ensure 100% zero-regression protection:
+                    </p>
+                    <div class="code-block">node --test</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+const REGISTERED_STORES = [
+  {
+    "name": "Tori Autot",
+    "match": "autot.tori.fi",
+    "category": "vehicles",
+    "selectors": [
+      "[data-testid=\"price\"]",
+      ".car-price",
+      "main .h2",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Tori.fi (Käytetty)",
+    "match": "tori.fi",
+    "category": "used",
+    "selectors": [
+      "main .h2",
+      "[data-testid=\"object-title\"] ~ div .h2",
+      "div.h2"
+    ]
+  },
+  {
+    "name": "Vinted (Käytetty)",
+    "match": "vinted.fi",
+    "category": "used",
+    "selectors": [
+      "[data-testid=\"item-price\"] p",
+      "[data-testid=\"item-price\"]",
+      "[data-testid=\"item-sidebar-price-container\"]",
+      "p.web_ui__Text__subtitle",
+      "h1 ~ div span"
+    ]
+  },
+  {
+    "name": "Huuto.net (Käytetty)",
+    "match": "huuto.net",
+    "category": "used",
+    "selectors": [
+      "[data-testid*=\"price\" i]",
+      ".item-price-container .price",
+      ".price-now",
+      "[class*=\"price\" i]",
+      ".price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Swappie (Kunnostettu)",
+    "match": "swappie.com",
+    "category": "refurbished",
+    "selectors": [
+      "[data-testid*=\"price\" i]",
+      ".price",
+      "[class*=\"Price\" i]",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Taitonetti (Kunnostettu)",
+    "match": "taitonetti.fi",
+    "category": "refurbished",
+    "selectors": [
+      ".product-price",
+      ".price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Fonum (Kunnostettu)",
+    "match": "fonum.fi",
+    "category": "refurbished",
+    "selectors": [
+      ".product-price",
+      ".price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Kamerastore (Kunnostettu)",
+    "match": "kamerastore.com",
+    "category": "refurbished",
+    "selectors": [
+      ".price__sale .price-item--sale",
+      ".price__regular .price-item--regular",
+      ".product__info-container .price-item",
+      ".price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Hinta.fi",
+    "match": "hinta.fi",
+    "category": "electronics",
+    "selectors": [
+      ".hv-price-min",
+      "[itemprop=\"lowPrice\"]",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Verkkokauppa.com",
+    "match": "verkkokauppa.com",
+    "category": "electronics",
+    "selectors": [
+      "[data-price=\"current\"]",
+      "ins[data-price]",
+      "[class*=\"Price-sc\"] ins",
+      "[class*=\"ProductPrice\"] [data-price]"
+    ]
+  },
+  {
+    "name": "Gigantti",
+    "match": "gigantti.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid=\"price-container\"]",
+      "[data-testid=\"price-container\"] span",
+      "[class*=\"price-box\"] [class*=\"price\"]",
+      ".product-price-container"
+    ]
+  },
+  {
+    "name": "Power",
+    "match": "power.fi",
+    "category": "electronics",
+    "selectors": [
+      "pwr-price",
+      ".product-price",
+      "pwr-price [class*=\"price\"]"
+    ]
+  },
+  {
+    "name": "Proshop",
+    "match": "proshop.fi",
+    "category": "electronics",
+    "selectors": [
+      "#site-product-price .site-currency-attention",
+      ".site-currency-attention"
+    ]
+  },
+  {
+    "name": "Jimm's",
+    "match": "jimms.fi",
+    "category": "electronics",
+    "selectors": [
+      ".price--pdp",
+      ".price--pdp [itemprop=\"price\"]",
+      ".price.price--sale-colored",
+      ".price__amount",
+      ".product-box-price [itemprop=\"price\"]",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Datatronic",
+    "match": "datatronic.fi",
+    "category": "electronics",
+    "selectors": [
+      ".current-price span[itemprop=\"price\"]",
+      ".current-price .price",
+      ".product-price"
+    ]
+  },
+  {
+    "name": "Multitronic",
+    "match": "multitronic.fi",
+    "category": "electronics",
+    "selectors": [
+      "#product-price",
+      ".price-box .price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Tietokonekauppa.fi",
+    "match": "tietokonekauppa.fi",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price-new"
+    ]
+  },
+  {
+    "name": "Data-Systems",
+    "match": "data-systems.fi",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      ".price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Komponenttikauppa.fi",
+    "match": "komponenttikauppa.fi",
+    "category": "electronics",
+    "selectors": [
+      ".price-item--regular",
+      ".product__price",
+      ".price"
+    ]
+  },
+  {
+    "name": "Cruzbroker",
+    "match": "cruzbroker.fi",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      ".price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "MaxGaming",
+    "match": "maxgaming.fi",
+    "category": "electronics",
+    "selectors": [
+      ".Prisrea",
+      ".Prisord",
+      "[itemprop=\"price\"]",
+      ".product-price"
+    ]
+  },
+  {
+    "name": "VPD Pelikauppa",
+    "match": "vpd.fi",
+    "category": "electronics",
+    "selectors": [
+      ".product-info-main .price",
+      ".price-box .price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Puolenkuun Pelit",
+    "match": "puolenkuunpelit.com",
+    "category": "electronics",
+    "selectors": [
+      ".productSpecialPrice",
+      "#productPrices",
+      ".productPrice"
+    ]
+  },
+  {
+    "name": "Veikon Kone",
+    "match": "veikonkone.fi",
+    "category": "electronics",
+    "selectors": [
+      ".product-info-price .price",
+      "[data-price-type=\"finalPrice\"]",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Euronics",
+    "match": "euronics.fi",
+    "category": "electronics",
+    "selectors": [
+      ".price-box .price",
+      ".product-price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Kärkkäinen",
+    "match": "karkkainen.com",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Prisma",
+    "match": "prisma.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-test-id*=\"price\"]",
+      "[class*=\"ProductMainInfo\"] [class*=\"price\"]",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Telia",
+    "match": "telia.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-test*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Elisa",
+    "match": "elisa.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "DNA",
+    "match": "dna.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "HobbyHall",
+    "match": "hobbyhall.fi",
+    "category": "electronics",
+    "selectors": [
+      ".c-price__new",
+      ".c-price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Bigbox",
+    "match": "bigbox.fi",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      ".price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Kasuplan",
+    "match": "kasuplan.fi",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      ".price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Mikromafia",
+    "match": "mikromafia.fi",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      ".price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "TeraStore",
+    "match": "terastore.fi",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      ".price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "DigiDreamer",
+    "match": "digidreamer.fi",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      ".price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "CS MEGASTORE",
+    "match": "csmegastore",
+    "category": "electronics",
+    "selectors": [
+      ".v-product-details__price",
+      ".v-product-details__price-wrap [itemprop=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "e-ville.com",
+    "match": "e-ville.com",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      ".price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "SatShop.fi",
+    "match": "satshop.fi",
+    "category": "electronics",
+    "selectors": [
+      ".price-box .price",
+      ".product-price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Dustin",
+    "match": "dustin",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".c-price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Amazon.de",
+    "match": "amazon.de",
+    "category": "electronics",
+    "selectors": [
+      "#corePriceDisplay_desktop_feature_div .priceToPay",
+      "#corePrice_feature_div .priceToPay",
+      "#corePriceDisplay_desktop_feature_div .apex-pricetopay-value",
+      "#apex_desktop .priceToPay",
+      "#corePriceDisplay_desktop_feature_div .a-price:not(.a-text-price)",
+      "#corePrice_feature_div .a-price:not(.a-text-price)",
+      ".a-price.priceToPay"
+    ]
+  },
+  {
+    "name": "Rajala Pro Shop",
+    "match": "rajalacamera.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-price-type=\"finalPrice\"] .price",
+      ".price-final_price [data-price-type=\"finalPrice\"]",
+      ".product-info-price .price",
+      ".price-wrapper .price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Foto Nordic",
+    "match": "fotonordic.fi",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      ".price-final_price .price",
+      "[data-price-type=\"finalPrice\"]",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Kameraliike",
+    "match": "kameraliike.fi",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      "[itemprop=\"price\"]",
+      "[class*=\"product-price\"]",
+      ".price-current",
+      ".price"
+    ]
+  },
+  {
+    "name": "Foto Monza",
+    "match": "fotomonza.com",
+    "category": "electronics",
+    "selectors": [
+      ".summary .price ins .woocommerce-Price-amount",
+      ".summary .price > .woocommerce-Price-amount",
+      ".entry-summary .woocommerce-Price-amount",
+      ".woocommerce-Price-amount",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Scandinavian Photo",
+    "match": "scandinavianphoto.fi",
+    "category": "electronics",
+    "selectors": [
+      ".sp-pdp-product-price",
+      "[class*=\"sp-pdp-product-price\"]",
+      "[itemprop=\"price\"]",
+      ".product-price"
+    ]
+  },
+  {
+    "name": "JAS Kamerakauppa",
+    "match": "jaskamerakauppa.fi",
+    "category": "electronics",
+    "selectors": [
+      ".current-price [itemprop=\"price\"]",
+      ".current-price span",
+      ".product-price .current-price",
+      ".product-price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Telefoto",
+    "match": "telefoto.fi",
+    "category": "electronics",
+    "selectors": [
+      ".tf-pp-pricebox .woocommerce-Price-amount",
+      ".summary .price ins .woocommerce-Price-amount",
+      ".summary .price > .woocommerce-Price-amount",
+      ".woocommerce-Price-amount",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "XXL",
+    "match": "xxl.fi",
+    "category": "sports",
+    "selectors": [
+      "[data-testid*=\"price\" i]",
+      ".price-item",
+      ".product-price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Varuste.net",
+    "match": "varuste.net",
+    "category": "sports",
+    "selectors": [
+      ".item_price",
+      ".price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Intersport",
+    "match": "intersport.fi",
+    "category": "sports",
+    "selectors": [
+      "[data-testid*=\"price\" i]",
+      ".product-price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Budget Sport",
+    "match": "budgetsport.fi",
+    "category": "sports",
+    "selectors": [
+      "[data-testid*=\"price\" i]",
+      ".product-price",
+      ".price-current",
+      ".current-price",
+      ".price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Scandinavian Outdoor",
+    "match": "scandinavianoutdoor.fi",
+    "category": "sports",
+    "selectors": [
+      ".product-price",
+      ".price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Stadium",
+    "match": "stadium.fi",
+    "category": "sports",
+    "selectors": [
+      ".product-price",
+      ".price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Partioaitta",
+    "match": "partioaitta.fi",
+    "category": "sports",
+    "selectors": [
+      ".product-price",
+      ".price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Haglöfs",
+    "match": "haglofs.com",
+    "category": "sports",
+    "selectors": [
+      "[data-testid*=\"price\" i]",
+      ".product-price",
+      ".sales .value",
+      ".price .value",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Hintaseuranta",
+    "match": "hintaseuranta.fi",
+    "category": "electronics",
+    "selectors": [
+      ".price",
+      ".cheapest-price",
+      "[itemprop=\"price\"]",
+      ".product-details-price"
+    ]
+  },
+  {
+    "name": "Yliopiston Apteekki",
+    "match": "ya.fi",
+    "category": "grocery",
+    "selectors": [
+      ".product-price",
+      ".price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Lyko",
+    "match": "lyko.com",
+    "category": "electronics",
+    "selectors": [
+      "[data-test*=\"price\" i]",
+      ".product-price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Kicks",
+    "match": "kicks.fi",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      ".price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Musti ja Mirri",
+    "match": "mustijamirri.fi",
+    "category": "grocery",
+    "selectors": [
+      ".product-price",
+      ".price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Zooplus",
+    "match": "zooplus.fi",
+    "category": "grocery",
+    "selectors": [
+      "[data-testid*=\"price\" i]",
+      ".product-price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Peten Koiratarvike",
+    "match": "petenkoiratarvike.com",
+    "category": "grocery",
+    "selectors": [
+      ".product-price",
+      ".price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Adlibris",
+    "match": "adlibris.com",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid*=\"price\" i]",
+      ".product-price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Suomalainen Kirjakauppa",
+    "match": "suomalainen.com",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      ".price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "S-kaupat",
+    "match": "s-kaupat.fi",
+    "category": "grocery",
+    "selectors": [
+      "[data-test-id=\"product-price__unit-price\"]",
+      "[data-test-id*=\"price\"]",
+      "[class*=\"ProductPrice\"]"
+    ]
+  },
+  {
+    "name": "K-Ruoka",
+    "match": "k-ruoka.fi",
+    "category": "grocery",
+    "selectors": [
+      "[data-testid=\"product-unit-price\"]",
+      "[data-testid*=\"price\"]",
+      "[class*=\"price-value\"]",
+      "[class*=\"ProductPrice\"]"
+    ]
+  },
+  {
+    "name": "Fiksuruoka",
+    "match": "fiksuruoka.fi",
+    "category": "grocery",
+    "selectors": [
+      ".product__price",
+      ".price-item--sale",
+      ".price-item--regular",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Matsmart",
+    "match": "matsmart.fi",
+    "category": "grocery",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Ruohonjuuri",
+    "match": "ruohonjuuri.fi",
+    "category": "electronics",
+    "selectors": [
+      ".product__price",
+      ".price-item--regular",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Tokmanni",
+    "match": "tokmanni.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-price-type=\"finalPrice\"]",
+      ".price-box .price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Puuilo",
+    "match": "puuilo.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-price-type=\"finalPrice\"]",
+      ".price-box .price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "IKEA",
+    "match": "ikea.com",
+    "category": "furniture",
+    "selectors": [
+      "[data-testid=\"pip-price\"]",
+      ".pip-temp-price",
+      ".pip-price",
+      ".pip-temp-price__integer",
+      ".pip-price__integer"
+    ]
+  },
+  {
+    "name": "JYSK",
+    "match": "jysk.fi",
+    "category": "furniture",
+    "selectors": [
+      ".ssr-product-price__value",
+      ".product-price-value",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Sotka",
+    "match": "sotka.fi",
+    "category": "furniture",
+    "selectors": [
+      ".product-price",
+      ".price-now",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Asko",
+    "match": "asko.fi",
+    "category": "furniture",
+    "selectors": [
+      ".product-price",
+      ".price-now",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Masku",
+    "match": "masku.com",
+    "category": "furniture",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Isku",
+    "match": "isku.fi",
+    "category": "furniture",
+    "selectors": [
+      ".price-item--sale",
+      ".price-item--regular",
+      ".product__price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Veke",
+    "match": "veke.fi",
+    "category": "furniture",
+    "selectors": [
+      "[data-price-type=\"finalPrice\"]",
+      ".product-price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Finnish Design Shop",
+    "match": "finnishdesignshop.fi",
+    "category": "furniture",
+    "selectors": [
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "K-Rauta",
+    "match": "k-rauta.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".price-view",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Bauhaus",
+    "match": "bauhaus.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-price-type=\"finalPrice\"]",
+      ".price-box .price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Taloon.com",
+    "match": "taloon.com",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      ".price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Netrauta",
+    "match": "netrauta.fi",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      ".price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Motonet",
+    "match": "motonet.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Biltema",
+    "match": "biltema.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Clas Ohlson",
+    "match": "clasohlson.com",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      ".price-value",
+      "[class*=\"product-price\" i]",
+      "[class*=\"ProductPrice\" i]",
+      "[class*=\"price-box\" i]",
+      "[data-testid*=\"price\" i]",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Jula",
+    "match": "jula.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Rusta",
+    "match": "rusta.com",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Stockmann",
+    "match": "stockmann.com",
+    "category": "electronics",
+    "selectors": [
+      ".price .value",
+      ".product-price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Nettiauto",
+    "match": "nettiauto.com",
+    "category": "vehicles",
+    "selectors": [
+      ".details-page-header__item-price-main",
+      "[data-price]",
+      ".details-page-header__item-price"
+    ]
+  },
+  {
+    "name": "Kamux",
+    "match": "kamux.fi",
+    "category": "vehicles",
+    "selectors": [
+      ".car-price__current",
+      ".car-price",
+      "[data-price]"
+    ]
+  },
+  {
+    "name": "Saka",
+    "match": "saka.fi",
+    "category": "vehicles",
+    "selectors": [
+      ".car-price",
+      ".price-tag",
+      "[data-price]"
+    ]
+  },
+  {
+    "name": "Rinta-Jouppi",
+    "match": "rinta-jouppi.com",
+    "category": "vehicles",
+    "selectors": [
+      ".vehicle-price__value",
+      ".vehicle-price",
+      "[data-price]"
+    ]
+  },
+  {
+    "name": "Autotie",
+    "match": "autotie.fi",
+    "category": "vehicles",
+    "selectors": [
+      ".vehicle-price",
+      ".price",
+      "[data-price]"
+    ]
+  },
+  {
+    "name": "Autotalli",
+    "match": "autotalli.com",
+    "category": "vehicles",
+    "selectors": [
+      "[itemprop=\"price\"]",
+      "[data-testid*=\"price\"]",
+      ".vehicle-price",
+      ".price"
+    ]
+  },
+  {
+    "name": "K-Auto",
+    "match": "k-auto.fi",
+    "category": "vehicles",
+    "selectors": [
+      ".price__amount",
+      "[data-testid*=\"price\"]",
+      ".vehicle-price",
+      ".price"
+    ]
+  },
+  {
+    "name": "Hedin Automotive",
+    "match": "hedinautomotive.fi",
+    "category": "vehicles",
+    "selectors": [
+      ".price-current",
+      ".car-price",
+      ".vehicle-price",
+      ".price"
+    ]
+  },
+  {
+    "name": "Bilar99e",
+    "match": "bilar99e.fi",
+    "category": "vehicles",
+    "selectors": [
+      ".car-price",
+      "[data-price]",
+      ".price-current",
+      ".price"
+    ]
+  },
+  {
+    "name": "VaihtoPlus",
+    "match": "vaihtoplus.fi",
+    "category": "vehicles",
+    "selectors": [
+      ".price-value",
+      ".vehicle-price",
+      ".car-price",
+      ".price"
+    ]
+  },
+  {
+    "name": "Autolle.com",
+    "match": "autolle.com",
+    "category": "vehicles",
+    "selectors": [
+      ".price-tag",
+      ".car-price",
+      ".vehicle-price",
+      ".price"
+    ]
+  },
+  {
+    "name": "Veho",
+    "match": "veho.fi",
+    "category": "vehicles",
+    "selectors": [
+      ".vehicle-price",
+      "[data-price]",
+      ".price-current",
+      ".price"
+    ]
+  },
+  {
+    "name": "Delta Auto",
+    "match": "delta.fi",
+    "category": "vehicles",
+    "selectors": [
+      ".price-main",
+      ".vehicle-price",
+      ".car-price",
+      ".price"
+    ]
+  },
+  {
+    "name": "MS-Auto",
+    "match": "ms-auto.fi",
+    "category": "vehicles",
+    "selectors": [
+      ".car-price",
+      ".vehicle-price",
+      ".price-tag",
+      ".price"
+    ]
+  },
+  {
+    "name": "Nettimoto",
+    "match": "nettimoto.com",
+    "category": "vehicles",
+    "selectors": [
+      ".details-page-header__item-price-main",
+      "[data-price]",
+      ".details-page-header__item-price",
+      ".price"
+    ]
+  },
+  {
+    "name": "Nettikaravaani",
+    "match": "nettikaravaani.com",
+    "category": "vehicles",
+    "selectors": [
+      ".details-page-header__item-price-main",
+      "[data-price]",
+      ".details-page-header__item-price",
+      ".price"
+    ]
+  },
+  {
+    "name": "Nettivene",
+    "match": "nettivene.com",
+    "category": "vehicles",
+    "selectors": [
+      ".details-page-header__item-price-main",
+      "[data-price]",
+      ".details-page-header__item-price",
+      ".price"
+    ]
+  },
+  {
+    "name": "Nettikone",
+    "match": "nettikone.com",
+    "category": "vehicles",
+    "selectors": [
+      ".details-page-header__item-price-main",
+      "[data-price]",
+      ".details-page-header__item-price",
+      ".price"
+    ]
+  },
+  {
+    "name": "J. Rinta-Jouppi",
+    "match": "rintajouppi.fi",
+    "category": "vehicles",
+    "selectors": [
+      ".vehicle-price",
+      "[data-price]",
+      ".car-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Kiesi",
+    "match": "kiesi.fi",
+    "category": "vehicles",
+    "selectors": [
+      ".car-price",
+      ".vehicle-price",
+      "[data-price]",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Vaihtokaara",
+    "match": "vaihtokaara.fi",
+    "category": "vehicles",
+    "selectors": [
+      ".vehicle-price",
+      ".car-price",
+      "[data-price]",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "LänsiAuto",
+    "match": "lansiauto.fi",
+    "category": "vehicles",
+    "selectors": [
+      ".vehicle-price",
+      ".car-price",
+      "[data-testid*=\"price\"]",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Wetteri",
+    "match": "wetteri.fi",
+    "category": "vehicles",
+    "selectors": [
+      ".vehicle-price",
+      ".car-price",
+      "[data-price]",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Autokeskus",
+    "match": "autokeskus.fi",
+    "category": "vehicles",
+    "selectors": [
+      ".vehicle-price",
+      ".car-price",
+      "[data-price]",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Motored",
+    "match": "motored.fi",
+    "category": "vehicles",
+    "selectors": [
+      ".vehicle-price",
+      ".price-current",
+      "[data-price]",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Bike World",
+    "match": "bikeworld.fi",
+    "category": "vehicles",
+    "selectors": [
+      ".vehicle-price",
+      ".product-price",
+      "[data-price]",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Biketeam",
+    "match": "biketeam.fi",
+    "category": "vehicles",
+    "selectors": [
+      ".vehicle-price",
+      ".product-price",
+      "[data-price]",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Autodoc.fi",
+    "match": "autodoc.fi",
+    "category": "electronics",
+    "selectors": [
+      ".product-price__price",
+      "[data-price]",
+      ".product-price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Trodo.fi",
+    "match": "trodo.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-price-type=\"finalPrice\"]",
+      ".price-box .price",
+      ".product-price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Skruvat.fi",
+    "match": "skruvat.fi",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      "[data-testid*=\"price\"]",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "24MX",
+    "match": "24mx.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".m-product-price",
+      ".product-price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "XLmoto",
+    "match": "xlmoto.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".m-product-price",
+      ".product-price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Storm Motor",
+    "match": "storm-motor.fi",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      ".price-box .price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Thomann",
+    "match": "thomann.de",
+    "category": "electronics",
+    "selectors": [
+      ".price-wrapper .price",
+      ".fx-product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "F-Musiikki",
+    "match": "f-musiikki.fi",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      ".price--current",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "St. Paul's Sound",
+    "match": "stpaulssound.fi",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      ".price-box .price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "HifiStudio",
+    "match": "hifistudio.fi",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      ".price-item--sale",
+      ".price-item--regular",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "MarekSound",
+    "match": "mareks.fi",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      ".price-box .price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Kruunuradio",
+    "match": "kruunuradio.fi",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      ".price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Zalando",
+    "match": "zalando.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid=\"pdp-price-container\"] span",
+      "[data-testid*=\"price\"]",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Boozt",
+    "match": "boozt.com",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Booztlet",
+    "match": "booztlet.com",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "About You",
+    "match": "aboutyou.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid=\"finalPrice\"]",
+      "[data-testid*=\"price\"]",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Sokos",
+    "match": "sokos.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Ellos",
+    "match": "ellos.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Marimekko",
+    "match": "marimekko.com",
+    "category": "electronics",
+    "selectors": [
+      "[data-price-type=\"finalPrice\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Bike-Discount",
+    "match": "bike-discount.de",
+    "category": "sports",
+    "selectors": [
+      "#netz-price",
+      ".price--content",
+      ".product--price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Bike24",
+    "match": "bike24.com",
+    "category": "sports",
+    "selectors": [
+      ".price__value",
+      "[data-testid*=\"price\"]",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Bikeshop.fi",
+    "match": "bikeshop.fi",
+    "category": "sports",
+    "selectors": [
+      ".product-price",
+      ".price-now",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Outnorth",
+    "match": "outnorth.fi",
+    "category": "sports",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Ruoto",
+    "match": "ruoto.fi",
+    "category": "sports",
+    "selectors": [
+      ".product-price",
+      ".price-now",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Retkitukku",
+    "match": "retkitukku.fi",
+    "category": "sports",
+    "selectors": [
+      "[data-price-type=\"finalPrice\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "IKH",
+    "match": "ikh.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "HalpaHalli",
+    "match": "halpahalli.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-price-type=\"finalPrice\"]",
+      ".price-box .price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Minimani",
+    "match": "minimani.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-price-type=\"finalPrice\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Stark",
+    "match": "stark-suomi.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Byggmax",
+    "match": "byggmax.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Kodin1",
+    "match": "kodin1.com",
+    "category": "furniture",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Coolshop",
+    "match": "coolshop.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "CDON",
+    "match": "cdon.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Konsolinet",
+    "match": "konsolinet.fi",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      ".price-now",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Fitnesstukku",
+    "match": "fitnesstukku.fi",
+    "category": "grocery",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Aminopörssi",
+    "match": "aminoporssi.fi",
+    "category": "grocery",
+    "selectors": [
+      ".price-item--sale",
+      ".price-item--regular",
+      ".product-price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "PPS-Shop",
+    "match": "pps-shop.fi",
+    "category": "grocery",
+    "selectors": [
+      ".product-price",
+      ".price-box .price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Cocopanda",
+    "match": "cocopanda.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Olo-Apteekki",
+    "match": "oloapteekki.fi",
+    "category": "grocery",
+    "selectors": [
+      "[data-price-type=\"finalPrice\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Apple Store",
+    "match": "apple.com",
+    "category": "electronics",
+    "selectors": [
+      ".rf-pdp-prices-price",
+      ".as-price-currentprice",
+      "[data-autom=\"full-price\"]",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Samsung Store",
+    "match": "samsung.com",
+    "category": "electronics",
+    "selectors": [
+      ".pd-buying-price__new-price",
+      "[data-testid*=\"price\"]",
+      ".cost-box__price-now",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Lenovo Store",
+    "match": "lenovo.com",
+    "category": "electronics",
+    "selectors": [
+      ".price-title",
+      "[data-testid*=\"price\"]",
+      ".saleprice",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Amazon.se",
+    "match": "amazon.se",
+    "category": "electronics",
+    "selectors": [
+      ".a-price .a-offscreen",
+      "#priceblock_ourprice",
+      "#corePrice_feature_div .a-offscreen"
+    ]
+  },
+  {
+    "name": "MPB (Kunnostettu)",
+    "match": "mpb.com",
+    "category": "refurbished",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  }
+];
+let currentHarvestResult = null;
+let currentDetectedPlatform = null;
+
+// Service Worker Registration for Offline PWA Support
+if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+// Tab switcher
+function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    
+    const tabEl = document.getElementById('tab-' + tabId);
+    if (tabEl) tabEl.classList.add('active');
+    
+    const targetBtn = btn || document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+    if (targetBtn) targetBtn.classList.add('active');
+
+    if (tabId === 'stores') renderStoreList();
+    if (tabId === 'tester' && currentHarvestResult) {
+        renderVisualInspector(currentHarvestResult.html);
+    }
+}
+
+// Preset loader
+const PRESETS = {
+    power: '<!DOCTYPE html><html><head><title>PCSPECIALIST PRIME 504 - Power.fi</title><script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"PCSPECIALIST PRIME 504","sku":"14700F-RX9070XT","gtin13":"5051234567890","brand":{"@type":"Brand","name":"PCSpecialist"},"offers":{"@type":"Offer","price":1899.00,"priceCurrency":"EUR","availability":"https://schema.org/InStock"}}<\/script></head><body><h1>PCSPECIALIST PRIME 504 I7-14/16/1TB/RX9070XT PELITIETOKONE</h1><div class="product-price">1 899,00 €</div><table class="specs-table"><tr><th>Suoritin</th><td>Intel Core i7-14700F</td></tr><tr><th>Näytönohjain</th><td>AMD Radeon RX 9070 XT 16 Gt</td></tr><tr><th>RAM-muisti</th><td>16 GB DDR5 5600 MHz</td></tr><tr><th>Tallennustila</th><td>1 TB M.2 NVMe SSD</td></tr><tr><th>Virtalähde</th><td>750 W 80+ Gold</td></tr></table></body></html>',
+    gigantti: '<!DOCTYPE html><html><head><title>Lenovo LOQ 17IRR9 - Gigantti verkkokauppa</title><script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Lenovo LOQ 17IRR9","sku":"83DV004NMX","gtin13":"0197532890123","brand":{"@type":"Brand","name":"Lenovo"},"offers":{"@type":"Offer","price":1299.00,"priceCurrency":"EUR"}}<\/script></head><body><h1>Lenovo LOQ 17IRR9 i5-14/8/1TB/3050 pelitietokone</h1><div class="product-price">1 299,00 €</div><dl class="specification-list"><dt>Prosessorin malli</dt><dd>Intel® Core™ i5-14400</dd><dt>Näytönohjaimen malli</dt><dd>NVIDIA GeForce RTX 3050</dd><dt>Asennettu RAM (GB)</dt><dd>8</dd><dt>Tallennuskapasiteetti (GB)</dt><dd>1000</dd><dt>Tallennusliitäntä</dt><dd>M.2 PCIe NVMe SSD</dd><dt>Piirisarja</dt><dd>Intel B760</dd></dl></body></html>',
+    jimms: '<!DOCTYPE html><html><head><title>Jimm\'s GtG Voidwalker 5070 Ti, pelitietokone - Jimm\'s</title></head><body><h1>Jimm\'s GtG Voidwalker 5070 Ti, pelitietokone</h1><div class="price">2 499,00 €</div><div class="product-description"><p>Prosessori: AMD Ryzen 7 9850X3D, 4,7 / 5,6 GHz<br>Emolevy: GIGABYTE, AMD X870 -piirisarjaan pohjautuva<br>Näytönohjain: PNY NVIDIA GeForce RTX 5070 Ti, 16 GB GDDR7<br>Keskusmuisti: 32 GB (2 x 16 GB) DDR5 5600 MHz<br>Massamuisti: 2 TB M.2 PCIe 4.0 NVMe SSD<br>Kotelo: Phanteks EX5 Plus<br>Virtalähde: 850 W 80+ Gold</p></div></body></html>',
+    verkkokauppa: '<!DOCTYPE html><html><head><title>Blackstorm R9 5090 – Verkkokauppa.com</title><script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Blackstorm R9 5090 Gaming Computer","sku":"987654","gtin13":"6430012345678","brand":{"@type":"Brand","name":"Blackstorm"},"offers":{"@type":"Offer","price":4799.99,"priceCurrency":"EUR"}}<\/script></head><body><h1>Blackstorm R9 5090 Gaming Computer</h1><span data-qa="price">4 799,99 €</span><ul><li>AMD Ryzen 9 9950X3D -suoritin</li><li>NVIDIA GeForce RTX 5090 32 Gt -näytönohjain</li><li>64 Gt DDR5 6000 MHz -keskusmuisti</li><li>2 Tt M.2 NVMe SSD -tallennustila</li><li>ASUS TUF GAMING X870E-PLUS WIFI7 -emolevy</li><li>1000 W 80+ Platinum -virtalähde</li></ul></body></html>',
+    grocery: '<!DOCTYPE html><html><head><title>Juhla Mokka Kahvi 500g - S-kaupat.fi</title><script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Juhla Mokka Kahvi 500g","gtin13":"6411300000494","brand":"Paulig","offers":{"@type":"Offer","price":4.99,"priceCurrency":"EUR"}}<\/script></head><body><h1>Juhla Mokka Kahvi 500g</h1><span data-test-id="product-price-final">4,99 €</span><div data-test-id="unit-price">9,98 €/kg</div></body></html>',
+    nettiauto: '<!DOCTYPE html><html><head><title>Skoda Karoq 2.0 TDI 115 Ambition DSG Autom. Farmari 2022 - Vaihtoauto - Nettiauto</title></head><body><h1 class="details-page-header__item-title">Skoda Karoq</h1><div class="details-page-header__item-type">2.0 TDI 115 Ambition DSG Autom.</div><div class="details-page-header__item-price"><div class="details-page-header__item-price-main">25 900 &euro;</div><span class="details-page-header__item-price_tax">Sis. ALV</span></div><div class="vehicle-info-box"><div class="vehicle-info-box__vehicle-info">Rekisterinumero</div><div class="vehicle-info-box__vehicle-det">IPP-174</div></div><div class="vehicle-info-box"><div class="vehicle-info-box__vehicle-info">Mittarilukema</div><div class="vehicle-info-box__vehicle-det">34 000 km</div></div><div class="vehicle-info-box"><div class="vehicle-info-box__vehicle-info">Moottori</div><div class="vehicle-info-box__vehicle-det">2,0 l, Diesel</div></div><div class="vehicle-info-box"><div class="vehicle-info-box__vehicle-info">Vuosimalli</div><div class="vehicle-info-box__vehicle-det">2022</div></div><div class="vehicle-info-box"><div class="vehicle-info-box__vehicle-info">Vaihteisto</div><div class="vehicle-info-box__vehicle-det">Automaatti</div></div><div class="vehicle-info-box"><div class="vehicle-info-box__vehicle-info">Vetotapa</div><div class="vehicle-info-box__vehicle-det">Etuveto</div></div></body></html>',
+    newstore: '<!DOCTYPE html><html><head><title>Sony WH-1000XM5 Kuulokkeet - UusiVerkkokauppa.fi</title><script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Sony WH-1000XM5","gtin13":"4548736132573","brand":"Sony","offers":{"@type":"Offer","price":349.00,"priceCurrency":"EUR"}}<\/script></head><body><h1 class="pdp-title">Sony WH-1000XM5 Langattomat Vastamelukuulokkeet</h1><div data-testid="pdp-price">349,00 €</div><del class="old-price">419,00 €</del><span class="installment">29,90 € / kk</span><table class="specs"><tr><th>Tyyppi</th><td>Vastamelukuulokkeet</td></tr><tr><th>Akunkesto</th><td>30h</td></tr></table></body></html>'
+};
+
+function loadPreset(key) {
+    document.getElementById('htmlInput').value = PRESETS[key] || '';
+    runHarvest();
+}
+
+function clearInput() {
+    document.getElementById('htmlInput').value = '';
+    document.getElementById('reportContainer').style.display = 'none';
+    document.getElementById('emptyState').style.display = 'block';
+    document.getElementById('reportActions').style.display = 'none';
+}
+
+function handleFileUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        document.getElementById('htmlInput').value = e.target.result;
+        runHarvest();
+    };
+    reader.readAsText(file);
+}
+
+function handleTextareaDragOver(event) {
+    event.preventDefault();
+}
+
+function handleTextareaDrop(event) {
+    event.preventDefault();
+    if (event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0]) {
+        const file = event.dataTransfer.files[0];
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            document.getElementById('htmlInput').value = e.target.result;
+            runHarvest();
+        };
+        reader.readAsText(file);
+    }
+}
+
+// LocalStorage User Presets Management
+function saveCurrentAsPreset() {
+    const rawHtml = document.getElementById('htmlInput').value.trim();
+    if (!rawHtml) {
+        alert('Paste HTML or analyze a page first before saving as a preset.');
+        return;
+    }
+    const name = prompt('Enter a name for this custom preset:', (currentHarvestResult ? currentHarvestResult.storeName : 'My Store') + ' Preset');
+    if (!name) return;
+
+    try {
+        const existing = JSON.parse(localStorage.getItem('ht_user_presets') || '{}');
+        existing[name] = rawHtml;
+        localStorage.setItem('ht_user_presets', JSON.stringify(existing));
+        renderCustomPresetsBar();
+        alert(`Saved preset "${name}" to your browser storage!`);
+    } catch (_) {
+        alert('Could not save preset to local storage.');
+    }
+}
+
+function deleteCustomPreset(name) {
+    try {
+        const existing = JSON.parse(localStorage.getItem('ht_user_presets') || '{}');
+        delete existing[name];
+        localStorage.setItem('ht_user_presets', JSON.stringify(existing));
+        renderCustomPresetsBar();
+    } catch (_) {}
+}
+
+function renderCustomPresetsBar() {
+    const container = document.getElementById('customPresetsContainer');
+    if (!container) return;
+    try {
+        const existing = JSON.parse(localStorage.getItem('ht_user_presets') || '{}');
+        const keys = Object.keys(existing);
+        if (keys.length === 0) {
+            container.innerHTML = '';
+            return;
+        }
+        container.innerHTML = '';
+        const lbl = document.createElement('span');
+        lbl.style.cssText = 'font-size: 0.75rem; color: #34d399; align-self: center; font-weight: 600;';
+        lbl.textContent = 'My Presets:';
+        container.appendChild(lbl);
+        for (const k of keys) {
+            const pill = document.createElement('span');
+            pill.className = 'pill';
+            pill.style.cssText = 'display: inline-flex; align-items: center; gap: 0.3rem;';
+
+            const loadBtn = document.createElement('span');
+            loadBtn.style.cursor = 'pointer';
+            loadBtn.textContent = '💾 ' + k;
+            loadBtn.addEventListener('click', () => {
+                try {
+                    const saved = JSON.parse(localStorage.getItem('ht_user_presets') || '{}');
+                    if (Object.prototype.hasOwnProperty.call(saved, k)) {
+                        document.getElementById('htmlInput').value = saved[k];
+                        runHarvest();
+                    }
+                } catch (_) {}
+            });
+
+            const delBtn = document.createElement('span');
+            delBtn.style.cssText = 'color: #ef4444; font-weight: 700; cursor: pointer; margin-left: 0.2rem;';
+            delBtn.title = 'Delete preset';
+            delBtn.textContent = '×';
+            delBtn.addEventListener('click', () => deleteCustomPreset(k));
+
+            pill.appendChild(loadBtn);
+            pill.appendChild(delBtn);
+            container.appendChild(pill);
+        }
+    } catch (_) {}
+}
+
+// Client-Side Price Parser
+function parsePriceNumber(str) {
+    if (!str || typeof str !== 'string') return null;
+    let s = str.replace(/\s+|\u00a0/g, '').replace(/€|EUR|,-/gi, '').trim();
+    if (s.endsWith(',-')) s = s.slice(0, -2);
+    if (s.includes(',') && s.includes('.')) {
+        if (s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g, '').replace(',', '.');
+        else s = s.replace(/,/g, '');
+    } else if (s.includes(',')) {
+        s = s.replace(',', '.');
+    }
+    const val = parseFloat(s);
+    return Number.isFinite(val) ? val : null;
+}
+
+function isBotChallenge(text) {
+    if (!text || typeof text !== 'string') return false;
+    const lower = text.toLowerCase();
+    return (
+        lower.includes('challenges.cloudflare.com') ||
+        lower.includes('<title>just a moment...</title>') ||
+        lower.includes('cf-browser-verification') ||
+        lower.includes('attention required! | cloudflare') ||
+        lower.includes('enable javascript and cookies to continue') ||
+        lower.includes('checking your browser before accessing') ||
+        lower.includes('security check by cloudflare') ||
+        lower.includes('ddos-guard') ||
+        lower.includes('shieldsquare') ||
+        (lower.includes('turnstile') && lower.includes('moment'))
+    );
+}
+
+// E-Commerce Platform Detector
+function detectEcommercePlatform(rawHtml) {
+    const html = rawHtml || '';
+    if (/cdn\.shopify\.com|window\.Shopify|ShopifyAnalytics|shopify-payment-button/i.test(html)) {
+        return {
+            name: 'Shopify',
+            badge: 'Shopify Store',
+            universalSelectors: ['[data-product-price]', '.product__price', '.price-item--sale', 'form[action*="/cart"] .price'],
+            description: 'Global standard Shopify platform. Universal price selectors supported.'
+        };
+    }
+    if (/wp-content\/plugins\/woocommerce|woocommerce-Price-amount|single_add_to_cart_button/i.test(html)) {
+        return {
+            name: 'WooCommerce',
+            badge: 'WooCommerce (WP)',
+            universalSelectors: ['.woocommerce-Price-amount', 'p.price ins .amount', '.price .amount'],
+            description: 'WordPress WooCommerce e-commerce. Standard currency class supported.'
+        };
+    }
+    if (/mage\/cookies|data-price-box|catalog-product-view|product-info-price/i.test(html)) {
+        return {
+            name: 'Magento',
+            badge: 'Magento / Adobe',
+            universalSelectors: ['[data-price-type="finalPrice"]', '.price-box .price', '.product-info-price .price'],
+            description: 'Magento enterprise architecture with data-price-type attributes.'
+        };
+    }
+    if (/mycashflow\.fi|MCF\.|class=["'][^"']*ProductPrice/i.test(html)) {
+        return {
+            name: 'MyCashFlow',
+            badge: 'MyCashFlow (FI)',
+            universalSelectors: ['.ProductPrice', 'span[itemprop="price"]', '.BuyFormPrice'],
+            description: 'Kotimainen MyCashFlow-verkkokauppa-alusta.'
+        };
+    }
+    if (/prestashop|modules\/ps_|id=["']our_price_display/i.test(html)) {
+        return {
+            name: 'PrestaShop',
+            badge: 'PrestaShop',
+            universalSelectors: ['.current-price span[itemprop="price"]', '#our_price_display', '.product-price'],
+            description: 'PrestaShop platform with microdata itemprop price.'
+        };
+    }
+    if (html.includes('id="__NEXT_DATA__"') || html.includes('id="__NUXT__"')) {
+        return {
+            name: 'Next.js / Nuxt',
+            badge: 'Modern SSR / Hydrated',
+            universalSelectors: ['[data-testid*="price"]', '[data-price]', '[itemprop="price"]'],
+            description: 'React/Vue Server-Side Rendered application with embedded hydration state.'
+        };
+    }
+    return null;
+}
+
+function applyPlatformSelectors() {
+    if (!currentDetectedPlatform) return;
+    const primary = currentDetectedPlatform.universalSelectors[0];
+    document.getElementById('customSelectorInput').value = primary;
+    switchTab('tester', null);
+    testCustomSelector();
+}
+
+// Automotive Valuation & Operating Cost Engine
+function calculateVehicleDepreciation(currentPrice, year, mileage) {
+    if (!currentPrice || currentPrice <= 0) return null;
+    const nowYear = new Date().getFullYear();
+    const carYear = (year && year >= 1990 && year <= nowYear + 1) ? year : (nowYear - 2);
+    const carMileage = (mileage !== null && mileage !== undefined && Number.isFinite(mileage) && mileage >= 0) ? mileage : Math.max(5000, (nowYear - carYear) * 18000);
+    const carAge = Math.max(0, nowYear - carYear);
+
+    const cumFactors = [1.0, 0.84, 0.722, 0.636, 0.566, 0.509, 0.463, 0.424, 0.390, 0.360];
+    const ageFactor = carAge < cumFactors.length ? cumFactors[carAge] : Math.max(0.18, 0.36 * Math.pow(0.92, carAge - 9));
+
+    const estimatedNewPrice = Math.round(currentPrice / ageFactor);
+    const startYear = Math.min(carYear, nowYear);
+    const endYear = Math.max(nowYear + 4, carYear + 5);
+    const points = [];
+
+    for (let y = startYear; y <= endYear; y++) {
+        const pointAge = y - carYear;
+        let ptPrice;
+        if (y === nowYear) {
+            ptPrice = currentPrice;
+        } else if (y < nowYear) {
+            const f = pointAge < cumFactors.length ? cumFactors[pointAge] : Math.max(0.18, 0.36 * Math.pow(0.92, pointAge - 9));
+            ptPrice = Math.round(estimatedNewPrice * f);
+        } else {
+            const futureAge = pointAge;
+            const f = futureAge < cumFactors.length ? cumFactors[futureAge] : Math.max(0.18, 0.36 * Math.pow(0.92, futureAge - 9));
+            ptPrice = Math.round(estimatedNewPrice * f);
+        }
+        const ptKm = Math.round(carMileage + (y - nowYear) * 18000);
+        points.push({
+            year: y,
+            age: pointAge,
+            price: Math.max(1000, ptPrice),
+            mileage: Math.max(0, ptKm),
+            isCurrent: y === nowYear
+        });
+    }
+
+    const totalDeprec = estimatedNewPrice - currentPrice;
+    const monthsElapsed = Math.max(6, carAge * 12);
+    const monthlyDeprec = Math.round(totalDeprec / monthsElapsed);
+    const perKmDeprec = carMileage > 0 ? (totalDeprec / carMileage) : 0;
+    const savingsPercent = Math.round((totalDeprec / estimatedNewPrice) * 100);
+
+    return {
+        estimatedNewPrice,
+        annualDepreciation: Math.round(totalDeprec / Math.max(1, carAge || 1)),
+        monthlyDepreciation: monthlyDeprec,
+        perKmDepreciation: parseFloat(perKmDeprec.toFixed(2)),
+        savingsFromNew: totalDeprec,
+        savingsPercent,
+        points
+    };
+}
+
+function estimateFinnishVehicleRunningCosts(engineOrFuel, maybeFuel = null) {
+    const parts = [];
+    if (typeof engineOrFuel === 'string' && engineOrFuel.trim()) parts.push(engineOrFuel.trim());
+    if (typeof maybeFuel === 'string' && maybeFuel.trim()) parts.push(maybeFuel.trim());
+    const text = (parts.length > 0 ? parts.join(' ') : String(engineOrFuel || '')).toLowerCase();
+
+    const isPhev = /(?<![a-z0-9äöå])(?:plug-in|phev|lataushybridi|ladattava\s*hybridi|sähköhybridi|twin\s*engine|recharge)(?![a-z0-9äöå])/i.test(text) ||
+        (/(?<![a-z0-9äöå])sähkö(?![a-z0-9äöå])/i.test(text) && /(?<![a-z0-9äöå])(?:bensiini|diesel|hybridi?)(?![a-z0-9äöå])/i.test(text));
+    const isHybrid = !isPhev && /(?<![a-z0-9äöå])(?:hybridi?|mhev|hev|mild[-\s]*hybrid|kevyt\s*hybridi)(?![a-z0-9äöå])/i.test(text);
+    const isDiesel = /(?<![a-z0-9äöå])diesel(?![a-z0-9äöå])/i.test(text);
+    const isElectric = !isPhev && !isHybrid && !isDiesel &&
+        /(?<![a-z0-9äöå])(?:täyssähkö[a-zäöå]*|sähköauto|sähkö|electric|bev|ev|full\s*electric)(?![a-z0-9äöå])/i.test(text);
+
+    let basicTax = 190;
+    let powerSourceTax = 0;
+    let fuelCostPer100km = 11.50;
+    let fuelTypeLabel = 'Bensiini';
+
+    if (isPhev) {
+        basicTax = 95;
+        powerSourceTax = 45;
+        fuelCostPer100km = 6.50;
+        fuelTypeLabel = 'Plug-in Hybridi';
+    } else if (isElectric) {
+        basicTax = 65;
+        powerSourceTax = 120;
+        fuelCostPer100km = 2.70;
+        fuelTypeLabel = 'Täyssähkö';
+    } else if (isDiesel) {
+        basicTax = 220;
+        powerSourceTax = 460;
+        fuelCostPer100km = 9.70;
+        fuelTypeLabel = 'Diesel';
+    } else if (isHybrid) {
+        basicTax = 135;
+        powerSourceTax = 0;
+        fuelCostPer100km = 8.40;
+        fuelTypeLabel = 'Hybridi';
+    }
+
+    const totalTaxAnnual = basicTax + powerSourceTax;
+    const annualKm = 18000;
+    const annualFuelCost = Math.round((fuelCostPer100km / 100) * annualKm);
+
+    return {
+        fuelTypeLabel,
+        basicTax,
+        powerSourceTax,
+        totalTaxAnnual,
+        fuelCostPer100km: +fuelCostPer100km.toFixed(2),
+        annualFuelCost,
+        annualTotalOperating: totalTaxAnnual + annualFuelCost
+    };
+}
+
+function buildVehicleDepreciationSvg(dep) {
+    if (!dep || !dep.points || dep.points.length === 0) return '';
+    const w = 480;
+    const h = 180;
+    const padX = 40;
+    const padY = 25;
+    const pts = dep.points;
+    const minP = Math.min(...pts.map(p => p.price)) * 0.85;
+    const maxP = Math.max(...pts.map(p => p.price)) * 1.08;
+    const pRange = Math.max(1, maxP - minP);
+
+    const coords = pts.map((p, idx) => {
+        const x = padX + (idx / (pts.length - 1)) * (w - padX * 2);
+        const y = h - padY - ((p.price - minP) / pRange) * (h - padY * 2);
+        return { ...p, x: Math.round(x), y: Math.round(y) };
+    });
+
+    const pathD = coords.reduce((acc, c, idx) => idx === 0 ? `M ${c.x} ${c.y}` : `${acc} L ${c.x} ${c.y}`, '');
+    const areaD = `${pathD} L ${coords[coords.length - 1].x} ${h - padY} L ${coords[0].x} ${h - padY} Z`;
+
+    const cur = coords.find(c => c.isCurrent) || coords[0];
+
+    return `<svg viewBox="0 0 ${w} ${h}" style="width: 100%; height: auto; display: block; overflow: visible;">
+        <defs>
+            <linearGradient id="vehGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f97316" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#f97316" stop-opacity="0.0"/>
+            </linearGradient>
+        </defs>
+        <line x1="${padX}" y1="${h - padY}" x2="${w - padX}" y2="${h - padY}" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+        <path d="${areaD}" fill="url(#vehGrad)"/>
+        <path d="${pathD}" fill="none" stroke="#f97316" stroke-width="2.5" stroke-linecap="round"/>
+        ${coords.map(c => `<circle cx="${c.x}" cy="${c.y}" r="${c.isCurrent ? 5 : 3}" fill="${c.isCurrent ? '#ffffff' : '#fb923c'}" stroke="#f97316" stroke-width="2"/>`).join('')}
+        ${coords.map(c => `<text x="${c.x}" y="${h - 8}" text-anchor="middle" font-size="9" fill="#94a3b8" font-family="sans-serif">${c.year}</text>`).join('')}
+        <circle cx="${cur.x}" cy="${cur.y}" r="8" fill="none" stroke="#f97316" stroke-width="1.5" stroke-dasharray="2 2"/>
+        <text x="${cur.x}" y="${cur.y - 10}" text-anchor="middle" font-size="11" font-weight="700" fill="#f8fafc" font-family="sans-serif">${Math.round(cur.price).toLocaleString('fi-FI')} €</text>
+    </svg>`;
+}
+
+function buildAutomotiveMarketLinks(makeModel, regPlate) {
+    const q = encodeURIComponent(makeModel || '');
+    const qPlus = q.replace(/%20/g, '+');
+    const reg = regPlate ? encodeURIComponent(regPlate.trim().toUpperCase()) : '';
+    return [
+        { name: 'Hedin', url: `https://www.hedinautomotive.fi/vaihtoautot/?search=${q}` },
+        { name: 'Auto1', url: `https://www.auto1.fi/haku/${qPlus}` },
+        { name: 'Kamux', url: `https://www.kamux.fi/vaihtoautot?q=${q}` },
+        { name: 'Saka', url: `https://saka.fi/fi/vaihtoautot/?search=${q}` },
+        { name: 'J. Rinta-Jouppi', url: `https://www.rintajouppi.fi/vaihtoautot/?q=${q}` },
+        { name: 'K-Auto', url: `https://www.k-auto.fi/vaihtoautot/haku/?query=${q}` },
+        { name: 'Nettiauto', url: `https://www.nettiauto.com/vaihtoautot?q=${q}` },
+        { name: 'Tori Autot', url: `https://www.tori.fi/recommerce/forsale/search?q=${q}&category=car` },
+        { name: 'Mobile.de (Saksa)', url: `https://suchen.mobile.de/fahrzeuge/search.html?dam=0&isSearchRequest=true&vc=Car&sb=rel&q=${q}` },
+        { name: 'AutoScout24 (EU)', url: `https://www.autoscout24.com/lst?query=${q}` },
+        ...(reg ? [
+            { name: `Traficom Tarkastus (${regPlate})`, url: `https://asiointi.traficom.fi/omaliikenne/fi/ajoneuvot/tarkastus` },
+            { name: `Motonet (${regPlate})`, url: `https://www.motonet.fi/rekisterihaku?reg=${reg}` },
+            { name: `Biltema (${regPlate})`, url: `https://www.biltema.fi/etsi-rekisterinumerolla/?registrationNumber=${reg}` }
+        ] : [])
+    ];
+}
+
+// Prebuilt PC Performance & Headroom Index
+function calculatePrebuiltPerformanceIndex(components, price) {
+    if (!components || components.length === 0 || !price || price <= 0) return null;
+    const gpu = components.find(c => c.role === 'GPU');
+    const cpu = components.find(c => c.role === 'CPU');
+
+    const gpuTiers = [
+        { regex: /RTX\s*5090/i, score: 360, tdp: 600 },
+        { regex: /RTX\s*5080/i, score: 270, tdp: 400 },
+        { regex: /RTX\s*5070\s*Ti/i, score: 215, tdp: 300 },
+        { regex: /RTX\s*5070/i, score: 175, tdp: 250 },
+        { regex: /RTX\s*4090/i, score: 260, tdp: 450 },
+        { regex: /RTX\s*4080/i, score: 210, tdp: 320 },
+        { regex: /RTX\s*4070\s*Ti/i, score: 175, tdp: 285 },
+        { regex: /RTX\s*4070\s*Super/i, score: 155, tdp: 220 },
+        { regex: /RTX\s*4070/i, score: 140, tdp: 200 },
+        { regex: /RTX\s*4060\s*Ti/i, score: 105, tdp: 160 },
+        { regex: /RTX\s*4060/i, score: 85, tdp: 115 },
+        { regex: /RTX\s*3060/i, score: 60, tdp: 170 },
+        { regex: /RX\s*9070\s*XT/i, score: 200, tdp: 300 },
+        { regex: /RX\s*7900\s*XTX/i, score: 220, tdp: 355 },
+        { regex: /RX\s*7800\s*XT/i, score: 140, tdp: 260 },
+        { regex: /RX\s*7600/i, score: 75, tdp: 165 }
+    ];
+
+    let foundGpu = null;
+    if (gpu) {
+        foundGpu = gpuTiers.find(t => t.regex.test(gpu.query || ''));
+    }
+
+    if (!foundGpu) return null;
+
+    const fpsPer100Eur = +((foundGpu.score / price) * 100).toFixed(1);
+    let rating = 'Tasapainoinen hinta-tehosuhde';
+    let ratingColor = '#60a5fa';
+    if (fpsPer100Eur >= 9.5) {
+        rating = 'Huippuluokan Hinta-Tehosuhde 🚀';
+        ratingColor = '#34d399';
+    } else if (fpsPer100Eur < 7.0) {
+        rating = 'Korkea hinta suorituskykyyn nähden 💸';
+        ratingColor = '#fbbf24';
+    }
+
+    const cpuTdp = /i9|9950X|7950X/i.test(cpu?.query || '') ? 250 : (/i7|9800X3D|7800X3D|9700X/i.test(cpu?.query || '') ? 160 : 100);
+    const estimatedPeakWatts = foundGpu.tdp + cpuTdp + 60;
+
+    return {
+        gpuScore: foundGpu.score,
+        fpsPer100Eur,
+        rating,
+        ratingColor,
+        estimatedPeakWatts
+    };
+}
+
+async function runHarvest() {
+    const rawInput = document.getElementById('htmlInput').value.trim();
+    if (!rawInput) return;
+
+    // Check if input is a live URL instead of HTML source code
+    if (rawInput.startsWith('http://') || rawInput.startsWith('https://')) {
+        const url = rawInput;
+        const emptyState = document.getElementById('emptyState');
+        const reportContainer = document.getElementById('reportContainer');
+        const reportActions = document.getElementById('reportActions');
+        reportContainer.style.display = 'none';
+        reportActions.style.display = 'none';
+        emptyState.style.display = 'block';
+        emptyState.innerHTML = '<div style="font-size: 2.5rem; margin-bottom: 0.5rem; animation: pulse 1.5s infinite;">🌐</div>' +
+            '<div style="font-size: 1rem; font-weight: 600; color: #60a5fa;">Live URL havaittu: ' + escapeHtml(url) + '</div>' +
+            '<div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.25rem;">Haetaan sivun HTML-koodia välityspalvelimien kautta...</div>';
+
+        const proxies = [
+            'https://api.allorigins.win/raw?url=' + encodeURIComponent(url),
+            'https://corsproxy.io/?' + encodeURIComponent(url),
+            'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(url)
+        ];
+
+        let fetchedHtml = null;
+        for (const pUrl of proxies) {
+            try {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 6000);
+                const res = await fetch(pUrl, { signal: controller.signal });
+                clearTimeout(timer);
+                if (res.ok) {
+                    const text = await res.text();
+                    if (text && text.length > 500 && (text.includes('<html') || text.includes('<!DOCTYPE') || text.includes('<body'))) {
+                        if (!isBotChallenge(text)) {
+                            fetchedHtml = text;
+                            break;
+                        }
+                    }
+                }
+            } catch (_) {}
+        }
+
+        if (fetchedHtml) {
+            document.getElementById('htmlInput').value = fetchedHtml;
+            executeHarvest(fetchedHtml, url);
+            return;
+        }
+
+        // Direct browser fetching blocked by Cloudflare/Turnstile/CORS
+        emptyState.innerHTML = '<div style="text-align: left; background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 0.5rem; padding: 1.25rem;">' +
+            '<div style="font-size: 1.05rem; font-weight: 700; color: #fbbf24; display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">' +
+                '🛡️ Sivusto on suojattu Cloudflare / Bot-estolla (esim. Nettiauto)' +
+            '</div>' +
+            '<p style="font-size: 0.875rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 0.75rem;">' +
+                'Sivuston suojaus (kuten Nettiauto Turnstile) vaatii selaimen ihmistarkistuksen. Julkinen välityspalvelin saa vain Cloudflaren <code>&lt;title&gt;Just a moment...&lt;/title&gt;</code> -varmistussivun.' +
+            '</p>' +
+            '<div style="font-size: 0.85rem; font-weight: 600; color: #e2e8f0; margin-bottom: 0.5rem;">Näin saat sivun oikean HTML-koodin sekunnissa:</div>' +
+            '<div style="display: flex; flex-direction: column; gap: 0.6rem; font-size: 0.85rem; color: var(--text-secondary);">' +
+                '<div style="background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 6px; padding: 0.75rem;">' +
+                    '<div style="color: #60a5fa; font-weight: 600; margin-bottom: 0.25rem;">✨ Tapa 1: 1-Klikkaus Harvester Bookmarklet (Suositus):</div>' +
+                    '<div>Raahaa tämä painike selaimesi kirjanmerkkipalkkiin:</div>' +
+                    '<a href="javascript:(function(){try{const h=document.documentElement.outerHTML;navigator.clipboard.writeText(h).then(()=>alert(\'✅ Sivun koko DOM kopioitu leikepöydälle! Liitä se Harvester Studioon (Ctrl+V).\'));}catch(e){alert(\'Virhe: \'+e.message);}})();" class="btn btn-sm btn-secondary" style="margin-top: 0.4rem; display: inline-flex; cursor: move;" onclick="alert(\'Raahaa tämä nappi selaimesi kirjanmerkkipalkkiin, tai kopioi sen linkki kirjanmerkiksi!\'); return false;">📌 ⚡ HintaTutka DOM Harvester</a>' +
+                    '<div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.35rem;">Kun olet tuotesivulla tai autonsivulla, klikkaa tätä kirjanmerkkiä ja paina täällä <b>Ctrl + V</b>!</div>' +
+                '</div>' +
+                '<div><strong>Tapa 2 (Lähdekoodi):</strong> Avaa sivu &rarr; Paina <kbd style="background: rgba(255,255,255,0.1); padding: 0.15rem 0.4rem; border-radius: 3px;">Ctrl + U</kbd> &rarr; Valitse kaikki (<kbd>Ctrl + A</kbd>) &rarr; Kopioi (<kbd>Ctrl + C</kbd>) &rarr; Liitä tähän tekstikenttään.</div>' +
+                '<div><strong>Tapa 3 (Esivalinta):</strong> Testaa Nettiautoa heti valmiilla Skoda Karoq -fixtuurella klikkaamalla ylhäältä <strong>🚗 Nettiauto (Skoda)</strong>!</div>' +
+                '<div><strong>Tapa 4 (Komentoriviltä):</strong>' +
+                    '<div style="background: rgba(0,0,0,0.5); padding: 0.5rem 0.75rem; border-radius: 4px; font-family: monospace; color: #34d399; margin-top: 0.25rem;">node scripts/harvest-store.mjs ' + escapeHtml(url) + '</div>' +
+                '</div>' +
+            '</div>' +
+        '</div>';
+        return;
+    }
+
+    executeHarvest(rawInput, null);
+}
+
+function escapeHtml(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function harvestJsonLd(doc) {
+    const scripts = doc.querySelectorAll('script[type="application/ld+json"]');
+    for (const sc of scripts) {
+        try {
+            const raw = JSON.parse(sc.textContent);
+            const queue = Array.isArray(raw) ? [...raw] : [raw];
+            while (queue.length > 0) {
+                const item = queue.shift();
+                if (!item || typeof item !== 'object') continue;
+                if (Array.isArray(item['@graph'])) queue.push(...item['@graph']);
+                const type = item['@type'];
+                const isProduct = type === 'Product' || (Array.isArray(type) && type.includes('Product'));
+                const isVehicle = type === 'Car' || type === 'Vehicle' || (Array.isArray(type) && (type.includes('Car') || type.includes('Vehicle')));
+                if (isProduct || isVehicle) {
+                    return {
+                        name: item.name || null,
+                        sku: item.sku || null,
+                        mpn: item.mpn || null,
+                        ean: item.gtin13 || item.gtin || item.ean || null,
+                        brand: item.brand ? (typeof item.brand === 'string' ? item.brand : item.brand.name) : null,
+                        category: item.category || null,
+                        price: item.offers ? (Array.isArray(item.offers) ? item.offers[0]?.price : item.offers?.price) : null,
+                        currency: item.offers ? (Array.isArray(item.offers) ? item.offers[0]?.priceCurrency : item.offers?.priceCurrency) : null,
+                        availability: item.offers ? (Array.isArray(item.offers) ? item.offers[0]?.availability : item.offers?.availability) : null,
+                        vehicleModelDate: item.vehicleModelDate || null,
+                        mileageFromOdometer: item.mileageFromOdometer ? (item.mileageFromOdometer.value || item.mileageFromOdometer) : null,
+                        vin: item.vehicleIdentificationNumber || null
+                    };
+                }
+            }
+        } catch (_) {}
+    }
+    return null;
+}
+
+function executeHarvest(rawHtml, sourceUrl) {
+    if (isBotChallenge(rawHtml)) {
+        const emptyState = document.getElementById('emptyState');
+        const reportContainer = document.getElementById('reportContainer');
+        const reportActions = document.getElementById('reportActions');
+        reportContainer.style.display = 'none';
+        reportActions.style.display = 'none';
+        emptyState.style.display = 'block';
+        emptyState.innerHTML = '<div style="text-align: left; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 0.5rem; padding: 1.25rem;">' +
+            '<div style="font-size: 1.05rem; font-weight: 700; color: #f87171; display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">' +
+                '⛔ Syötetty HTML on Cloudflaren robottitarkistus ("Just a moment..."), ei oikea tuotesivu!' +
+            '</div>' +
+            '<p style="font-size: 0.875rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 0.75rem;">' +
+                'Tämä koodi sisältää vain Cloudflaren Turnstile-haasteen, joten tuotteen hintoja tai teknisiä tietoja ei ole ladattu vielä tähän dokumenttiin.' +
+            '</p>' +
+            '<div style="font-size: 0.85rem; font-weight: 600; color: #e2e8f0; margin-bottom: 0.5rem;">Miten saat oikeat tiedot:</div>' +
+            '<div style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6;">' +
+                '<div>1. Avaa tuotesivu selaimessa &rarr; Paina <kbd style="background: rgba(255,255,255,0.1); padding: 0.15rem 0.4rem; border-radius: 3px;">Ctrl + U</kbd> (tai hiiren oikealla &rarr; <em>Näytä sivun lähdekoodi</em>).</div>' +
+                '<div>2. Kopioi koko teksti (<kbd>Ctrl + A</kbd> ja <kbd>Ctrl + C</kbd>).</div>' +
+                '<div>3. Tyhjennä tämä kenttä ja liitä oikea lähdekoodi tähän, tai klikkaa ylhäältä <strong>🚗 Nettiauto (Skoda)</strong>!</div>' +
+            '</div>' +
+        '</div>';
+        return;
+    }
+
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(rawHtml, 'text/html');
+
+    // Strip SVG tags to prevent SVG coordinate decimals from being parsed as prices
+    doc.querySelectorAll('svg').forEach(s => s.remove());
+
+    // 1. Identify Store & Platform
+    const docTitle = doc.title || '';
+    let domain = 'unknown-store.fi';
+    let storeName = 'Unknown Store';
+    let isRegistered = false;
+
+    if (sourceUrl) {
+        try {
+            const u = new URL(sourceUrl);
+            domain = u.hostname.replace(/^www\./, '');
+        } catch (_) {}
+    }
+
+    for (const s of REGISTERED_STORES) {
+        const cleanName = s.name.toLowerCase().replace(/[^a-z0-9äöå]/g, '');
+        if (docTitle.toLowerCase().includes(cleanName) || rawHtml.includes(s.match) || domain.includes(s.match)) {
+            domain = s.match;
+            storeName = s.name;
+            isRegistered = true;
+            break;
+        }
+    }
+
+    if (!isRegistered) {
+        const suffixM = docTitle.match(/[-|–—]\s*([a-zA-Z0-9äöåÄÖÅ.\-_ ]+)$/);
+        if (suffixM) {
+            const raw = suffixM[1].trim();
+            domain = raw.includes('.') ? raw.toLowerCase() : raw.toLowerCase().replace(/\s+/g, '') + '.fi';
+            storeName = raw.charAt(0).toUpperCase() + raw.slice(1);
+        }
+    }
+
+    // Platform Autodetection
+    currentDetectedPlatform = detectEcommercePlatform(rawHtml);
+    const platformEl = document.getElementById('platformBadge');
+    if (currentDetectedPlatform) {
+        platformEl.style.display = 'block';
+        platformEl.innerHTML = `<span class="stat-badge badge-cyan">${currentDetectedPlatform.badge}</span> <button class="pill" style="font-size: 0.65rem; padding: 0.1rem 0.4rem; margin-left: 0.25rem;" onclick="applyPlatformSelectors()">⚡ Käytä universaalia sääntöä</button>`;
+    } else {
+        platformEl.style.display = 'none';
+    }
+
+    // 2. Schema.org / JSON-LD Data
+    const jsonLd = harvestJsonLd(doc);
+
+    // 3. Identify Title
+    const h1 = doc.querySelector('h1');
+    const title = h1 ? h1.textContent.trim() : (jsonLd?.name || docTitle.split(/[-|–—]/)[0].trim() || 'Unknown Title');
+    const titleSelector = h1 ? (h1.className ? 'h1.' + h1.className.split(/\s+/)[0] : 'h1') : 'title';
+
+    // 4. Identify Price (rejecting installment and strikethrough)
+    const installmentRx = /(?:\/|\b)kk\b|erissä|luotto|osamaksu|\/month/i;
+    const strikeRx = /<del|<s\b|line-through|text-decoration:\s*line-through|old-price|was-price|strikethrough/i;
+
+    let candidateSelectors = [];
+    let discoveredPrice = null;
+    let rejectedInstallment = null;
+
+    // Scan data-price attributes first (Nettiauto, Power, etc.)
+    const dataPriceElems = doc.querySelectorAll('[data-price], [data-product-price]');
+    for (const el of dataPriceElems) {
+        const val = el.getAttribute('data-price') || el.getAttribute('data-product-price');
+        const p = parsePriceNumber(val);
+        if (p && p > 0.5) {
+            const attr = el.hasAttribute('data-price') ? 'data-price' : 'data-product-price';
+            candidateSelectors.push('[' + attr + ']');
+            if (!discoveredPrice) discoveredPrice = p;
+        }
+    }
+
+    // Scan semantic classes (including automotive)
+    const classElems = doc.querySelectorAll('.details-page-header__item-price-main, .car-price__current, .vehicle-price__value, .vehicle-price, .product-price, .price--pdp, .price__amount, .pip-price, .price');
+    for (const el of classElems) {
+        if (el.closest('.slider-ad, .slider, .related, .recommend, .promo, footer')) continue;
+        const txt = el.textContent || '';
+        if (installmentRx.test(txt)) { rejectedInstallment = txt.trim(); continue; }
+        if (strikeRx.test(el.outerHTML)) continue;
+        const p = parsePriceNumber(txt);
+        if (p && p > 0.5) {
+            candidateSelectors.push('.' + el.className.split(/\s+/)[0]);
+            if (!discoveredPrice) discoveredPrice = p;
+        }
+    }
+
+    if (!discoveredPrice && jsonLd?.price) {
+        const p = parseFloat(jsonLd.price);
+        if (Number.isFinite(p) && p > 0.5) {
+            discoveredPrice = p;
+            candidateSelectors.push('[itemprop="price"]');
+        }
+    }
+
+    if (candidateSelectors.length === 0) {
+        candidateSelectors = ['.product-price', '.price', '[itemprop="price"]'];
+    }
+    candidateSelectors = [...new Set(candidateSelectors)];
+
+    // Check selector uniqueness & collision in DOM
+    const primarySel = candidateSelectors[0];
+    let primaryMatches = 0;
+    try {
+        primaryMatches = doc.querySelectorAll(primarySel).length;
+    } catch (_) {}
+
+    // 5. Category
+    let category = 'electronics';
+    if (/vaihtoauto|henkilöauto|pakettiauto|autot|ajoneuvo|skoda|volkswagen|toyota|volvo|mercedes|bmw|audi|ford|kia|hyundai|karoq|octavia|golf|corolla|yaris/i.test(title) || /nettiauto|kamux|saka|rinta-jouppi|autotie|hedinautomotive/i.test(domain) || jsonLd?.vehicleModelDate) {
+        category = 'vehicles';
+    } else if (/kahvi|maito|ruoka|jauheliha|leipä|ravintolisä/i.test(title)) category = 'grocery';
+    else if (/takki|kengät|sukset|reppu|ulkoilu/i.test(title)) category = 'sports';
+    else if (/pöytä|sohva|sänky|tuoli|lipasto/i.test(title)) category = 'furniture';
+
+    // 6. Automotive Deconstruction & Taxes
+    let vehicleData = null;
+    if (category === 'vehicles') {
+        vehicleData = {
+            makeModel: title.split(/\s+/).slice(0, 2).join(' '),
+            regPlate: null,
+            mileage: null,
+            year: null,
+            engine: null,
+            transmission: null,
+            driveType: null,
+            seller: null,
+            depreciation: null,
+            runningCosts: null
+        };
+
+        const infoBoxes = doc.querySelectorAll('.vehicle-info-box, .car-spec-box, dl, tr');
+        for (const box of infoBoxes) {
+            const keyEl = box.querySelector('.vehicle-info-box__vehicle-info, dt, th');
+            const valEl = box.querySelector('.vehicle-info-box__vehicle-det, dd, td');
+            if (!keyEl || !valEl) continue;
+            const k = keyEl.textContent.trim().toLowerCase();
+            const v = valEl.textContent.trim();
+
+            if (/rekisterinumero|rekisteritunnus|rek\.?\s*nro/i.test(k) && !vehicleData.regPlate) {
+                const m = v.match(/\b([A-ZÅÄÖ]{2,3}-\d{1,3})\b/);
+                if (m) vehicleData.regPlate = m[1].toUpperCase();
+            } else if (/mittarilukema|ajomäärä|ajettu/i.test(k) && !vehicleData.mileage) {
+                const m = v.replace(/\s+/g, '').match(/(\d+)(?:km)?/i);
+                if (m) vehicleData.mileage = parseInt(m[1], 10);
+            } else if (/vuosimalli|mallivuosi/i.test(k) && !vehicleData.year) {
+                const m = v.match(/\b(19\d{2}|20\d{2})\b/);
+                if (m) vehicleData.year = parseInt(m[1], 10);
+            } else if (/moottori|polttoaine/i.test(k) && !vehicleData.engine) {
+                vehicleData.engine = v;
+            } else if (/vaihteisto/i.test(k) && !vehicleData.transmission) {
+                vehicleData.transmission = v;
+            } else if (/vetotapa/i.test(k) && !vehicleData.driveType) {
+                vehicleData.driveType = v;
+            }
+        }
+
+        if (jsonLd) {
+            if (jsonLd.vehicleModelDate && !vehicleData.year) vehicleData.year = parseInt(jsonLd.vehicleModelDate, 10);
+            if (jsonLd.mileageFromOdometer && !vehicleData.mileage) vehicleData.mileage = parseInt(jsonLd.mileageFromOdometer, 10);
+        }
+
+        if (discoveredPrice) {
+            vehicleData.depreciation = calculateVehicleDepreciation(discoveredPrice, vehicleData.year || 2023, vehicleData.mileage || 40000);
+        }
+        vehicleData.runningCosts = estimateFinnishVehicleRunningCosts(vehicleData.engine || title);
+    }
+
+    // 7. PC Hardware Breakdown & FPS/€ Performance Index
+    const components = [];
+    const fullText = doc.body ? doc.body.textContent : rawHtml;
+    
+    const cpuM = fullText.match(/(?:Ryzen|Intel Core|i[3579]-|Core Ultra)\s*[^\n<,]+/i);
+    if (cpuM) components.push({ role: 'CPU', query: cpuM[0].trim(), raw: cpuM[0].trim() });
+
+    const gpuM = fullText.match(/(?:GeForce|Radeon|RTX|RX)\s*\d{4}[^\n<,]+/i);
+    if (gpuM) components.push({ role: 'GPU', query: gpuM[0].trim(), raw: gpuM[0].trim() });
+
+    const ramM = fullText.match(/\b(\d{1,3})\s*(?:GB|Gt)\s*(?:\(.*?\))?\s*(?:DDR[45])?[^\n<,]*?(?:RAM|keskusmuisti)?/i);
+    if (ramM) components.push({ role: 'RAM', query: ramM[0].trim(), raw: ramM[0].trim() });
+
+    const ssdM = fullText.match(/\b(\d{1,2})\s*(?:TB|Tt|GB|Gt)\s*(?:M\.2|PCIe|NVMe|SSD)/i);
+    if (ssdM) components.push({ role: 'STORAGE', query: ssdM[0].trim(), raw: ssdM[0].trim() });
+
+    const moboM = fullText.match(/(?:ASUS|MSI|GIGABYTE|ASRock)?[^\n<,]*(?:B650|X870|B760|Z790|B850)[^\n<,]*/i);
+    if (moboM && !/näytönohjain/i.test(moboM[0])) {
+        const cleanMobo = moboM[0].replace(/-piirisarjaan pohjautuva/i, '').trim();
+        components.push({ role: 'MOBO', query: cleanMobo, raw: moboM[0].trim() });
+    }
+
+    const psuM = fullText.match(/\b(\d{3,4})\s*W\b[^\n<,]*(?:80\s*\+\s*(?:Bronze|Gold|Platinum|Titanium))?/i);
+    if (psuM) components.push({ role: 'PSU', query: psuM[0].trim(), raw: psuM[0].trim() });
+
+    const pcPerf = (components.length >= 2 && discoveredPrice) ? calculatePrebuiltPerformanceIndex(components, discoveredPrice) : null;
+
+    // 8. Quality & Confidence Audit
+    let auditScore = 0;
+    const auditChecks = [];
+
+    // Title Check (20 pts)
+    if (title && title !== 'Unknown Title') {
+        auditScore += 20;
+        auditChecks.push({ label: 'Product Title', status: 'pass', pts: 20, desc: `Clean title extracted via ${titleSelector}` });
+    } else {
+        auditChecks.push({ label: 'Product Title', status: 'fail', pts: 0, desc: 'Failed to extract product title' });
+    }
+
+    // Cash Price Check (35 pts)
+    if (discoveredPrice && discoveredPrice > 0.5) {
+        auditScore += 25;
+        if (primarySel.includes('data-') || primarySel.includes('itemprop')) {
+            auditScore += 10;
+            auditChecks.push({ label: 'Cash Price', status: 'pass', pts: 35, desc: `Verified cash price ${discoveredPrice.toFixed(2)} € with high-stability attribute (${primarySel})` });
+        } else {
+            auditScore += 5;
+            auditChecks.push({ label: 'Cash Price', status: 'pass', pts: 30, desc: `Verified cash price ${discoveredPrice.toFixed(2)} € with class (${primarySel})` });
+        }
+    } else {
+        auditChecks.push({ label: 'Cash Price', status: 'fail', pts: 0, desc: 'Missing or unverified cash price' });
+    }
+
+    // Selector Uniqueness (15 pts)
+    if (primaryMatches === 1) {
+        auditScore += 15;
+        auditChecks.push({ label: 'Selector Uniqueness', status: 'pass', pts: 15, desc: `Zero collision: Exactly 1 element matches in DOM (${primarySel})` });
+    } else if (primaryMatches > 1) {
+        auditScore += 5;
+        auditChecks.push({ label: 'Selector Collision', status: 'warn', pts: 5, desc: `Selector matches ${primaryMatches} elements in DOM. Scoped selector recommended.` });
+    } else {
+        auditChecks.push({ label: 'Selector Match', status: 'fail', pts: 0, desc: 'Candidate selector matched 0 elements' });
+    }
+
+    // Specifications Architecture (15 pts)
+    const hasSpecs = doc.querySelectorAll('table, dl, ul, .vehicle-info-box').length > 0;
+    if (hasSpecs) {
+        auditScore += 15;
+        auditChecks.push({ label: 'Specifications Architecture', status: 'pass', pts: 15, desc: 'Structured technical specifications table/list detected' });
+    } else {
+        auditChecks.push({ label: 'Specifications Architecture', status: 'warn', pts: 0, desc: 'No structured specification table or list found' });
+    }
+
+    // Schema.org Identifiers (10 pts)
+    if (jsonLd && (jsonLd.ean || jsonLd.sku || jsonLd.mpn)) {
+        auditScore += 10;
+        auditChecks.push({ label: 'EAN / SKU Metadata', status: 'pass', pts: 10, desc: `Schema.org product identifiers verified (EAN: ${jsonLd.ean || 'N/A'}, SKU: ${jsonLd.sku || 'N/A'})` });
+    } else {
+        auditChecks.push({ label: 'EAN / SKU Metadata', status: 'neutral', pts: 0, desc: 'No Schema.org GTIN/EAN/SKU embedded in page' });
+    }
+
+    // Anti-Trap & Installment Shield (5 pts)
+    if (rejectedInstallment) {
+        auditScore += 5;
+        auditChecks.push({ label: 'Installment Trap Shield', status: 'pass', pts: 5, desc: `Protected against monthly rate (${rejectedInstallment})` });
+    } else {
+        auditScore += 5;
+    }
+
+    let auditTier = 'BRONZE (VERIFY SELECTORS)';
+    if (auditScore >= 90) auditTier = 'PLATINUM (100% REGRESSION-PROOF)';
+    else if (auditScore >= 75) auditTier = 'GOLD (PRODUCTION-READY)';
+    else if (auditScore >= 60) auditTier = 'SILVER (VERIFICATION RECOMMENDED)';
+
+    // Populate Audit Section
+    document.getElementById('resAuditScore').textContent = auditScore + '%';
+    document.getElementById('resAuditTier').textContent = auditTier;
+    document.getElementById('resAuditTier').className = auditScore >= 90 ? 'stat-badge badge-green' : (auditScore >= 75 ? 'stat-badge badge-blue' : 'stat-badge badge-yellow');
+    
+    const auditContainer = document.getElementById('auditChecklist');
+    auditContainer.innerHTML = '';
+    for (const c of auditChecks) {
+        const item = document.createElement('div');
+        item.className = 'audit-check-item';
+        const icon = c.status === 'pass' ? '✔' : (c.status === 'warn' ? '⚠️' : (c.status === 'fail' ? '✖' : 'ℹ️'));
+        const colorCls = c.status === 'pass' ? 'audit-check-pass' : (c.status === 'warn' ? 'audit-check-warn' : (c.status === 'fail' ? 'audit-check-fail' : 'audit-check-neutral'));
+        item.innerHTML = `<div><span class="${colorCls}" style="font-weight: 700; margin-right: 0.4rem;">${icon}</span><b>${escapeHtml(c.label)}</b>: <span style="color: var(--text-secondary);">${escapeHtml(c.desc)}</span></div><span class="${colorCls}" style="font-weight: 600;">+${escapeHtml(c.pts)} pts</span>`;
+        auditContainer.appendChild(item);
+    }
+
+    // Populate Report UI
+    document.getElementById('resStoreName').textContent = storeName;
+    document.getElementById('resStoreStatus').textContent = isRegistered ? '✔ ' + REGISTERED_STORES.length + ' STORES Registered' : '✨ New Store';
+    document.getElementById('resStoreStatus').className = isRegistered ? 'stat-badge badge-green' : 'stat-badge badge-blue';
+
+    document.getElementById('resPrice').textContent = discoveredPrice ? discoveredPrice.toFixed(2) + ' €' : '⚠️ No cash price';
+    document.getElementById('resPriceSelector').textContent = candidateSelectors[0] + (primaryMatches === 1 ? ' (1 match)' : ` (${primaryMatches} matches)`);
+
+    document.getElementById('resCategory').textContent = category.charAt(0).toUpperCase() + category.slice(1);
+    document.getElementById('resCategoryBadge').textContent = category;
+    document.getElementById('resCategoryBadge').className = category === 'vehicles' ? 'stat-badge badge-orange' : (category === 'grocery' ? 'stat-badge badge-green' : (category === 'sports' ? 'stat-badge badge-blue' : (category === 'furniture' ? 'stat-badge badge-yellow' : 'stat-badge badge-purple')));
+
+    document.getElementById('resTitle').textContent = title;
+    document.getElementById('resTitleSelector').textContent = 'Selector: ' + titleSelector;
+
+    // Schema Metadata Card with Open Food Facts / Barcode Lookup
+    const schemaSec = document.getElementById('schemaSection');
+    const schemaMeta = document.getElementById('schemaMetadata');
+    if (jsonLd && (jsonLd.ean || jsonLd.sku || jsonLd.brand)) {
+        schemaSec.style.display = 'block';
+        schemaMeta.innerHTML = '';
+        if (jsonLd.ean) {
+            const safeEan = escapeHtml(jsonLd.ean);
+            const encEan = encodeURIComponent(String(jsonLd.ean));
+            schemaMeta.innerHTML += `<span class="selector-tag" style="color: #34d399;">EAN: <b>${safeEan}</b></span>` +
+                `<a href="https://world.openfoodfacts.org/product/${encEan}" target="_blank" rel="noopener noreferrer" class="dealer-pill" style="font-size: 0.7rem;">🌍 Open Food Facts</a>` +
+                `<a href="https://www.s-kaupat.fi/haku?q=${encEan}" target="_blank" rel="noopener noreferrer" class="dealer-pill" style="font-size: 0.7rem;">🔍 S-kaupat</a>` +
+                `<a href="https://www.k-ruoka.fi/haku?q=${encEan}" target="_blank" rel="noopener noreferrer" class="dealer-pill" style="font-size: 0.7rem;">🔍 K-Ruoka</a>`;
+        }
+        if (jsonLd.sku) schemaMeta.innerHTML += `<span class="selector-tag">SKU: <b>${escapeHtml(jsonLd.sku)}</b></span>`;
+        if (jsonLd.brand) schemaMeta.innerHTML += `<span class="selector-tag" style="color: #60a5fa;">Brand: <b>${escapeHtml(jsonLd.brand)}</b></span>`;
+        if (jsonLd.price) schemaMeta.innerHTML += `<span class="selector-tag" style="color: #fbbf24;">Schema Price: <b>${escapeHtml(jsonLd.price)} ${escapeHtml(jsonLd.currency || 'EUR')}</b></span>`;
+    } else {
+        schemaSec.style.display = 'none';
+    }
+
+    // Warning boxes
+    const warnBox = document.getElementById('installmentWarningBox');
+    if (rejectedInstallment) {
+        warnBox.style.display = 'block';
+        warnBox.innerHTML = '🛡️ <b>Installment Trap Protected:</b> Ignored monthly rate (<code>' + escapeHtml(rejectedInstallment) + '</code>) in favor of cash price.';
+    } else {
+        warnBox.style.display = 'none';
+    }
+
+    // Automotive Section
+    const vehSec = document.getElementById('vehicleSection');
+    if (vehicleData) {
+        vehSec.style.display = 'block';
+        const vGrid = document.getElementById('vehicleSpecsGrid');
+        vGrid.innerHTML = `
+            <div class="stat-card"><div class="stat-label">Rekisterinumero</div><div class="stat-value" style="color: #38bdf8;">${escapeHtml(vehicleData.regPlate || '—')}</div></div>
+            <div class="stat-card"><div class="stat-label">Mittarilukema</div><div class="stat-value">${vehicleData.mileage != null ? vehicleData.mileage.toLocaleString('fi-FI') + ' km' : '—'}</div></div>
+            <div class="stat-card"><div class="stat-label">Vuosimalli</div><div class="stat-value">${escapeHtml(vehicleData.year || '—')}</div></div>
+            <div class="stat-card"><div class="stat-label">Moottori / Voimanlähde</div><div class="stat-value" style="font-size: 0.95rem;">${escapeHtml(vehicleData.engine || '—')}</div></div>
+            <div class="stat-card"><div class="stat-label">Vaihteisto / Vetotapa</div><div class="stat-value" style="font-size: 0.95rem;">${escapeHtml([vehicleData.transmission, vehicleData.driveType].filter(Boolean).join(' • ') || '—')}</div></div>
+            <div class="stat-card"><div class="stat-label">Uutena (Arvio)</div><div class="stat-value" style="color: #34d399;">${vehicleData.depreciation ? vehicleData.depreciation.estimatedNewPrice.toLocaleString('fi-FI') + ' €' : '—'}</div><div style="font-size: 0.75rem; color: #94a3b8;">Arvonalenema ~${vehicleData.depreciation ? vehicleData.depreciation.monthlyDepreciation : 0} €/kk</div></div>
+        `;
+
+        if (vehicleData.depreciation) {
+            document.getElementById('vehicleDeprecChart').innerHTML = buildVehicleDepreciationSvg(vehicleData.depreciation);
+        }
+
+        // Finnish Taxes & Operating Costs Card
+        const costs = vehicleData.runningCosts;
+        document.getElementById('vehicleRunningCosts').innerHTML = `
+            <div style="font-weight: 700; color: #fbbf24; margin-bottom: 0.25rem;">💶 Vuotuiset Käyttökustannukset &amp; Verot (Suomi - Arvio):</div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.5rem; margin-top: 0.4rem;">
+                <div>• Ajoneuvovero (perusvero): <b>~${costs.basicTax} €/v</b></div>
+                ${costs.powerSourceTax > 0 ? `<div>• Käyttövoimavero (${escapeHtml(costs.fuelTypeLabel)}): <b>~${costs.powerSourceTax} €/v</b></div>` : ''}
+                <div>• Polttoainekulut: <b>~${costs.fuelCostPer100km} € / 100 km</b></div>
+                <div>• Kokonaiskustannus (18 000 km/v): <b>~${costs.annualTotalOperating.toLocaleString('fi-FI')} €/v</b></div>
+            </div>
+        `;
+
+        const dealerContainer = document.getElementById('vehicleDealerLinks');
+        const links = buildAutomotiveMarketLinks(vehicleData.makeModel, vehicleData.regPlate);
+        dealerContainer.innerHTML = links.map(l => `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" class="dealer-pill">🔍 ${escapeHtml(l.name)}</a>`).join('');
+    } else {
+        vehSec.style.display = 'none';
+    }
+
+    // Hardware Table & FPS/€ Index
+    const hwSec = document.getElementById('hardwareSection');
+    const hwBody = document.querySelector('#hardwareTable tbody');
+    if (hwBody) {
+        hwBody.innerHTML = '';
+        if (components.length >= 2) {
+            if (hwSec) hwSec.style.display = 'block';
+            for (const c of components) {
+                const tr = document.createElement('tr');
+                tr.innerHTML = '<td><span class="stat-badge badge-blue">' + escapeHtml(c.role) + '</span></td><td><b>' + escapeHtml(c.query) + '</b></td><td style="color: var(--text-muted);">' + escapeHtml(c.raw) + '</td>';
+                hwBody.appendChild(tr);
+            }
+
+            const perfBox = document.getElementById('pcPerformanceBox');
+            if (pcPerf) {
+                perfBox.style.display = 'block';
+                perfBox.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+                        <span style="font-weight: 700; color: #60a5fa;">🚀 FPS per Euro -Hinta-Tehoindeksi:</span>
+                        <span class="stat-badge" style="background: rgba(59, 130, 246, 0.2); color: ${pcPerf.ratingColor}; font-weight: 700;">${pcPerf.fpsPer100Eur} pts / 100 €</span>
+                    </div>
+                    <div>Tuomio: <b style="color: ${pcPerf.ratingColor};">${pcPerf.rating}</b></div>
+                    <div style="margin-top: 0.25rem; color: var(--text-secondary); font-size: 0.75rem;">Arvioitu huippuvirrankulutus kuormassa: <b>~${pcPerf.estimatedPeakWatts} W</b> (GPU + CPU + Emolevy).</div>
+                `;
+            } else {
+                perfBox.style.display = 'none';
+            }
+        } else if (hwSec) {
+            hwSec.style.display = 'none';
+        }
+    }
+
+    // Live Extension Simulation
+    document.getElementById('simStoreTitle').textContent = domain;
+    document.getElementById('simPrice').textContent = discoveredPrice ? discoveredPrice.toFixed(2) + ' €' : '—';
+    if (category === 'vehicles' && vehicleData?.depreciation) {
+        document.getElementById('simComparison').textContent = `Uutena ~${vehicleData.depreciation.estimatedNewPrice.toLocaleString('fi-FI')} €`;
+        document.getElementById('simDetails').textContent = `🚗 ${title} • ${vehicleData.mileage ? vehicleData.mileage.toLocaleString('fi-FI') + ' km' : ''} • ${vehicleData.year || ''} • Arvonalenema ~${vehicleData.depreciation.monthlyDepreciation} €/kk (-${vehicleData.depreciation.savingsPercent} %)`;
+    } else if (components.length >= 2) {
+        document.getElementById('simComparison').textContent = `PC-Kokoonpano (${components.length} osaa)`;
+        document.getElementById('simDetails').textContent = `🖥️ Emolevy, CPU, GPU ja muistit purettu erilliseen hintavertailuun.`;
+    } else {
+        document.getElementById('simComparison').textContent = 'Hinta.fi-haku aktiivinen';
+        document.getElementById('simDetails').textContent = `🔍 HintaTutka vertaa hintaa automaattisesti suomalaisiin kilpailijoihin ja Amazon.de-hintatasoon.`;
+    }
+
+    // Code Snippets
+    const storesSnippetCode = "        { match: '" + domain + "', name: '" + storeName.replace(/'/g, "\\'") + "'" + (category !== 'electronics' ? ", categoryHint: '" + category + "'" : "") + ", selectors: " + JSON.stringify(candidateSelectors) + " },";
+    document.getElementById('storesSnippet').textContent = storesSnippetCode;
+
+    const jsonSnippetCode = '  "' + domain + '": {\n    "prependSelectors": [],\n    "anchorSelectors": ' + JSON.stringify(candidateSelectors, null, 6) + '\n  }';
+    document.getElementById('jsonSnippet').textContent = jsonSnippetCode;
+
+    document.getElementById('emptyState').style.display = 'none';
+    document.getElementById('reportContainer').style.display = 'block';
+    document.getElementById('reportActions').style.display = 'flex';
+
+    currentHarvestResult = { domain, storeName, category, selectors: candidateSelectors, title, price: discoveredPrice, html: rawHtml, vehicleData, jsonLd, auditScore };
+}
+
+function copySnippet(elementId) {
+    const text = document.getElementById(elementId).textContent;
+    navigator.clipboard.writeText(text).then(() => {
+        alert('Copied to clipboard!');
+    });
+}
+
+function downloadFixture() {
+    if (!currentHarvestResult) return;
+    const blob = new Blob([currentHarvestResult.html], { type: 'text/html' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (currentHarvestResult.domain || 'fixture').replace(/[^a-z0-9]/gi, '_') + '-fixture.html';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(a.href);
+    }, 100);
+}
+
+function openGitHubIssue() {
+    if (!currentHarvestResult) return;
+    const title = encodeURIComponent('Add store support: ' + currentHarvestResult.storeName + ' (' + currentHarvestResult.domain + ')');
+    const body = encodeURIComponent(
+        '### New Store Support Request\n\n' +
+        '**Store Name**: ' + currentHarvestResult.storeName + '\n' +
+        '**Domain**: `' + currentHarvestResult.domain + '`\n' +
+        '**Category**: `' + currentHarvestResult.category + '`\n' +
+        '**Harvest Confidence Score**: ' + (currentHarvestResult.auditScore || 0) + '%\n' +
+        '**Harvested Selectors**:\n```json\n' + JSON.stringify(currentHarvestResult.selectors, null, 2) + '\n```\n\n' +
+        '**Harvested Price**: ' + (currentHarvestResult.price ? currentHarvestResult.price + ' €' : 'N/A') + '\n' +
+        (currentHarvestResult.jsonLd ? '\n**EAN / GTIN-13**: `' + (currentHarvestResult.jsonLd.ean || 'N/A') + '`\n**SKU**: `' + (currentHarvestResult.jsonLd.sku || 'N/A') + '`\n' : '')
+    );
+    window.open('https://github.com/FIMARx/hintatutka/issues/new?title=' + title + '&body=' + body, '_blank');
+}
+
+// Selector Tester Tab
+function testCustomSelector() {
+    const rawHtml = document.getElementById('htmlInput').value;
+    const sel = document.getElementById('customSelectorInput').value.trim();
+    if (!rawHtml || !sel) return;
+
+    try {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(rawHtml, 'text/html');
+        const matches = doc.querySelectorAll(sel);
+
+        document.getElementById('selectorTestResult').style.display = 'block';
+        document.getElementById('testMatchCount').textContent = matches.length;
+
+        if (matches.length > 0) {
+            const firstTxt = matches[0].textContent.trim();
+            const p = parsePriceNumber(firstTxt);
+            document.getElementById('testParsedPrice').textContent = p ? p.toFixed(2) + ' €' : 'Non-numeric';
+
+            let output = '';
+            matches.forEach((el, i) => {
+                output += `[${i + 1}] <${el.tagName.toLowerCase()}>` + el.textContent.trim().slice(0, 100) + '\n';
+            });
+            document.getElementById('testMatchedText').textContent = output;
+        } else {
+            document.getElementById('testParsedPrice').textContent = '-';
+            document.getElementById('testMatchedText').textContent = 'No elements matched this selector.';
+        }
+    } catch (err) {
+        alert('Invalid CSS Selector syntax: ' + err.message);
+    }
+}
+
+// Visual Point-and-Click DOM Inspector
+function renderVisualInspector(rawHtml) {
+    const tree = document.getElementById('inspectorTree');
+    if (!tree || !rawHtml) return;
+
+    try {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(rawHtml, 'text/html');
+        const body = doc.body;
+        if (!body) return;
+
+        tree.innerHTML = '';
+        const previewContainer = document.createElement('div');
+        previewContainer.style.fontFamily = 'monospace';
+        previewContainer.style.lineHeight = '1.6';
+
+        const interestingElems = body.querySelectorAll('h1, h2, div[class*="price" i], span[class*="price" i], div[data-price], [data-testid], table, dl, .vehicle-info-box');
+        if (interestingElems.length === 0) {
+            tree.textContent = 'No semantic pricing or header elements found in body.';
+            return;
+        }
+
+        interestingElems.forEach((el, idx) => {
+            if (idx > 25) return; // Limit to top 25 semantic nodes
+            const nodeDiv = document.createElement('div');
+            nodeDiv.className = 'inspector-node';
+            const tag = el.tagName.toLowerCase();
+            const cls = el.className ? '.' + el.className.split(/\s+/).slice(0, 2).join('.') : '';
+            const txt = (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+
+            nodeDiv.innerHTML = `<span style="color: #2563eb; font-weight: 700;">&lt;${escapeHtml(tag)}${escapeHtml(cls)}&gt;</span> <span style="color: #374151;">${escapeHtml(txt)}</span>`;
+            nodeDiv.onclick = () => {
+                const optimalSel = generateOptimalSelector(el, doc);
+                document.getElementById('customSelectorInput').value = optimalSel;
+                document.getElementById('pickedElementBox').style.display = 'block';
+                document.getElementById('pickedSelectorDisplay').textContent = optimalSel;
+                const matches = doc.querySelectorAll(optimalSel).length;
+                const p = parsePriceNumber(el.textContent);
+                document.getElementById('pickedSelectorStats').textContent = `Matches in DOM: ${matches} • Parsed Price: ${p ? p.toFixed(2) + ' €' : 'N/A'}`;
+                testCustomSelector();
+            };
+            previewContainer.appendChild(nodeDiv);
+        });
+
+        tree.appendChild(previewContainer);
+    } catch (_) {}
+}
+
+function generateOptimalSelector(el, doc) {
+    if (el.id && !/^\d|[a-f0-9]{8}/.test(el.id)) {
+        if (doc.querySelectorAll('#' + el.id).length === 1) return '#' + el.id;
+    }
+    const testId = el.getAttribute('data-testid') || el.getAttribute('data-test-id');
+    if (testId) {
+        const sel = `[data-testid="${testId}"]`;
+        if (doc.querySelectorAll(sel).length === 1) return sel;
+    }
+    if (el.hasAttribute('data-price')) return '[data-price]';
+    if (el.hasAttribute('data-product-price')) return '[data-product-price]';
+
+    const tag = el.tagName.toLowerCase();
+    if (el.classList.length > 0) {
+        for (const c of el.classList) {
+            if (/price|title|heading|detail/i.test(c) && !/css-[a-z0-9]{5,}|_[a-zA-Z0-9]{4,8}$/.test(c)) {
+                const sel = `.${c}`;
+                if (doc.querySelectorAll(sel).length === 1) return sel;
+                const scoped = `${tag}.${c}`;
+                if (doc.querySelectorAll(scoped).length === 1) return scoped;
+            }
+        }
+    }
+
+    // Hierarchical path
+    if (el.parentElement) {
+        const pTag = el.parentElement.tagName.toLowerCase();
+        const pCls = el.parentElement.className ? '.' + el.parentElement.className.split(/\s+/)[0] : '';
+        return `${pTag}${pCls} ${tag}`;
+    }
+
+    return tag;
+}
+
+// Stores Directory Tab
+let currentStoreFilter = 'all';
+
+function filterStores(cat) {
+    currentStoreFilter = cat;
+    renderStoreList();
+}
+
+function renderStoreList() {
+    const search = (document.getElementById('storeSearchInput').value || '').toLowerCase();
+    const container = document.getElementById('storesContainer');
+    container.innerHTML = '';
+
+    const filtered = REGISTERED_STORES.filter(s => {
+        const matchesSearch = s.name.toLowerCase().includes(search) || s.match.toLowerCase().includes(search);
+        const matchesCat = currentStoreFilter === 'all' || s.category === currentStoreFilter;
+        return matchesSearch && matchesCat;
+    });
+
+    for (const s of filtered) {
+        const card = document.createElement('div');
+        card.className = 'store-card';
+        card.innerHTML = `
+            <div class="store-card-header">
+                <div>
+                    <div class="store-name">${escapeHtml(s.name)}</div>
+                    <div class="store-domain">${escapeHtml(s.match)}</div>
+                </div>
+                <span class="stat-badge badge-blue">${escapeHtml(s.category)}</span>
+            </div>
+            <div style="margin-top: 0.75rem;">
+                <div style="font-size: 0.7rem; color: var(--text-muted); margin-bottom: 0.25rem;">SELECTORS (${s.selectors.length})</div>
+                ${s.selectors.map(sel => `<span class="selector-tag">${escapeHtml(sel)}</span>`).join('')}
+            </div>
+        `;
+        container.appendChild(card);
+    }
+}
+
+// Initial renders
+renderStoreList();
+renderCustomPresetsBar();
+</script>
+
+</body>
+</html>
