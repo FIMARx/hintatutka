@@ -6,6 +6,7 @@ package-lock.json
 *.zip
 *.xpi
 extension-firefox/
+store-assets/
 dist/
 out/
 
