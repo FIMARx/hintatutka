@@ -1,5 +1,5 @@
 // HintaTutka Storefront & Studio — Network-First Service Worker
-const CACHE_NAME = 'hintatutka-store-v11';
+const CACHE_NAME = 'hintatutka-store-v11-1';
 const ASSETS = [
     './',
     './index.html',
@@ -10,7 +10,13 @@ const ASSETS = [
     './screenshots/03-eu-crossborder.svg',
     './screenshots/04-used-arbitrage.svg',
     './screenshots/05-pc-deconstructor.svg',
-    './screenshots/06-price-alerts.svg'
+    './screenshots/06-price-alerts.svg',
+    './screenshots/fi/01-price-verdict.svg',
+    './screenshots/fi/02-vehicle-charts.svg',
+    './screenshots/fi/03-eu-crossborder.svg',
+    './screenshots/fi/04-used-arbitrage.svg',
+    './screenshots/fi/05-pc-deconstructor.svg',
+    './screenshots/fi/06-price-alerts.svg'
 ];
 
 self.addEventListener('install', (event) => {

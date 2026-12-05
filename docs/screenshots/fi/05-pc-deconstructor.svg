@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 620" width="360" height="620" role="img" aria-label="Pelikoneen osakohtainen purkaja">
+  <defs>
+    <linearGradient id="bg5f" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3b0764"/>
+      <stop offset="48%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#060b16"/>
+    </linearGradient>
+    <radialGradient id="glow5f" cx="50%" cy="10%" r="65%">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pcCard5f" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4c1d95" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.95"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="360" height="620" rx="22" fill="url(#bg5f)"/>
+  <rect width="360" height="620" rx="22" fill="url(#glow5f)"/>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" text-anchor="middle">
+    <text x="180" y="42" font-size="11.5" font-weight="800" fill="#d8b4fe" letter-spacing="1.4">OSAT ERIKSEEN VS VALMISKONE</text>
+    <text x="180" y="72" font-size="22.5" font-weight="900" fill="#f8fafc" letter-spacing="-0.4">PELIKONEEN</text>
+    <text x="180" y="98" font-size="22.5" font-weight="900" fill="#c084fc" letter-spacing="-0.4">OSAPURKAJA</text>
+  </g>
+
+  <g transform="translate(20, 122)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif">
+    <rect width="320" height="476" rx="18" fill="#0d1424" stroke="#1e293b" stroke-width="1.5"/>
+    <line x1="24" y1="1" x2="296" y2="1" stroke="#c084fc" stroke-opacity="0.5" stroke-width="1.2"/>
+
+    <g transform="translate(14, 18)">
+      <rect width="292" height="92" rx="14" fill="url(#pcCard5f)" stroke="#a855f7" stroke-opacity="0.55" stroke-width="1.2"/>
+      <rect x="12" y="12" width="136" height="20" rx="10" fill="#065f46" stroke="#34d399" stroke-opacity="0.5"/>
+      <text x="80" y="25" text-anchor="middle" font-size="9" font-weight="900" fill="#6ee7b7">PAKETTISÄÄSTÖ -89 €</text>
+      <rect x="200" y="12" width="80" height="20" rx="10" fill="#1e1b4b" stroke="#818cf8" stroke-opacity="0.5"/>
+      <text x="240" y="25" text-anchor="middle" font-size="8.8" font-weight="800" fill="#c7d2fe">TASAPAINOINEN</text>
+
+      <text x="14" y="54" font-size="12.5" font-weight="800" fill="#f8fafc">GtG Voidwalker 5070 Ti Pelikone</text>
+      <text x="14" y="75" font-size="10.5" fill="#cbd5e1">Koko kone <tspan font-weight="900" fill="#34d399">2 499 €</tspan>  vs  Osat <tspan font-weight="800" fill="#f8fafc">2 588 €</tspan></text>
+    </g>
+
+    <g transform="translate(14, 124)">
+      <text x="2" y="12" font-size="9.5" font-weight="800" fill="#94a3b8" letter-spacing="0.5">PURETUT KOMPONENTIT (6)</text>
+
+      <g transform="translate(0, 22)">
+        <rect width="292" height="46" rx="10" fill="#111a2e" stroke="#1e293b"/>
+        <rect x="10" y="11" width="42" height="22" rx="6" fill="#3b0764"/>
+        <text x="31" y="25.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="#e9d5ff">GPU</text>
+        <text x="60" y="22" font-size="11" font-weight="800" fill="#f8fafc">GeForce RTX 5070 Ti 16GB</text>
+        <text x="60" y="36" font-size="9" fill="#94a3b8">Hinta.fi alin · Datatronic</text>
+        <text x="282" y="27" text-anchor="end" font-size="12.5" font-weight="900" fill="#f8fafc">929 €</text>
+      </g>
+
+      <g transform="translate(0, 74)">
+        <rect width="292" height="46" rx="10" fill="#111a2e" stroke="#1e293b"/>
+        <rect x="10" y="11" width="42" height="22" rx="6" fill="#172554"/>
+        <text x="31" y="25.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="#bfdbfe">CPU</text>
+        <text x="60" y="22" font-size="11" font-weight="800" fill="#f8fafc">AMD Ryzen 7 9800X3D</text>
+        <text x="60" y="36" font-size="9" fill="#94a3b8">Hinta.fi alin · Proshop</text>
+        <text x="282" y="27" text-anchor="end" font-size="12.5" font-weight="900" fill="#f8fafc">539 €</text>
+      </g>
+
+      <g transform="translate(0, 126)">
+        <rect width="292" height="46" rx="10" fill="#111a2e" stroke="#1e293b"/>
+        <rect x="10" y="11" width="42" height="22" rx="6" fill="#064e3b"/>
+        <text x="31" y="25.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="#a7f3d0">EMO</text>
+        <text x="60" y="22" font-size="11" font-weight="800" fill="#f8fafc">GIGABYTE X870 Gaming WiFi</text>
+        <text x="60" y="36" font-size="9" fill="#94a3b8">Hinta.fi alin · Multitronic</text>
+        <text x="282" y="27" text-anchor="end" font-size="12.5" font-weight="900" fill="#f8fafc">249 €</text>
+      </g>
+
+      <g transform="translate(0, 178)">
+        <rect width="292" height="46" rx="10" fill="#111a2e" stroke="#1e293b"/>
+        <rect x="10" y="11" width="42" height="22" rx="6" fill="#451a03"/>
+        <text x="31" y="25.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fde68a">RAM</text>
+        <text x="60" y="22" font-size="11" font-weight="800" fill="#f8fafc">32GB DDR5-6000 CL30</text>
+        <text x="60" y="36" font-size="9" fill="#94a3b8">Hinta.fi alin · Jimm's</text>
+        <text x="282" y="27" text-anchor="end" font-size="12.5" font-weight="900" fill="#f8fafc">119 €</text>
+      </g>
+
+      <g transform="translate(0, 230)">
+        <rect width="292" height="46" rx="10" fill="#111a2e" stroke="#1e293b"/>
+        <rect x="10" y="11" width="42" height="22" rx="6" fill="#1e293b"/>
+        <text x="31" y="25.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="#cbd5e1">SSD</text>
+        <text x="60" y="22" font-size="11" font-weight="800" fill="#f8fafc">2TB M.2 PCIe 4.0 NVMe SSD</text>
+        <text x="60" y="36" font-size="9" fill="#94a3b8">Hinta.fi alin · Verkkokauppa</text>
+        <text x="282" y="27" text-anchor="end" font-size="12.5" font-weight="900" fill="#f8fafc">135 €</text>
+      </g>
+
+      <g transform="translate(0, 282)">
+        <rect width="292" height="46" rx="10" fill="#111a2e" stroke="#1e293b"/>
+        <rect x="10" y="11" width="42" height="22" rx="6" fill="#1e293b"/>
+        <text x="31" y="25.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="#cbd5e1">MUUT</text>
+        <text x="60" y="22" font-size="11" font-weight="800" fill="#f8fafc">850W Gold + AIO + Kotelo + OS</text>
+        <text x="60" y="36" font-size="9" fill="#94a3b8">Tarkistettu Suomen hintataso</text>
+        <text x="282" y="27" text-anchor="end" font-size="12.5" font-weight="900" fill="#f8fafc">617 €</text>
+      </g>
+    </g>
+  </g>
+</svg>

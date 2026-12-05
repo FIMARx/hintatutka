@@ -188,12 +188,12 @@ test('v10 UI 7: purgeLegacyCaches preserves v10 theme and chart range preference
     assert.strictEqual(storage.getItem('ufhpc_v97_stale'), null);
 });
 
-test('v10 UI 8: MV3 Popup has Quick Search, Watchlist Dashboard with delete/delta/alerts, collapsible Advanced drawer & v11.0.0 badge', () => {
+test('v10 UI 8: MV3 Popup has Quick Search, Watchlist Dashboard with delete/delta/alerts, collapsible Advanced drawer & v11.0.1 badge', () => {
     const popupHtml = readFileSync(join(ROOT_DIR, 'extension-mv3/popup.html'), 'utf8');
     const popupJs = readFileSync(join(ROOT_DIR, 'extension-mv3/popup.js'), 'utf8');
 
     assert.ok(!popupHtml.includes('MV3 v9.4'), 'Stale MV3 v9.4 badge must be removed');
-    assert.ok(popupHtml.includes('v11.0.0'), 'Popup must display v11.0.0');
+    assert.ok(popupHtml.includes('v11.0.1'), 'Popup must display v11.0.1');
     assert.ok(popupHtml.includes('id="quick-search-form"'), 'Quick Hinta.fi search bar missing');
     assert.ok(popupHtml.includes('id="quick-search-input"'), 'Quick search input missing');
     assert.ok(popupHtml.includes('<details class="adv-drawer"'), 'Collapsible Advanced drawer missing');
@@ -351,4 +351,35 @@ test('v10.4 UI 12: Zero-emoji UI chrome, severity color-coded store deltas, sing
     ]) {
         assert.ok(css.includes(token), `Missing expected v10.4 CSS token: ${token}`);
     }
+});
+
+test('v11.0.1 UI 13: PC hardware components render distinct role-specific SVG icons & hero pill prevents mid-letter clipping', () => {
+    const { exports: HT } = loadHintaTutka({ host: 'www.jimms.fi', pathname: '/fi/Product/Show/218450/test' });
+    const roles = ['cpu', 'mobo', 'gpu', 'ram', 'storage', 'cooler', 'case', 'psu', 'os', 'part'];
+    const icons = new Set();
+    for (const r of roles) {
+        const svg = HT.getComponentRoleIcon(r);
+        assert.ok(svg.startsWith('<svg ') && svg.includes('</svg>'), `Role ${r} must return valid SVG`);
+        icons.add(svg);
+    }
+    assert.strictEqual(icons.size, roles.length, 'Every PC hardware component role must have a unique SVG icon');
+
+    const bundleHtml = HT.buildBundleBreakdownHtml({
+        isPcBuild: true,
+        marketDiyTotal: 1138.64,
+        components: [
+            { roleKey: 'cpu', roleLabel: 'Prosessori', name: 'AMD Ryzen 5 5500', cleanQuery: 'AMD Ryzen 5 5500', marketLowest: 93.90 },
+            { roleKey: 'mobo', roleLabel: 'Emolevy', name: 'AMD A520', cleanQuery: 'A520', marketLowest: 69.22 },
+            { roleKey: 'gpu', roleLabel: 'Näytönohjain', name: 'NVIDIA GeForce RTX 5050', cleanQuery: 'RTX 5050', marketLowest: 419.80 },
+            { roleKey: 'ram', roleLabel: 'Keskusmuisti', name: '16 GB DDR4 3200 MHz', cleanQuery: '16GB DDR4', marketLowest: 109.50 },
+            { roleKey: 'storage', roleLabel: 'Massamuisti', name: '1 TB NVMe SSD', cleanQuery: '1TB NVMe', marketLowest: 119.90 }
+        ]
+    }, { currentPrice: 1199.00 }, HT.I18N.fi, 'fi');
+
+    assert.ok(bundleHtml.includes('is-role-cpu') && bundleHtml.includes('is-role-mobo') && bundleHtml.includes('is-role-gpu') && bundleHtml.includes('is-role-ram') && bundleHtml.includes('is-role-storage'));
+    assert.ok(bundleHtml.includes(HT.UI_ICONS.mobo), 'Emolevy card must use distinct mobo SVG icon');
+    assert.ok(bundleHtml.includes(HT.UI_ICONS.gpu), 'Näytönohjain card must use distinct gpu SVG icon');
+    assert.ok(bundleHtml.includes(HT.UI_ICONS.ram), 'Keskusmuisti card must use distinct ram SVG icon');
+    assert.ok(bundleHtml.includes(HT.UI_ICONS.storage), 'Massamuisti card must use distinct storage SVG icon');
+    assert.ok(HT.createSidebarStyles().includes('.ufhpc-hero-pill-text'), 'Hero pill text overflow wrapper CSS missing');
 });

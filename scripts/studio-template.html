@@ -1,584 +1,725 @@
 <!DOCTYPE html>
-<html lang="fi">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HintaTutka Studio — Retail DOM Skeleton Harvester & __TOTAL_STORES__-Store Registry</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+    <title>HintaTutka Studio v__SCRIPT_VERSION__ — DOM Harvester &amp; __TOTAL_STORES__-Store Registry</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 58'><rect width='58' height='58' rx='14' fill='%23065f46'/><path d='M32.5 11L18.5 31H29.5L25.5 47L40.5 26.5H29.5L32.5 11Z' fill='%23a7f3d0'/></svg>">
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#0a0e17">
+    <meta name="theme-color" content="#01875f">
     <style>
         :root {
-            --bg-main: #0a0e17;
-            --bg-card: #111827;
-            --bg-elevated: #1f2937;
-            --border: #374151;
-            --text-primary: #f9fafb;
-            --text-secondary: #9ca3af;
-            --text-muted: #6b7280;
-            --accent-blue: #3b82f6;
-            --accent-green: #10b981;
-            --accent-yellow: #f59e0b;
-            --accent-purple: #8b5cf6;
-            --accent-red: #ef4444;
-            --accent-orange: #f97316;
-            --accent-cyan: #06b6d4;
+            --bg-page: #f8f9fa;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f1f3f4;
+            --bg-code: #0d1424;
+            --border-hairline: #dadce0;
+            --border-light: #e8eaed;
+            --text-primary: #202124;
+            --text-secondary: #5f6368;
+            --text-muted: #70757a;
+            --play-green: #01875f;
+            --play-green-hover: #01704f;
+            --play-green-soft: #e6f4ea;
+            --play-green-ink: #137333;
+            --accent-blue: #1a73e8;
+            --accent-blue-soft: #e8f0fe;
+            --accent-amber: #b06000;
+            --accent-amber-soft: #fef7e0;
+            --accent-red: #c5221f;
+            --accent-red-soft: #fce8e6;
+            --accent-purple: #7627bb;
+            --accent-purple-soft: #f3e8fd;
+            --shadow-card: 0 1px 3px rgba(32, 33, 36, 0.08), 0 4px 12px rgba(32, 33, 36, 0.04);
+            --font-sans: 'Google Sans', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
+        [data-theme="dark"] {
+            --bg-page: #0c1018;
+            --bg-surface: #141925;
+            --bg-subtle: #1b2232;
+            --bg-code: #080c14;
+            --border-hairline: #283247;
+            --border-light: #1e2638;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --play-green: #10b981;
+            --play-green-hover: #059669;
+            --play-green-soft: rgba(16, 185, 129, 0.16);
+            --play-green-ink: #6ee7b7;
+            --accent-blue: #60a5fa;
+            --accent-blue-soft: rgba(59, 130, 246, 0.16);
+            --accent-amber: #fbbf24;
+            --accent-amber-soft: rgba(245, 158, 11, 0.16);
+            --accent-red: #f87171;
+            --accent-red-soft: rgba(239, 68, 68, 0.16);
+            --accent-purple: #c084fc;
+            --accent-purple-soft: rgba(168, 85, 247, 0.16);
+            --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.35);
         }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg-main);
+            font-family: var(--font-sans);
+            background: var(--bg-page);
             color: var(--text-primary);
-            line-height: 1.5;
+            line-height: 1.55;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+            transition: background 0.18s ease, color 0.18s ease;
         }
+
+        a { color: inherit; text-decoration: none; }
+        button { font-family: inherit; cursor: pointer; }
 
         header {
-            background-color: var(--bg-card);
-            border-bottom: 1px solid var(--border);
-            padding: 1rem 1.5rem;
             position: sticky;
             top: 0;
-            z-index: 50;
+            z-index: 60;
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-light);
+            backdrop-filter: blur(12px);
         }
 
-        .header-content {
-            max-width: 1400px;
+        .header-inner {
+            max-width: 1360px;
             margin: 0 auto;
+            min-height: 64px;
+            padding: 10px 24px;
             display: flex;
+            align-items: center;
             justify-content: space-between;
-            align-items: center;
             flex-wrap: wrap;
-            gap: 1rem;
+            gap: 12px;
         }
 
-        .brand {
+        .brand-wrap {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
+            gap: 12px;
         }
 
-        .logo-icon {
-            font-size: 1.75rem;
-            background: linear-gradient(135deg, #38bdf8, #818cf8);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+        .brand-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            font-weight: 800;
+            font-size: 1.08rem;
+            letter-spacing: -0.02em;
         }
 
-        .brand-title {
-            font-size: 1.25rem;
+        .ver-badge {
+            font-size: 0.72rem;
             font-weight: 700;
-            letter-spacing: -0.025em;
-        }
-
-        .brand-subtitle {
-            font-size: 0.75rem;
-            color: var(--text-secondary);
-        }
-
-        .badge-version {
-            font-size: 0.7rem;
-            padding: 0.15rem 0.5rem;
-            background: rgba(59, 130, 246, 0.2);
-            color: #60a5fa;
-            border: 1px solid rgba(59, 130, 246, 0.3);
-            border-radius: 9999px;
-            font-weight: 600;
-            vertical-align: middle;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--play-green-soft);
+            color: var(--play-green-ink);
         }
 
         .nav-tabs {
             display: flex;
-            gap: 0.5rem;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
         }
 
         .tab-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 36px;
+            padding: 0 13px;
+            border-radius: 8px;
+            border: 1px solid transparent;
             background: transparent;
-            border: none;
             color: var(--text-secondary);
-            font-size: 0.875rem;
+            font-size: 0.85rem;
             font-weight: 600;
-            padding: 0.5rem 1rem;
-            border-radius: 0.375rem;
-            cursor: pointer;
             transition: all 0.15s ease;
         }
 
         .tab-btn:hover {
+            background: var(--bg-subtle);
             color: var(--text-primary);
-            background-color: var(--bg-elevated);
         }
 
         .tab-btn.active {
-            color: white;
-            background-color: var(--accent-blue);
+            background: var(--play-green-soft);
+            color: var(--play-green-ink);
+            border-color: rgba(16, 185, 129, 0.35);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ctrl-btn {
+            height: 34px;
+            padding: 0 12px;
+            border-radius: 999px;
+            border: 1px solid var(--border-hairline);
+            background: var(--bg-surface);
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.15s ease;
+        }
+
+        .ctrl-btn:hover {
+            background: var(--bg-subtle);
+            color: var(--text-primary);
         }
 
         main {
-            flex: 1;
-            max-width: 1400px;
+            max-width: 1360px;
             width: 100%;
             margin: 0 auto;
-            padding: 1.5rem;
+            padding: 24px;
+            flex: 1;
         }
 
-        .tab-content {
-            display: none;
-        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeUp 0.18s ease; }
 
-        .tab-content.active {
-            display: block;
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .grid-2 {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1.5rem;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+            gap: 20px;
+            align-items: start;
         }
 
-        @media (max-width: 1024px) {
-            .grid-2 {
-                grid-template-columns: 1fr;
-            }
+        @media (max-width: 1020px) {
+            .grid-2 { grid-template-columns: 1fr; }
         }
 
         .card {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 0.5rem;
-            padding: 1.25rem;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-hairline);
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: var(--shadow-card);
         }
 
         .card-header {
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            margin-bottom: 1rem;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 0.75rem;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--border-light);
         }
 
         .card-title {
-            font-size: 1.1rem;
-            font-weight: 600;
-            display: flex;
+            display: inline-flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 8px;
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: var(--text-primary);
         }
 
         .btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 0.5rem;
-            padding: 0.5rem 1rem;
+            gap: 6px;
+            height: 38px;
+            padding: 0 16px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            background: var(--play-green);
+            color: #ffffff;
             font-size: 0.85rem;
             font-weight: 600;
-            border-radius: 0.375rem;
-            cursor: pointer;
-            border: none;
             transition: all 0.15s ease;
-            background: var(--accent-blue);
-            color: white;
-            text-decoration: none;
         }
 
-        .btn:hover {
-            background: #2563eb;
-            box-shadow: 0 2px 10px rgba(37, 99, 235, 0.4);
-        }
+        .btn:hover { background: var(--play-green-hover); }
 
         .btn-secondary {
-            background: var(--bg-elevated);
+            background: var(--bg-subtle);
             color: var(--text-primary);
-            border: 1px solid var(--border);
+            border-color: var(--border-hairline);
         }
 
-        .btn-secondary:hover {
-            background: rgba(255, 255, 255, 0.1);
-            border-color: var(--text-muted);
-        }
+        .btn-secondary:hover { border-color: var(--play-green); color: var(--play-green-ink); }
 
-        .btn-sm {
-            padding: 0.35rem 0.75rem;
-            font-size: 0.75rem;
-        }
-
-        .btn-success {
-            background: var(--accent-green);
-        }
-        .btn-success:hover {
-            background: #059669;
-        }
+        .btn-sm { height: 32px; padding: 0 11px; font-size: 0.78rem; }
 
         .preset-bar {
             display: flex;
             flex-wrap: wrap;
-            gap: 0.5rem;
-            margin-bottom: 1rem;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .preset-label {
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-right: 4px;
         }
 
         .pill {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--border);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            height: 29px;
+            padding: 0 11px;
+            border-radius: 999px;
+            border: 1px solid var(--border-hairline);
+            background: var(--bg-surface);
             color: var(--text-secondary);
-            padding: 0.25rem 0.75rem;
-            border-radius: 9999px;
-            font-size: 0.75rem;
-            font-weight: 500;
-            cursor: pointer;
+            font-size: 0.77rem;
+            font-weight: 600;
             transition: all 0.15s ease;
         }
 
         .pill:hover {
-            background: rgba(59, 130, 246, 0.15);
+            border-color: var(--play-green);
             color: var(--text-primary);
-            border-color: var(--accent-blue);
+            background: var(--bg-subtle);
         }
 
-        textarea.code-input {
+        .pill.active {
+            background: var(--play-green-soft);
+            border-color: var(--play-green);
+            color: var(--play-green-ink);
+        }
+
+        .pill-bookmarklet {
+            color: var(--accent-blue);
+            border-color: rgba(59, 130, 246, 0.35);
+            background: var(--accent-blue-soft);
+        }
+
+        .inline-preset-save {
+            display: none;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding: 10px;
+            border-radius: 10px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-hairline);
+        }
+
+        .inline-preset-save.open { display: flex; }
+
+        .text-input, .search-bar {
             width: 100%;
-            height: 320px;
-            background: var(--bg-main);
-            border: 1px solid var(--border);
-            border-radius: 0.5rem;
-            color: #e2e8f0;
-            font-family: "JetBrains Mono", Consolas, "Courier New", monospace;
-            font-size: 0.85rem;
-            padding: 1rem;
-            resize: vertical;
+            height: 38px;
+            padding: 0 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-hairline);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            font-size: 0.88rem;
             outline: none;
             transition: border-color 0.15s ease;
         }
 
-        textarea.code-input:focus {
-            border-color: var(--accent-blue);
-            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+        .text-input:focus, .search-bar:focus, .code-input:focus {
+            border-color: var(--play-green);
+        }
+
+        .code-input {
+            width: 100%;
+            min-height: 340px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border-hairline);
+            background: var(--bg-code);
+            color: #e2e8f0;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            line-height: 1.5;
+            resize: vertical;
+            outline: none;
+        }
+
+        .code-input.drag-over {
+            border-color: var(--play-green);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
         }
 
         .stat-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 1rem;
-            margin-bottom: 1.5rem;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
         }
 
         .stat-card {
-            background: var(--bg-elevated);
-            border: 1px solid var(--border);
-            border-radius: 0.5rem;
-            padding: 1rem;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            padding: 11px 12px;
         }
 
         .stat-label {
-            font-size: 0.75rem;
-            color: var(--text-secondary);
+            font-size: 0.7rem;
+            font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.05em;
-            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 4px;
         }
 
         .stat-value {
-            font-size: 1.25rem;
-            font-weight: 700;
+            font-size: 1.15rem;
+            font-weight: 800;
             color: var(--text-primary);
-            margin-top: 0.25rem;
-            word-break: break-all;
+            margin-bottom: 4px;
+            word-break: break-word;
         }
 
         .stat-badge {
-            display: inline-block;
-            padding: 0.15rem 0.5rem;
-            border-radius: 4px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            margin-top: 0.25rem;
-        }
-
-        .badge-green { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
-        .badge-yellow { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
-        .badge-blue { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
-        .badge-purple { background: rgba(139, 92, 246, 0.15); color: #c084fc; border: 1px solid rgba(139, 92, 246, 0.3); }
-        .badge-orange { background: rgba(249, 115, 22, 0.15); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.3); }
-        .badge-cyan { background: rgba(6, 182, 212, 0.15); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.3); }
-
-        .code-block {
-            background: var(--bg-main);
-            border: 1px solid var(--border);
-            border-radius: 0.5rem;
-            padding: 1rem;
-            font-family: "JetBrains Mono", Consolas, monospace;
-            font-size: 0.8rem;
-            overflow-x: auto;
-            position: relative;
-            margin-bottom: 1rem;
-            color: #e2e8f0;
-            white-space: pre-wrap;
-        }
-
-        .copy-overlay {
-            position: absolute;
-            top: 0.5rem;
-            right: 0.5rem;
-        }
-
-        table.styled-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.85rem;
-            margin-top: 0.5rem;
-        }
-
-        table.styled-table th, table.styled-table td {
-            padding: 0.6rem 0.75rem;
-            text-align: left;
-            border-bottom: 1px solid var(--border);
-        }
-
-        table.styled-table th {
-            background: rgba(255, 255, 255, 0.03);
-            color: var(--text-secondary);
-            font-weight: 600;
-        }
-
-        table.styled-table tr:hover {
-            background: rgba(255, 255, 255, 0.02);
-        }
-
-        .search-bar {
-            width: 100%;
-            padding: 0.75rem 1rem;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 0.5rem;
-            color: white;
-            font-size: 0.9rem;
-            margin-bottom: 1.5rem;
-            outline: none;
-        }
-
-        .search-bar:focus {
-            border-color: var(--accent-blue);
-        }
-
-        .store-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-            gap: 1rem;
-        }
-
-        .store-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 0.5rem;
-            padding: 1.25rem;
-            transition: transform 0.15s ease, border-color 0.15s ease;
-        }
-
-        .store-card:hover {
-            transform: translateY(-2px);
-            border-color: var(--accent-blue);
-        }
-
-        .store-card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 0.5rem;
-        }
-
-        .store-name {
-            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.72rem;
             font-weight: 700;
         }
 
-        .store-domain {
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-            font-family: monospace;
-        }
+        .badge-green { background: var(--play-green-soft); color: var(--play-green-ink); }
+        .badge-blue { background: var(--accent-blue-soft); color: var(--accent-blue); }
+        .badge-yellow, .badge-orange { background: var(--accent-amber-soft); color: var(--accent-amber); }
+        .badge-red { background: var(--accent-red-soft); color: var(--accent-red); }
+        .badge-purple { background: var(--accent-purple-soft); color: var(--accent-purple); }
+        .badge-cyan { background: rgba(6, 182, 212, 0.16); color: #0891b2; }
+        [data-theme="dark"] .badge-cyan { color: #22d3ee; }
 
-        .selector-tag {
-            display: inline-block;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: #93c5fd;
-            font-family: monospace;
-            font-size: 0.7rem;
-            padding: 0.2rem 0.4rem;
-            border-radius: 4px;
-            margin: 0.2rem 0.2rem 0.2rem 0;
-            word-break: break-all;
-        }
-
-        .warning-box {
-            background: rgba(245, 158, 11, 0.1);
-            border-left: 4px solid var(--accent-yellow);
-            padding: 0.75rem 1rem;
-            border-radius: 0.25rem;
-            font-size: 0.85rem;
-            color: #fde68a;
-            margin-bottom: 1rem;
-        }
-
-        .success-box {
-            background: rgba(16, 185, 129, 0.1);
-            border-left: 4px solid var(--accent-green);
-            padding: 0.75rem 1rem;
-            border-radius: 0.25rem;
-            font-size: 0.85rem;
-            color: #a7f3d0;
-            margin-bottom: 1rem;
+        .audit-box {
+            border-radius: 12px;
+            border: 1px solid var(--border-hairline);
+            background: var(--bg-subtle);
+            padding: 14px;
+            margin-bottom: 14px;
         }
 
         .audit-check-item {
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 8px;
             font-size: 0.8rem;
-            padding: 0.4rem 0.75rem;
-            border-radius: 4px;
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            gap: 0.5rem;
+            padding: 5px 0;
+            border-bottom: 1px solid var(--border-light);
         }
-        .audit-check-pass { color: #34d399; }
-        .audit-check-warn { color: #fbbf24; }
-        .audit-check-fail { color: #f87171; }
-        .audit-check-neutral { color: #94a3b8; }
+
+        .audit-check-item:last-child { border-bottom: none; }
+        .audit-check-pass { color: var(--play-green-ink); }
+        .audit-check-warn { color: var(--accent-amber); }
+        .audit-check-fail { color: var(--accent-red); }
+        .audit-check-neutral { color: var(--text-muted); }
+
+        .info-banner {
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 0.82rem;
+            margin-bottom: 12px;
+        }
+
+        .success-box {
+            background: var(--play-green-soft);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: var(--play-green-ink);
+        }
+
+        .warning-box {
+            background: var(--accent-amber-soft);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            color: var(--accent-amber);
+        }
+
+        .section-panel {
+            border-radius: 12px;
+            border: 1px solid var(--border-hairline);
+            background: var(--bg-subtle);
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+
+        .code-block {
+            position: relative;
+            background: var(--bg-code);
+            color: #e2e8f0;
+            border: 1px solid var(--border-hairline);
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+            margin-bottom: 14px;
+        }
+
+        .copy-overlay {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+        }
+
+        .styled-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+
+        .styled-table th, .styled-table td {
+            text-align: left;
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .styled-table th {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+        }
+
+        .selector-tag {
+            display: inline-flex;
+            align-items: center;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-hairline);
+            color: var(--text-primary);
+            margin: 2px 4px 2px 0;
+            cursor: pointer;
+            transition: border-color 0.15s ease;
+        }
+
+        .selector-tag:hover { border-color: var(--play-green); color: var(--play-green-ink); }
 
         .dealer-pill {
             display: inline-flex;
             align-items: center;
-            gap: 0.3rem;
-            padding: 0.25rem 0.6rem;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 4px;
-            font-size: 0.75rem;
-            color: #93c5fd;
-            text-decoration: none;
-            transition: all 0.15s ease;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--border-hairline);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            font-size: 0.76rem;
+            font-weight: 600;
+            transition: border-color 0.15s ease;
         }
-        .dealer-pill:hover {
-            background: rgba(59, 130, 246, 0.2);
-            border-color: #60a5fa;
-            color: #ffffff;
+
+        .dealer-pill:hover { border-color: var(--play-green); color: var(--play-green-ink); }
+
+        .inspector-container {
+            border: 1px solid var(--border-hairline);
+            border-radius: 10px;
+            max-height: 400px;
+            overflow: auto;
+            background: var(--bg-code);
+            color: #e2e8f0;
+            padding: 12px;
         }
 
         .inspector-node {
+            padding: 6px 9px;
+            border-radius: 6px;
             cursor: pointer;
-            padding: 0.25rem 0.5rem;
-            border-radius: 4px;
-            transition: background 0.1s ease;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            border: 1px solid transparent;
+            transition: background 0.12s ease, border-color 0.12s ease;
+            margin-bottom: 3px;
         }
+
         .inspector-node:hover {
-            background: rgba(59, 130, 246, 0.15);
-            outline: 1px dashed var(--accent-blue);
+            background: rgba(16, 185, 129, 0.14);
+            border-color: rgba(16, 185, 129, 0.45);
         }
+
+        .store-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .store-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-hairline);
+            border-radius: 12px;
+            padding: 14px;
+            transition: border-color 0.15s ease, transform 0.15s ease;
+        }
+
+        .store-card:hover { border-color: var(--play-green); transform: translateY(-2px); }
+
+        .store-card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .store-name { font-size: 0.94rem; font-weight: 700; color: var(--text-primary); }
+        .store-domain { font-size: 0.76rem; color: var(--text-muted); font-family: var(--font-mono); }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 200;
+            padding: 10px 16px;
+            border-radius: 10px;
+            background: #202124;
+            color: #f8fafc;
+            font-size: 0.84rem;
+            font-weight: 600;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(52, 211, 153, 0.4);
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(8px);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .toast.show { opacity: 1; transform: translateY(0); }
     </style>
 </head>
 <body>
-
 <header>
-    <div class="header-content">
-        <div class="brand">
-            <span class="logo-icon">⚡</span>
-            <div>
-                <div class="brand-title">HintaTutka <span class="badge-version">v__SCRIPT_VERSION__ Studio</span></div>
-                <div class="brand-subtitle">Retail DOM Skeleton Harvester & __TOTAL_STORES__-Store Registry</div>
-            </div>
+    <div class="header-inner">
+        <div class="brand-wrap">
+            <a href="index.html" class="brand-link">
+                <svg width="26" height="26" viewBox="0 0 58 58" aria-hidden="true">
+                    <rect x="1" y="1" width="56" height="56" rx="14" fill="#065f46" stroke="#10b981" stroke-width="2"/>
+                    <path d="M32.5 11L18.5 31H29.5L25.5 47L40.5 26.5H29.5L32.5 11Z" fill="#a7f3d0"/>
+                </svg>
+                <span>HintaTutka Studio</span>
+            </a>
+            <span class="ver-badge">v__SCRIPT_VERSION__</span>
         </div>
 
-        <nav class="nav-tabs">
-            <a class="tab-btn" href="index.html" style="text-decoration:none;display:inline-flex;align-items:center">← Storefront</a>
-            <button class="tab-btn active" data-tab="harvester" onclick="switchTab('harvester', this)">🌾 Harvester Studio</button>
-            <button class="tab-btn" data-tab="tester" onclick="switchTab('tester', this)">🎯 Selector Playground</button>
-            <button class="tab-btn" data-tab="stores" onclick="switchTab('stores', this)">🏪 __TOTAL_STORES__-Store Directory</button>
-            <button class="tab-btn" data-tab="guide" onclick="switchTab('guide', this)">📖 Integration Guide</button>
+        <nav class="nav-tabs" aria-label="Studio tools">
+            <a class="tab-btn" href="index.html">← Storefront</a>
+            <button type="button" class="tab-btn active" data-tab="harvester" onclick="switchTab('harvester', this)">DOM Harvester</button>
+            <button type="button" class="tab-btn" data-tab="tester" onclick="switchTab('tester', this)">Selector Playground</button>
+            <button type="button" class="tab-btn" data-tab="stores" onclick="switchTab('stores', this)">__TOTAL_STORES__ Stores</button>
+            <button type="button" class="tab-btn" data-tab="guide" onclick="switchTab('guide', this)">Integration Guide</button>
         </nav>
+
+        <div class="header-actions">
+            <button type="button" id="studio-theme-btn" class="ctrl-btn" onclick="toggleStudioTheme()">Dark</button>
+        </div>
     </div>
 </header>
 
 <main>
     <!-- TAB 1: HARVESTER STUDIO -->
-    <div id="tab-harvester" class="tab-content active">
+    <section id="tab-harvester" class="tab-content active">
         <div class="grid-2">
             <!-- INPUT COLUMN -->
             <div class="card">
                 <div class="card-header">
-                    <div class="card-title">📥 HTML Source Input</div>
-                    <div style="display: flex; gap: 0.5rem;">
-                        <button class="btn btn-sm btn-secondary" onclick="saveCurrentAsPreset()">💾 Save Preset</button>
-                        <button class="btn btn-sm btn-secondary" onclick="clearInput()">Clear</button>
+                    <div class="card-title">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                        HTML Source or Product URL
+                    </div>
+                    <div style="display:flex;gap:6px;">
+                        <button type="button" class="btn btn-sm btn-secondary" onclick="toggleSavePresetBar()">Save Preset</button>
+                        <button type="button" class="btn btn-sm btn-secondary" onclick="clearInput()">Clear</button>
                     </div>
                 </div>
 
-                <div class="preset-bar">
-                    <span style="font-size: 0.75rem; color: var(--text-muted); align-self: center;">Quick Presets:</span>
-                    <button class="pill" onclick="loadPreset('power')">Power (table)</button>
-                    <button class="pill" onclick="loadPreset('gigantti')">Gigantti (dl/dt/dd)</button>
-                    <button class="pill" onclick="loadPreset('jimms')">Jimm's (br lines)</button>
-                    <button class="pill" onclick="loadPreset('verkkokauppa')">Verkkokauppa (ul/li)</button>
-                    <button class="pill" onclick="loadPreset('grocery')">Grocery (€/kg)</button>
-                    <button class="pill" onclick="loadPreset('nettiauto')">🚗 Nettiauto (Skoda)</button>
-                    <button class="pill" onclick="loadPreset('newstore')">✨ New Store</button>
-                    <a href="javascript:(function(){try{const h=document.documentElement.outerHTML;navigator.clipboard.writeText(h).then(()=>alert('✅ Sivun koko DOM kopioitu leikepöydälle! Liitä se Harvester Studioon (Ctrl+V).'));}catch(e){alert('Virhe: '+e.message);}})();" class="pill" style="color: #60a5fa; border-color: rgba(59, 130, 246, 0.4); text-decoration: none;" title="Raahaa kirjanmerkkeihin ja klikkaa millä tahansa suojatulla sivulla (esim. Nettiauto) kopioidaksesi sivun DOM:in leikepöydälle!">📌 Harvester Bookmarklet</a>
+                <div id="savePresetBar" class="inline-preset-save">
+                    <input type="text" id="presetNameInput" class="text-input" placeholder="Preset name (e.g. Custom Store PDP)...">
+                    <button type="button" class="btn btn-sm" onclick="saveCurrentAsPreset()">Save</button>
+                    <button type="button" class="btn btn-sm btn-secondary" onclick="toggleSavePresetBar()">Cancel</button>
                 </div>
 
-                <div id="customPresetsContainer" class="preset-bar" style="margin-top: -0.5rem;"></div>
+                <div class="preset-bar">
+                    <span class="preset-label">Presets:</span>
+                    <button type="button" class="pill" onclick="loadPreset('power')">Power (table)</button>
+                    <button type="button" class="pill" onclick="loadPreset('gigantti')">Gigantti (dl)</button>
+                    <button type="button" class="pill" onclick="loadPreset('jimms')">Jimm's (PC)</button>
+                    <button type="button" class="pill" onclick="loadPreset('verkkokauppa')">Verkkokauppa</button>
+                    <button type="button" class="pill" onclick="loadPreset('grocery')">S-kaupat (€/kg)</button>
+                    <button type="button" class="pill" onclick="loadPreset('nettiauto')">Nettiauto</button>
+                    <button type="button" class="pill" onclick="loadPreset('nettivene')">Nettivene</button>
+                    <button type="button" class="pill" onclick="loadPreset('newstore')">New Store</button>
+                    <a href="javascript:(function(){try{const h=document.documentElement.outerHTML;navigator.clipboard.writeText(h).then(()=>alert('HintaTutka: Page DOM copied! Paste into Studio (Ctrl+V).'));}catch(e){alert('Copy error: '+e.message);}})();" class="pill pill-bookmarklet" title="Drag to bookmarks bar, then click on any product or vehicle page to copy its live DOM">Bookmarklet ↗</a>
+                </div>
 
-                <textarea id="htmlInput" class="code-input" placeholder="Paste product page HTML source code here (Inspect Element -> Edit as HTML or View Source) or drop a .html file..." ondragover="handleTextareaDragOver(event)" ondrop="handleTextareaDrop(event)"></textarea>
+                <div id="customPresetsContainer" class="preset-bar"></div>
 
-                <div style="margin-top: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
-                    <label class="btn btn-secondary btn-sm" style="cursor: pointer;">
-                        📁 Upload HTML File
-                        <input type="file" id="fileUpload" accept=".html,.htm,.txt" style="display: none;" onchange="handleFileUpload(event)">
+                <textarea id="htmlInput" class="code-input" placeholder="Paste product page HTML source (Ctrl+U / DevTools Copy outerHTML), drop a .html file, or paste a public URL..." ondragover="handleTextareaDragOver(event)" ondragleave="handleTextareaDragLeave(event)" ondrop="handleTextareaDrop(event)"></textarea>
+
+                <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                    <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                        Upload .html File
+                        <input type="file" id="fileUpload" accept=".html,.htm,.txt" style="display:none;" onchange="handleFileUpload(event)">
                     </label>
-
-                    <button class="btn" onclick="runHarvest()">⚡ Harvest Skeleton & Generate</button>
+                    <button type="button" class="btn" onclick="runHarvest()">Harvest &amp; Audit DOM</button>
                 </div>
             </div>
 
             <!-- OUTPUT COLUMN -->
             <div class="card">
                 <div class="card-header">
-                    <div class="card-title">📊 Harvested Skeleton Report</div>
-                    <div id="reportActions" style="display: none; gap: 0.5rem;">
-                        <button class="btn btn-sm btn-success" onclick="downloadFixture()">💾 Download Fixture</button>
-                        <button class="btn btn-sm btn-secondary" onclick="openGitHubIssue()">🚀 Submit to GitHub</button>
+                    <div class="card-title">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        Harvested Skeleton Report
+                    </div>
+                    <div id="reportActions" style="display:none;gap:6px;">
+                        <button type="button" class="btn btn-sm" onclick="downloadFixture()">Download Fixture</button>
+                        <button type="button" class="btn btn-sm btn-secondary" onclick="openGitHubIssue()">Submit to GitHub ↗</button>
                     </div>
                 </div>
 
-                <div id="emptyState" style="text-align: center; padding: 4rem 1rem; color: var(--text-muted);">
-                    <div style="font-size: 3rem; margin-bottom: 1rem;">🌾</div>
-                    <div style="font-size: 1.1rem; font-weight: 600; color: var(--text-secondary);">No HTML Analyzed Yet</div>
-                    <div style="font-size: 0.85rem; max-width: 360px; margin: 0.5rem auto;">Select a Quick Preset above or paste your product page HTML to harvest its DOM skeleton, prices, and specs.</div>
+                <div id="emptyState" style="text-align:center;padding:48px 16px;color:var(--text-muted);">
+                    <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:12px;opacity:0.55"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    <div style="font-size:1.05rem;font-weight:700;color:var(--text-primary);margin-bottom:6px;">Ready to Harvest</div>
+                    <div style="font-size:0.86rem;max-width:380px;margin:0 auto;">Click any preset on the left (e.g. Jimm's, Verkkokauppa, Nettiauto, Nettivene) or paste live HTML to extract selectors, Schema.org EANs, prices, PC parts, or vehicle specs.</div>
                 </div>
 
-                <div id="reportContainer" style="display: none;">
-                    <!-- CONFIDENCE & QUALITY AUDIT SECTION -->
-                    <div id="auditSection" style="margin-bottom: 1.25rem; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 0.5rem; padding: 1rem;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+                <div id="reportContainer" style="display:none;">
+                    <!-- CONFIDENCE AUDIT -->
+                    <div id="auditSection" class="audit-box">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
                             <div>
-                                <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Harvester Confidence &amp; Quality Audit</div>
-                                <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.25rem;">
-                                    <span id="resAuditScore" style="font-size: 1.4rem; font-weight: 800; color: #34d399;">0%</span>
+                                <div class="stat-label">Harvester Confidence &amp; Quality Audit</div>
+                                <div style="display:flex;align-items:center;gap:8px;margin-top:2px;">
+                                    <span id="resAuditScore" style="font-size:1.45rem;font-weight:900;color:var(--play-green);">0%</span>
                                     <span id="resAuditTier" class="stat-badge badge-green">PLATINUM</span>
                                 </div>
                             </div>
-                            <span style="font-size: 0.75rem; color: var(--text-secondary);">Automated Regression &amp; Trap Shield</span>
+                            <span style="font-size:0.76rem;color:var(--text-secondary);">Selector &amp; Trap Verification</span>
                         </div>
-                        <div id="auditChecklist" style="display: flex; flex-direction: column; gap: 0.35rem;"></div>
+                        <div id="auditChecklist"></div>
                     </div>
 
                     <div class="stat-grid">
@@ -586,15 +727,13 @@
                             <div class="stat-label">Store Identity</div>
                             <div class="stat-value" id="resStoreName">-</div>
                             <div id="resStoreStatus" class="stat-badge badge-blue">-</div>
-                            <div id="platformBadge" style="margin-top: 0.35rem; display: none;"></div>
+                            <div id="platformBadge" style="margin-top:6px;display:none;"></div>
                         </div>
-
                         <div class="stat-card">
                             <div class="stat-label">Cash Price</div>
-                            <div class="stat-value" id="resPrice" style="color: #34d399;">-</div>
+                            <div class="stat-value" id="resPrice" style="color:var(--play-green);">-</div>
                             <div id="resPriceSelector" class="stat-badge badge-green">-</div>
                         </div>
-
                         <div class="stat-card">
                             <div class="stat-label">Category</div>
                             <div class="stat-value" id="resCategory">-</div>
@@ -602,250 +741,255 @@
                         </div>
                     </div>
 
-                    <div style="margin-bottom: 1rem;">
+                    <div style="margin-bottom:14px;">
                         <div class="stat-label">Product Title</div>
-                        <div style="font-size: 1rem; font-weight: 600; margin-top: 0.25rem;" id="resTitle">-</div>
-                        <div style="font-size: 0.75rem; color: var(--text-muted); font-family: monospace;" id="resTitleSelector">-</div>
+                        <div style="font-size:0.98rem;font-weight:700;margin-top:2px;" id="resTitle">-</div>
+                        <div style="font-size:0.75rem;color:var(--text-muted);font-family:var(--font-mono);" id="resTitleSelector">-</div>
                     </div>
 
-                    <!-- SCHEMA.ORG & IDENTIFIERS SECTION -->
-                    <div id="schemaSection" style="display: none; margin-bottom: 1rem; background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 0.5rem; padding: 0.85rem;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                            <div style="font-size: 0.85rem; font-weight: 700; color: #34d399; display: flex; align-items: center; gap: 0.4rem;">
-                                📦 Schema.org / JSON-LD Tuotetunnisteet
-                            </div>
-                            <span class="stat-badge badge-green">Authoritative Metadata</span>
+                    <!-- SCHEMA.ORG METADATA -->
+                    <div id="schemaSection" class="section-panel" style="display:none;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                            <div style="font-size:0.84rem;font-weight:700;color:var(--play-green-ink);">Schema.org / JSON-LD Identifiers</div>
+                            <span class="stat-badge badge-green">Authoritative</span>
                         </div>
-                        <div id="schemaMetadata" style="display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem;"></div>
+                        <div id="schemaMetadata" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;"></div>
                     </div>
 
-                    <div id="unitPriceBox" class="success-box" style="display: none;"></div>
-                    <div id="installmentWarningBox" class="warning-box" style="display: none;"></div>
+                    <div id="unitPriceBox" class="info-banner success-box" style="display:none;"></div>
+                    <div id="installmentWarningBox" class="info-banner warning-box" style="display:none;"></div>
 
-                    <!-- AUTOMOTIVE VEHICLE INTELLIGENCE SECTION -->
-                    <div id="vehicleSection" style="display: none; margin-bottom: 1.25rem; background: rgba(249, 115, 22, 0.05); border: 1px solid rgba(249, 115, 22, 0.25); border-radius: 0.5rem; padding: 1rem;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
-                            <div style="font-size: 0.95rem; font-weight: 700; color: #fb923c; display: flex; align-items: center; gap: 0.5rem;">
-                                🚗 Ajoneuvotiedot &amp; Arvonalenemalaskelma
-                            </div>
-                            <span class="stat-badge badge-orange">Automotive Intelligence</span>
+                    <!-- AUTOMOTIVE & MARINE INTELLIGENCE -->
+                    <div id="vehicleSection" class="section-panel" style="display:none;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                            <div style="font-size:0.92rem;font-weight:700;color:var(--accent-amber);">Vehicle / Marine Intelligence &amp; Valuation</div>
+                            <span class="stat-badge badge-orange">NettiX Engine</span>
                         </div>
-                        
-                        <div id="vehicleSpecsGrid" class="stat-grid" style="margin-bottom: 1rem;"></div>
-
-                        <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 0.4rem;">5 Vuoden Arvonalenemakäyrä (Ennuste)</div>
-                        <div id="vehicleDeprecChart" style="margin-bottom: 1rem; background: rgba(0,0,0,0.4); border-radius: 6px; padding: 0.75rem; border: 1px solid rgba(255,255,255,0.08);"></div>
-
-                        <div id="vehicleRunningCosts" style="margin-bottom: 1rem; background: rgba(0,0,0,0.3); border-radius: 6px; padding: 0.75rem; border: 1px solid rgba(255,255,255,0.05); font-size: 0.8rem; line-height: 1.6;"></div>
-
-                        <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 0.4rem;">Autoliikkeiden Hintavertailu &amp; Traficom (1-Klikkaus)</div>
-                        <div id="vehicleDealerLinks" style="display: flex; flex-wrap: wrap; gap: 0.4rem;"></div>
+                        <div id="vehicleSpecsGrid" class="stat-grid"></div>
+                        <div class="stat-label" style="margin-bottom:6px;">5-Year Depreciation Curve</div>
+                        <div id="vehicleDeprecChart" style="margin-bottom:12px;background:var(--bg-code);border-radius:8px;padding:10px;border:1px solid var(--border-hairline);"></div>
+                        <div id="vehicleRunningCosts" style="margin-bottom:12px;font-size:0.82rem;line-height:1.6;"></div>
+                        <div class="stat-label" style="margin-bottom:6px;">1-Click Market &amp; Registry Checks</div>
+                        <div id="vehicleDealerLinks" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
                     </div>
 
-                    <!-- HARDWARE BREAKDOWN IF PC -->
-                    <div id="hardwareSection" style="display: none; margin-bottom: 1.5rem;">
-                        <div class="card-title" style="font-size: 0.95rem; margin-bottom: 0.5rem;">🖥️ Deconstructed PC Components</div>
-                        <div id="pcPerformanceBox" style="margin-bottom: 0.75rem; padding: 0.75rem; border-radius: 6px; background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.25); font-size: 0.8rem; line-height: 1.5;"></div>
+                    <!-- PC HARDWARE BREAKDOWN -->
+                    <div id="hardwareSection" class="section-panel" style="display:none;">
+                        <div style="font-size:0.92rem;font-weight:700;margin-bottom:8px;">Deconstructed PC Components</div>
+                        <div id="pcPerformanceBox" class="info-banner" style="display:none;background:var(--accent-blue-soft);color:var(--text-primary);border:1px solid rgba(59,130,246,0.3);"></div>
                         <table class="styled-table" id="hardwareTable">
                             <thead>
-                                <tr><th>Role</th><th>Extracted Model Query</th><th>Raw Source Spec</th></tr>
+                                <tr><th>Role</th><th>Clean Model Query</th><th>Raw Source Spec</th></tr>
                             </thead>
                             <tbody></tbody>
                         </table>
                     </div>
 
-                    <!-- LIVE HINTATUTKA SIMULATION WIDGET -->
-                    <div id="simulationSection" style="margin-bottom: 1.5rem; border-color: rgba(59, 130, 246, 0.4);">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                            <div class="stat-label">Live HintaTutka Simulation (How Users Experience This Store)</div>
-                            <span class="stat-badge badge-blue">Extension Preview</span>
-                        </div>
-                        <div style="background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 8px; padding: 1rem; box-shadow: 0 10px 25px rgba(0,0,0,0.5);">
-                            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 0.5rem; margin-bottom: 0.75rem;">
-                                <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                    <span style="color: #38bdf8; font-size: 1.1rem; font-weight: 700;">⚡ HintaTutka</span>
-                                    <span id="simStoreTitle" style="font-size: 0.75rem; color: #94a3b8; font-family: monospace;">store.fi</span>
-                                </div>
-                                <span style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; font-size: 0.7rem; padding: 0.15rem 0.4rem; border-radius: 4px; font-weight: 600;">ACTIVE</span>
+                    <!-- LIVE HINTATUTKA SIDEBAR PREVIEW -->
+                    <div id="simulationSection" class="section-panel" style="background:var(--bg-code);color:#e2e8f0;border-color:#24324a;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:8px;margin-bottom:10px;">
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <span style="color:#34d399;font-weight:800;font-size:0.95rem;">HintaTutka v__SCRIPT_VERSION__</span>
+                                <span id="simStoreTitle" style="font-size:0.75rem;color:#94a3b8;font-family:var(--font-mono);">store.fi</span>
                             </div>
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; background: rgba(0,0,0,0.3); padding: 0.75rem; border-radius: 6px; margin-bottom: 0.75rem;">
-                                <div>
-                                    <div style="font-size: 0.7rem; color: #94a3b8; text-transform: uppercase; font-weight: 600;">TÄMÄ SIVU</div>
-                                    <div id="simPrice" style="font-size: 1.25rem; font-weight: 700; color: #34d399;">—</div>
-                                </div>
-                                <div>
-                                    <div style="font-size: 0.7rem; color: #94a3b8; text-transform: uppercase; font-weight: 600;">VERTAILU / UUTENA</div>
-                                    <div id="simComparison" style="font-size: 1.1rem; font-weight: 700; color: #38bdf8;">—</div>
-                                </div>
-                            </div>
-                            <div id="simDetails" style="font-size: 0.8rem; color: #cbd5e1; line-height: 1.5;"></div>
+                            <span class="stat-badge badge-green">LIVE PREVIEW</span>
                         </div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;background:rgba(255,255,255,0.04);padding:10px;border-radius:8px;margin-bottom:10px;">
+                            <div>
+                                <div style="font-size:0.68rem;color:#94a3b8;font-weight:700;text-transform:uppercase;">This Page</div>
+                                <div id="simPrice" style="font-size:1.25rem;font-weight:800;color:#34d399;">—</div>
+                            </div>
+                            <div>
+                                <div style="font-size:0.68rem;color:#94a3b8;font-weight:700;text-transform:uppercase;">Market Engine</div>
+                                <div id="simComparison" style="font-size:1rem;font-weight:700;color:#60a5fa;">—</div>
+                            </div>
+                        </div>
+                        <div id="simDetails" style="font-size:0.8rem;color:#cbd5e1;"></div>
                     </div>
 
-                    <!-- CODE SNIPPET STORES -->
-                    <div class="stat-label">Generated STORES Configuration (HintaTutka.user.js)</div>
+                    <div class="stat-label">Generated STORES Entry (HintaTutka.user.js)</div>
                     <div class="code-block">
-                        <button class="btn btn-sm btn-secondary copy-overlay" onclick="copySnippet('storesSnippet')">📋 Copy</button>
+                        <button type="button" class="btn btn-sm btn-secondary copy-overlay" onclick="copySnippet('storesSnippet')">Copy</button>
                         <code id="storesSnippet">// Run harvest to generate</code>
                     </div>
 
-                    <!-- CODE SNIPPET SELECTORS.JSON -->
                     <div class="stat-label">Generated Hot-Patch Override (selectors.json)</div>
                     <div class="code-block">
-                        <button class="btn btn-sm btn-secondary copy-overlay" onclick="copySnippet('jsonSnippet')">📋 Copy</button>
+                        <button type="button" class="btn btn-sm btn-secondary copy-overlay" onclick="copySnippet('jsonSnippet')">Copy</button>
                         <code id="jsonSnippet">// Run harvest to generate</code>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
+    </section>
 
     <!-- TAB 2: SELECTOR PLAYGROUND -->
-    <div id="tab-tester" class="tab-content">
+    <section id="tab-tester" class="tab-content">
         <div class="card">
             <div class="card-header">
-                <div class="card-title">🎯 Live CSS Selector Playground</div>
+                <div class="card-title">Live CSS Selector Playground &amp; Visual DOM Picker</div>
             </div>
-            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
-                Test any CSS selector directly against the loaded HTML source code to verify matches, text extraction, and price parsing before deploying.
+            <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:14px;">
+                Test any CSS selector against the loaded HTML source or click any element in the DOM inspector below to generate a collision-free selector automatically.
             </p>
 
-            <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
-                <input type="text" id="customSelectorInput" class="search-bar" style="margin-bottom: 0;" placeholder="Enter CSS Selector (e.g. [data-testid=&quot;price&quot;], .product-price, dl dt)...">
-                <button class="btn" onclick="testCustomSelector()">Test Selector</button>
+            <div style="display:flex;gap:8px;margin-bottom:14px;">
+                <input type="text" id="customSelectorInput" class="search-bar" placeholder='Enter CSS selector (e.g. [data-testid="pdp-price"], [data-qa="price"], .product-price)...' onkeydown="handleSelectorKeydown(event)">
+                <button type="button" class="btn" onclick="testCustomSelector()">Test Selector</button>
             </div>
 
-            <div id="selectorTestResult" style="display: none; margin-top: 1rem;">
+            <div id="selectorTestResult" style="display:none;margin-bottom:18px;">
                 <div class="stat-grid">
                     <div class="stat-card">
                         <div class="stat-label">Matches Found</div>
                         <div class="stat-value" id="testMatchCount">0</div>
                     </div>
                     <div class="stat-card">
-                        <div class="stat-label">Parsed Number</div>
-                        <div class="stat-value" id="testParsedPrice">-</div>
+                        <div class="stat-label">Parsed Price</div>
+                        <div class="stat-value" id="testParsedPrice" style="color:var(--play-green);">-</div>
                     </div>
                 </div>
-
-                <div class="stat-label" style="margin-top: 1rem;">Matched Elements Content</div>
-                <div class="code-block" id="testMatchedText" style="max-height: 250px;"></div>
+                <div class="stat-label" style="margin-bottom:6px;">Matched Elements</div>
+                <div class="code-block" id="testMatchedText" style="max-height:220px;"></div>
             </div>
 
-            <!-- VISUAL POINT-AND-CLICK INSPECTOR -->
-            <div style="margin-top: 1.5rem; border-top: 1px solid var(--border); padding-top: 1.25rem;">
-                <div class="card-header" style="border-bottom: none; padding-bottom: 0.25rem;">
-                    <div class="card-title" style="font-size: 1rem;">🔍 Visual Point-and-Click DOM Inspector</div>
-                    <span class="stat-badge badge-purple">Interactive Element Picker</span>
+            <div style="border-top:1px solid var(--border-light);padding-top:16px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+                    <div class="card-title" style="font-size:0.96rem;">Visual Point-and-Click DOM Inspector</div>
+                    <span class="stat-badge badge-purple">Click any node to synthesize selector</span>
                 </div>
-                <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
-                    Hover and click any element in the rendered document below to automatically synthesize the shortest, collision-free selector:
-                </p>
-                <div id="pickedElementBox" style="display: none; margin-bottom: 0.75rem; padding: 0.75rem 1rem; background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 6px;">
-                    <div style="font-size: 0.75rem; color: #93c5fd; font-weight: 600;">OPTIMAL GENERATED SELECTOR:</div>
-                    <div id="pickedSelectorDisplay" style="font-family: monospace; font-size: 0.95rem; font-weight: 700; color: #60a5fa; margin: 0.25rem 0;"></div>
-                    <div id="pickedSelectorStats" style="font-size: 0.8rem; color: var(--text-secondary);"></div>
+                <div id="pickedElementBox" class="info-banner" style="display:none;background:var(--accent-blue-soft);border:1px solid rgba(59,130,246,0.35);">
+                    <div class="stat-label" style="color:var(--accent-blue);">Optimal Generated Selector</div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                        <code id="pickedSelectorDisplay" style="font-family:var(--font-mono);font-size:0.95rem;font-weight:700;color:var(--accent-blue);"></code>
+                        <button type="button" class="btn btn-sm btn-secondary" onclick="copyTextValue(document.getElementById('pickedSelectorDisplay').textContent)">Copy Selector</button>
+                    </div>
+                    <div id="pickedSelectorStats" style="font-size:0.78rem;color:var(--text-secondary);margin-top:4px;"></div>
                 </div>
-                <div id="inspectorContainer" style="border: 1px solid var(--border); border-radius: 6px; max-height: 380px; overflow: auto; background: #ffffff; color: #111827; padding: 1rem;">
-                    <div id="inspectorTree" style="font-size: 0.85rem;">Load HTML or a preset in Harvester Studio to inspect elements here.</div>
+                <div id="inspectorContainer" class="inspector-container">
+                    <div id="inspectorTree" style="font-size:0.84rem;color:#94a3b8;">Load a preset or paste HTML in the DOM Harvester tab to inspect elements here.</div>
                 </div>
             </div>
         </div>
-    </div>
+    </section>
 
     <!-- TAB 3: STORES DIRECTORY -->
-    <div id="tab-stores" class="tab-content">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
-            <div>
-                <h2 style="font-size: 1.5rem; font-weight: 700;">🏪 __TOTAL_STORES__ Supported Finnish & EU Stores</h2>
-                <p style="font-size: 0.85rem; color: var(--text-secondary);">Complete registry of live price scraping rules, category hints, and selector fallbacks.</p>
+    <section id="tab-stores" class="tab-content">
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">__TOTAL_STORES__ Supported Finnish, Nordic &amp; EU Storefronts</div>
+                    <div id="storeCountStatus" style="font-size:0.8rem;color:var(--text-secondary);margin-top:2px;">Showing all __TOTAL_STORES__ stores — click any selector tag to copy</div>
+                </div>
+                <div class="preset-bar" id="storeFilterBar" style="margin-bottom:0;">
+                    <button type="button" class="pill active" data-cat="all" onclick="filterStores('all')">All (__COUNT_ALL__)</button>
+                    <button type="button" class="pill" data-cat="electronics" onclick="filterStores('electronics')">Tech &amp; Retail (__COUNT_ELECTRONICS__)</button>
+                    <button type="button" class="pill" data-cat="vehicles" onclick="filterStores('vehicles')">Vehicles &amp; Boats (__COUNT_VEHICLES__)</button>
+                    <button type="button" class="pill" data-cat="sports" onclick="filterStores('sports')">Sports (__COUNT_SPORTS__)</button>
+                    <button type="button" class="pill" data-cat="grocery" onclick="filterStores('grocery')">Grocery (__COUNT_GROCERY__)</button>
+                    <button type="button" class="pill" data-cat="furniture" onclick="filterStores('furniture')">Furniture (__COUNT_FURNITURE__)</button>
+                    <button type="button" class="pill" data-cat="used" onclick="filterStores('used')">Used (__COUNT_USED__)</button>
+                    <button type="button" class="pill" data-cat="refurbished" onclick="filterStores('refurbished')">Refurbished (__COUNT_REFURBISHED__)</button>
+                </div>
             </div>
-
-            <div class="preset-bar" style="margin-bottom: 0;">
-                <button class="pill" onclick="filterStores('all')">All (__COUNT_ALL__)</button>
-                <button class="pill" onclick="filterStores('electronics')">Electronics (__COUNT_ELECTRONICS__)</button>
-                <button class="pill" onclick="filterStores('vehicles')">Vehicles (__COUNT_VEHICLES__)</button>
-                <button class="pill" onclick="filterStores('grocery')">Grocery (__COUNT_GROCERY__)</button>
-                <button class="pill" onclick="filterStores('sports')">Sports (__COUNT_SPORTS__)</button>
-                <button class="pill" onclick="filterStores('furniture')">Furniture (__COUNT_FURNITURE__)</button>
-                <button class="pill" onclick="filterStores('used')">Used (__COUNT_USED__)</button>
-                <button class="pill" onclick="filterStores('refurbished')">Refurbished (__COUNT_REFURBISHED__)</button>
-            </div>
+            <input type="search" id="storeSearchInput" class="search-bar" placeholder="Search 161 stores by name, domain, or CSS selector (e.g. Thomann, Nettivene, Amazon.se)..." oninput="renderStoreList()">
+            <div class="store-grid" id="storesContainer"></div>
         </div>
-
-        <input type="text" id="storeSearchInput" class="search-bar" placeholder="🔍 Search stores by name or domain (e.g. Gigantti, Power, IKEA, Telia)..." oninput="renderStoreList()">
-
-        <div class="store-grid" id="storesContainer"></div>
-    </div>
+    </section>
 
     <!-- TAB 4: INTEGRATION GUIDE -->
-    <div id="tab-guide" class="tab-content">
+    <section id="tab-guide" class="tab-content">
         <div class="card">
-            <h2 style="font-size: 1.4rem; font-weight: 700; margin-bottom: 1rem;">📖 How to Add a New Store to HintaTutka</h2>
-            
-            <div style="display: grid; gap: 1.5rem;">
+            <div class="card-header">
+                <div class="card-title">How to Add or Hot-Patch a Store in HintaTutka</div>
+            </div>
+            <div style="display:grid;gap:18px;font-size:0.9rem;color:var(--text-secondary);">
                 <div>
-                    <h3 style="font-size: 1rem; font-weight: 600; color: #60a5fa; margin-bottom: 0.25rem;">Step 1: Harvest the Store DOM</h3>
-                    <p style="font-size: 0.85rem; color: var(--text-secondary);">
-                        Open any product page in your browser. Right-click anywhere on the page and select <b>Inspect</b> or <b>View Page Source</b>.
-                        Copy the HTML and paste it into the <b>Harvester Studio</b> tab above, or use the CLI:
-                    </p>
+                    <h3 style="font-size:0.98rem;color:var(--text-primary);margin-bottom:6px;">1. Harvest the Storefront DOM</h3>
+                    <p style="margin-bottom:8px;">Copy the product page HTML via the <strong>Bookmarklet</strong> or DevTools, paste it into <strong>DOM Harvester</strong>, or run the CLI tool:</p>
                     <div class="code-block">node scripts/harvest-store.mjs https://www.newstore.fi/product/12345</div>
                 </div>
-
                 <div>
-                    <h3 style="font-size: 1rem; font-weight: 600; color: #60a5fa; margin-bottom: 0.25rem;">Step 2: Hot-Patch via selectors.json (Zero Reinstall)</h3>
-                    <p style="font-size: 0.85rem; color: var(--text-secondary);">
-                        Add the generated selector block to <code>selectors.json</code>. The userscript and Chrome extension automatically fetch this file every 12 hours, giving all users instant support without requiring a script update!
-                    </p>
+                    <h3 style="font-size:0.98rem;color:var(--text-primary);margin-bottom:6px;">2. Zero-Reinstall Hot-Patch via selectors.json</h3>
+                    <p>Paste the generated JSON override into <code>selectors.json</code>. Chrome MV3, Firefox/LibreWolf, and Userscript clients auto-sync <code>selectors.json</code> every 12 hours without requiring an extension update.</p>
                 </div>
-
                 <div>
-                    <h3 style="font-size: 1rem; font-weight: 600; color: #60a5fa; margin-bottom: 0.25rem;">Step 3: Save Test Fixture & Verify</h3>
-                    <p style="font-size: 0.85rem; color: var(--text-secondary);">
-                        Save the HTML snapshot into <code>tests/fixtures/</code> and run the test suite to ensure 100% zero-regression protection:
-                    </p>
-                    <div class="code-block">node --test</div>
+                    <h3 style="font-size:0.98rem;color:var(--text-primary);margin-bottom:6px;">3. Verify All 161 Stores &amp; Build Packages</h3>
+                    <div class="code-block">Copy-Item -Force HintaTutka.user.js extension-mv3/hintatutka-core.js
+node scripts/build-docs.mjs
+node scripts/build-zip.mjs
+node scripts/build-firefox.mjs
+node --test "tests/**/*.test.js"</div>
                 </div>
             </div>
         </div>
-    </div>
+    </section>
 </main>
+
+<div id="studioToast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
 const REGISTERED_STORES = /* __REGISTERED_STORES_JSON__ */;
+const DEFAULT_EMPTY_HTML = '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:12px;opacity:0.55"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><div style="font-size:1.05rem;font-weight:700;color:var(--text-primary);margin-bottom:6px;">Ready to Harvest</div><div style="font-size:0.86rem;max-width:380px;margin:0 auto;">Click any preset on the left (e.g. Jimm\'s, Verkkokauppa, Nettiauto, Nettivene) or paste live HTML to extract selectors, Schema.org EANs, prices, PC parts, or vehicle specs.</div>';
 let currentHarvestResult = null;
 let currentDetectedPlatform = null;
+let currentStoreFilter = 'all';
+let toastTimer = null;
 
-// Service Worker Registration for Offline PWA Support
 if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 
-// Tab switcher
+function showToast(msg) {
+    const el = document.getElementById('studioToast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+function applyStudioTheme(mode) {
+    const isDark = mode === 'dark';
+    if (isDark) document.documentElement.setAttribute('data-theme', 'dark');
+    else document.documentElement.removeAttribute('data-theme');
+    const btn = document.getElementById('studio-theme-btn');
+    if (btn) btn.textContent = isDark ? 'Light' : 'Dark';
+    try { localStorage.setItem('ht_web_theme', isDark ? 'dark' : 'light'); } catch (_) {}
+}
+
+function toggleStudioTheme() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    applyStudioTheme(isDark ? 'light' : 'dark');
+}
+
 function switchTab(tabId, btn) {
     document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-    
+
     const tabEl = document.getElementById('tab-' + tabId);
     if (tabEl) tabEl.classList.add('active');
-    
+
     const targetBtn = btn || document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
     if (targetBtn) targetBtn.classList.add('active');
 
     if (tabId === 'stores') renderStoreList();
-    if (tabId === 'tester' && currentHarvestResult) {
-        renderVisualInspector(currentHarvestResult.html);
+    if (tabId === 'tester') {
+        const htmlSrc = (currentHarvestResult && currentHarvestResult.html) || (document.getElementById('htmlInput')?.value || '').trim();
+        if (htmlSrc && !htmlSrc.startsWith('http')) {
+            renderVisualInspector(htmlSrc);
+        }
     }
 }
 
-// Preset loader
 const PRESETS = {
-    power: '<!DOCTYPE html><html><head><title>PCSPECIALIST PRIME 504 - Power.fi</title><script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"PCSPECIALIST PRIME 504","sku":"14700F-RX9070XT","gtin13":"5051234567890","brand":{"@type":"Brand","name":"PCSpecialist"},"offers":{"@type":"Offer","price":1899.00,"priceCurrency":"EUR","availability":"https://schema.org/InStock"}}<\/script></head><body><h1>PCSPECIALIST PRIME 504 I7-14/16/1TB/RX9070XT PELITIETOKONE</h1><div class="product-price">1 899,00 €</div><table class="specs-table"><tr><th>Suoritin</th><td>Intel Core i7-14700F</td></tr><tr><th>Näytönohjain</th><td>AMD Radeon RX 9070 XT 16 Gt</td></tr><tr><th>RAM-muisti</th><td>16 GB DDR5 5600 MHz</td></tr><tr><th>Tallennustila</th><td>1 TB M.2 NVMe SSD</td></tr><tr><th>Virtalähde</th><td>750 W 80+ Gold</td></tr></table></body></html>',
-    gigantti: '<!DOCTYPE html><html><head><title>Lenovo LOQ 17IRR9 - Gigantti verkkokauppa</title><script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Lenovo LOQ 17IRR9","sku":"83DV004NMX","gtin13":"0197532890123","brand":{"@type":"Brand","name":"Lenovo"},"offers":{"@type":"Offer","price":1299.00,"priceCurrency":"EUR"}}<\/script></head><body><h1>Lenovo LOQ 17IRR9 i5-14/8/1TB/3050 pelitietokone</h1><div class="product-price">1 299,00 €</div><dl class="specification-list"><dt>Prosessorin malli</dt><dd>Intel® Core™ i5-14400</dd><dt>Näytönohjaimen malli</dt><dd>NVIDIA GeForce RTX 3050</dd><dt>Asennettu RAM (GB)</dt><dd>8</dd><dt>Tallennuskapasiteetti (GB)</dt><dd>1000</dd><dt>Tallennusliitäntä</dt><dd>M.2 PCIe NVMe SSD</dd><dt>Piirisarja</dt><dd>Intel B760</dd></dl></body></html>',
-    jimms: '<!DOCTYPE html><html><head><title>Jimm\'s GtG Voidwalker 5070 Ti, pelitietokone - Jimm\'s</title></head><body><h1>Jimm\'s GtG Voidwalker 5070 Ti, pelitietokone</h1><div class="price">2 499,00 €</div><div class="product-description"><p>Prosessori: AMD Ryzen 7 9850X3D, 4,7 / 5,6 GHz<br>Emolevy: GIGABYTE, AMD X870 -piirisarjaan pohjautuva<br>Näytönohjain: PNY NVIDIA GeForce RTX 5070 Ti, 16 GB GDDR7<br>Keskusmuisti: 32 GB (2 x 16 GB) DDR5 5600 MHz<br>Massamuisti: 2 TB M.2 PCIe 4.0 NVMe SSD<br>Kotelo: Phanteks EX5 Plus<br>Virtalähde: 850 W 80+ Gold</p></div></body></html>',
-    verkkokauppa: '<!DOCTYPE html><html><head><title>Blackstorm R9 5090 – Verkkokauppa.com</title><script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Blackstorm R9 5090 Gaming Computer","sku":"987654","gtin13":"6430012345678","brand":{"@type":"Brand","name":"Blackstorm"},"offers":{"@type":"Offer","price":4799.99,"priceCurrency":"EUR"}}<\/script></head><body><h1>Blackstorm R9 5090 Gaming Computer</h1><span data-qa="price">4 799,99 €</span><ul><li>AMD Ryzen 9 9950X3D -suoritin</li><li>NVIDIA GeForce RTX 5090 32 Gt -näytönohjain</li><li>64 Gt DDR5 6000 MHz -keskusmuisti</li><li>2 Tt M.2 NVMe SSD -tallennustila</li><li>ASUS TUF GAMING X870E-PLUS WIFI7 -emolevy</li><li>1000 W 80+ Platinum -virtalähde</li></ul></body></html>',
-    grocery: '<!DOCTYPE html><html><head><title>Juhla Mokka Kahvi 500g - S-kaupat.fi</title><script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Juhla Mokka Kahvi 500g","gtin13":"6411300000494","brand":"Paulig","offers":{"@type":"Offer","price":4.99,"priceCurrency":"EUR"}}<\/script></head><body><h1>Juhla Mokka Kahvi 500g</h1><span data-test-id="product-price-final">4,99 €</span><div data-test-id="unit-price">9,98 €/kg</div></body></html>',
-    nettiauto: '<!DOCTYPE html><html><head><title>Skoda Karoq 2.0 TDI 115 Ambition DSG Autom. Farmari 2022 - Vaihtoauto - Nettiauto</title></head><body><h1 class="details-page-header__item-title">Skoda Karoq</h1><div class="details-page-header__item-type">2.0 TDI 115 Ambition DSG Autom.</div><div class="details-page-header__item-price"><div class="details-page-header__item-price-main">25 900 &euro;</div><span class="details-page-header__item-price_tax">Sis. ALV</span></div><div class="vehicle-info-box"><div class="vehicle-info-box__vehicle-info">Rekisterinumero</div><div class="vehicle-info-box__vehicle-det">IPP-174</div></div><div class="vehicle-info-box"><div class="vehicle-info-box__vehicle-info">Mittarilukema</div><div class="vehicle-info-box__vehicle-det">34 000 km</div></div><div class="vehicle-info-box"><div class="vehicle-info-box__vehicle-info">Moottori</div><div class="vehicle-info-box__vehicle-det">2,0 l, Diesel</div></div><div class="vehicle-info-box"><div class="vehicle-info-box__vehicle-info">Vuosimalli</div><div class="vehicle-info-box__vehicle-det">2022</div></div><div class="vehicle-info-box"><div class="vehicle-info-box__vehicle-info">Vaihteisto</div><div class="vehicle-info-box__vehicle-det">Automaatti</div></div><div class="vehicle-info-box"><div class="vehicle-info-box__vehicle-info">Vetotapa</div><div class="vehicle-info-box__vehicle-det">Etuveto</div></div></body></html>',
+    power: '<!DOCTYPE html><html><head><title>PCSPECIALIST PRIME 504 - Power.fi</title><link rel="canonical" href="https://www.power.fi/tietotekniikka/p-3812345/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"PCSPECIALIST PRIME 504","sku":"14700F-RX9070XT","gtin13":"5051234567890","brand":{"@type":"Brand","name":"PCSpecialist"},"offers":{"@type":"Offer","price":1899.00,"priceCurrency":"EUR","availability":"https://schema.org/InStock"}}<\/script></head><body><h1>PCSPECIALIST PRIME 504 I7-14/16/1TB/RX9070XT PELITIETOKONE</h1><div class="product-price">1 899,00 €</div><table class="specs-table"><tr><th>Suoritin</th><td>Intel Core i7-14700F</td></tr><tr><th>Näytönohjain</th><td>AMD Radeon RX 9070 XT 16 Gt</td></tr><tr><th>RAM-muisti</th><td>16 GB DDR5 5600 MHz</td></tr><tr><th>Tallennustila</th><td>1 TB M.2 NVMe SSD</td></tr><tr><th>Virtalähde</th><td>750 W 80+ Gold</td></tr></table></body></html>',
+    gigantti: '<!DOCTYPE html><html><head><title>Lenovo LOQ 17IRR9 - Gigantti verkkokauppa</title><link rel="canonical" href="https://www.gigantti.fi/product/tietokoneet/12345"><script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Lenovo LOQ 17IRR9","sku":"83DV004NMX","gtin13":"0197532890123","brand":{"@type":"Brand","name":"Lenovo"},"offers":{"@type":"Offer","price":1299.00,"priceCurrency":"EUR"}}<\/script></head><body><h1>Lenovo LOQ 17IRR9 i5-14/8/1TB/3050 pelitietokone</h1><div class="product-price">1 299,00 €</div><dl class="specification-list"><dt>Prosessorin malli</dt><dd>Intel® Core™ i5-14400</dd><dt>Näytönohjaimen malli</dt><dd>NVIDIA GeForce RTX 3050</dd><dt>Asennettu RAM (GB)</dt><dd>8</dd><dt>Tallennuskapasiteetti (GB)</dt><dd>1000</dd><dt>Tallennusliitäntä</dt><dd>M.2 PCIe NVMe SSD</dd><dt>Piirisarja</dt><dd>Intel B760</dd></dl></body></html>',
+    jimms: '<!DOCTYPE html><html><head><title>Jimm\'s GtG Voidwalker 5070 Ti, pelitietokone - Jimm\'s</title><link rel="canonical" href="https://www.jimms.fi/fi/Product/Show/218450"></head><body><h1>Jimm\'s GtG Voidwalker 5070 Ti, pelitietokone</h1><div class="price">2 499,00 €</div><div class="product-description"><p>Prosessori: AMD Ryzen 7 9800X3D, 4,7 / 5,2 GHz<br>Emolevy: GIGABYTE, AMD X870 -piirisarjaan pohjautuva<br>Näytönohjain: PNY NVIDIA GeForce RTX 5070 Ti, 16 GB GDDR7<br>Keskusmuisti: 32 GB (2 x 16 GB) DDR5 6000 MHz<br>Massamuisti: 2 TB M.2 PCIe 4.0 NVMe SSD<br>Kotelo: Phanteks EX5 Plus<br>Virtalähde: 850 W 80+ Gold</p></div></body></html>',
+    verkkokauppa: '<!DOCTYPE html><html><head><title>Blackstorm R9 5090 – Verkkokauppa.com</title><link rel="canonical" href="https://www.verkkokauppa.com/fi/product/987654"><script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Blackstorm R9 5090 Gaming Computer","sku":"987654","gtin13":"6430012345678","brand":{"@type":"Brand","name":"Blackstorm"},"offers":{"@type":"Offer","price":4799.99,"priceCurrency":"EUR"}}<\/script></head><body><h1>Blackstorm R9 5090 Gaming Computer</h1><span data-qa="price">4 799,99 €</span><ul><li>AMD Ryzen 9 9950X3D -suoritin</li><li>NVIDIA GeForce RTX 5090 32 Gt -näytönohjain</li><li>64 Gt DDR5 6000 MHz -keskusmuisti</li><li>2 Tt M.2 NVMe SSD -tallennustila</li><li>ASUS TUF GAMING X870E-PLUS WIFI7 -emolevy</li><li>1000 W 80+ Platinum -virtalähde</li></ul></body></html>',
+    grocery: '<!DOCTYPE html><html><head><title>Juhla Mokka Kahvi 500g - S-kaupat.fi</title><link rel="canonical" href="https://www.s-kaupat.fi/tuote/juhla-mokka/6411300000494"><script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Juhla Mokka Kahvi 500g","gtin13":"6411300000494","brand":"Paulig","offers":{"@type":"Offer","price":4.99,"priceCurrency":"EUR"}}<\/script></head><body><h1>Juhla Mokka Kahvi 500g</h1><span data-test-id="product-price-final">4,99 €</span><div data-test-id="unit-price">9,98 €/kg</div></body></html>',
+    nettiauto: '<!DOCTYPE html><html><head><title>Skoda Karoq 2.0 TDI 115 Ambition DSG Autom. 2022 - Nettiauto</title><link rel="canonical" href="https://www.nettiauto.com/skoda/karoq/14234567"></head><body><h1 class="details-page-header__item-title">Skoda Karoq</h1><div class="details-page-header__item-type">2.0 TDI 115 Ambition DSG Autom.</div><div class="details-page-header__item-price"><div class="details-page-header__item-price-main">25 900 &euro;</div></div><div class="vehicle-info-box"><div class="vehicle-info-box__vehicle-info">Rekisterinumero</div><div class="vehicle-info-box__vehicle-det">IPP-174</div></div><div class="vehicle-info-box"><div class="vehicle-info-box__vehicle-info">Mittarilukema</div><div class="vehicle-info-box__vehicle-det">34 000 km</div></div><div class="vehicle-info-box"><div class="vehicle-info-box__vehicle-info">Moottori</div><div class="vehicle-info-box__vehicle-det">2,0 l, Diesel</div></div><div class="vehicle-info-box"><div class="vehicle-info-box__vehicle-info">Vuosimalli</div><div class="vehicle-info-box__vehicle-det">2022</div></div><div class="vehicle-info-box"><div class="vehicle-info-box__vehicle-info">Vaihteisto</div><div class="vehicle-info-box__vehicle-det">Automaatti</div></div><div class="vehicle-info-box"><div class="vehicle-info-box__vehicle-info">Vetotapa</div><div class="vehicle-info-box__vehicle-det">Etuveto</div></div></body></html>',
+    nettivene: '<!DOCTYPE html><html><head><title>Buster XL Yamaha F115 2022 - Nettivene</title><link rel="canonical" href="https://www.nettivene.com/moottorivene/buster/1012345"></head><body><h1 class="details-page-header__item-title">Buster XL Yamaha F115</h1><div class="details-page-header__item-price-main">33 900 €</div><div class="vehicle-info-box"><div class="vehicle-info-box__vehicle-info">Vuosimalli</div><div class="vehicle-info-box__vehicle-det">2022</div></div><div class="vehicle-info-box"><div class="vehicle-info-box__vehicle-info">Käyttötunnit</div><div class="vehicle-info-box__vehicle-det">240 h</div></div><div class="vehicle-info-box"><div class="vehicle-info-box__vehicle-info">Moottori</div><div class="vehicle-info-box__vehicle-det">Yamaha 115 hv, Bensiini</div></div></body></html>',
     newstore: '<!DOCTYPE html><html><head><title>Sony WH-1000XM5 Kuulokkeet - UusiVerkkokauppa.fi</title><script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Sony WH-1000XM5","gtin13":"4548736132573","brand":"Sony","offers":{"@type":"Offer","price":349.00,"priceCurrency":"EUR"}}<\/script></head><body><h1 class="pdp-title">Sony WH-1000XM5 Langattomat Vastamelukuulokkeet</h1><div data-testid="pdp-price">349,00 €</div><del class="old-price">419,00 €</del><span class="installment">29,90 € / kk</span><table class="specs"><tr><th>Tyyppi</th><td>Vastamelukuulokkeet</td></tr><tr><th>Akunkesto</th><td>30h</td></tr></table></body></html>'
 };
 
@@ -856,13 +1000,20 @@ function loadPreset(key) {
 
 function clearInput() {
     document.getElementById('htmlInput').value = '';
+    currentHarvestResult = null;
+    currentDetectedPlatform = null;
     document.getElementById('reportContainer').style.display = 'none';
-    document.getElementById('emptyState').style.display = 'block';
     document.getElementById('reportActions').style.display = 'none';
+    const emptyState = document.getElementById('emptyState');
+    emptyState.innerHTML = DEFAULT_EMPTY_HTML;
+    emptyState.style.display = 'block';
+    document.getElementById('selectorTestResult').style.display = 'none';
+    document.getElementById('pickedElementBox').style.display = 'none';
+    document.getElementById('inspectorTree').textContent = 'Load a preset or paste HTML in the DOM Harvester tab to inspect elements here.';
 }
 
 function handleFileUpload(event) {
-    const file = event.target.files[0];
+    const file = event.target.files && event.target.files[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -874,39 +1025,59 @@ function handleFileUpload(event) {
 
 function handleTextareaDragOver(event) {
     event.preventDefault();
+    document.getElementById('htmlInput').classList.add('drag-over');
+}
+
+function handleTextareaDragLeave() {
+    document.getElementById('htmlInput').classList.remove('drag-over');
 }
 
 function handleTextareaDrop(event) {
     event.preventDefault();
+    document.getElementById('htmlInput').classList.remove('drag-over');
     if (event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0]) {
-        const file = event.dataTransfer.files[0];
         const reader = new FileReader();
         reader.onload = (e) => {
             document.getElementById('htmlInput').value = e.target.result;
             runHarvest();
         };
-        reader.readAsText(file);
+        reader.readAsText(event.dataTransfer.files[0]);
     }
 }
 
-// LocalStorage User Presets Management
+function toggleSavePresetBar() {
+    const bar = document.getElementById('savePresetBar');
+    const inp = document.getElementById('presetNameInput');
+    if (!bar) return;
+    const opening = !bar.classList.contains('open');
+    bar.classList.toggle('open', opening);
+    if (opening && inp) {
+        inp.value = (currentHarvestResult ? currentHarvestResult.storeName : 'Custom Store') + ' Preset';
+        inp.focus();
+        inp.select();
+    }
+}
+
 function saveCurrentAsPreset() {
     const rawHtml = document.getElementById('htmlInput').value.trim();
     if (!rawHtml) {
-        alert('Paste HTML or analyze a page first before saving as a preset.');
+        showToast('Paste HTML or load a preset first.');
         return;
     }
-    const name = prompt('Enter a name for this custom preset:', (currentHarvestResult ? currentHarvestResult.storeName : 'My Store') + ' Preset');
-    if (!name) return;
-
+    const name = (document.getElementById('presetNameInput')?.value || '').trim();
+    if (!name) {
+        showToast('Enter a preset name.');
+        return;
+    }
     try {
         const existing = JSON.parse(localStorage.getItem('ht_user_presets') || '{}');
         existing[name] = rawHtml;
         localStorage.setItem('ht_user_presets', JSON.stringify(existing));
+        document.getElementById('savePresetBar').classList.remove('open');
         renderCustomPresetsBar();
-        alert(`Saved preset "${name}" to your browser storage!`);
+        showToast(`Saved preset "${name}"`);
     } catch (_) {
-        alert('Could not save preset to local storage.');
+        showToast('Could not save preset to local storage.');
     }
 }
 
@@ -916,6 +1087,7 @@ function deleteCustomPreset(name) {
         delete existing[name];
         localStorage.setItem('ht_user_presets', JSON.stringify(existing));
         renderCustomPresetsBar();
+        showToast(`Deleted preset "${name}"`);
     } catch (_) {}
 }
 
@@ -925,23 +1097,22 @@ function renderCustomPresetsBar() {
     try {
         const existing = JSON.parse(localStorage.getItem('ht_user_presets') || '{}');
         const keys = Object.keys(existing);
+        container.innerHTML = '';
         if (keys.length === 0) {
-            container.innerHTML = '';
+            container.style.display = 'none';
             return;
         }
-        container.innerHTML = '';
+        container.style.display = 'flex';
         const lbl = document.createElement('span');
-        lbl.style.cssText = 'font-size: 0.75rem; color: #34d399; align-self: center; font-weight: 600;';
-        lbl.textContent = 'My Presets:';
+        lbl.className = 'preset-label';
+        lbl.textContent = 'Saved:';
         container.appendChild(lbl);
         for (const k of keys) {
             const pill = document.createElement('span');
             pill.className = 'pill';
-            pill.style.cssText = 'display: inline-flex; align-items: center; gap: 0.3rem;';
-
             const loadBtn = document.createElement('span');
             loadBtn.style.cursor = 'pointer';
-            loadBtn.textContent = '💾 ' + k;
+            loadBtn.textContent = k;
             loadBtn.addEventListener('click', () => {
                 try {
                     const saved = JSON.parse(localStorage.getItem('ht_user_presets') || '{}');
@@ -951,13 +1122,11 @@ function renderCustomPresetsBar() {
                     }
                 } catch (_) {}
             });
-
             const delBtn = document.createElement('span');
-            delBtn.style.cssText = 'color: #ef4444; font-weight: 700; cursor: pointer; margin-left: 0.2rem;';
+            delBtn.style.cssText = 'color:var(--accent-red);font-weight:800;cursor:pointer;margin-left:4px;';
             delBtn.title = 'Delete preset';
             delBtn.textContent = '×';
             delBtn.addEventListener('click', () => deleteCustomPreset(k));
-
             pill.appendChild(loadBtn);
             pill.appendChild(delBtn);
             container.appendChild(pill);
@@ -965,19 +1134,56 @@ function renderCustomPresetsBar() {
     } catch (_) {}
 }
 
-// Client-Side Price Parser
 function parsePriceNumber(str) {
+    if (typeof str === 'number') return Number.isFinite(str) && str > 0 ? str : null;
     if (!str || typeof str !== 'string') return null;
-    let s = str.replace(/\s+|\u00a0/g, '').replace(/€|EUR|,-/gi, '').trim();
-    if (s.endsWith(',-')) s = s.slice(0, -2);
-    if (s.includes(',') && s.includes('.')) {
-        if (s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g, '').replace(',', '.');
-        else s = s.replace(/,/g, '');
-    } else if (s.includes(',')) {
-        s = s.replace(',', '.');
+    if (/(?:\/\s*kk\b|\bkk\s*[x*]|\b\d+\s*kk\b|erissä|osamaksu|luottohinta|\/month)/i.test(str)) return null;
+    if (/\b(?:d\s*=\s*["']?[MLHVCSQTAZ\d]|\bsvg\b|\bpath\b)/i.test(str)) return null;
+    const cleaned = str
+        .replace(/[\u00A0\u202F\r\n\t]+/g, ' ')
+        .replace(/€|eur/gi, '')
+        .replace(/,-|,–|\.-/g, ',00')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .replace(/\b(\d{1,3}(?:,\d{3})+)\.(\d{2})\b/g, (_, i, d) => `${i.replace(/,/g, '')},${d}`);
+    const match = cleaned.match(/(\d{1,3}(?:[ .]\d{3})+|\d+)(?:[.,](\d{1,2}))?/);
+    if (!match) return null;
+    const intPart = match[1].replace(/[ .]/g, '');
+    const decPart = match[2] ? match[2].padEnd(2, '0') : '00';
+    const val = parseFloat(`${intPart}.${decPart}`);
+    return Number.isFinite(val) && val > 0 ? val : null;
+}
+
+function extractUnitPriceInfo(title, price) {
+    if (!title || !Number.isFinite(price) || price <= 0) return null;
+    const multiM = title.match(/\b(\d+)\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*(kg|g|l|dl|cl|ml)\b/i);
+    let totalBase = null;
+    let unit = null;
+    if (multiM) {
+        const count = parseInt(multiM[1], 10);
+        const qty = parseFloat(multiM[2].replace(',', '.'));
+        const u = multiM[3].toLowerCase();
+        if (u === 'g') { totalBase = (count * qty) / 1000; unit = 'kg'; }
+        else if (u === 'kg') { totalBase = count * qty; unit = 'kg'; }
+        else if (u === 'ml') { totalBase = (count * qty) / 1000; unit = 'l'; }
+        else if (u === 'cl') { totalBase = (count * qty) / 100; unit = 'l'; }
+        else if (u === 'dl') { totalBase = (count * qty) / 10; unit = 'l'; }
+        else if (u === 'l') { totalBase = count * qty; unit = 'l'; }
+    } else {
+        const m = title.match(/\b(\d+(?:[.,]\d+)?)\s*(kg|g|l|dl|cl|ml)\b/i);
+        if (m) {
+            const qty = parseFloat(m[1].replace(',', '.'));
+            const u = m[2].toLowerCase();
+            if (u === 'g') { totalBase = qty / 1000; unit = 'kg'; }
+            else if (u === 'kg') { totalBase = qty; unit = 'kg'; }
+            else if (u === 'ml') { totalBase = qty / 1000; unit = 'l'; }
+            else if (u === 'cl') { totalBase = qty / 100; unit = 'l'; }
+            else if (u === 'dl') { totalBase = qty / 10; unit = 'l'; }
+            else if (u === 'l') { totalBase = qty; unit = 'l'; }
+        }
     }
-    const val = parseFloat(s);
-    return Number.isFinite(val) ? val : null;
+    if (!totalBase || totalBase <= 0 || !unit) return null;
+    return { unitPrice: Math.round((price / totalBase) * 100) / 100, unit, totalBase };
 }
 
 function isBotChallenge(text) {
@@ -988,261 +1194,143 @@ function isBotChallenge(text) {
         lower.includes('<title>just a moment...</title>') ||
         lower.includes('cf-browser-verification') ||
         lower.includes('attention required! | cloudflare') ||
-        lower.includes('enable javascript and cookies to continue') ||
         lower.includes('checking your browser before accessing') ||
-        lower.includes('security check by cloudflare') ||
-        lower.includes('ddos-guard') ||
-        lower.includes('shieldsquare') ||
         (lower.includes('turnstile') && lower.includes('moment'))
     );
 }
 
-// E-Commerce Platform Detector
 function detectEcommercePlatform(rawHtml) {
     const html = rawHtml || '';
-    if (/cdn\.shopify\.com|window\.Shopify|ShopifyAnalytics|shopify-payment-button/i.test(html)) {
-        return {
-            name: 'Shopify',
-            badge: 'Shopify Store',
-            universalSelectors: ['[data-product-price]', '.product__price', '.price-item--sale', 'form[action*="/cart"] .price'],
-            description: 'Global standard Shopify platform. Universal price selectors supported.'
-        };
+    if (/cdn\.shopify\.com|window\.Shopify|ShopifyAnalytics/i.test(html)) {
+        return { name: 'Shopify', badge: 'Shopify', universalSelectors: ['[data-product-price]', '.product__price', '.price-item--sale'] };
     }
-    if (/wp-content\/plugins\/woocommerce|woocommerce-Price-amount|single_add_to_cart_button/i.test(html)) {
-        return {
-            name: 'WooCommerce',
-            badge: 'WooCommerce (WP)',
-            universalSelectors: ['.woocommerce-Price-amount', 'p.price ins .amount', '.price .amount'],
-            description: 'WordPress WooCommerce e-commerce. Standard currency class supported.'
-        };
+    if (/wp-content\/plugins\/woocommerce|woocommerce-Price-amount/i.test(html)) {
+        return { name: 'WooCommerce', badge: 'WooCommerce', universalSelectors: ['.woocommerce-Price-amount', 'p.price ins .amount', '.price .amount'] };
     }
-    if (/mage\/cookies|data-price-box|catalog-product-view|product-info-price/i.test(html)) {
-        return {
-            name: 'Magento',
-            badge: 'Magento / Adobe',
-            universalSelectors: ['[data-price-type="finalPrice"]', '.price-box .price', '.product-info-price .price'],
-            description: 'Magento enterprise architecture with data-price-type attributes.'
-        };
+    if (/mage\/cookies|data-price-type="finalPrice"|product-info-price/i.test(html)) {
+        return { name: 'Magento', badge: 'Magento', universalSelectors: ['[data-price-type="finalPrice"]', '.price-box .price'] };
     }
-    if (/mycashflow\.fi|MCF\.|class=["'][^"']*ProductPrice/i.test(html)) {
-        return {
-            name: 'MyCashFlow',
-            badge: 'MyCashFlow (FI)',
-            universalSelectors: ['.ProductPrice', 'span[itemprop="price"]', '.BuyFormPrice'],
-            description: 'Kotimainen MyCashFlow-verkkokauppa-alusta.'
-        };
-    }
-    if (/prestashop|modules\/ps_|id=["']our_price_display/i.test(html)) {
-        return {
-            name: 'PrestaShop',
-            badge: 'PrestaShop',
-            universalSelectors: ['.current-price span[itemprop="price"]', '#our_price_display', '.product-price'],
-            description: 'PrestaShop platform with microdata itemprop price.'
-        };
+    if (/mycashflow\.fi|class=["'][^"']*ProductPrice/i.test(html)) {
+        return { name: 'MyCashFlow', badge: 'MyCashFlow (FI)', universalSelectors: ['.ProductPrice', 'span[itemprop="price"]'] };
     }
     if (html.includes('id="__NEXT_DATA__"') || html.includes('id="__NUXT__"')) {
-        return {
-            name: 'Next.js / Nuxt',
-            badge: 'Modern SSR / Hydrated',
-            universalSelectors: ['[data-testid*="price"]', '[data-price]', '[itemprop="price"]'],
-            description: 'React/Vue Server-Side Rendered application with embedded hydration state.'
-        };
+        return { name: 'Next.js / Nuxt', badge: 'Next / Nuxt SSR', universalSelectors: ['[data-testid*="price"]', '[data-price]', '[itemprop="price"]'] };
     }
     return null;
 }
 
 function applyPlatformSelectors() {
     if (!currentDetectedPlatform) return;
-    const primary = currentDetectedPlatform.universalSelectors[0];
-    document.getElementById('customSelectorInput').value = primary;
+    document.getElementById('customSelectorInput').value = currentDetectedPlatform.universalSelectors[0];
     switchTab('tester', null);
     testCustomSelector();
 }
 
-// Automotive Valuation & Operating Cost Engine
 function calculateVehicleDepreciation(currentPrice, year, mileage) {
     if (!currentPrice || currentPrice <= 0) return null;
     const nowYear = new Date().getFullYear();
     const carYear = (year && year >= 1990 && year <= nowYear + 1) ? year : (nowYear - 2);
     const carMileage = (mileage !== null && mileage !== undefined && Number.isFinite(mileage) && mileage >= 0) ? mileage : Math.max(5000, (nowYear - carYear) * 18000);
     const carAge = Math.max(0, nowYear - carYear);
-
     const cumFactors = [1.0, 0.84, 0.722, 0.636, 0.566, 0.509, 0.463, 0.424, 0.390, 0.360];
     const ageFactor = carAge < cumFactors.length ? cumFactors[carAge] : Math.max(0.18, 0.36 * Math.pow(0.92, carAge - 9));
-
     const estimatedNewPrice = Math.round(currentPrice / ageFactor);
     const startYear = Math.min(carYear, nowYear);
     const endYear = Math.max(nowYear + 4, carYear + 5);
     const points = [];
-
     for (let y = startYear; y <= endYear; y++) {
         const pointAge = y - carYear;
-        let ptPrice;
-        if (y === nowYear) {
-            ptPrice = currentPrice;
-        } else if (y < nowYear) {
-            const f = pointAge < cumFactors.length ? cumFactors[pointAge] : Math.max(0.18, 0.36 * Math.pow(0.92, pointAge - 9));
-            ptPrice = Math.round(estimatedNewPrice * f);
-        } else {
-            const futureAge = pointAge;
-            const f = futureAge < cumFactors.length ? cumFactors[futureAge] : Math.max(0.18, 0.36 * Math.pow(0.92, futureAge - 9));
-            ptPrice = Math.round(estimatedNewPrice * f);
-        }
-        const ptKm = Math.round(carMileage + (y - nowYear) * 18000);
-        points.push({
-            year: y,
-            age: pointAge,
-            price: Math.max(1000, ptPrice),
-            mileage: Math.max(0, ptKm),
-            isCurrent: y === nowYear
-        });
+        const f = pointAge < cumFactors.length ? cumFactors[pointAge] : Math.max(0.18, 0.36 * Math.pow(0.92, pointAge - 9));
+        const ptPrice = y === nowYear ? currentPrice : Math.round(estimatedNewPrice * f);
+        points.push({ year: y, price: Math.max(1000, ptPrice), isCurrent: y === nowYear });
     }
-
     const totalDeprec = estimatedNewPrice - currentPrice;
-    const monthsElapsed = Math.max(6, carAge * 12);
-    const monthlyDeprec = Math.round(totalDeprec / monthsElapsed);
-    const perKmDeprec = carMileage > 0 ? (totalDeprec / carMileage) : 0;
-    const savingsPercent = Math.round((totalDeprec / estimatedNewPrice) * 100);
-
+    const monthlyDeprec = Math.round(totalDeprec / Math.max(6, carAge * 12));
     return {
         estimatedNewPrice,
-        annualDepreciation: Math.round(totalDeprec / Math.max(1, carAge || 1)),
         monthlyDepreciation: monthlyDeprec,
-        perKmDepreciation: parseFloat(perKmDeprec.toFixed(2)),
-        savingsFromNew: totalDeprec,
-        savingsPercent,
+        savingsPercent: Math.round((totalDeprec / estimatedNewPrice) * 100),
         points
     };
 }
 
-function estimateFinnishVehicleRunningCosts(engineOrFuel, maybeFuel = null) {
-    const parts = [];
-    if (typeof engineOrFuel === 'string' && engineOrFuel.trim()) parts.push(engineOrFuel.trim());
-    if (typeof maybeFuel === 'string' && maybeFuel.trim()) parts.push(maybeFuel.trim());
-    const text = (parts.length > 0 ? parts.join(' ') : String(engineOrFuel || '')).toLowerCase();
-
-    const isPhev = /(?<![a-z0-9äöå])(?:plug-in|phev|lataushybridi|ladattava\s*hybridi|sähköhybridi|twin\s*engine|recharge)(?![a-z0-9äöå])/i.test(text) ||
-        (/(?<![a-z0-9äöå])sähkö(?![a-z0-9äöå])/i.test(text) && /(?<![a-z0-9äöå])(?:bensiini|diesel|hybridi?)(?![a-z0-9äöå])/i.test(text));
-    const isHybrid = !isPhev && /(?<![a-z0-9äöå])(?:hybridi?|mhev|hev|mild[-\s]*hybrid|kevyt\s*hybridi)(?![a-z0-9äöå])/i.test(text);
-    const isDiesel = /(?<![a-z0-9äöå])diesel(?![a-z0-9äöå])/i.test(text);
-    const isElectric = !isPhev && !isHybrid && !isDiesel &&
-        /(?<![a-z0-9äöå])(?:täyssähkö[a-zäöå]*|sähköauto|sähkö|electric|bev|ev|full\s*electric)(?![a-z0-9äöå])/i.test(text);
-
-    let basicTax = 190;
-    let powerSourceTax = 0;
-    let fuelCostPer100km = 11.50;
-    let fuelTypeLabel = 'Bensiini';
-
-    if (isPhev) {
-        basicTax = 95;
-        powerSourceTax = 45;
-        fuelCostPer100km = 6.50;
-        fuelTypeLabel = 'Plug-in Hybridi';
-    } else if (isElectric) {
-        basicTax = 65;
-        powerSourceTax = 120;
-        fuelCostPer100km = 2.70;
-        fuelTypeLabel = 'Täyssähkö';
-    } else if (isDiesel) {
-        basicTax = 220;
-        powerSourceTax = 460;
-        fuelCostPer100km = 9.70;
-        fuelTypeLabel = 'Diesel';
-    } else if (isHybrid) {
-        basicTax = 135;
-        powerSourceTax = 0;
-        fuelCostPer100km = 8.40;
-        fuelTypeLabel = 'Hybridi';
-    }
-
+function estimateFinnishVehicleRunningCosts(engineOrFuel) {
+    const text = String(engineOrFuel || '').toLowerCase();
+    const isPhev = /\b(?:plug-in|phev|lataushybridi|sähköhybridi|recharge)\b/i.test(text);
+    const isHybrid = !isPhev && /\b(?:hybridi?|mhev|hev)\b/i.test(text);
+    const isDiesel = /\bdiesel\b/i.test(text);
+    const isElectric = !isPhev && !isHybrid && !isDiesel && /\b(?:täyssähkö|sähköauto|sähkö|electric|bev)\b/i.test(text);
+    let basicTax = 190, powerSourceTax = 0, fuelCostPer100km = 11.5, fuelTypeLabel = 'Bensiini';
+    if (isPhev) { basicTax = 95; powerSourceTax = 45; fuelCostPer100km = 6.5; fuelTypeLabel = 'Plug-in Hybridi'; }
+    else if (isElectric) { basicTax = 65; powerSourceTax = 120; fuelCostPer100km = 2.7; fuelTypeLabel = 'Täyssähkö'; }
+    else if (isDiesel) { basicTax = 220; powerSourceTax = 460; fuelCostPer100km = 9.7; fuelTypeLabel = 'Diesel'; }
+    else if (isHybrid) { basicTax = 135; powerSourceTax = 0; fuelCostPer100km = 8.4; fuelTypeLabel = 'Hybridi'; }
     const totalTaxAnnual = basicTax + powerSourceTax;
-    const annualKm = 18000;
-    const annualFuelCost = Math.round((fuelCostPer100km / 100) * annualKm);
-
-    return {
-        fuelTypeLabel,
-        basicTax,
-        powerSourceTax,
-        totalTaxAnnual,
-        fuelCostPer100km: +fuelCostPer100km.toFixed(2),
-        annualFuelCost,
-        annualTotalOperating: totalTaxAnnual + annualFuelCost
-    };
+    const annualFuelCost = Math.round((fuelCostPer100km / 100) * 18000);
+    return { fuelTypeLabel, basicTax, powerSourceTax, totalTaxAnnual, fuelCostPer100km, annualTotalOperating: totalTaxAnnual + annualFuelCost };
 }
 
 function buildVehicleDepreciationSvg(dep) {
-    if (!dep || !dep.points || dep.points.length === 0) return '';
-    const w = 480;
-    const h = 180;
-    const padX = 40;
-    const padY = 25;
+    if (!dep || !dep.points || dep.points.length < 2) return '';
+    const w = 480, h = 170, padX = 38, padY = 24;
     const pts = dep.points;
     const minP = Math.min(...pts.map(p => p.price)) * 0.85;
     const maxP = Math.max(...pts.map(p => p.price)) * 1.08;
     const pRange = Math.max(1, maxP - minP);
-
-    const coords = pts.map((p, idx) => {
-        const x = padX + (idx / (pts.length - 1)) * (w - padX * 2);
-        const y = h - padY - ((p.price - minP) / pRange) * (h - padY * 2);
-        return { ...p, x: Math.round(x), y: Math.round(y) };
-    });
-
+    const coords = pts.map((p, idx) => ({
+        ...p,
+        x: Math.round(padX + (idx / (pts.length - 1)) * (w - padX * 2)),
+        y: Math.round(h - padY - ((p.price - minP) / pRange) * (h - padY * 2))
+    }));
     const pathD = coords.reduce((acc, c, idx) => idx === 0 ? `M ${c.x} ${c.y}` : `${acc} L ${c.x} ${c.y}`, '');
     const areaD = `${pathD} L ${coords[coords.length - 1].x} ${h - padY} L ${coords[0].x} ${h - padY} Z`;
-
     const cur = coords.find(c => c.isCurrent) || coords[0];
-
-    return `<svg viewBox="0 0 ${w} ${h}" style="width: 100%; height: auto; display: block; overflow: visible;">
-        <defs>
-            <linearGradient id="vehGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#f97316" stop-opacity="0.35"/>
-                <stop offset="100%" stop-color="#f97316" stop-opacity="0.0"/>
-            </linearGradient>
-        </defs>
-        <line x1="${padX}" y1="${h - padY}" x2="${w - padX}" y2="${h - padY}" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+    return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;overflow:visible;">
+        <defs><linearGradient id="vehGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f59e0b" stop-opacity="0.34"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/></linearGradient></defs>
+        <line x1="${padX}" y1="${h - padY}" x2="${w - padX}" y2="${h - padY}" stroke="rgba(148,163,184,0.22)" stroke-width="1"/>
         <path d="${areaD}" fill="url(#vehGrad)"/>
-        <path d="${pathD}" fill="none" stroke="#f97316" stroke-width="2.5" stroke-linecap="round"/>
-        ${coords.map(c => `<circle cx="${c.x}" cy="${c.y}" r="${c.isCurrent ? 5 : 3}" fill="${c.isCurrent ? '#ffffff' : '#fb923c'}" stroke="#f97316" stroke-width="2"/>`).join('')}
-        ${coords.map(c => `<text x="${c.x}" y="${h - 8}" text-anchor="middle" font-size="9" fill="#94a3b8" font-family="sans-serif">${c.year}</text>`).join('')}
-        <circle cx="${cur.x}" cy="${cur.y}" r="8" fill="none" stroke="#f97316" stroke-width="1.5" stroke-dasharray="2 2"/>
-        <text x="${cur.x}" y="${cur.y - 10}" text-anchor="middle" font-size="11" font-weight="700" fill="#f8fafc" font-family="sans-serif">${Math.round(cur.price).toLocaleString('fi-FI')} €</text>
+        <path d="${pathD}" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+        ${coords.map(c => `<circle cx="${c.x}" cy="${c.y}" r="${c.isCurrent ? 5 : 3}" fill="${c.isCurrent ? '#ffffff' : '#fbbf24'}" stroke="#f59e0b" stroke-width="2"/>`).join('')}
+        ${coords.map(c => `<text x="${c.x}" y="${h - 6}" text-anchor="middle" font-size="9.5" fill="#94a3b8" font-family="sans-serif">${c.year}</text>`).join('')}
+        <text x="${cur.x}" y="${cur.y - 10}" text-anchor="middle" font-size="11" font-weight="800" fill="#f8fafc" font-family="sans-serif">${Math.round(cur.price).toLocaleString('fi-FI')} €</text>
     </svg>`;
 }
 
-function buildAutomotiveMarketLinks(makeModel, regPlate) {
+function buildAutomotiveMarketLinks(makeModel, regPlate, isBoat) {
     const q = encodeURIComponent(makeModel || '');
-    const qPlus = q.replace(/%20/g, '+');
     const reg = regPlate ? encodeURIComponent(regPlate.trim().toUpperCase()) : '';
+    if (isBoat) {
+        return [
+            { name: 'Nettivene', url: `https://www.nettivene.com/veneet?q=${q}` },
+            { name: 'Tori.fi Veneet', url: `https://www.tori.fi/recommerce/forsale/search?q=${q}` }
+        ];
+    }
     return [
-        { name: 'Hedin', url: `https://www.hedinautomotive.fi/vaihtoautot/?search=${q}` },
-        { name: 'Auto1', url: `https://www.auto1.fi/haku/${qPlus}` },
+        { name: 'Autotie', url: `https://www.autotie.fi/vaihtoautot?q=${q}` },
+        { name: 'Autotalli', url: `https://www.autotalli.com/vaihtoautot/listaa?q=${q}` },
+        { name: 'Nettiauto', url: `https://www.nettiauto.com/vaihtoautot?q=${q}` },
+        { name: 'Tori Autot', url: `https://autot.tori.fi/vaihtoautot?q=${q}` },
         { name: 'Kamux', url: `https://www.kamux.fi/vaihtoautot?q=${q}` },
         { name: 'Saka', url: `https://saka.fi/fi/vaihtoautot/?search=${q}` },
-        { name: 'J. Rinta-Jouppi', url: `https://www.rintajouppi.fi/vaihtoautot/?q=${q}` },
-        { name: 'K-Auto', url: `https://www.k-auto.fi/vaihtoautot/haku/?query=${q}` },
-        { name: 'Nettiauto', url: `https://www.nettiauto.com/vaihtoautot?q=${q}` },
-        { name: 'Tori Autot', url: `https://www.tori.fi/recommerce/forsale/search?q=${q}&category=car` },
-        { name: 'Mobile.de (Saksa)', url: `https://suchen.mobile.de/fahrzeuge/search.html?dam=0&isSearchRequest=true&vc=Car&sb=rel&q=${q}` },
-        { name: 'AutoScout24 (EU)', url: `https://www.autoscout24.com/lst?query=${q}` },
         ...(reg ? [
-            { name: `Traficom Tarkastus (${regPlate})`, url: `https://asiointi.traficom.fi/omaliikenne/fi/ajoneuvot/tarkastus` },
-            { name: `Motonet (${regPlate})`, url: `https://www.motonet.fi/rekisterihaku?reg=${reg}` },
-            { name: `Biltema (${regPlate})`, url: `https://www.biltema.fi/etsi-rekisterinumerolla/?registrationNumber=${reg}` }
+            { name: `Traficom (${regPlate})`, url: 'https://asiointi.traficom.fi/omaliikenne/fi/ajoneuvot/tarkastus' },
+            { name: `Motonet (${regPlate})`, url: `https://www.motonet.fi/rekisterihaku?reg=${reg}` }
         ] : [])
     ];
 }
 
-// Prebuilt PC Performance & Headroom Index
 function calculatePrebuiltPerformanceIndex(components, price) {
     if (!components || components.length === 0 || !price || price <= 0) return null;
     const gpu = components.find(c => c.role === 'GPU');
     const cpu = components.find(c => c.role === 'CPU');
-
     const gpuTiers = [
         { regex: /RTX\s*5090/i, score: 360, tdp: 600 },
         { regex: /RTX\s*5080/i, score: 270, tdp: 400 },
         { regex: /RTX\s*5070\s*Ti/i, score: 215, tdp: 300 },
         { regex: /RTX\s*5070/i, score: 175, tdp: 250 },
+        { regex: /RTX\s*5060\s*Ti/i, score: 135, tdp: 180 },
+        { regex: /RTX\s*5060/i, score: 112, tdp: 150 },
+        { regex: /RTX\s*5050/i, score: 84, tdp: 120 },
         { regex: /RTX\s*4090/i, score: 260, tdp: 450 },
         { regex: /RTX\s*4080/i, score: 210, tdp: 320 },
         { regex: /RTX\s*4070\s*Ti/i, score: 175, tdp: 285 },
@@ -1250,118 +1338,21 @@ function calculatePrebuiltPerformanceIndex(components, price) {
         { regex: /RTX\s*4070/i, score: 140, tdp: 200 },
         { regex: /RTX\s*4060\s*Ti/i, score: 105, tdp: 160 },
         { regex: /RTX\s*4060/i, score: 85, tdp: 115 },
-        { regex: /RTX\s*3060/i, score: 60, tdp: 170 },
+        { regex: /RTX\s*3050/i, score: 52, tdp: 130 },
         { regex: /RX\s*9070\s*XT/i, score: 200, tdp: 300 },
+        { regex: /RX\s*9070/i, score: 175, tdp: 230 },
         { regex: /RX\s*7900\s*XTX/i, score: 220, tdp: 355 },
-        { regex: /RX\s*7800\s*XT/i, score: 140, tdp: 260 },
-        { regex: /RX\s*7600/i, score: 75, tdp: 165 }
+        { regex: /RX\s*7800\s*XT/i, score: 140, tdp: 260 }
     ];
-
-    let foundGpu = null;
-    if (gpu) {
-        foundGpu = gpuTiers.find(t => t.regex.test(gpu.query || ''));
-    }
-
+    const foundGpu = gpu ? gpuTiers.find(t => t.regex.test(gpu.query || '')) : null;
     if (!foundGpu) return null;
-
     const fpsPer100Eur = +((foundGpu.score / price) * 100).toFixed(1);
-    let rating = 'Tasapainoinen hinta-tehosuhde';
-    let ratingColor = '#60a5fa';
-    if (fpsPer100Eur >= 9.5) {
-        rating = 'Huippuluokan Hinta-Tehosuhde 🚀';
-        ratingColor = '#34d399';
-    } else if (fpsPer100Eur < 7.0) {
-        rating = 'Korkea hinta suorituskykyyn nähden 💸';
-        ratingColor = '#fbbf24';
-    }
-
-    const cpuTdp = /i9|9950X|7950X/i.test(cpu?.query || '') ? 250 : (/i7|9800X3D|7800X3D|9700X/i.test(cpu?.query || '') ? 160 : 100);
-    const estimatedPeakWatts = foundGpu.tdp + cpuTdp + 60;
-
-    return {
-        gpuScore: foundGpu.score,
-        fpsPer100Eur,
-        rating,
-        ratingColor,
-        estimatedPeakWatts
-    };
-}
-
-async function runHarvest() {
-    const rawInput = document.getElementById('htmlInput').value.trim();
-    if (!rawInput) return;
-
-    // Check if input is a live URL instead of HTML source code
-    if (rawInput.startsWith('http://') || rawInput.startsWith('https://')) {
-        const url = rawInput;
-        const emptyState = document.getElementById('emptyState');
-        const reportContainer = document.getElementById('reportContainer');
-        const reportActions = document.getElementById('reportActions');
-        reportContainer.style.display = 'none';
-        reportActions.style.display = 'none';
-        emptyState.style.display = 'block';
-        emptyState.innerHTML = '<div style="font-size: 2.5rem; margin-bottom: 0.5rem; animation: pulse 1.5s infinite;">🌐</div>' +
-            '<div style="font-size: 1rem; font-weight: 600; color: #60a5fa;">Live URL havaittu: ' + escapeHtml(url) + '</div>' +
-            '<div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.25rem;">Haetaan sivun HTML-koodia välityspalvelimien kautta...</div>';
-
-        const proxies = [
-            'https://api.allorigins.win/raw?url=' + encodeURIComponent(url),
-            'https://corsproxy.io/?' + encodeURIComponent(url),
-            'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(url)
-        ];
-
-        let fetchedHtml = null;
-        for (const pUrl of proxies) {
-            try {
-                const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), 6000);
-                const res = await fetch(pUrl, { signal: controller.signal });
-                clearTimeout(timer);
-                if (res.ok) {
-                    const text = await res.text();
-                    if (text && text.length > 500 && (text.includes('<html') || text.includes('<!DOCTYPE') || text.includes('<body'))) {
-                        if (!isBotChallenge(text)) {
-                            fetchedHtml = text;
-                            break;
-                        }
-                    }
-                }
-            } catch (_) {}
-        }
-
-        if (fetchedHtml) {
-            document.getElementById('htmlInput').value = fetchedHtml;
-            executeHarvest(fetchedHtml, url);
-            return;
-        }
-
-        // Direct browser fetching blocked by Cloudflare/Turnstile/CORS
-        emptyState.innerHTML = '<div style="text-align: left; background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 0.5rem; padding: 1.25rem;">' +
-            '<div style="font-size: 1.05rem; font-weight: 700; color: #fbbf24; display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">' +
-                '🛡️ Sivusto on suojattu Cloudflare / Bot-estolla (esim. Nettiauto)' +
-            '</div>' +
-            '<p style="font-size: 0.875rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 0.75rem;">' +
-                'Sivuston suojaus (kuten Nettiauto Turnstile) vaatii selaimen ihmistarkistuksen. Julkinen välityspalvelin saa vain Cloudflaren <code>&lt;title&gt;Just a moment...&lt;/title&gt;</code> -varmistussivun.' +
-            '</p>' +
-            '<div style="font-size: 0.85rem; font-weight: 600; color: #e2e8f0; margin-bottom: 0.5rem;">Näin saat sivun oikean HTML-koodin sekunnissa:</div>' +
-            '<div style="display: flex; flex-direction: column; gap: 0.6rem; font-size: 0.85rem; color: var(--text-secondary);">' +
-                '<div style="background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 6px; padding: 0.75rem;">' +
-                    '<div style="color: #60a5fa; font-weight: 600; margin-bottom: 0.25rem;">✨ Tapa 1: 1-Klikkaus Harvester Bookmarklet (Suositus):</div>' +
-                    '<div>Raahaa tämä painike selaimesi kirjanmerkkipalkkiin:</div>' +
-                    '<a href="javascript:(function(){try{const h=document.documentElement.outerHTML;navigator.clipboard.writeText(h).then(()=>alert(\'✅ Sivun koko DOM kopioitu leikepöydälle! Liitä se Harvester Studioon (Ctrl+V).\'));}catch(e){alert(\'Virhe: \'+e.message);}})();" class="btn btn-sm btn-secondary" style="margin-top: 0.4rem; display: inline-flex; cursor: move;" onclick="alert(\'Raahaa tämä nappi selaimesi kirjanmerkkipalkkiin, tai kopioi sen linkki kirjanmerkiksi!\'); return false;">📌 ⚡ HintaTutka DOM Harvester</a>' +
-                    '<div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.35rem;">Kun olet tuotesivulla tai autonsivulla, klikkaa tätä kirjanmerkkiä ja paina täällä <b>Ctrl + V</b>!</div>' +
-                '</div>' +
-                '<div><strong>Tapa 2 (Lähdekoodi):</strong> Avaa sivu &rarr; Paina <kbd style="background: rgba(255,255,255,0.1); padding: 0.15rem 0.4rem; border-radius: 3px;">Ctrl + U</kbd> &rarr; Valitse kaikki (<kbd>Ctrl + A</kbd>) &rarr; Kopioi (<kbd>Ctrl + C</kbd>) &rarr; Liitä tähän tekstikenttään.</div>' +
-                '<div><strong>Tapa 3 (Esivalinta):</strong> Testaa Nettiautoa heti valmiilla Skoda Karoq -fixtuurella klikkaamalla ylhäältä <strong>🚗 Nettiauto (Skoda)</strong>!</div>' +
-                '<div><strong>Tapa 4 (Komentoriviltä):</strong>' +
-                    '<div style="background: rgba(0,0,0,0.5); padding: 0.5rem 0.75rem; border-radius: 4px; font-family: monospace; color: #34d399; margin-top: 0.25rem;">node scripts/harvest-store.mjs ' + escapeHtml(url) + '</div>' +
-                '</div>' +
-            '</div>' +
-        '</div>';
-        return;
-    }
-
-    executeHarvest(rawInput, null);
+    let rating = 'Balanced price-to-performance';
+    let ratingColor = 'var(--accent-blue)';
+    if (fpsPer100Eur >= 9.5) { rating = 'Excellent value for performance'; ratingColor = 'var(--play-green)'; }
+    else if (fpsPer100Eur < 7.0) { rating = 'Premium pricing relative to GPU tier'; ratingColor = 'var(--accent-amber)'; }
+    const cpuTdp = /i9|9950X|7950X/i.test(cpu?.query || '') ? 230 : (/i7|9800X3D|7800X3D|9700X/i.test(cpu?.query || '') ? 150 : 95);
+    return { fpsPer100Eur, rating, ratingColor, estimatedPeakWatts: foundGpu.tdp + cpuTdp + 60 };
 }
 
 function escapeHtml(str) {
@@ -1371,6 +1362,11 @@ function escapeHtml(str) {
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+}
+
+function safeCssEscape(val) {
+    if (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') return CSS.escape(val);
+    return String(val).replace(/([^\w-])/g, '\\$1');
 }
 
 function harvestJsonLd(doc) {
@@ -1387,19 +1383,17 @@ function harvestJsonLd(doc) {
                 const isProduct = type === 'Product' || (Array.isArray(type) && type.includes('Product'));
                 const isVehicle = type === 'Car' || type === 'Vehicle' || (Array.isArray(type) && (type.includes('Car') || type.includes('Vehicle')));
                 if (isProduct || isVehicle) {
+                    const offer = Array.isArray(item.offers) ? item.offers[0] : item.offers;
                     return {
                         name: item.name || null,
                         sku: item.sku || null,
                         mpn: item.mpn || null,
                         ean: item.gtin13 || item.gtin || item.ean || null,
                         brand: item.brand ? (typeof item.brand === 'string' ? item.brand : item.brand.name) : null,
-                        category: item.category || null,
-                        price: item.offers ? (Array.isArray(item.offers) ? item.offers[0]?.price : item.offers?.price) : null,
-                        currency: item.offers ? (Array.isArray(item.offers) ? item.offers[0]?.priceCurrency : item.offers?.priceCurrency) : null,
-                        availability: item.offers ? (Array.isArray(item.offers) ? item.offers[0]?.availability : item.offers?.availability) : null,
+                        price: offer?.price ?? null,
+                        currency: offer?.priceCurrency || 'EUR',
                         vehicleModelDate: item.vehicleModelDate || null,
-                        mileageFromOdometer: item.mileageFromOdometer ? (item.mileageFromOdometer.value || item.mileageFromOdometer) : null,
-                        vin: item.vehicleIdentificationNumber || null
+                        mileageFromOdometer: item.mileageFromOdometer ? (item.mileageFromOdometer.value || item.mileageFromOdometer) : null
                     };
                 }
             }
@@ -1408,53 +1402,100 @@ function harvestJsonLd(doc) {
     return null;
 }
 
+async function runHarvest() {
+    const rawInput = document.getElementById('htmlInput').value.trim();
+    if (!rawInput) {
+        showToast('Paste HTML or pick a preset first.');
+        return;
+    }
+
+    if (rawInput.startsWith('http://') || rawInput.startsWith('https://')) {
+        const url = rawInput;
+        const emptyState = document.getElementById('emptyState');
+        document.getElementById('reportContainer').style.display = 'none';
+        document.getElementById('reportActions').style.display = 'none';
+        emptyState.style.display = 'block';
+        emptyState.innerHTML = `<div style="font-size:0.95rem;font-weight:700;color:var(--accent-blue);margin-bottom:6px;">Fetching public URL: ${escapeHtml(url)}</div><div style="font-size:0.84rem;color:var(--text-secondary);">Attempting CORS-safe fetch...</div>`;
+
+        const proxies = [
+            'https://api.allorigins.win/raw?url=' + encodeURIComponent(url),
+            'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(url)
+        ];
+        let fetchedHtml = null;
+        for (const pUrl of proxies) {
+            try {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 6500);
+                const res = await fetch(pUrl, { signal: controller.signal });
+                clearTimeout(timer);
+                if (res.ok) {
+                    const text = await res.text();
+                    if (text && text.length > 500 && /<html|<!doctype|<body/i.test(text) && !isBotChallenge(text)) {
+                        fetchedHtml = text;
+                        break;
+                    }
+                }
+            } catch (_) {}
+        }
+        if (fetchedHtml) {
+            document.getElementById('htmlInput').value = fetchedHtml;
+            executeHarvest(fetchedHtml, url);
+            return;
+        }
+        emptyState.innerHTML = `<div class="info-banner warning-box" style="text-align:left;"><strong>Protected or CORS-blocked page</strong><p style="margin-top:6px;">This site blocks remote proxy fetches (Cloudflare / Turnstile / CORS). Open the page in your browser, press <code>Ctrl+U</code> (or use the <strong>Bookmarklet</strong> above), paste the HTML here, and click <strong>Harvest &amp; Audit DOM</strong>.</p></div>`;
+        return;
+    }
+
+    executeHarvest(rawInput, null);
+}
+
 function executeHarvest(rawHtml, sourceUrl) {
     if (isBotChallenge(rawHtml)) {
+        document.getElementById('reportContainer').style.display = 'none';
+        document.getElementById('reportActions').style.display = 'none';
         const emptyState = document.getElementById('emptyState');
-        const reportContainer = document.getElementById('reportContainer');
-        const reportActions = document.getElementById('reportActions');
-        reportContainer.style.display = 'none';
-        reportActions.style.display = 'none';
         emptyState.style.display = 'block';
-        emptyState.innerHTML = '<div style="text-align: left; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 0.5rem; padding: 1.25rem;">' +
-            '<div style="font-size: 1.05rem; font-weight: 700; color: #f87171; display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">' +
-                '⛔ Syötetty HTML on Cloudflaren robottitarkistus ("Just a moment..."), ei oikea tuotesivu!' +
-            '</div>' +
-            '<p style="font-size: 0.875rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 0.75rem;">' +
-                'Tämä koodi sisältää vain Cloudflaren Turnstile-haasteen, joten tuotteen hintoja tai teknisiä tietoja ei ole ladattu vielä tähän dokumenttiin.' +
-            '</p>' +
-            '<div style="font-size: 0.85rem; font-weight: 600; color: #e2e8f0; margin-bottom: 0.5rem;">Miten saat oikeat tiedot:</div>' +
-            '<div style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6;">' +
-                '<div>1. Avaa tuotesivu selaimessa &rarr; Paina <kbd style="background: rgba(255,255,255,0.1); padding: 0.15rem 0.4rem; border-radius: 3px;">Ctrl + U</kbd> (tai hiiren oikealla &rarr; <em>Näytä sivun lähdekoodi</em>).</div>' +
-                '<div>2. Kopioi koko teksti (<kbd>Ctrl + A</kbd> ja <kbd>Ctrl + C</kbd>).</div>' +
-                '<div>3. Tyhjennä tämä kenttä ja liitä oikea lähdekoodi tähän, tai klikkaa ylhäältä <strong>🚗 Nettiauto (Skoda)</strong>!</div>' +
-            '</div>' +
-        '</div>';
+        emptyState.innerHTML = `<div class="info-banner" style="text-align:left;background:var(--accent-red-soft);color:var(--accent-red);border:1px solid rgba(239,68,68,0.4);"><strong>Cloudflare Challenge Page Detected</strong><p style="margin-top:6px;">The pasted HTML is a bot-check placeholder ("Just a moment..."). Copy the loaded page DOM using the Bookmarklet or DevTools Elements tab after the page finishes rendering.</p></div>`;
         return;
     }
 
     const parser = new DOMParser();
     const doc = parser.parseFromString(rawHtml, 'text/html');
-
-    // Strip SVG tags to prevent SVG coordinate decimals from being parsed as prices
     doc.querySelectorAll('svg').forEach(s => s.remove());
 
-    // 1. Identify Store & Platform
+    // 1. Identify Store accurately (sourceUrl -> canonical/og:url -> <title> suffix)
     const docTitle = doc.title || '';
     let domain = 'unknown-store.fi';
     let storeName = 'Unknown Store';
     let isRegistered = false;
+    let detectedHost = '';
 
-    if (sourceUrl) {
+    const urlCandidates = [
+        sourceUrl,
+        doc.querySelector('link[rel="canonical"]')?.getAttribute('href'),
+        doc.querySelector('meta[property="og:url"]')?.getAttribute('content')
+    ].filter(Boolean);
+
+    for (const uStr of urlCandidates) {
         try {
-            const u = new URL(sourceUrl);
-            domain = u.hostname.replace(/^www\./, '');
+            const u = new URL(uStr);
+            if (u.hostname) {
+                detectedHost = u.hostname.toLowerCase().replace(/^www\./, '');
+                domain = detectedHost;
+                break;
+            }
         } catch (_) {}
     }
 
+    const suffixMatch = docTitle.match(/(?:\s[-–—|]\s)([a-zA-Z0-9äöåÄÖÅ.'\-_ ]+)$/);
+    const titleSuffix = suffixMatch ? suffixMatch[1].trim() : '';
+    const titleSuffixNorm = titleSuffix.toLowerCase().replace(/[^a-z0-9äöå.]/g, '');
+
     for (const s of REGISTERED_STORES) {
-        const cleanName = s.name.toLowerCase().replace(/[^a-z0-9äöå]/g, '');
-        if (docTitle.toLowerCase().includes(cleanName) || rawHtml.includes(s.match) || domain.includes(s.match)) {
+        const storeBase = s.name.replace(/\s*\([^)]*\)\s*$/g, '').toLowerCase().replace(/[^a-z0-9äöå.]/g, '');
+        const matchBase = s.match.toLowerCase();
+        if ((detectedHost && detectedHost.includes(matchBase)) ||
+            (titleSuffixNorm && (titleSuffixNorm.includes(matchBase) || titleSuffixNorm === storeBase || titleSuffixNorm.startsWith(storeBase)))) {
             domain = s.match;
             storeName = s.name;
             isRegistered = true;
@@ -1462,67 +1503,78 @@ function executeHarvest(rawHtml, sourceUrl) {
         }
     }
 
-    if (!isRegistered) {
-        const suffixM = docTitle.match(/[-|–—]\s*([a-zA-Z0-9äöåÄÖÅ.\-_ ]+)$/);
-        if (suffixM) {
-            const raw = suffixM[1].trim();
-            domain = raw.includes('.') ? raw.toLowerCase() : raw.toLowerCase().replace(/\s+/g, '') + '.fi';
-            storeName = raw.charAt(0).toUpperCase() + raw.slice(1);
-        }
+    if (!isRegistered && titleSuffix) {
+        domain = titleSuffix.includes('.') ? titleSuffix.toLowerCase() : titleSuffix.toLowerCase().replace(/\s+/g, '') + '.fi';
+        storeName = titleSuffix.charAt(0).toUpperCase() + titleSuffix.slice(1);
     }
 
-    // Platform Autodetection
     currentDetectedPlatform = detectEcommercePlatform(rawHtml);
     const platformEl = document.getElementById('platformBadge');
     if (currentDetectedPlatform) {
         platformEl.style.display = 'block';
-        platformEl.innerHTML = `<span class="stat-badge badge-cyan">${currentDetectedPlatform.badge}</span> <button class="pill" style="font-size: 0.65rem; padding: 0.1rem 0.4rem; margin-left: 0.25rem;" onclick="applyPlatformSelectors()">⚡ Käytä universaalia sääntöä</button>`;
+        platformEl.innerHTML = `<span class="stat-badge badge-cyan">${escapeHtml(currentDetectedPlatform.badge)}</span> <button type="button" class="pill" style="height:22px;font-size:0.68rem;padding:0 8px;margin-left:4px;" onclick="applyPlatformSelectors()">Use universal rule</button>`;
     } else {
         platformEl.style.display = 'none';
     }
 
-    // 2. Schema.org / JSON-LD Data
     const jsonLd = harvestJsonLd(doc);
 
-    // 3. Identify Title
+    // 2. Title
     const h1 = doc.querySelector('h1');
-    const title = h1 ? h1.textContent.trim() : (jsonLd?.name || docTitle.split(/[-|–—]/)[0].trim() || 'Unknown Title');
-    const titleSelector = h1 ? (h1.className ? 'h1.' + h1.className.split(/\s+/)[0] : 'h1') : 'title';
+    const title = h1 ? h1.textContent.replace(/\s+/g, ' ').trim() : (jsonLd?.name || docTitle.split(/\s[-–—|]\s/)[0].trim() || 'Unknown Title');
+    const titleSelector = h1 ? (h1.className ? 'h1.' + h1.className.trim().split(/\s+/)[0] : 'h1') : 'title';
 
-    // 4. Identify Price (rejecting installment and strikethrough)
-    const installmentRx = /(?:\/|\b)kk\b|erissä|luotto|osamaksu|\/month/i;
-    const strikeRx = /<del|<s\b|line-through|text-decoration:\s*line-through|old-price|was-price|strikethrough/i;
-
+    // 3. Price & Installment Shield Scanning
+    const installmentRx = /(?:\/\s*kk\b|\b\d+\s*kk\b|erissä|luotto|osamaksu|\/month)/i;
+    const strikeRx = /<del\b|<s\b|line-through|old-price|was-price|strikethrough/i;
     let candidateSelectors = [];
     let discoveredPrice = null;
     let rejectedInstallment = null;
 
-    // Scan data-price attributes first (Nettiauto, Power, etc.)
-    const dataPriceElems = doc.querySelectorAll('[data-price], [data-product-price]');
-    for (const el of dataPriceElems) {
-        const val = el.getAttribute('data-price') || el.getAttribute('data-product-price');
-        const p = parsePriceNumber(val);
-        if (p && p > 0.5) {
-            const attr = el.hasAttribute('data-price') ? 'data-price' : 'data-product-price';
-            candidateSelectors.push('[' + attr + ']');
-            if (!discoveredPrice) discoveredPrice = p;
+    // Scan for installment traps anywhere in price/installment nodes
+    doc.querySelectorAll('.installment, [class*="installment" i], [class*="month" i], [class*="kk" i], span, div').forEach(el => {
+        if (rejectedInstallment || el.children.length > 0) return;
+        const txt = (el.textContent || '').trim();
+        if (txt.length > 0 && txt.length < 48 && installmentRx.test(txt) && /\d/.test(txt)) {
+            rejectedInstallment = txt;
         }
-    }
+    });
 
-    // Scan semantic classes (including automotive)
-    const classElems = doc.querySelectorAll('.details-page-header__item-price-main, .car-price__current, .vehicle-price__value, .vehicle-price, .product-price, .price--pdp, .price__amount, .pip-price, .price');
-    for (const el of classElems) {
-        if (el.closest('.slider-ad, .slider, .related, .recommend, .promo, footer')) continue;
-        const txt = el.textContent || '';
-        if (installmentRx.test(txt)) { rejectedInstallment = txt.trim(); continue; }
+    // Priority A: Semantic data attributes ([data-price], [data-testid*="price"], [data-test-id*="price"], [data-qa*="price"])
+    const attrPriceNodes = doc.querySelectorAll('[data-price], [data-product-price], [data-testid*="price" i], [data-test-id*="price" i], [data-qa*="price" i]');
+    for (const el of attrPriceNodes) {
+        if (el.closest('del, s, .slider, .related, .recommend, footer')) continue;
+        const attrName = ['data-price', 'data-product-price', 'data-testid', 'data-test-id', 'data-qa'].find(a => el.hasAttribute(a));
+        if (!attrName) continue;
+        const attrVal = el.getAttribute(attrName) || '';
+        if (/unit-price|old-price|was-price|strike|installment/i.test(attrVal)) continue;
+        const txt = (attrName === 'data-price' || attrName === 'data-product-price') ? attrVal : (el.textContent || '');
+        if (installmentRx.test(txt)) { if (!rejectedInstallment) rejectedInstallment = txt.trim(); continue; }
         if (strikeRx.test(el.outerHTML)) continue;
         const p = parsePriceNumber(txt);
         if (p && p > 0.5) {
-            candidateSelectors.push('.' + el.className.split(/\s+/)[0]);
+            const sel = (attrName === 'data-price' || attrName === 'data-product-price') ? `[${attrName}]` : `[${attrName}="${attrVal}"]`;
+            candidateSelectors.push(sel);
             if (!discoveredPrice) discoveredPrice = p;
         }
     }
 
+    // Priority B: Semantic price classes
+    const classElems = doc.querySelectorAll('.details-page-header__item-price-main, .car-price__current, .vehicle-price__value, .vehicle-price, .product-price, .price--pdp, .price__amount, .pip-price, .price');
+    for (const el of classElems) {
+        if (el.closest('del, s, .slider-ad, .slider, .related, .recommend, .promo, footer')) continue;
+        const txt = (el.textContent || '').trim();
+        if (installmentRx.test(txt)) { if (!rejectedInstallment) rejectedInstallment = txt; continue; }
+        if (strikeRx.test(el.outerHTML)) continue;
+        const p = parsePriceNumber(txt);
+        if (p && p > 0.5) {
+            const firstCls = (el.className || '').trim().split(/\s+/)[0];
+            if (firstCls) candidateSelectors.push('.' + firstCls);
+            if (!discoveredPrice) discoveredPrice = p;
+        }
+    }
+
+    // Priority C: Microdata / JSON-LD fallback
     if (!discoveredPrice && jsonLd?.price) {
         const p = parseFloat(jsonLd.price);
         if (Number.isFinite(p) && p > 0.5) {
@@ -1536,37 +1588,33 @@ function executeHarvest(rawHtml, sourceUrl) {
     }
     candidateSelectors = [...new Set(candidateSelectors)];
 
-    // Check selector uniqueness & collision in DOM
     const primarySel = candidateSelectors[0];
     let primaryMatches = 0;
-    try {
-        primaryMatches = doc.querySelectorAll(primarySel).length;
-    } catch (_) {}
+    try { primaryMatches = doc.querySelectorAll(primarySel).length; } catch (_) {}
 
-    // 5. Category
+    // 4. Category
     let category = 'electronics';
-    if (/vaihtoauto|henkilöauto|pakettiauto|autot|ajoneuvo|skoda|volkswagen|toyota|volvo|mercedes|bmw|audi|ford|kia|hyundai|karoq|octavia|golf|corolla|yaris/i.test(title) || /nettiauto|kamux|saka|rinta-jouppi|autotie|hedinautomotive/i.test(domain) || jsonLd?.vehicleModelDate) {
+    const isBoat = /nettivene|buster|yamarin|silver|moottorivene|purjevene/i.test(`${domain} ${title}`);
+    if (isBoat || /vaihtoauto|henkilöauto|pakettiauto|ajoneuvo|skoda|volkswagen|toyota|volvo|mercedes|bmw|audi|ford|kia|hyundai|karoq|octavia|golf|corolla|yaris/i.test(title) || /nettiauto|nettimoto|nettivene|nettikaravaani|nettikone|kamux|saka|rintajouppi|rinta-jouppi|autotie|autotalli|hedinautomotive/i.test(domain) || jsonLd?.vehicleModelDate) {
         category = 'vehicles';
-    } else if (/kahvi|maito|ruoka|jauheliha|leipä|ravintolisä/i.test(title)) category = 'grocery';
-    else if (/takki|kengät|sukset|reppu|ulkoilu/i.test(title)) category = 'sports';
-    else if (/pöytä|sohva|sänky|tuoli|lipasto/i.test(title)) category = 'furniture';
+    } else if (/kahvi|maito|ruoka|jauheliha|leipä|ravintolisä|s-kaupat|k-ruoka/i.test(`${title} ${domain}`)) category = 'grocery';
+    else if (/takki|kengät|sukset|reppu|ulkoilu|pyörä/i.test(title)) category = 'sports';
+    else if (/pöytä|sohva|sänky|tuoli|lipasto|kirjahylly/i.test(title)) category = 'furniture';
 
-    // 6. Automotive Deconstruction & Taxes
+    // 5. Unit Price Box for Groceries/Consumables
+    const unitPriceBox = document.getElementById('unitPriceBox');
+    const unitInfo = category === 'grocery' && discoveredPrice ? extractUnitPriceInfo(title, discoveredPrice) : null;
+    if (unitInfo) {
+        unitPriceBox.style.display = 'block';
+        unitPriceBox.innerHTML = `<strong>Unit Price Verified:</strong> ${unitInfo.unitPrice.toFixed(2)} €/${escapeHtml(unitInfo.unit)} (from ${escapeHtml(title)})`;
+    } else {
+        unitPriceBox.style.display = 'none';
+    }
+
+    // 6. Vehicle / Boat Deconstruction
     let vehicleData = null;
     if (category === 'vehicles') {
-        vehicleData = {
-            makeModel: title.split(/\s+/).slice(0, 2).join(' '),
-            regPlate: null,
-            mileage: null,
-            year: null,
-            engine: null,
-            transmission: null,
-            driveType: null,
-            seller: null,
-            depreciation: null,
-            runningCosts: null
-        };
-
+        vehicleData = { makeModel: title.split(/\s+/).slice(0, 2).join(' '), regPlate: null, mileage: null, hours: null, year: null, engine: null, transmission: null, driveType: null, isBoat, depreciation: null, runningCosts: null };
         const infoBoxes = doc.querySelectorAll('.vehicle-info-box, .car-spec-box, dl, tr');
         for (const box of infoBoxes) {
             const keyEl = box.querySelector('.vehicle-info-box__vehicle-info, dt, th');
@@ -1574,13 +1622,15 @@ function executeHarvest(rawHtml, sourceUrl) {
             if (!keyEl || !valEl) continue;
             const k = keyEl.textContent.trim().toLowerCase();
             const v = valEl.textContent.trim();
-
             if (/rekisterinumero|rekisteritunnus|rek\.?\s*nro/i.test(k) && !vehicleData.regPlate) {
                 const m = v.match(/\b([A-ZÅÄÖ]{2,3}-\d{1,3})\b/);
                 if (m) vehicleData.regPlate = m[1].toUpperCase();
-            } else if (/mittarilukema|ajomäärä|ajettu/i.test(k) && !vehicleData.mileage) {
+            } else if (/mittarilukema|ajomäärä|ajettu/i.test(k) && vehicleData.mileage === null) {
                 const m = v.replace(/\s+/g, '').match(/(\d+)(?:km)?/i);
                 if (m) vehicleData.mileage = parseInt(m[1], 10);
+            } else if (/käyttötunnit|ajotunnit|tunnit/i.test(k) && vehicleData.hours === null) {
+                const m = v.replace(/\s+/g, '').match(/(\d+)\s*h/i);
+                if (m) vehicleData.hours = parseInt(m[1], 10);
             } else if (/vuosimalli|mallivuosi/i.test(k) && !vehicleData.year) {
                 const m = v.match(/\b(19\d{2}|20\d{2})\b/);
                 if (m) vehicleData.year = parseInt(m[1], 10);
@@ -1592,41 +1642,32 @@ function executeHarvest(rawHtml, sourceUrl) {
                 vehicleData.driveType = v;
             }
         }
-
         if (jsonLd) {
             if (jsonLd.vehicleModelDate && !vehicleData.year) vehicleData.year = parseInt(jsonLd.vehicleModelDate, 10);
-            if (jsonLd.mileageFromOdometer && !vehicleData.mileage) vehicleData.mileage = parseInt(jsonLd.mileageFromOdometer, 10);
+            if (jsonLd.mileageFromOdometer && vehicleData.mileage === null) vehicleData.mileage = parseInt(jsonLd.mileageFromOdometer, 10);
         }
-
         if (discoveredPrice) {
             vehicleData.depreciation = calculateVehicleDepreciation(discoveredPrice, vehicleData.year || 2023, vehicleData.mileage || 40000);
         }
         vehicleData.runningCosts = estimateFinnishVehicleRunningCosts(vehicleData.engine || title);
     }
 
-    // 7. PC Hardware Breakdown & FPS/€ Performance Index
+    // 7. PC Hardware Deconstruction
     const components = [];
-    const fullText = doc.body ? doc.body.textContent : rawHtml;
-    
-    const cpuM = fullText.match(/(?:Ryzen|Intel Core|i[3579]-|Core Ultra)\s*[^\n<,]+/i);
-    if (cpuM) components.push({ role: 'CPU', query: cpuM[0].trim(), raw: cpuM[0].trim() });
-
-    const gpuM = fullText.match(/(?:GeForce|Radeon|RTX|RX)\s*\d{4}[^\n<,]+/i);
+    const fullText = (doc.body ? doc.body.innerHTML : rawHtml).replace(/<br\s*\/?>/gi, '\n').replace(/<\/(?:p|li|tr|dd|div)>/gi, '\n').replace(/<[^>]+>/g, ' ');
+    const cpuM = fullText.match(/(?:AMD\s+Ryzen|Intel\s*®?\s*Core\s*™?|Core\s+Ultra)\s*[^\n,;]+/i);
+    if (cpuM) components.push({ role: 'CPU', query: cpuM[0].replace(/[®™]/g, '').trim(), raw: cpuM[0].trim() });
+    const gpuM = fullText.match(/(?:NVIDIA\s+)?(?:GeForce\s+RTX|AMD\s+Radeon\s+RX|RTX|RX)\s*\d{4}[^\n,;]+/i);
     if (gpuM) components.push({ role: 'GPU', query: gpuM[0].trim(), raw: gpuM[0].trim() });
-
-    const ramM = fullText.match(/\b(\d{1,3})\s*(?:GB|Gt)\s*(?:\(.*?\))?\s*(?:DDR[45])?[^\n<,]*?(?:RAM|keskusmuisti)?/i);
+    const ramM = fullText.match(/\b(\d{1,3})\s*(?:GB|Gt)\s*(?:\([^)]+\))?\s*DDR[45][^\n,;]*/i);
     if (ramM) components.push({ role: 'RAM', query: ramM[0].trim(), raw: ramM[0].trim() });
-
-    const ssdM = fullText.match(/\b(\d{1,2})\s*(?:TB|Tt|GB|Gt)\s*(?:M\.2|PCIe|NVMe|SSD)/i);
+    const ssdM = fullText.match(/\b(\d{1,2})\s*(?:TB|Tt|GB|Gt)\s*(?:M\.2|PCIe|NVMe|SSD)[^\n,;]*/i);
     if (ssdM) components.push({ role: 'STORAGE', query: ssdM[0].trim(), raw: ssdM[0].trim() });
-
-    const moboM = fullText.match(/(?:ASUS|MSI|GIGABYTE|ASRock)?[^\n<,]*(?:B650|X870|B760|Z790|B850)[^\n<,]*/i);
+    const moboM = fullText.match(/(?:ASUS|MSI|GIGABYTE|ASRock|Intel|AMD)[^\n,;]*(?:B850|X870|B650|Z890|Z790|B760|A620)[^\n,;]*/i);
     if (moboM && !/näytönohjain/i.test(moboM[0])) {
-        const cleanMobo = moboM[0].replace(/-piirisarjaan pohjautuva/i, '').trim();
-        components.push({ role: 'MOBO', query: cleanMobo, raw: moboM[0].trim() });
+        components.push({ role: 'MOBO', query: moboM[0].replace(/-piirisarjaan pohjautuva/i, '').trim(), raw: moboM[0].trim() });
     }
-
-    const psuM = fullText.match(/\b(\d{3,4})\s*W\b[^\n<,]*(?:80\s*\+\s*(?:Bronze|Gold|Platinum|Titanium))?/i);
+    const psuM = fullText.match(/\b(\d{3,4})\s*W\b[^\n,;]*80\s*\+\s*(?:Bronze|Gold|Platinum|Titanium)/i);
     if (psuM) components.push({ role: 'PSU', query: psuM[0].trim(), raw: psuM[0].trim() });
 
     const pcPerf = (components.length >= 2 && discoveredPrice) ? calculatePrebuiltPerformanceIndex(components, discoveredPrice) : null;
@@ -1634,102 +1675,82 @@ function executeHarvest(rawHtml, sourceUrl) {
     // 8. Quality & Confidence Audit
     let auditScore = 0;
     const auditChecks = [];
-
-    // Title Check (20 pts)
     if (title && title !== 'Unknown Title') {
         auditScore += 20;
-        auditChecks.push({ label: 'Product Title', status: 'pass', pts: 20, desc: `Clean title extracted via ${titleSelector}` });
+        auditChecks.push({ label: 'Product Title', status: 'pass', pts: 20, desc: `Extracted via ${titleSelector}` });
     } else {
-        auditChecks.push({ label: 'Product Title', status: 'fail', pts: 0, desc: 'Failed to extract product title' });
+        auditChecks.push({ label: 'Product Title', status: 'fail', pts: 0, desc: 'No product title detected' });
     }
-
-    // Cash Price Check (35 pts)
     if (discoveredPrice && discoveredPrice > 0.5) {
-        auditScore += 25;
-        if (primarySel.includes('data-') || primarySel.includes('itemprop')) {
-            auditScore += 10;
-            auditChecks.push({ label: 'Cash Price', status: 'pass', pts: 35, desc: `Verified cash price ${discoveredPrice.toFixed(2)} € with high-stability attribute (${primarySel})` });
-        } else {
-            auditScore += 5;
-            auditChecks.push({ label: 'Cash Price', status: 'pass', pts: 30, desc: `Verified cash price ${discoveredPrice.toFixed(2)} € with class (${primarySel})` });
-        }
+        const isStableAttr = primarySel.includes('data-') || primarySel.includes('itemprop');
+        const pts = isStableAttr ? 35 : 30;
+        auditScore += pts;
+        auditChecks.push({ label: 'Cash Price', status: 'pass', pts, desc: `${discoveredPrice.toFixed(2)} € via ${primarySel}` });
     } else {
-        auditChecks.push({ label: 'Cash Price', status: 'fail', pts: 0, desc: 'Missing or unverified cash price' });
+        auditChecks.push({ label: 'Cash Price', status: 'fail', pts: 0, desc: 'Missing cash price' });
     }
-
-    // Selector Uniqueness (15 pts)
     if (primaryMatches === 1) {
         auditScore += 15;
-        auditChecks.push({ label: 'Selector Uniqueness', status: 'pass', pts: 15, desc: `Zero collision: Exactly 1 element matches in DOM (${primarySel})` });
+        auditChecks.push({ label: 'Selector Uniqueness', status: 'pass', pts: 15, desc: `Exact 1-of-1 DOM match (${primarySel})` });
     } else if (primaryMatches > 1) {
         auditScore += 5;
-        auditChecks.push({ label: 'Selector Collision', status: 'warn', pts: 5, desc: `Selector matches ${primaryMatches} elements in DOM. Scoped selector recommended.` });
+        auditChecks.push({ label: 'Selector Collision', status: 'warn', pts: 5, desc: `Matched ${primaryMatches} nodes — use Selector Playground to scope` });
     } else {
-        auditChecks.push({ label: 'Selector Match', status: 'fail', pts: 0, desc: 'Candidate selector matched 0 elements' });
+        auditChecks.push({ label: 'Selector Match', status: 'warn', pts: 0, desc: 'Matched via JSON-LD fallback (0 direct DOM matches)' });
     }
-
-    // Specifications Architecture (15 pts)
-    const hasSpecs = doc.querySelectorAll('table, dl, ul, .vehicle-info-box').length > 0;
-    if (hasSpecs) {
+    if (doc.querySelectorAll('table, dl, ul, .vehicle-info-box').length > 0) {
         auditScore += 15;
-        auditChecks.push({ label: 'Specifications Architecture', status: 'pass', pts: 15, desc: 'Structured technical specifications table/list detected' });
+        auditChecks.push({ label: 'Specs Structure', status: 'pass', pts: 15, desc: 'Structured specification table/list detected' });
     } else {
-        auditChecks.push({ label: 'Specifications Architecture', status: 'warn', pts: 0, desc: 'No structured specification table or list found' });
+        auditChecks.push({ label: 'Specs Structure', status: 'neutral', pts: 0, desc: 'No structured spec table found' });
     }
-
-    // Schema.org Identifiers (10 pts)
     if (jsonLd && (jsonLd.ean || jsonLd.sku || jsonLd.mpn)) {
         auditScore += 10;
-        auditChecks.push({ label: 'EAN / SKU Metadata', status: 'pass', pts: 10, desc: `Schema.org product identifiers verified (EAN: ${jsonLd.ean || 'N/A'}, SKU: ${jsonLd.sku || 'N/A'})` });
+        auditChecks.push({ label: 'Schema.org EAN/SKU', status: 'pass', pts: 10, desc: `EAN: ${jsonLd.ean || 'N/A'} · SKU: ${jsonLd.sku || 'N/A'}` });
     } else {
-        auditChecks.push({ label: 'EAN / SKU Metadata', status: 'neutral', pts: 0, desc: 'No Schema.org GTIN/EAN/SKU embedded in page' });
+        auditChecks.push({ label: 'Schema.org EAN/SKU', status: 'neutral', pts: 0, desc: 'No embedded JSON-LD product barcode' });
     }
+    auditScore += 5;
+    auditChecks.push({
+        label: 'Installment Trap Shield',
+        status: 'pass',
+        pts: 5,
+        desc: rejectedInstallment ? `Rejected monthly rate (${rejectedInstallment})` : 'No monthly installment traps leaked'
+    });
 
-    // Anti-Trap & Installment Shield (5 pts)
-    if (rejectedInstallment) {
-        auditScore += 5;
-        auditChecks.push({ label: 'Installment Trap Shield', status: 'pass', pts: 5, desc: `Protected against monthly rate (${rejectedInstallment})` });
-    } else {
-        auditScore += 5;
-    }
-
-    let auditTier = 'BRONZE (VERIFY SELECTORS)';
-    if (auditScore >= 90) auditTier = 'PLATINUM (100% REGRESSION-PROOF)';
-    else if (auditScore >= 75) auditTier = 'GOLD (PRODUCTION-READY)';
-    else if (auditScore >= 60) auditTier = 'SILVER (VERIFICATION RECOMMENDED)';
-
-    // Populate Audit Section
+    const auditTier = auditScore >= 90 ? 'PLATINUM' : (auditScore >= 75 ? 'GOLD' : (auditScore >= 60 ? 'SILVER' : 'REVIEW'));
     document.getElementById('resAuditScore').textContent = auditScore + '%';
-    document.getElementById('resAuditTier').textContent = auditTier;
-    document.getElementById('resAuditTier').className = auditScore >= 90 ? 'stat-badge badge-green' : (auditScore >= 75 ? 'stat-badge badge-blue' : 'stat-badge badge-yellow');
-    
+    const tierEl = document.getElementById('resAuditTier');
+    tierEl.textContent = auditTier;
+    tierEl.className = auditScore >= 90 ? 'stat-badge badge-green' : (auditScore >= 75 ? 'stat-badge badge-blue' : 'stat-badge badge-yellow');
+
     const auditContainer = document.getElementById('auditChecklist');
     auditContainer.innerHTML = '';
     for (const c of auditChecks) {
         const item = document.createElement('div');
         item.className = 'audit-check-item';
-        const icon = c.status === 'pass' ? '✔' : (c.status === 'warn' ? '⚠️' : (c.status === 'fail' ? '✖' : 'ℹ️'));
-        const colorCls = c.status === 'pass' ? 'audit-check-pass' : (c.status === 'warn' ? 'audit-check-warn' : (c.status === 'fail' ? 'audit-check-fail' : 'audit-check-neutral'));
-        item.innerHTML = `<div><span class="${colorCls}" style="font-weight: 700; margin-right: 0.4rem;">${icon}</span><b>${escapeHtml(c.label)}</b>: <span style="color: var(--text-secondary);">${escapeHtml(c.desc)}</span></div><span class="${colorCls}" style="font-weight: 600;">+${escapeHtml(c.pts)} pts</span>`;
+        const mark = c.status === 'pass' ? '✔' : (c.status === 'warn' ? '!' : (c.status === 'fail' ? '✕' : '·'));
+        const cls = 'audit-check-' + c.status;
+        item.innerHTML = `<div><span class="${cls}" style="font-weight:800;margin-right:6px;">${mark}</span><b>${escapeHtml(c.label)}:</b> <span style="color:var(--text-secondary);">${escapeHtml(c.desc)}</span></div><span class="${cls}" style="font-weight:700;white-space:nowrap;">+${escapeHtml(c.pts)}</span>`;
         auditContainer.appendChild(item);
     }
 
-    // Populate Report UI
     document.getElementById('resStoreName').textContent = storeName;
-    document.getElementById('resStoreStatus').textContent = isRegistered ? '✔ ' + REGISTERED_STORES.length + ' STORES Registered' : '✨ New Store';
-    document.getElementById('resStoreStatus').className = isRegistered ? 'stat-badge badge-green' : 'stat-badge badge-blue';
+    const statusEl = document.getElementById('resStoreStatus');
+    statusEl.textContent = isRegistered ? `Registered (${REGISTERED_STORES.length} stores)` : 'New Store Proposal';
+    statusEl.className = isRegistered ? 'stat-badge badge-green' : 'stat-badge badge-blue';
 
-    document.getElementById('resPrice').textContent = discoveredPrice ? discoveredPrice.toFixed(2) + ' €' : '⚠️ No cash price';
-    document.getElementById('resPriceSelector').textContent = candidateSelectors[0] + (primaryMatches === 1 ? ' (1 match)' : ` (${primaryMatches} matches)`);
-
+    document.getElementById('resPrice').textContent = discoveredPrice ? discoveredPrice.toFixed(2) + ' €' : 'Not found';
+    document.getElementById('resPriceSelector').textContent = `${primarySel} (${primaryMatches} match${primaryMatches === 1 ? '' : 'es'})`;
     document.getElementById('resCategory').textContent = category.charAt(0).toUpperCase() + category.slice(1);
-    document.getElementById('resCategoryBadge').textContent = category;
-    document.getElementById('resCategoryBadge').className = category === 'vehicles' ? 'stat-badge badge-orange' : (category === 'grocery' ? 'stat-badge badge-green' : (category === 'sports' ? 'stat-badge badge-blue' : (category === 'furniture' ? 'stat-badge badge-yellow' : 'stat-badge badge-purple')));
+    const catBadge = document.getElementById('resCategoryBadge');
+    catBadge.textContent = category;
+    catBadge.className = category === 'vehicles' ? 'stat-badge badge-orange' : (category === 'grocery' ? 'stat-badge badge-green' : 'stat-badge badge-purple');
 
     document.getElementById('resTitle').textContent = title;
     document.getElementById('resTitleSelector').textContent = 'Selector: ' + titleSelector;
 
-    // Schema Metadata Card with Open Food Facts / Barcode Lookup
+    // Schema Metadata
     const schemaSec = document.getElementById('schemaSection');
     const schemaMeta = document.getElementById('schemaMetadata');
     if (jsonLd && (jsonLd.ean || jsonLd.sku || jsonLd.brand)) {
@@ -1738,129 +1759,104 @@ function executeHarvest(rawHtml, sourceUrl) {
         if (jsonLd.ean) {
             const safeEan = escapeHtml(jsonLd.ean);
             const encEan = encodeURIComponent(String(jsonLd.ean));
-            schemaMeta.innerHTML += `<span class="selector-tag" style="color: #34d399;">EAN: <b>${safeEan}</b></span>` +
-                `<a href="https://world.openfoodfacts.org/product/${encEan}" target="_blank" rel="noopener noreferrer" class="dealer-pill" style="font-size: 0.7rem;">🌍 Open Food Facts</a>` +
-                `<a href="https://www.s-kaupat.fi/haku?q=${encEan}" target="_blank" rel="noopener noreferrer" class="dealer-pill" style="font-size: 0.7rem;">🔍 S-kaupat</a>` +
-                `<a href="https://www.k-ruoka.fi/haku?q=${encEan}" target="_blank" rel="noopener noreferrer" class="dealer-pill" style="font-size: 0.7rem;">🔍 K-Ruoka</a>`;
+            schemaMeta.innerHTML += `<span class="selector-tag">EAN: <b>${safeEan}</b></span>` +
+                `<a href="https://hinta.fi/haku?q=${encEan}" target="_blank" rel="noopener noreferrer" class="dealer-pill">Hinta.fi ↗</a>` +
+                `<a href="https://world.openfoodfacts.org/product/${encEan}" target="_blank" rel="noopener noreferrer" class="dealer-pill">OpenFoodFacts ↗</a>`;
         }
         if (jsonLd.sku) schemaMeta.innerHTML += `<span class="selector-tag">SKU: <b>${escapeHtml(jsonLd.sku)}</b></span>`;
-        if (jsonLd.brand) schemaMeta.innerHTML += `<span class="selector-tag" style="color: #60a5fa;">Brand: <b>${escapeHtml(jsonLd.brand)}</b></span>`;
-        if (jsonLd.price) schemaMeta.innerHTML += `<span class="selector-tag" style="color: #fbbf24;">Schema Price: <b>${escapeHtml(jsonLd.price)} ${escapeHtml(jsonLd.currency || 'EUR')}</b></span>`;
+        if (jsonLd.brand) schemaMeta.innerHTML += `<span class="selector-tag">Brand: <b>${escapeHtml(jsonLd.brand)}</b></span>`;
     } else {
         schemaSec.style.display = 'none';
     }
 
-    // Warning boxes
     const warnBox = document.getElementById('installmentWarningBox');
     if (rejectedInstallment) {
         warnBox.style.display = 'block';
-        warnBox.innerHTML = '🛡️ <b>Installment Trap Protected:</b> Ignored monthly rate (<code>' + escapeHtml(rejectedInstallment) + '</code>) in favor of cash price.';
+        warnBox.innerHTML = '<strong>Installment Trap Blocked:</strong> Ignored monthly rate (<code>' + escapeHtml(rejectedInstallment) + '</code>) in favor of cash price.';
     } else {
         warnBox.style.display = 'none';
     }
 
-    // Automotive Section
+    // Vehicle Section
     const vehSec = document.getElementById('vehicleSection');
     if (vehicleData) {
         vehSec.style.display = 'block';
-        const vGrid = document.getElementById('vehicleSpecsGrid');
-        vGrid.innerHTML = `
-            <div class="stat-card"><div class="stat-label">Rekisterinumero</div><div class="stat-value" style="color: #38bdf8;">${escapeHtml(vehicleData.regPlate || '—')}</div></div>
-            <div class="stat-card"><div class="stat-label">Mittarilukema</div><div class="stat-value">${vehicleData.mileage != null ? vehicleData.mileage.toLocaleString('fi-FI') + ' km' : '—'}</div></div>
-            <div class="stat-card"><div class="stat-label">Vuosimalli</div><div class="stat-value">${escapeHtml(vehicleData.year || '—')}</div></div>
-            <div class="stat-card"><div class="stat-label">Moottori / Voimanlähde</div><div class="stat-value" style="font-size: 0.95rem;">${escapeHtml(vehicleData.engine || '—')}</div></div>
-            <div class="stat-card"><div class="stat-label">Vaihteisto / Vetotapa</div><div class="stat-value" style="font-size: 0.95rem;">${escapeHtml([vehicleData.transmission, vehicleData.driveType].filter(Boolean).join(' • ') || '—')}</div></div>
-            <div class="stat-card"><div class="stat-label">Uutena (Arvio)</div><div class="stat-value" style="color: #34d399;">${vehicleData.depreciation ? vehicleData.depreciation.estimatedNewPrice.toLocaleString('fi-FI') + ' €' : '—'}</div><div style="font-size: 0.75rem; color: #94a3b8;">Arvonalenema ~${vehicleData.depreciation ? vehicleData.depreciation.monthlyDepreciation : 0} €/kk</div></div>
+        document.getElementById('vehicleSpecsGrid').innerHTML = `
+            <div class="stat-card"><div class="stat-label">${vehicleData.isBoat ? 'Operating Hours' : 'Reg Plate'}</div><div class="stat-value" style="color:var(--accent-blue);">${vehicleData.isBoat ? (vehicleData.hours != null ? escapeHtml(vehicleData.hours + ' h') : '—') : escapeHtml(vehicleData.regPlate || '—')}</div></div>
+            <div class="stat-card"><div class="stat-label">${vehicleData.isBoat ? 'Engine' : 'Mileage'}</div><div class="stat-value">${vehicleData.isBoat ? escapeHtml(vehicleData.engine || '—') : (vehicleData.mileage != null ? vehicleData.mileage.toLocaleString('fi-FI') + ' km' : '—')}</div></div>
+            <div class="stat-card"><div class="stat-label">Model Year</div><div class="stat-value">${escapeHtml(vehicleData.year || '—')}</div></div>
+            <div class="stat-card"><div class="stat-label">Est. New Price</div><div class="stat-value" style="color:var(--play-green);">${vehicleData.depreciation ? vehicleData.depreciation.estimatedNewPrice.toLocaleString('fi-FI') + ' €' : '—'}</div></div>
         `;
-
-        if (vehicleData.depreciation) {
-            document.getElementById('vehicleDeprecChart').innerHTML = buildVehicleDepreciationSvg(vehicleData.depreciation);
-        }
-
-        // Finnish Taxes & Operating Costs Card
+        document.getElementById('vehicleDeprecChart').innerHTML = vehicleData.depreciation ? buildVehicleDepreciationSvg(vehicleData.depreciation) : '';
         const costs = vehicleData.runningCosts;
-        document.getElementById('vehicleRunningCosts').innerHTML = `
-            <div style="font-weight: 700; color: #fbbf24; margin-bottom: 0.25rem;">💶 Vuotuiset Käyttökustannukset &amp; Verot (Suomi - Arvio):</div>
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.5rem; margin-top: 0.4rem;">
-                <div>• Ajoneuvovero (perusvero): <b>~${costs.basicTax} €/v</b></div>
-                ${costs.powerSourceTax > 0 ? `<div>• Käyttövoimavero (${escapeHtml(costs.fuelTypeLabel)}): <b>~${costs.powerSourceTax} €/v</b></div>` : ''}
-                <div>• Polttoainekulut: <b>~${costs.fuelCostPer100km} € / 100 km</b></div>
-                <div>• Kokonaiskustannus (18 000 km/v): <b>~${costs.annualTotalOperating.toLocaleString('fi-FI')} €/v</b></div>
-            </div>
-        `;
-
-        const dealerContainer = document.getElementById('vehicleDealerLinks');
-        const links = buildAutomotiveMarketLinks(vehicleData.makeModel, vehicleData.regPlate);
-        dealerContainer.innerHTML = links.map(l => `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" class="dealer-pill">🔍 ${escapeHtml(l.name)}</a>`).join('');
+        document.getElementById('vehicleRunningCosts').innerHTML = vehicleData.isBoat
+            ? `<strong>Marine Portal:</strong> Nettivene live comparables &amp; operating-hours analytics active.`
+            : `<strong>Est. Annual Taxes &amp; Fuel (${escapeHtml(costs.fuelTypeLabel)}):</strong> Tax ~${costs.totalTaxAnnual} €/yr · Fuel ~${costs.fuelCostPer100km} €/100km · Total (18 tkm/yr) ~<b>${costs.annualTotalOperating.toLocaleString('fi-FI')} €/yr</b>`;
+        const links = buildAutomotiveMarketLinks(vehicleData.makeModel, vehicleData.regPlate, vehicleData.isBoat);
+        document.getElementById('vehicleDealerLinks').innerHTML = links.map(l => `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" class="dealer-pill">${escapeHtml(l.name)} ↗</a>`).join('');
     } else {
         vehSec.style.display = 'none';
     }
 
-    // Hardware Table & FPS/€ Index
+    // Hardware Breakdown
     const hwSec = document.getElementById('hardwareSection');
     const hwBody = document.querySelector('#hardwareTable tbody');
     if (hwBody) {
         hwBody.innerHTML = '';
         if (components.length >= 2) {
-            if (hwSec) hwSec.style.display = 'block';
+            hwSec.style.display = 'block';
             for (const c of components) {
                 const tr = document.createElement('tr');
-                tr.innerHTML = '<td><span class="stat-badge badge-blue">' + escapeHtml(c.role) + '</span></td><td><b>' + escapeHtml(c.query) + '</b></td><td style="color: var(--text-muted);">' + escapeHtml(c.raw) + '</td>';
+                tr.innerHTML = '<td><span class="stat-badge badge-blue">' + escapeHtml(c.role) + '</span></td><td><b>' + escapeHtml(c.query) + '</b></td><td style="color:var(--text-muted);">' + escapeHtml(c.raw) + '</td>';
                 hwBody.appendChild(tr);
             }
-
             const perfBox = document.getElementById('pcPerformanceBox');
             if (pcPerf) {
                 perfBox.style.display = 'block';
-                perfBox.innerHTML = `
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-                        <span style="font-weight: 700; color: #60a5fa;">🚀 FPS per Euro -Hinta-Tehoindeksi:</span>
-                        <span class="stat-badge" style="background: rgba(59, 130, 246, 0.2); color: ${pcPerf.ratingColor}; font-weight: 700;">${pcPerf.fpsPer100Eur} pts / 100 €</span>
-                    </div>
-                    <div>Tuomio: <b style="color: ${pcPerf.ratingColor};">${pcPerf.rating}</b></div>
-                    <div style="margin-top: 0.25rem; color: var(--text-secondary); font-size: 0.75rem;">Arvioitu huippuvirrankulutus kuormassa: <b>~${pcPerf.estimatedPeakWatts} W</b> (GPU + CPU + Emolevy).</div>
-                `;
+                perfBox.innerHTML = `<strong>GPU Performance Index:</strong> <span style="color:${pcPerf.ratingColor};font-weight:800;">${pcPerf.fpsPer100Eur} pts / 100 €</span> — ${escapeHtml(pcPerf.rating)} (est. peak draw ~${pcPerf.estimatedPeakWatts} W)`;
             } else {
                 perfBox.style.display = 'none';
             }
-        } else if (hwSec) {
+        } else {
             hwSec.style.display = 'none';
         }
     }
 
-    // Live Extension Simulation
+    // Simulation Preview
     document.getElementById('simStoreTitle').textContent = domain;
     document.getElementById('simPrice').textContent = discoveredPrice ? discoveredPrice.toFixed(2) + ' €' : '—';
     if (category === 'vehicles' && vehicleData?.depreciation) {
-        document.getElementById('simComparison').textContent = `Uutena ~${vehicleData.depreciation.estimatedNewPrice.toLocaleString('fi-FI')} €`;
-        document.getElementById('simDetails').textContent = `🚗 ${title} • ${vehicleData.mileage ? vehicleData.mileage.toLocaleString('fi-FI') + ' km' : ''} • ${vehicleData.year || ''} • Arvonalenema ~${vehicleData.depreciation.monthlyDepreciation} €/kk (-${vehicleData.depreciation.savingsPercent} %)`;
+        document.getElementById('simComparison').textContent = vehicleData.isBoat ? 'Nettivene Comparables' : 'Autotie · Autotalli Live';
+        document.getElementById('simDetails').textContent = `${title} · Est. depreciation ~${vehicleData.depreciation.monthlyDepreciation} €/mo (-${vehicleData.depreciation.savingsPercent}%)`;
     } else if (components.length >= 2) {
-        document.getElementById('simComparison').textContent = `PC-Kokoonpano (${components.length} osaa)`;
-        document.getElementById('simDetails').textContent = `🖥️ Emolevy, CPU, GPU ja muistit purettu erilliseen hintavertailuun.`;
+        document.getElementById('simComparison').textContent = `PC Build (${components.length} parts)`;
+        document.getElementById('simDetails').textContent = 'Each component is priced individually against Hinta.fi to calculate DIY vs Prebuilt savings.';
     } else {
-        document.getElementById('simComparison').textContent = 'Hinta.fi-haku aktiivinen';
-        document.getElementById('simDetails').textContent = `🔍 HintaTutka vertaa hintaa automaattisesti suomalaisiin kilpailijoihin ja Amazon.de-hintatasoon.`;
+        document.getElementById('simComparison').textContent = 'Hinta.fi + DE & SE EU';
+        document.getElementById('simDetails').textContent = 'Compares Finnish stores, Amazon.de & Amazon.se (25.5% FI ALV), plus Tori/Vinted/Huuto/MPB.';
     }
 
-    // Code Snippets
-    const storesSnippetCode = "        { match: '" + domain + "', name: '" + storeName.replace(/'/g, "\\'") + "'" + (category !== 'electronics' ? ", categoryHint: '" + category + "'" : "") + ", selectors: " + JSON.stringify(candidateSelectors) + " },";
-    document.getElementById('storesSnippet').textContent = storesSnippetCode;
-
-    const jsonSnippetCode = '  "' + domain + '": {\n    "prependSelectors": [],\n    "anchorSelectors": ' + JSON.stringify(candidateSelectors, null, 6) + '\n  }';
-    document.getElementById('jsonSnippet').textContent = jsonSnippetCode;
+    document.getElementById('storesSnippet').textContent =
+        `        { match: '${domain}', name: '${storeName.replace(/'/g, "\\'")}'${category !== 'electronics' ? `, categoryHint: '${category}'` : ''}, selectors: ${JSON.stringify(candidateSelectors)} },`;
+    document.getElementById('jsonSnippet').textContent =
+        `  "${domain}": {\n    "prependSelectors": [],\n    "anchorSelectors": ${JSON.stringify(candidateSelectors, null, 6)}\n  }`;
 
     document.getElementById('emptyState').style.display = 'none';
     document.getElementById('reportContainer').style.display = 'block';
     document.getElementById('reportActions').style.display = 'flex';
 
     currentHarvestResult = { domain, storeName, category, selectors: candidateSelectors, title, price: discoveredPrice, html: rawHtml, vehicleData, jsonLd, auditScore };
+    renderVisualInspector(rawHtml);
+}
+
+function copyTextValue(text) {
+    if (!text) return;
+    navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard')).catch(() => showToast('Copy failed'));
 }
 
 function copySnippet(elementId) {
-    const text = document.getElementById(elementId).textContent;
-    navigator.clipboard.writeText(text).then(() => {
-        alert('Copied to clipboard!');
-    });
+    const el = document.getElementById(elementId);
+    if (el) copyTextValue(el.textContent);
 }
 
 function downloadFixture() {
@@ -1871,161 +1867,151 @@ function downloadFixture() {
     a.download = (currentHarvestResult.domain || 'fixture').replace(/[^a-z0-9]/gi, '_') + '-fixture.html';
     document.body.appendChild(a);
     a.click();
-    setTimeout(() => {
-        document.body.removeChild(a);
-        URL.revokeObjectURL(a.href);
-    }, 100);
+    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(a.href); }, 100);
+    showToast('Fixture HTML downloaded');
 }
 
 function openGitHubIssue() {
     if (!currentHarvestResult) return;
-    const title = encodeURIComponent('Add store support: ' + currentHarvestResult.storeName + ' (' + currentHarvestResult.domain + ')');
+    const title = encodeURIComponent(`Add store support: ${currentHarvestResult.storeName} (${currentHarvestResult.domain})`);
     const body = encodeURIComponent(
-        '### New Store Support Request\n\n' +
-        '**Store Name**: ' + currentHarvestResult.storeName + '\n' +
-        '**Domain**: `' + currentHarvestResult.domain + '`\n' +
-        '**Category**: `' + currentHarvestResult.category + '`\n' +
-        '**Harvest Confidence Score**: ' + (currentHarvestResult.auditScore || 0) + '%\n' +
-        '**Harvested Selectors**:\n```json\n' + JSON.stringify(currentHarvestResult.selectors, null, 2) + '\n```\n\n' +
-        '**Harvested Price**: ' + (currentHarvestResult.price ? currentHarvestResult.price + ' €' : 'N/A') + '\n' +
-        (currentHarvestResult.jsonLd ? '\n**EAN / GTIN-13**: `' + (currentHarvestResult.jsonLd.ean || 'N/A') + '`\n**SKU**: `' + (currentHarvestResult.jsonLd.sku || 'N/A') + '`\n' : '')
+        `### New Store Support Request\n\n**Store Name**: ${currentHarvestResult.storeName}\n**Domain**: \`${currentHarvestResult.domain}\`\n**Category**: \`${currentHarvestResult.category}\`\n**Confidence**: ${currentHarvestResult.auditScore}%\n**Selectors**:\n\`\`\`json\n${JSON.stringify(currentHarvestResult.selectors, null, 2)}\n\`\`\`\n**Price**: ${currentHarvestResult.price ? currentHarvestResult.price + ' €' : 'N/A'}\n`
     );
-    window.open('https://github.com/FIMARx/hintatutka/issues/new?title=' + title + '&body=' + body, '_blank');
+    window.open(`https://github.com/FIMARx/hintatutka/issues/new?title=${title}&body=${body}`, '_blank', 'noopener');
 }
 
-// Selector Tester Tab
+function handleSelectorKeydown(e) {
+    if (e.key === 'Enter') testCustomSelector();
+}
+
 function testCustomSelector() {
     const rawHtml = document.getElementById('htmlInput').value;
     const sel = document.getElementById('customSelectorInput').value.trim();
-    if (!rawHtml || !sel) return;
+    if (!rawHtml) { showToast('Load a preset or paste HTML first.'); return; }
+    if (!sel) { showToast('Enter a CSS selector to test.'); return; }
 
     try {
-        const parser = new DOMParser();
-        const doc = parser.parseFromString(rawHtml, 'text/html');
+        const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
         const matches = doc.querySelectorAll(sel);
-
         document.getElementById('selectorTestResult').style.display = 'block';
-        document.getElementById('testMatchCount').textContent = matches.length;
-
+        document.getElementById('testMatchCount').textContent = String(matches.length);
         if (matches.length > 0) {
             const firstTxt = matches[0].textContent.trim();
             const p = parsePriceNumber(firstTxt);
-            document.getElementById('testParsedPrice').textContent = p ? p.toFixed(2) + ' €' : 'Non-numeric';
-
-            let output = '';
+            document.getElementById('testParsedPrice').textContent = p ? p.toFixed(2) + ' €' : 'Non-price text';
+            let out = '';
             matches.forEach((el, i) => {
-                output += `[${i + 1}] <${el.tagName.toLowerCase()}>` + el.textContent.trim().slice(0, 100) + '\n';
+                out += `[${i + 1}] <${el.tagName.toLowerCase()}> ${el.textContent.replace(/\s+/g, ' ').trim().slice(0, 120)}\n`;
             });
-            document.getElementById('testMatchedText').textContent = output;
+            document.getElementById('testMatchedText').textContent = out;
         } else {
-            document.getElementById('testParsedPrice').textContent = '-';
+            document.getElementById('testParsedPrice').textContent = '—';
             document.getElementById('testMatchedText').textContent = 'No elements matched this selector.';
         }
     } catch (err) {
-        alert('Invalid CSS Selector syntax: ' + err.message);
+        showToast('Invalid CSS selector: ' + err.message);
     }
 }
 
-// Visual Point-and-Click DOM Inspector
 function renderVisualInspector(rawHtml) {
     const tree = document.getElementById('inspectorTree');
     if (!tree || !rawHtml) return;
-
     try {
-        const parser = new DOMParser();
-        const doc = parser.parseFromString(rawHtml, 'text/html');
+        const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
         const body = doc.body;
         if (!body) return;
-
         tree.innerHTML = '';
-        const previewContainer = document.createElement('div');
-        previewContainer.style.fontFamily = 'monospace';
-        previewContainer.style.lineHeight = '1.6';
-
-        const interestingElems = body.querySelectorAll('h1, h2, div[class*="price" i], span[class*="price" i], div[data-price], [data-testid], table, dl, .vehicle-info-box');
-        if (interestingElems.length === 0) {
-            tree.textContent = 'No semantic pricing or header elements found in body.';
+        const interesting = body.querySelectorAll('h1, h2, [data-price], [data-product-price], [data-testid], [data-test-id], [data-qa], [itemprop="price"], [class*="price" i], del, .installment, table, dl, .vehicle-info-box');
+        if (interesting.length === 0) {
+            tree.textContent = 'No semantic header or pricing nodes found in body.';
             return;
         }
-
-        interestingElems.forEach((el, idx) => {
-            if (idx > 25) return; // Limit to top 25 semantic nodes
+        let shown = 0;
+        interesting.forEach(el => {
+            if (shown >= 35) return;
+            shown++;
             const nodeDiv = document.createElement('div');
             nodeDiv.className = 'inspector-node';
             const tag = el.tagName.toLowerCase();
-            const cls = el.className ? '.' + el.className.split(/\s+/).slice(0, 2).join('.') : '';
-            const txt = (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80);
-
-            nodeDiv.innerHTML = `<span style="color: #2563eb; font-weight: 700;">&lt;${escapeHtml(tag)}${escapeHtml(cls)}&gt;</span> <span style="color: #374151;">${escapeHtml(txt)}</span>`;
-            nodeDiv.onclick = () => {
+            const attrs = ['data-testid', 'data-test-id', 'data-qa', 'data-price', 'itemprop']
+                .filter(a => el.hasAttribute(a))
+                .map(a => `[${a}="${el.getAttribute(a)}"]`)
+                .join('');
+            const cls = el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : '';
+            const txt = (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 90);
+            nodeDiv.innerHTML = `<span style="color:#34d399;font-weight:700;">&lt;${escapeHtml(tag)}${escapeHtml(cls)}${escapeHtml(attrs)}&gt;</span> <span style="color:#cbd5e1;">${escapeHtml(txt)}</span>`;
+            nodeDiv.addEventListener('click', () => {
                 const optimalSel = generateOptimalSelector(el, doc);
                 document.getElementById('customSelectorInput').value = optimalSel;
                 document.getElementById('pickedElementBox').style.display = 'block';
                 document.getElementById('pickedSelectorDisplay').textContent = optimalSel;
-                const matches = doc.querySelectorAll(optimalSel).length;
+                let count = 0;
+                try { count = doc.querySelectorAll(optimalSel).length; } catch (_) {}
                 const p = parsePriceNumber(el.textContent);
-                document.getElementById('pickedSelectorStats').textContent = `Matches in DOM: ${matches} • Parsed Price: ${p ? p.toFixed(2) + ' €' : 'N/A'}`;
+                document.getElementById('pickedSelectorStats').textContent = `DOM matches: ${count} · Parsed Price: ${p ? p.toFixed(2) + ' €' : 'Non-price'}`;
                 testCustomSelector();
-            };
-            previewContainer.appendChild(nodeDiv);
+            });
+            tree.appendChild(nodeDiv);
         });
-
-        tree.appendChild(previewContainer);
     } catch (_) {}
 }
 
 function generateOptimalSelector(el, doc) {
     if (el.id && !/^\d|[a-f0-9]{8}/.test(el.id)) {
-        if (doc.querySelectorAll('#' + el.id).length === 1) return '#' + el.id;
+        const idSel = '#' + safeCssEscape(el.id);
+        try { if (doc.querySelectorAll(idSel).length === 1) return idSel; } catch (_) {}
     }
-    const testId = el.getAttribute('data-testid') || el.getAttribute('data-test-id');
-    if (testId) {
-        const sel = `[data-testid="${testId}"]`;
-        if (doc.querySelectorAll(sel).length === 1) return sel;
+    for (const attr of ['data-testid', 'data-test-id', 'data-qa', 'itemprop']) {
+        const val = el.getAttribute(attr);
+        if (val) {
+            const sel = `[${attr}="${val.replace(/"/g, '\\"')}"]`;
+            try { if (doc.querySelectorAll(sel).length === 1) return sel; } catch (_) {}
+        }
     }
     if (el.hasAttribute('data-price')) return '[data-price]';
     if (el.hasAttribute('data-product-price')) return '[data-product-price]';
 
     const tag = el.tagName.toLowerCase();
-    if (el.classList.length > 0) {
-        for (const c of el.classList) {
-            if (/price|title|heading|detail/i.test(c) && !/css-[a-z0-9]{5,}|_[a-zA-Z0-9]{4,8}$/.test(c)) {
-                const sel = `.${c}`;
-                if (doc.querySelectorAll(sel).length === 1) return sel;
-                const scoped = `${tag}.${c}`;
-                if (doc.querySelectorAll(scoped).length === 1) return scoped;
-            }
+    for (const c of el.classList) {
+        if (/price|title|heading|detail|installment/i.test(c) && !/css-[a-z0-9]{5,}|_[a-zA-Z0-9]{4,8}$/.test(c)) {
+            const sel = '.' + safeCssEscape(c);
+            try { if (doc.querySelectorAll(sel).length === 1) return sel; } catch (_) {}
+            const scoped = `${tag}.${safeCssEscape(c)}`;
+            try { if (doc.querySelectorAll(scoped).length === 1) return scoped; } catch (_) {}
         }
     }
-
-    // Hierarchical path
     if (el.parentElement) {
         const pTag = el.parentElement.tagName.toLowerCase();
-        const pCls = el.parentElement.className ? '.' + el.parentElement.className.split(/\s+/)[0] : '';
-        return `${pTag}${pCls} ${tag}`;
+        const pCls = el.parentElement.className && typeof el.parentElement.className === 'string'
+            ? '.' + safeCssEscape(el.parentElement.className.trim().split(/\s+/)[0]) : '';
+        return `${pTag}${pCls} > ${tag}`;
     }
-
     return tag;
 }
 
-// Stores Directory Tab
-let currentStoreFilter = 'all';
-
 function filterStores(cat) {
     currentStoreFilter = cat;
+    document.querySelectorAll('#storeFilterBar .pill').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-cat') === cat);
+    });
     renderStoreList();
 }
 
 function renderStoreList() {
-    const search = (document.getElementById('storeSearchInput').value || '').toLowerCase();
+    const search = (document.getElementById('storeSearchInput').value || '').trim().toLowerCase();
     const container = document.getElementById('storesContainer');
+    const status = document.getElementById('storeCountStatus');
     container.innerHTML = '';
 
     const filtered = REGISTERED_STORES.filter(s => {
-        const matchesSearch = s.name.toLowerCase().includes(search) || s.match.toLowerCase().includes(search);
         const matchesCat = currentStoreFilter === 'all' || s.category === currentStoreFilter;
-        return matchesSearch && matchesCat;
+        const matchesSearch = !search || s.name.toLowerCase().includes(search) || s.match.toLowerCase().includes(search) || s.selectors.some(sel => sel.toLowerCase().includes(search));
+        return matchesCat && matchesSearch;
     });
+
+    if (status) {
+        status.textContent = `Showing ${filtered.length} of ${REGISTERED_STORES.length} stores — click any selector tag to copy`;
+    }
 
     for (const s of filtered) {
         const card = document.createElement('div');
@@ -2034,23 +2020,35 @@ function renderStoreList() {
             <div class="store-card-header">
                 <div>
                     <div class="store-name">${escapeHtml(s.name)}</div>
-                    <div class="store-domain">${escapeHtml(s.match)}</div>
+                    <a href="https://${encodeURI(s.match)}" target="_blank" rel="noopener noreferrer" class="store-domain">${escapeHtml(s.match)} ↗</a>
                 </div>
                 <span class="stat-badge badge-blue">${escapeHtml(s.category)}</span>
             </div>
-            <div style="margin-top: 0.75rem;">
-                <div style="font-size: 0.7rem; color: var(--text-muted); margin-bottom: 0.25rem;">SELECTORS (${s.selectors.length})</div>
-                ${s.selectors.map(sel => `<span class="selector-tag">${escapeHtml(sel)}</span>`).join('')}
+            <div style="margin-top:10px;">
+                <div class="stat-label" style="margin-bottom:4px;">Selectors (${s.selectors.length})</div>
+                <div class="sel-wrap"></div>
             </div>
         `;
+        const wrap = card.querySelector('.sel-wrap');
+        for (const sel of s.selectors) {
+            const tag = document.createElement('span');
+            tag.className = 'selector-tag';
+            tag.textContent = sel;
+            tag.title = 'Click to copy selector';
+            tag.addEventListener('click', () => copyTextValue(sel));
+            wrap.appendChild(tag);
+        }
         container.appendChild(card);
     }
 }
 
-// Initial renders
-renderStoreList();
-renderCustomPresetsBar();
+(function initStudio() {
+    let savedTheme = 'dark';
+    try { savedTheme = localStorage.getItem('ht_web_theme') || 'dark'; } catch (_) {}
+    applyStudioTheme(savedTheme);
+    renderStoreList();
+    renderCustomPresetsBar();
+})();
 </script>
-
 </body>
 </html>

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         HintaTutka
 // @namespace    https://github.com/FIMARx/hintatutka
-// @version      11.0.0
+// @version      11.0.1
 // @description  Suomen älykkäin hintatutka (v11.0.0): 161 kauppaa, taustahintavahti, Amazon.de/se & MPB, auto-/mp-/vene-/konevertailu, kamerat & Firefox/LibreWolf
 // @author       FIMARx
 // @icon         https://raw.githubusercontent.com/FIMARx/hintatutka/main/extension-mv3/icons/icon128.png
@@ -280,7 +280,7 @@
     // =========================================================================
     // CONFIGURATION & THRESHOLDS
     // =========================================================================
-    const SCRIPT_VERSION = '11.0.0';
+    const SCRIPT_VERSION = '11.0.1';
     const BRAND_LOGO_SVG_MINI = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58 58" width="16" height="16" style="flex-shrink:0;display:block;"><defs><linearGradient id="htMiniBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#065f46"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="htMiniBolt" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect x="1.5" y="1.5" width="55" height="55" rx="14.5" fill="url(#htMiniBg)" stroke="#10b981" stroke-opacity="0.78" stroke-width="2.4"/><circle cx="29" cy="29" r="19.5" fill="none" stroke="#34d399" stroke-opacity="0.36" stroke-width="1.8" stroke-dasharray="4 3"/><path d="M32.5 11L18.5 31H29.5L25.5 47L40.5 26.5H29.5L32.5 11Z" fill="url(#htMiniBolt)"/></svg>`;
     const uiSvg = (paths, size = 14) => `<svg class="ufhpc-svg-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
     // Sculpted Apple SF Symbols / Linear Duotone SVG Icon System (translucent inner tint + precision stroke)
@@ -306,6 +306,14 @@
         trendUp: uiSvg('<polyline points="21 7 13 15 8.5 10.5 3 16"/><polyline points="15.5 7 21 7 21 12.5"/>', 11.5),
         trendFlat: uiSvg('<path d="M4 12h15"/><polyline points="14.5 7.5 19.5 12 14.5 16.5"/>', 11.5),
         cpu: uiSvg('<rect width="16" height="16" x="4" y="4" rx="2.5" fill="currentColor" fill-opacity="0.14"/><rect width="6" height="6" x="9" y="9" rx="1" fill="currentColor" fill-opacity="0.28"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/>', 13.5),
+        mobo: uiSvg('<rect width="18" height="18" x="3" y="3" rx="2.5" fill="currentColor" fill-opacity="0.12"/><rect width="5.5" height="5.5" x="6.5" y="6.5" rx="1" fill="currentColor" fill-opacity="0.26"/><path d="M15 6.5v6"/><path d="M17.8 6.5v6"/><path d="M6.5 15.5h7"/><path d="M6.5 18.2h11"/>', 13.5),
+        gpu: uiSvg('<path d="M2.5 5v14"/><rect width="16.5" height="11" x="5" y="6" rx="2" fill="currentColor" fill-opacity="0.14"/><circle cx="10" cy="11.5" r="2.7" fill="currentColor" fill-opacity="0.22"/><circle cx="16.8" cy="11.5" r="2.7" fill="currentColor" fill-opacity="0.22"/><path d="M8 17v2.5h5V17"/>', 14),
+        ram: uiSvg('<rect width="20" height="9.5" x="2" y="6.5" rx="1.8" fill="currentColor" fill-opacity="0.14"/><rect width="3.2" height="4.5" x="5" y="9" rx="0.6" fill="currentColor" fill-opacity="0.3"/><rect width="3.2" height="4.5" x="10.4" y="9" rx="0.6" fill="currentColor" fill-opacity="0.3"/><rect width="3.2" height="4.5" x="15.8" y="9" rx="0.6" fill="currentColor" fill-opacity="0.3"/><path d="M5.5 16v2.5"/><path d="M8.5 16v2.5"/><path d="M15.5 16v2.5"/><path d="M18.5 16v2.5"/>', 14),
+        storage: uiSvg('<rect width="18" height="14" x="3" y="5" rx="2.5" fill="currentColor" fill-opacity="0.14"/><path d="M3 14.5h18"/><circle cx="7" cy="17" r="0.9" fill="currentColor" stroke="none"/><path d="M11 17h6"/><rect width="6" height="4.5" x="6.5" y="7.5" rx="0.8" fill="currentColor" fill-opacity="0.24"/>', 13.5),
+        cooler: uiSvg('<circle cx="12" cy="12" r="9.2" fill="currentColor" fill-opacity="0.12"/><circle cx="12" cy="12" r="2.2" fill="currentColor" fill-opacity="0.35"/><path d="M12 9.8C12 6.8 14.5 5 16.5 5.5"/><path d="M14.2 12c3 0 4.8 2.5 4.3 4.5"/><path d="M12 14.2c0 3-2.5 4.8-4.5 4.3"/><path d="M9.8 12c-3 0-4.8-2.5-4.3-4.5"/>', 13.5),
+        pcCase: uiSvg('<rect width="13" height="19" x="5.5" y="2.5" rx="2.2" fill="currentColor" fill-opacity="0.12"/><rect width="8" height="8" x="8" y="5.5" rx="1" fill="currentColor" fill-opacity="0.22"/><path d="M8 16.5h8"/><circle cx="15.5" cy="19" r="0.8" fill="currentColor" stroke="none"/>', 13.5),
+        psu: uiSvg('<rect width="18" height="15" x="3" y="4.5" rx="2.5" fill="currentColor" fill-opacity="0.14"/><path d="M12.6 7.5 8.8 12.6h3.2l-.7 4 3.9-5.1h-3.2l.6-4Z" fill="currentColor" fill-opacity="0.32"/>', 13.5),
+        os: uiSvg('<rect width="8" height="8" x="3" y="3" rx="1.5" fill="currentColor" fill-opacity="0.2"/><rect width="8" height="8" x="13" y="3" rx="1.5" fill="currentColor" fill-opacity="0.14"/><rect width="8" height="8" x="3" y="13" rx="1.5" fill="currentColor" fill-opacity="0.14"/><rect width="8" height="8" x="13" y="13" rx="1.5" fill="currentColor" fill-opacity="0.2"/>', 13),
         car: uiSvg('<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" fill="currentColor" fill-opacity="0.16"/><circle cx="7" cy="17" r="2" fill="currentColor" fill-opacity="0.22"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2" fill="currentColor" fill-opacity="0.22"/>', 13.5),
         truck: uiSvg('<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" fill="currentColor" fill-opacity="0.16"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" fill="currentColor" fill-opacity="0.10"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>', 12),
         box: uiSvg('<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" fill="currentColor" fill-opacity="0.16"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>', 12),
@@ -7656,6 +7664,21 @@
         return insights;
     }
 
+    function getComponentRoleIcon(roleKey) {
+        switch (String(roleKey || '').toLowerCase()) {
+            case 'cpu': return UI_ICONS.cpu;
+            case 'mobo': return UI_ICONS.mobo;
+            case 'gpu': return UI_ICONS.gpu;
+            case 'ram': return UI_ICONS.ram;
+            case 'storage': return UI_ICONS.storage;
+            case 'cooler': return UI_ICONS.cooler;
+            case 'case': return UI_ICONS.pcCase;
+            case 'psu': return UI_ICONS.psu;
+            case 'os': return UI_ICONS.os;
+            default: return UI_ICONS.box;
+        }
+    }
+
     function buildBundleBreakdownHtml(bundleData, productInfo, t, lang) {
         if (!bundleData || !Array.isArray(bundleData.components) || bundleData.components.length === 0) {
             return `<div class="ufhpc-empty">${lang === 'en' ? 'No component specs found' : 'Ei komponentteja löydetty'}</div>`;
@@ -7781,10 +7804,11 @@
             const marketPriceStr = comp.marketLowest ? formatEur(comp.marketLowest) : null;
             const storePriceStr = comp.storePrice ? formatEur(comp.storePrice) : (comp.price ? formatEur(comp.price) : null);
 
+            const roleIconSvg = getComponentRoleIcon(comp.roleKey);
             return `
                 <div class="ufhpc-component-card">
                     <div class="ufhpc-component-top">
-                        <span class="ufhpc-component-role">${UI_ICONS.cpu} ${escapeHtml(comp.roleLabel)}</span>
+                        <span class="ufhpc-component-role is-role-${escapeHtml(comp.roleKey || 'part')}">${roleIconSvg} ${escapeHtml(comp.roleLabel)}</span>
                         <div class="ufhpc-component-price-stack">
                             ${marketPriceStr ? `
                                 <span class="ufhpc-comp-market-price" title="${escapeHtml(comp.cheapestStore ? `Markkinoiden halvin: ${comp.cheapestStore}` : 'Halvin hinta Hinta.fi')}">
@@ -16143,13 +16167,31 @@
             .ufhpc-component-role {
                 display: inline-flex;
                 align-items: center;
-                gap: 4px;
+                gap: 5px;
                 font-size: 9.5px;
                 font-weight: 800;
                 text-transform: uppercase;
                 letter-spacing: 0.05em;
                 color: #7dd3fc;
             }
+            .ufhpc-component-role.is-role-cpu { color: #38bdf8; }
+            .ufhpc-component-role.is-role-mobo { color: #34d399; }
+            .ufhpc-component-role.is-role-gpu { color: #c084fc; }
+            .ufhpc-component-role.is-role-ram { color: #fbbf24; }
+            .ufhpc-component-role.is-role-storage { color: #22d3ee; }
+            .ufhpc-component-role.is-role-cooler { color: #60a5fa; }
+            .ufhpc-component-role.is-role-case { color: #94a3b8; }
+            .ufhpc-component-role.is-role-psu { color: #fb923c; }
+            .ufhpc-component-role.is-role-os { color: #818cf8; }
+            .ufhpc-wrapper.is-light .ufhpc-component-role.is-role-cpu { color: #0284c7; }
+            .ufhpc-wrapper.is-light .ufhpc-component-role.is-role-mobo { color: #059669; }
+            .ufhpc-wrapper.is-light .ufhpc-component-role.is-role-gpu { color: #7c3aed; }
+            .ufhpc-wrapper.is-light .ufhpc-component-role.is-role-ram { color: #b45309; }
+            .ufhpc-wrapper.is-light .ufhpc-component-role.is-role-storage { color: #0e7490; }
+            .ufhpc-wrapper.is-light .ufhpc-component-role.is-role-cooler { color: #2563eb; }
+            .ufhpc-wrapper.is-light .ufhpc-component-role.is-role-case { color: #475569; }
+            .ufhpc-wrapper.is-light .ufhpc-component-role.is-role-psu { color: #c2410c; }
+            .ufhpc-wrapper.is-light .ufhpc-component-role.is-role-os { color: #4f46e5; }
             .ufhpc-component-price {
                 font-size: 12.5px;
                 font-weight: 800;
@@ -17684,6 +17726,12 @@
                 font-weight: 800;
                 letter-spacing: 0.04em;
                 text-transform: uppercase;
+                min-width: 0;
+                max-width: 100%;
+                overflow: hidden;
+            }
+            .ufhpc-hero-pill-text {
+                min-width: 0;
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
@@ -20965,7 +21013,7 @@
                                 <div class="ufhpc-bundle-comp-history-card">
                                     <div class="ufhpc-bch-header">
                                         <div class="ufhpc-bch-header-top">
-                                            <span class="ufhpc-component-role">${UI_ICONS.cpu} ${escapeHtml(comp.roleLabel || comp.roleKey || 'Osa')}</span>
+                                            <span class="ufhpc-component-role is-role-${escapeHtml(comp.roleKey || 'part')}">${getComponentRoleIcon(comp.roleKey)} ${escapeHtml(comp.roleLabel || comp.roleKey || 'Osa')}</span>
                                             <div class="ufhpc-bch-price-wrap">
                                                 <span class="ufhpc-bch-price">${formatEur(comp.marketLowest || comp.storePrice || comp.price)}</span>
                                                 ${comp.cheapestStore ? `<span class="ufhpc-bch-store">(${escapeHtml(comp.cheapestStore)})</span>` : ''}
@@ -21312,7 +21360,7 @@
                         <div class="ufhpc-col">
                             <div class="ufhpc-hero-card">
                                 <div class="ufhpc-hero-top">
-                                    <span class="ufhpc-hero-pill">${heroVerdictIcon} ${escapeHtml(theme.label)}</span>
+                                    <span class="ufhpc-hero-pill" title="${escapeHtml(theme.label)}">${heroVerdictIcon}<span class="ufhpc-hero-pill-text">${escapeHtml(verdict.isBundleVerdict ? String(theme.label || '').replace(/\s*\([^)]*%[^)]*\)\s*$/, '').replace(/^ERIKSEEN HALVEMPI KILPAILIJOILTA$/i, 'ERIKSEEN HALVEMPI').replace(/^ERIKSEEN OSTETTUNA HALVEMPI$/i, 'ERIKSEEN HALVEMPI').replace(/^DIY CHEAPER ACROSS STORES$/i, 'DIY CHEAPER') : theme.label)}</span></span>
                                     ${deltaText ? `<span class="ufhpc-hero-delta">${escapeHtml(deltaText)}</span>` : ''}
                                 </div>
                                 <div class="ufhpc-hero-prices">

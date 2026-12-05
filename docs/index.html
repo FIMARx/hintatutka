@@ -1297,7 +1297,7 @@
                 <!-- Vertical-Divider Stats Strip -->
                 <div class="stats-strip">
                     <div class="stat-cell">
-                        <span class="stat-val">v11.0.0</span>
+                        <span class="stat-val">v11.0.1</span>
                         <span class="stat-label" data-i18n="statVersion">Latest release</span>
                     </div>
                     <div class="stat-cell">
@@ -1378,22 +1378,22 @@
                     </button>
                     <div id="screenshot-carousel" class="carousel-track">
                         <button type="button" class="shot-card" onclick="openLightbox(0)">
-                            <img src="screenshots/01-price-verdict.svg" alt="Instant Price Verdict across 161 stores" loading="eager">
+                            <img id="shot-img-0" src="screenshots/01-price-verdict.svg" alt="Instant Price Verdict across 161 stores" loading="eager">
                         </button>
                         <button type="button" class="shot-card" onclick="openLightbox(1)">
-                            <img src="screenshots/02-vehicle-charts.svg" alt="Live Car, Boat and Motorbike Market Curves" loading="eager">
+                            <img id="shot-img-1" src="screenshots/02-vehicle-charts.svg" alt="Live Car, Boat and Motorbike Market Curves" loading="eager">
                         </button>
                         <button type="button" class="shot-card" onclick="openLightbox(2)">
-                            <img src="screenshots/03-eu-crossborder.svg" alt="Dual EU VAT Optimizer Amazon.de and Amazon.se" loading="lazy">
+                            <img id="shot-img-2" src="screenshots/03-eu-crossborder.svg" alt="Dual EU VAT Optimizer Amazon.de and Amazon.se" loading="lazy">
                         </button>
                         <button type="button" class="shot-card" onclick="openLightbox(3)">
-                            <img src="screenshots/04-used-arbitrage.svg" alt="Used Arbitrage and Flip Radar on Tori, Vinted, Huuto and MPB" loading="lazy">
+                            <img id="shot-img-3" src="screenshots/04-used-arbitrage.svg" alt="Used Arbitrage and Flip Radar on Tori, Vinted, Huuto and MPB" loading="lazy">
                         </button>
                         <button type="button" class="shot-card" onclick="openLightbox(4)">
-                            <img src="screenshots/05-pc-deconstructor.svg" alt="Gaming PC Component Deconstructor" loading="lazy">
+                            <img id="shot-img-4" src="screenshots/05-pc-deconstructor.svg" alt="Gaming PC Component Deconstructor" loading="lazy">
                         </button>
                         <button type="button" class="shot-card" onclick="openLightbox(5)">
-                            <img src="screenshots/06-price-alerts.svg" alt="Autonomous Background Price-Drop Alerts" loading="lazy">
+                            <img id="shot-img-5" src="screenshots/06-price-alerts.svg" alt="Autonomous Background Price-Drop Alerts" loading="lazy">
                         </button>
                     </div>
                     <button type="button" class="carousel-arrow next" onclick="scrollCarousel(1)" aria-label="Next screenshots">
@@ -1450,7 +1450,7 @@
                         </div>
                         <div>
                             <div class="meta-label" data-i18n="metaVersionLabel">Current version</div>
-                            <div class="meta-val">v11.0.0</div>
+                            <div class="meta-val">v11.0.1</div>
                         </div>
                         <div>
                             <div class="meta-label" data-i18n="metaLicenseLabel">License &amp; verification</div>
@@ -1478,7 +1478,7 @@
                     </div>
                     <div class="whats-new-card">
                         <div class="whats-new-top">
-                            <span class="ver-pill">v11.0.0 · Dec 5, 2026</span>
+                            <span class="ver-pill">v11.0.1 · Dec 5, 2026</span>
                             <span style="font-size:0.82rem;color:var(--text-secondary)" data-i18n="whatsNewTag">Major milestone release</span>
                         </div>
                         <ul class="whats-new-list">
@@ -1581,7 +1581,7 @@
                         <span data-i18n="railTitle">Get HintaTutka</span>
                     </div>
                     <p class="rail-dark-sub" data-i18n="railSub">
-                        Install on your browser in seconds. Every package runs the exact same verified v11.0.0 engine.
+                        Install on your browser in seconds. Every package runs the exact same verified v11.0.1 engine.
                     </p>
 
                     <div class="install-stack">
@@ -1676,7 +1676,7 @@
                     <ul class="rail-req-list">
                         <li><strong>Browsers:</strong> Firefox / LibreWolf 109+, Chrome / Edge / Brave 102+, Safari (Userscript)</li>
                         <li><strong>Package size:</strong> ~280 KB (.xpi / .zip)</li>
-                        <li><strong>Version:</strong> v11.0.0 (Dec 5, 2026)</li>
+                        <li><strong>Version:</strong> v11.0.1 (Dec 5, 2026)</li>
                         <li><strong>Verification:</strong> 185 tests · 100,000-product matrix</li>
                     </ul>
 
@@ -1690,7 +1690,7 @@
     </main>
 
     <footer class="site-footer">
-        <div>HintaTutka v11.0.0 · Built by <a href="https://github.com/FIMARx" target="_blank" rel="noopener noreferrer" style="color:var(--play-green);font-weight:600">FIMARx</a> · MIT License</div>
+        <div>HintaTutka v11.0.1 · Built by <a href="https://github.com/FIMARx" target="_blank" rel="noopener noreferrer" style="color:var(--play-green);font-weight:600">FIMARx</a> · MIT License</div>
         <div class="footer-links">
             <a href="https://github.com/FIMARx/hintatutka" target="_blank" rel="noopener noreferrer">GitHub</a>
             <a href="https://github.com/FIMARx/hintatutka/releases" target="_blank" rel="noopener noreferrer">Releases</a>
@@ -1705,7 +1705,7 @@
     <div id="install-modal" class="modal-backdrop" onclick="handleBackdropClick(event, 'install-modal')">
         <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
             <div class="modal-head">
-                <h3 id="install-modal-title" class="modal-title">Install HintaTutka v11.0.0</h3>
+                <h3 id="install-modal-title" class="modal-title">Install HintaTutka v11.0.1</h3>
                 <button type="button" class="modal-close" onclick="closeInstallModal()" aria-label="Close">×</button>
             </div>
             <div id="install-modal-body"></div>
@@ -1728,7 +1728,7 @@
     </div>
 
     <script>
-        const SCRIPT_VERSION = '11.0.0';
+        const SCRIPT_VERSION = '11.0.1';
         const REGISTERED_STORES = [
   {
     "name": "Tori Autot",
@@ -3467,32 +3467,38 @@
 
         const SCREENSHOTS = [
             {
-                src: 'screenshots/01-price-verdict.svg',
+                srcEn: 'screenshots/01-price-verdict.svg',
+                srcFi: 'screenshots/fi/01-price-verdict.svg',
                 en: 'Instant Price Verdict — Hero Summary Card, Spectrum Gauge & proportional store bars across 161 stores.',
                 fi: 'Välitön hintatuomio — Hero-kortti, hintahaarukka ja kaupparivit 161 verkkokaupassa.'
             },
             {
-                src: 'screenshots/02-vehicle-charts.svg',
+                srcEn: 'screenshots/02-vehicle-charts.svg',
+                srcFi: 'screenshots/fi/02-vehicle-charts.svg',
                 en: 'Live Vehicle Market Curves — Apple-Stocks & TradingView charts for cars, motorbikes, boats, campers & machinery.',
                 fi: 'Reaaliaikaiset ajoneuvokäyrät — Hintakäyrä, Vuosimallit ja Arvonalenema autoille, pyörille, veneille ja työkoneille.'
             },
             {
-                src: 'screenshots/03-eu-crossborder.svg',
+                srcEn: 'screenshots/03-eu-crossborder.svg',
+                srcFi: 'screenshots/fi/03-eu-crossborder.svg',
                 en: 'Dual EU VAT Optimizer — Compares Amazon.de & Amazon.se side-by-side with exact 25.5% Finnish ALV & shipping.',
                 fi: 'EU ALV-laskuri — Vertaa Amazon.de ja Amazon.se -hinnat rinnakkain 25,5 % Suomen ALV:lla ja toimituksella.'
             },
             {
-                src: 'screenshots/04-used-arbitrage.svg',
+                srcEn: 'screenshots/04-used-arbitrage.svg',
+                srcFi: 'screenshots/fi/04-used-arbitrage.svg',
                 en: 'Used Market & Flip Arbitrage — Tori.fi, Vinted, Huuto.net & MPB.com with Tukey IQR filtering & Bargaining Advisor.',
                 fi: 'Käytettyjen arbitraasi — Tori.fi, Vinted, Huuto.net ja MPB.com sekä valmis tinkausviestiapuri.'
             },
             {
-                src: 'screenshots/05-pc-deconstructor.svg',
+                srcEn: 'screenshots/05-pc-deconstructor.svg',
+                srcFi: 'screenshots/fi/05-pc-deconstructor.svg',
                 en: 'Prebuilt Gaming PC Deconstructor — Breaks down every part and compares DIY sum against the bundle price.',
                 fi: 'Pelikoneen osakohtainen purkaja — Vertaa valmiskoneen hintaa yksittäisten komponenttien halvimpaan yhteishintaan.'
             },
             {
-                src: 'screenshots/06-price-alerts.svg',
+                srcEn: 'screenshots/06-price-alerts.svg',
+                srcFi: 'screenshots/fi/06-price-alerts.svg',
                 en: 'Autonomous Price-Drop Alerts — 3-hour background Watchlist checks with clickable OS notifications & toolbar badge.',
                 fi: 'Automaattiset hinnanlaskuhälytykset — 3 tunnin taustatarkistus ja klikattavat käyttöjärjestelmäilmoitukset.'
             }
@@ -3563,7 +3569,7 @@
                 railMitTitle: '100% Free & Open Source',
                 railMitSub: 'Zero ads · Zero telemetry · Audited on GitHub',
                 railTitle: 'Get HintaTutka',
-                railSub: 'Install on your browser in seconds. Every package runs the exact same verified v11.0.0 engine.',
+                railSub: 'Install on your browser in seconds. Every package runs the exact same verified v11.0.1 engine.',
                 optFirefox: 'Firefox Store',
                 soonBadge: 'Soon · .xpi ready',
                 optFirefoxSub: 'Firefox, LibreWolf & Floorp (.xpi)',
@@ -3614,7 +3620,7 @@
                 chip4: 'EU ALV-laskuri',
                 chip5: 'Yksityisyys edellä',
                 chip6: 'Avoin lähdekoodi',
-                whatsNewTitle: 'Uutta versiossa v11.0.0',
+                whatsNewTitle: 'Uutta versiossa v11.0.1',
                 whatsNewTag: 'Iso julkaisu',
                 wn1Html: '<strong>54 uutta verkkokauppaa (107 → 161 kauppaa):</strong> Lisätty Tori Autot, J. Rinta-Jouppi, Kiesi, LänsiAuto, Wetteri, Thomann, F-Musiikki, Zalando, Boozt, Bike-Discount, Bike24, IKH, Stark, Byggmax, Apple/Samsung/Lenovo Store FI, Amazon.se, MPB.com ja paljon muuta.',
                 wn2Html: '<strong>Amazon.se + MPB + 7 suoraa kauppahakua:</strong> Vertaa Amazon.de- ja Amazon.se-hinnat rinnakkain 25,5 % ALV:lla, hakee käytetyt kamerat MPB.comista ja lisää suorat haut Thomannille, Kärkkäiselle, Biltemaan, Bauhausiin, Julaan, XXL:ään ja Musti ja Mirriin.',
@@ -3636,7 +3642,7 @@
                 railMitTitle: '100 % Ilmainen & avoin',
                 railMitSub: 'Ei mainoksia · Ei seurantaa · GitHubissa',
                 railTitle: 'Lataa HintaTutka',
-                railSub: 'Valitse selaimesi ja asenna sekunneissa. Kaikki versiot ajavat täysin samaa v11.0.0-moottoria.',
+                railSub: 'Valitse selaimesi ja asenna sekunneissa. Kaikki versiot ajavat täysin samaa v11.0.1-moottoria.',
                 optFirefox: 'Firefox-kauppa',
                 soonBadge: 'Pian · .xpi valmis',
                 optFirefoxSub: 'Firefox, LibreWolf & Floorp (.xpi)',
@@ -3659,6 +3665,31 @@
         let activeCategory = 'all';
         let showAllStores = false;
         let lightboxIdx = 0;
+        let liveDownloadsTotal = 0;
+
+        function getLocalizedShotSrc(shot) {
+            return currentLang === 'fi' ? shot.srcFi : shot.srcEn;
+        }
+
+        function syncLocalizedScreenshots() {
+            for (let i = 0; i < SCREENSHOTS.length; i++) {
+                const img = document.getElementById('shot-img-' + i);
+                if (img) {
+                    img.src = getLocalizedShotSrc(SCREENSHOTS[i]);
+                    img.alt = SCREENSHOTS[i][currentLang] || SCREENSHOTS[i].en;
+                }
+            }
+            const lb = document.getElementById('lightbox-modal');
+            if (lb && lb.classList.contains('open')) renderLightbox();
+        }
+
+        function syncDownloadsStatUi() {
+            if (liveDownloadsTotal <= 0) return;
+            const valEl = document.getElementById('live-downloads-val');
+            const lblEl = document.getElementById('live-downloads-label');
+            if (valEl) valEl.textContent = liveDownloadsTotal >= 1000 ? `${(liveDownloadsTotal / 1000).toFixed(1)}K+` : `${liveDownloadsTotal}+`;
+            if (lblEl) lblEl.textContent = currentLang === 'fi' ? 'Latausta (GitHub)' : 'Downloads (GitHub)';
+        }
 
         function escapeHtml(raw) {
             return String(raw || '')
@@ -3703,6 +3734,8 @@
             const langBtn = document.getElementById('lang-toggle-btn');
             if (langBtn) langBtn.textContent = currentLang === 'fi' ? 'EN' : 'FI';
             updateSmartInstallButton();
+            syncLocalizedScreenshots();
+            syncDownloadsStatUi();
             const toggleBtn = document.getElementById('toggle-all-stores-btn');
             if (toggleBtn) {
                 toggleBtn.textContent = showAllStores ? dict.btnShowFewerStores : dict.btnShowAllStores;
@@ -3739,7 +3772,7 @@
             const img = document.getElementById('lightbox-img');
             const cap = document.getElementById('lightbox-caption');
             if (img) {
-                img.src = shot.src;
+                img.src = getLocalizedShotSrc(shot);
                 img.alt = shot[currentLang] || shot.en;
             }
             if (cap) cap.textContent = `${lightboxIdx + 1} / ${SCREENSHOTS.length} — ${shot[currentLang] || shot.en}`;
@@ -3911,20 +3944,21 @@
 
         async function hydrateLiveDownloadTelemetry() {
             try {
-                const res = await fetch('https://api.github.com/repos/FIMARx/hintatutka/releases?per_page=30');
-                if (!res.ok) return;
-                const releases = await res.json();
-                if (!Array.isArray(releases)) return;
                 let total = 0;
-                for (const rel of releases) {
-                    if (!Array.isArray(rel.assets)) continue;
-                    for (const a of rel.assets) total += (Number(a.download_count) || 0);
+                for (let page = 1; page <= 5; page++) {
+                    const res = await fetch(`https://api.github.com/repos/FIMARx/hintatutka/releases?per_page=100&page=${page}`);
+                    if (!res.ok) break;
+                    const releases = await res.json();
+                    if (!Array.isArray(releases) || releases.length === 0) break;
+                    for (const rel of releases) {
+                        if (!Array.isArray(rel.assets)) continue;
+                        for (const a of rel.assets) total += (Number(a.download_count) || 0);
+                    }
+                    if (releases.length < 100) break;
                 }
                 if (total > 0) {
-                    const valEl = document.getElementById('live-downloads-val');
-                    const lblEl = document.getElementById('live-downloads-label');
-                    if (valEl) valEl.textContent = total >= 1000 ? `${(total / 1000).toFixed(1)}K+` : `${total}+`;
-                    if (lblEl) lblEl.textContent = currentLang === 'fi' ? 'Latausta' : 'Downloads';
+                    liveDownloadsTotal = total;
+                    syncDownloadsStatUi();
                 }
             } catch (_) {}
         }

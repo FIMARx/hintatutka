@@ -56,6 +56,7 @@ globalThis.__HT_TEST_EXPORTS__ = {
     fetchPrismaDirectOffers,
     fetchAmazonDeCrossBorder,
     classifyComponentRole,
+    getComponentRoleIcon,
     cleanComponentQuery,
     detectAndExtractBundleData,
     enrichBundleComponentPrices,

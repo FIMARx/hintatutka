@@ -70,7 +70,7 @@ test('storefront: docs/index.html is a well-formed Google Play Store landing pag
     assert.ok(!html.includes('__SCRIPT_VERSION__') && !html.includes('__TOTAL_STORES__'), 'All build placeholders must be replaced');
 });
 
-test('storefront: all 6 promotional showcase SVG screenshots exist and are valid XML', () => {
+test('storefront: all 6 EN and 6 FI promotional showcase SVG screenshots exist and are valid XML', () => {
     const expectedShots = [
         '01-price-verdict.svg',
         '02-vehicle-charts.svg',
@@ -79,12 +79,14 @@ test('storefront: all 6 promotional showcase SVG screenshots exist and are valid
         '05-pc-deconstructor.svg',
         '06-price-alerts.svg'
     ];
-    for (const file of expectedShots) {
-        const p = join(ROOT_DIR, 'docs', 'screenshots', file);
-        assert.ok(existsSync(p), `Missing showcase screenshot: docs/screenshots/${file}`);
-        const svg = readFileSync(p, 'utf8');
-        assert.ok(svg.includes('<svg') && svg.includes('</svg>'), `${file} must be valid SVG`);
-        assert.ok(!svg.includes('NaN') && !svg.includes('undefined'), `${file} must not contain NaN/undefined`);
+    for (const dir of ['', 'fi']) {
+        for (const file of expectedShots) {
+            const p = dir ? join(ROOT_DIR, 'docs', 'screenshots', dir, file) : join(ROOT_DIR, 'docs', 'screenshots', file);
+            assert.ok(existsSync(p), `Missing showcase screenshot: docs/screenshots/${dir ? dir + '/' : ''}${file}`);
+            const svg = readFileSync(p, 'utf8');
+            assert.ok(svg.includes('<svg') && svg.includes('</svg>'), `${file} must be valid SVG`);
+            assert.ok(!svg.includes('NaN') && !svg.includes('undefined'), `${file} must not contain NaN/undefined`);
+        }
     }
 });
 
