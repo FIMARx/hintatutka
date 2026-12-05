@@ -25,6 +25,8 @@ Generated artifacts:
 
 ## 2. Mozilla Add-ons (AMO — Firefox & LibreWolf Signed Release)
 
+- **Official AMO Listing URL**: `https://addons.mozilla.org/firefox/addon/hintatutka/`
+
 Publishing to AMO gives Firefox and LibreWolf users automatic **Mozilla-signed installs** without touching `about:config`.
 
 1. Sign in to [Mozilla Add-on Developer Hub](https://addons.mozilla.org/developers/).

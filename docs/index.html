@@ -951,15 +951,15 @@
             color: #9aa0a6;
         }
 
-        .soon-tag {
+        .live-tag {
             font-size: 0.66rem;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.04em;
             padding: 2px 6px;
             border-radius: 4px;
-            background: rgba(251, 191, 36, 0.2);
-            color: #fde68a;
+            background: rgba(16, 185, 129, 0.22);
+            color: #6ee7b7;
         }
 
         .rail-divider {
@@ -1337,7 +1337,7 @@
                 </div>
 
                 <p class="hero-footnote" data-i18n="heroFootnote">
-                    Available as a Firefox / LibreWolf add-on (.xpi — Mozilla Store listing coming soon), Chromium MV3 extension (.zip), and Tampermonkey / Violentmonkey userscript. Runs 100% locally with zero telemetry.
+                    Available on <a href="https://addons.mozilla.org/firefox/addon/hintatutka/" target="_blank" rel="noopener noreferrer">Firefox Add-ons (AMO)</a>, as a Chromium MV3 extension (.zip), and as a Tampermonkey / Violentmonkey userscript. Runs 100% locally with zero telemetry.
                     <a href="https://github.com/FIMARx/hintatutka/releases/latest" target="_blank" rel="noopener noreferrer">Release notes ↗</a>
                 </p>
             </div>
@@ -1592,22 +1592,22 @@
                     </p>
 
                     <div class="install-stack">
-                        <!-- 1. Firefox Store (Coming Soon) + Direct .xpi -->
-                        <button type="button" class="install-tile" onclick="openInstallModal('firefox')">
+                        <!-- 1. Official Firefox Add-ons (AMO) Store -->
+                        <a class="install-tile" href="https://addons.mozilla.org/firefox/addon/hintatutka/" target="_blank" rel="noopener noreferrer">
                             <div class="install-tile-left">
                                 <span class="install-ico firefox">
                                     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
                                 </span>
                                 <div style="text-align:left">
                                     <div class="install-name">
-                                        <span data-i18n="optFirefox">Firefox Store</span>
-                                        <span class="soon-tag" data-i18n="soonBadge">Soon · .xpi ready</span>
+                                        <span data-i18n="optFirefox">Firefox Add-ons</span>
+                                        <span class="live-tag" data-i18n="amoBadge">Official · AMO</span>
                                     </div>
-                                    <div class="install-desc" data-i18n="optFirefoxSub">Firefox, LibreWolf &amp; Floorp (.xpi)</div>
+                                    <div class="install-desc" data-i18n="optFirefoxSub">Firefox, LibreWolf &amp; Floorp · 1-click install</div>
                                 </div>
                             </div>
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9aa0a6" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
-                        </button>
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9aa0a6" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                        </a>
 
                         <!-- 2. Chrome / Edge / Brave MV3 -->
                         <button type="button" class="install-tile" onclick="openInstallModal('chrome')">
@@ -3515,6 +3515,7 @@
 
         const RELEASE_BASE = 'https://github.com/FIMARx/hintatutka/releases/latest/download/';
         const DOWNLOAD_URLS = {
+            firefoxAmo: 'https://addons.mozilla.org/firefox/addon/hintatutka/',
             firefox: RELEASE_BASE + 'HintaTutka-Firefox-Extension.xpi',
             chrome: RELEASE_BASE + 'HintaTutka-MV3-Extension.zip',
             userscript: RELEASE_BASE + 'HintaTutka.user.js',
@@ -3537,7 +3538,7 @@
                 btnInstall: 'Install HintaTutka',
                 btnMoreInstall: 'Install on more browsers',
                 btnGithub: 'View on GitHub',
-                heroFootnoteHtml: 'Available as a Firefox / LibreWolf add-on (.xpi — Mozilla Store listing coming soon), Chromium MV3 extension (.zip), and Tampermonkey / Violentmonkey userscript. Runs 100% locally with zero telemetry. <a href="https://github.com/FIMARx/hintatutka/releases/latest" target="_blank" rel="noopener noreferrer">Release notes ↗</a>',
+                heroFootnoteHtml: 'Available on <a href="https://addons.mozilla.org/firefox/addon/hintatutka/" target="_blank" rel="noopener noreferrer">Firefox Add-ons (AMO)</a>, as a Chromium MV3 extension (.zip), and as a Tampermonkey / Violentmonkey userscript. Runs 100% locally with zero telemetry. <a href="https://github.com/FIMARx/hintatutka/releases/latest" target="_blank" rel="noopener noreferrer">Release notes ↗</a>',
                 aboutTitle: 'About this extension',
                 aboutP1Html: '<strong>HintaTutka</strong> is a real-time price intelligence overlay that sits quietly on <strong>161 Finnish, Nordic, and EU storefronts</strong>. The moment you open a product page or vehicle listing, it automatically compares the live price against competing Finnish retailers, price history (ATL/ATH), used marketplaces, and EU cross-border landed costs — so you immediately know whether a deal is genuinely cheap or quietly overpriced.',
                 aboutP2Html: 'Built for everyday shoppers, PC builders, camera enthusiasts, and car/boat/motorbike buyers alike: HintaTutka converts <strong>Amazon.de</strong> and <strong>Amazon.se</strong> prices to exact Finland delivered totals (25.5% ALV + shipping), plots Apple-Stocks-style market curves for <strong>Nettiauto, Autotie, Autotalli, Nettimoto, Nettivene, Nettikaravaani &amp; Nettikone</strong> with registration-plate deduplication, deconstructs prebuilt gaming PCs part-by-part, audits fake loyalty "club discounts", and watches your Watchlist in the background with native OS price-drop notifications.',
@@ -3594,9 +3595,9 @@
                 railMitSub: 'Zero ads · Zero telemetry · Audited on GitHub',
                 railTitle: 'Get HintaTutka',
                 railSub: 'Install on your browser in seconds. Every package runs the exact same verified v11.0.1 engine.',
-                optFirefox: 'Firefox Store',
-                soonBadge: 'Soon · .xpi ready',
-                optFirefoxSub: 'Firefox, LibreWolf & Floorp (.xpi)',
+                optFirefox: 'Firefox Add-ons',
+                amoBadge: 'Official · AMO',
+                optFirefoxSub: 'Firefox, LibreWolf & Floorp · 1-click install',
                 optChrome: 'Extension MV3 (.zip)',
                 optChromeSub: 'Chrome, Edge, Brave, Opera & Vivaldi',
                 optUserscript: 'Tampermonkey Script',
@@ -3636,7 +3637,7 @@
                 btnInstall: 'Lataa HintaTutka',
                 btnMoreInstall: 'Muut asennustavat',
                 btnGithub: 'Lähdekoodi GitHubissa',
-                heroFootnoteHtml: 'Saatavilla Firefox- ja LibreWolf-laajennuksena (.xpi — Firefox Add-ons -julkaisu tulossa pian), Chrome/Edge MV3 -laajennuksena (.zip) sekä Tampermonkey- ja Violentmonkey-skriptinä. Toimii 100 % paikallisesti ilman seurantaa. <a href="https://github.com/FIMARx/hintatutka/releases/latest" target="_blank" rel="noopener noreferrer">Julkaisutiedot ↗</a>',
+                heroFootnoteHtml: 'Saatavilla <a href="https://addons.mozilla.org/firefox/addon/hintatutka/" target="_blank" rel="noopener noreferrer">Firefox Add-ons -kaupasta (AMO)</a>, Chrome/Edge MV3 -laajennuksena (.zip) sekä Tampermonkey- ja Violentmonkey-skriptinä. Toimii 100 % paikallisesti ilman seurantaa. <a href="https://github.com/FIMARx/hintatutka/releases/latest" target="_blank" rel="noopener noreferrer">Julkaisutiedot ↗</a>',
                 aboutTitle: 'Tietoja laajennuksesta',
                 aboutP1Html: '<strong>HintaTutka</strong> on reaaliaikainen hintavertailulaajennus, joka toimii huomaamattomasti <strong>161 suomalaisessa, pohjoismaisessa ja EU-verkkokaupassa</strong>. Heti kun avaat tuote- tai ajoneuvosivun, se vertaa hintaa automaattisesti kilpaileviin kauppoihin, hintahistoriaan (ATL/ATH), käytettyjen markkinoihin ja EU-toimitushintoihin — näet yhdellä silmäyksellä, onko tarjous aidosti edullinen vai ylihintainen.',
                 aboutP2Html: 'Sopii niin arjen ostoksiin, PC:n kokoajille ja valokuvaajille kuin autojen, moottoripyörien ja veneiden ostajille: HintaTutka laskee <strong>Amazon.de:n</strong> ja <strong>Amazon.se:n</strong> lopulliset toimitushinnat Suomeen 25,5 % ALV:lla ja postikuluilla, piirtää interaktiiviset markkinakäyrät <strong>Nettiauton, Autotien, Autotallin, Nettimoton, Nettiveneen, Nettikaravaanin ja Nettikoneen</strong> ilmoituksille rekisterinumerosuodatuksella, purkaa valmispelikoneet osakohtaisesti, paljastaa näennäiset klubialennukset ja valvoo seurantalistaasi taustalla hinnanlaskuhälytyksillä.',
@@ -3693,9 +3694,9 @@
                 railMitSub: 'Ei mainoksia · Ei seurantaa · GitHubissa',
                 railTitle: 'Lataa HintaTutka',
                 railSub: 'Valitse selaimesi ja asenna sekunneissa. Kaikki paketit käyttävät samaa varmennettua v11.0.1-moottoria.',
-                optFirefox: 'Firefox-kauppa',
-                soonBadge: 'Tulossa · .xpi valmis',
-                optFirefoxSub: 'Firefox, LibreWolf & Floorp (.xpi)',
+                optFirefox: 'Firefox Add-ons',
+                amoBadge: 'Virallinen · AMO',
+                optFirefoxSub: 'Firefox, LibreWolf & Floorp · 1 klikkaus',
                 optChrome: 'Chrome / Edge -laajennus (.zip)',
                 optChromeSub: 'Chrome, Edge, Brave, Opera & Vivaldi',
                 optUserscript: 'Tampermonkey-skripti',
@@ -3783,11 +3784,11 @@
             const kind = detectBrowserKind();
             if (currentLang === 'fi') {
                 labelEl.textContent = kind === 'firefox'
-                    ? 'Lataa Firefox / LibreWolf (.xpi)'
+                    ? 'Asenna Firefox-kaupasta (AMO)'
                     : (kind === 'userscript' ? 'Asenna skripti (.user.js)' : 'Lataa Chrome / Edge (MV3)');
             } else {
                 labelEl.textContent = kind === 'firefox'
-                    ? 'Install for Firefox / LibreWolf'
+                    ? 'Install on Firefox Add-ons'
                     : (kind === 'userscript' ? 'Install Userscript (.user.js)' : 'Install for Chrome / Edge');
             }
         }
@@ -3874,6 +3875,10 @@
 
         function openInstallModal(mode) {
             const resolved = mode === 'auto' ? detectBrowserKind() : mode;
+            if (mode === 'auto' && resolved === 'firefox') {
+                window.open(DOWNLOAD_URLS.firefoxAmo, '_blank', 'noopener,noreferrer');
+                return;
+            }
             openModalMode = resolved;
             const titleEl = document.getElementById('install-modal-title');
             const bodyEl = document.getElementById('install-modal-body');
@@ -3883,33 +3888,33 @@
 
             if (resolved === 'firefox') {
                 titleEl.textContent = isFi
-                    ? 'Asenna Firefoxiin / LibreWolfiin (.xpi)'
-                    : 'Install on Firefox / LibreWolf (.xpi)';
+                    ? 'Asenna Firefoxiin / LibreWolfiin'
+                    : 'Install on Firefox / LibreWolf';
                 bodyEl.innerHTML = isFi ? `
                     <p style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:14px">
-                        Virallinen <strong>Mozilla Firefox Add-ons (AMO)</strong> -julkaisu on tulossa pian. Voit ladata ja asentaa natiivin .xpi-paketin jo nyt:
+                        Asenna HintaTutka yhdellä klikkauksella virallisesta <strong>Mozilla Firefox Add-ons (AMO)</strong> -kaupasta, tai lataa manuaalinen .xpi-paketti alta:
                     </p>
                     <div class="action-row">
-                        <a class="btn-play-primary" href="${DOWNLOAD_URLS.firefox}">Lataa HintaTutka-Firefox-Extension.xpi</a>
-                        <a class="btn-play-outline" href="${DOWNLOAD_URLS.userscript}">Tai Violentmonkey (.user.js)</a>
+                        <a class="btn-play-primary" href="${DOWNLOAD_URLS.firefoxAmo}" target="_blank" rel="noopener noreferrer">Asenna Firefox Add-ons -kaupasta ↗</a>
+                        <a class="btn-play-outline" href="${DOWNLOAD_URLS.firefox}">Lataa .xpi suoraan</a>
                     </div>
                     <div class="modal-steps">
-                        <div class="modal-step"><strong>1. LibreWolf / Firefox Dev / Nightly / ESR</strong>Avaa <code>about:config</code> ja vaihda asetus <code>xpinstall.signatures.required</code> arvoon <code>false</code> (kertaluontoinen asetus ennen AMO-allekirjoitusta).</div>
-                        <div class="modal-step"><strong>2. Asenna lisäosa tiedostosta</strong>Avaa <code>about:addons</code> → rataskuvake (⚙) → <strong>Asenna lisäosa tiedostosta...</strong> → valitse <code>HintaTutka-Firefox-Extension.xpi</code>.</div>
-                        <div class="modal-step"><strong>3. Tavallinen Firefox (helpoin ilman asetuksia)</strong>Asenna Violentmonkey Firefox-kaupasta ja klikkaa yllä olevaa <strong>Violentmonkey (.user.js)</strong> -painiketta automaattisesti päivittyvään asennukseen.</div>
+                        <div class="modal-step"><strong>1. Suositeltu: Firefox Add-ons (AMO)</strong>Klikkaa yllä olevaa <strong>Asenna Firefox Add-ons -kaupasta</strong> -painiketta saadaksesi Mozillan allekirjoittaman laajennuksen automaattisilla päivityksillä.</div>
+                        <div class="modal-step"><strong>2. Manuaalinen .xpi-asennus (LibreWolf / Dev / ESR)</strong>Avaa <code>about:addons</code> → rataskuvake (⚙) → <strong>Asenna lisäosa tiedostosta...</strong> → valitse <code>HintaTutka-Firefox-Extension.xpi</code>.</div>
+                        <div class="modal-step"><strong>3. Vaihtoehto: Violentmonkey-skripti</strong>Voit ajaa saman moottorin myös <a href="${DOWNLOAD_URLS.userscript}" style="color:var(--play-green);font-weight:700">HintaTutka.user.js</a> -skriptinä Violentmonkeyssä.</div>
                     </div>
                 ` : `
                     <p style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:14px">
-                        Official <strong>Mozilla Firefox Add-ons (AMO)</strong> store listing is coming soon. You can download and install the native .xpi package right now:
+                        Install HintaTutka in 1 click from the official <strong>Mozilla Firefox Add-ons (AMO)</strong> store, or download the manual .xpi package below:
                     </p>
                     <div class="action-row">
-                        <a class="btn-play-primary" href="${DOWNLOAD_URLS.firefox}">Download HintaTutka-Firefox-Extension.xpi</a>
-                        <a class="btn-play-outline" href="${DOWNLOAD_URLS.userscript}">Or Violentmonkey (.user.js)</a>
+                        <a class="btn-play-primary" href="${DOWNLOAD_URLS.firefoxAmo}" target="_blank" rel="noopener noreferrer">Install from Firefox Add-ons ↗</a>
+                        <a class="btn-play-outline" href="${DOWNLOAD_URLS.firefox}">Download .xpi directly</a>
                     </div>
                     <div class="modal-steps">
-                        <div class="modal-step"><strong>1. LibreWolf / Firefox Dev / Nightly / ESR</strong>Open <code>about:config</code> and set <code>xpinstall.signatures.required</code> to <code>false</code> (one-time setup until AMO signing is live).</div>
-                        <div class="modal-step"><strong>2. Install Add-on From File</strong>Open <code>about:addons</code> → gear icon (⚙) → <strong>Install Add-on From File...</strong> → pick <code>HintaTutka-Firefox-Extension.xpi</code>.</div>
-                        <div class="modal-step"><strong>3. Standard Firefox (Zero-config alternative)</strong>Install Violentmonkey from AMO and click <strong>Or Violentmonkey (.user.js)</strong> above for 1-click auto-updating install.</div>
+                        <div class="modal-step"><strong>1. Recommended: Firefox Add-ons (AMO)</strong>Click <strong>Install from Firefox Add-ons</strong> above for the official Mozilla-signed extension with automatic updates.</div>
+                        <div class="modal-step"><strong>2. Manual .xpi install (LibreWolf / Dev / ESR)</strong>Open <code>about:addons</code> → gear icon (⚙) → <strong>Install Add-on From File...</strong> → pick <code>HintaTutka-Firefox-Extension.xpi</code>.</div>
+                        <div class="modal-step"><strong>3. Alternative: Violentmonkey Userscript</strong>You can also run the identical engine via <a href="${DOWNLOAD_URLS.userscript}" style="color:var(--play-green);font-weight:700">HintaTutka.user.js</a> in Violentmonkey.</div>
                     </div>
                 `;
             } else if (resolved === 'chrome') {
@@ -3950,10 +3955,11 @@
                 bodyEl.innerHTML = isFi ? `
                     <div class="modal-steps">
                         <div class="modal-step">
-                            <strong>Firefox / LibreWolf / Floorp (.xpi) — Firefox-kauppa tulossa pian</strong>
-                            Natiivi selainlaajennus taustahälytyksillä.<br/>
-                            <a href="${DOWNLOAD_URLS.firefox}" style="color:var(--play-green);font-weight:700">Lataa .xpi suoraan ↓</a> ·
-                            <button type="button" onclick="openInstallModal('firefox')" style="border:none;background:none;color:var(--play-green);font-weight:700;text-decoration:underline">Asennusohjeet</button>
+                            <strong>Firefox / LibreWolf / Floorp — Virallinen Firefox Add-ons (AMO)</strong>
+                            Natiivi selainlaajennus automaattisilla päivityksillä ja taustahälytyksillä.<br/>
+                            <a href="${DOWNLOAD_URLS.firefoxAmo}" target="_blank" rel="noopener noreferrer" style="color:var(--play-green);font-weight:700">Asenna Firefox Add-ons -kaupasta ↗</a> ·
+                            <a href="${DOWNLOAD_URLS.firefox}" style="color:var(--play-green);font-weight:700">Lataa .xpi ↓</a> ·
+                            <button type="button" onclick="openInstallModal('firefox')" style="border:none;background:none;color:var(--play-green);font-weight:700;text-decoration:underline">Ohjeet</button>
                         </div>
                         <div class="modal-step">
                             <strong>Chrome / Edge / Brave / Opera (MV3 .zip)</strong>
@@ -3975,9 +3981,10 @@
                 ` : `
                     <div class="modal-steps">
                         <div class="modal-step">
-                            <strong>Firefox / LibreWolf / Floorp (.xpi) — Firefox Store coming soon</strong>
-                            Native WebExtension with background Watchlist price alerts.<br/>
-                            <a href="${DOWNLOAD_URLS.firefox}" style="color:var(--play-green);font-weight:700">Download .xpi directly ↓</a> ·
+                            <strong>Firefox / LibreWolf / Floorp — Official Firefox Add-ons (AMO)</strong>
+                            Native WebExtension with automatic updates and background Watchlist alerts.<br/>
+                            <a href="${DOWNLOAD_URLS.firefoxAmo}" target="_blank" rel="noopener noreferrer" style="color:var(--play-green);font-weight:700">Install on Firefox Add-ons ↗</a> ·
+                            <a href="${DOWNLOAD_URLS.firefox}" style="color:var(--play-green);font-weight:700">Download .xpi ↓</a> ·
                             <button type="button" onclick="openInstallModal('firefox')" style="border:none;background:none;color:var(--play-green);font-weight:700;text-decoration:underline">Setup steps</button>
                         </div>
                         <div class="modal-step">
