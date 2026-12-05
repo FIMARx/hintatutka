@@ -52,7 +52,7 @@
       <rect x="12" y="10" width="70" height="19" rx="9.5" fill="#78350f" stroke="#fbbf24" stroke-opacity="0.5"/>
       <text x="47" y="23" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fde68a">OK HINTA</text>
       <rect x="192" y="10" width="88" height="19" rx="9.5" fill="#0f172a" stroke="#334155"/>
-      <text x="236" y="23" text-anchor="middle" font-size="9.5" font-weight="800" fill="#f8fafc">-1 342 € (-3%)</text>
+      <text x="236" y="23" text-anchor="middle" font-size="9.5" font-weight="800" fill="#f8fafc">-1 342 € (-3 %)</text>
 
       <text x="14" y="45" font-size="8.5" font-weight="700" fill="#cbd5e1">TÄMÄ AUTO · 5 000 KM</text>
       <text x="14" y="70" font-size="22" font-weight="900" fill="#fbbf24">37 490 €</text>

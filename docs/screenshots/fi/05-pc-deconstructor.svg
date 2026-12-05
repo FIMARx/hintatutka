@@ -19,7 +19,7 @@
   <rect width="360" height="620" rx="22" fill="url(#glow5f)"/>
 
   <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" text-anchor="middle">
-    <text x="180" y="42" font-size="11.5" font-weight="800" fill="#d8b4fe" letter-spacing="1.4">OSAT ERIKSEEN VS VALMISKONE</text>
+    <text x="180" y="42" font-size="11.5" font-weight="800" fill="#d8b4fe" letter-spacing="1.4">OSAT ERIKSEEN VS. VALMISKONE</text>
     <text x="180" y="72" font-size="22.5" font-weight="900" fill="#f8fafc" letter-spacing="-0.4">PELIKONEEN</text>
     <text x="180" y="98" font-size="22.5" font-weight="900" fill="#c084fc" letter-spacing="-0.4">OSAPURKAJA</text>
   </g>
@@ -36,7 +36,7 @@
       <text x="240" y="25" text-anchor="middle" font-size="8.8" font-weight="800" fill="#c7d2fe">TASAPAINOINEN</text>
 
       <text x="14" y="54" font-size="12.5" font-weight="800" fill="#f8fafc">GtG Voidwalker 5070 Ti Pelikone</text>
-      <text x="14" y="75" font-size="10.5" fill="#cbd5e1">Koko kone <tspan font-weight="900" fill="#34d399">2 499 €</tspan>  vs  Osat <tspan font-weight="800" fill="#f8fafc">2 588 €</tspan></text>
+      <text x="14" y="75" font-size="10.5" fill="#cbd5e1">Koko kone <tspan font-weight="900" fill="#34d399">2 499 €</tspan>  vs.  osat <tspan font-weight="800" fill="#f8fafc">2 588 €</tspan></text>
     </g>
 
     <g transform="translate(14, 124)">
@@ -91,7 +91,7 @@
         <rect width="292" height="46" rx="10" fill="#111a2e" stroke="#1e293b"/>
         <rect x="10" y="11" width="42" height="22" rx="6" fill="#1e293b"/>
         <text x="31" y="25.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="#cbd5e1">MUUT</text>
-        <text x="60" y="22" font-size="11" font-weight="800" fill="#f8fafc">850W Gold + AIO + Kotelo + OS</text>
+        <text x="60" y="22" font-size="11" font-weight="800" fill="#f8fafc">850 W Gold + AIO + kotelo + OS</text>
         <text x="60" y="36" font-size="9" fill="#94a3b8">Tarkistettu Suomen hintataso</text>
         <text x="282" y="27" text-anchor="end" font-size="12.5" font-weight="900" fill="#f8fafc">617 €</text>
       </g>

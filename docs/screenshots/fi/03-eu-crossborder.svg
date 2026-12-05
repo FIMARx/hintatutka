@@ -32,7 +32,7 @@
       <rect width="292" height="236" rx="14" fill="url(#euBox3f)" stroke="#38bdf8" stroke-opacity="0.5" stroke-width="1.2"/>
       <rect x="14" y="14" width="24" height="16" rx="4" fill="#1d4ed8"/>
       <text x="26" y="25" text-anchor="middle" font-size="8.5" font-weight="900" fill="#fde047">EU</text>
-      <text x="45" y="25.5" font-size="10.2" font-weight="800" fill="#bfdbfe" letter-spacing="0.3">EU-HINTA SUOMEEN (25,5% ALV)</text>
+      <text x="45" y="25.5" font-size="10.2" font-weight="800" fill="#bfdbfe" letter-spacing="0.3">EU-HINTA SUOMEEN (25,5 % ALV)</text>
 
       <g transform="translate(12, 42)">
         <rect width="268" height="66" rx="11" fill="#062c22" stroke="#10b981" stroke-opacity="0.65"/>
@@ -43,7 +43,7 @@
         <rect x="112" y="13" width="62" height="16" rx="8" fill="#065f46"/>
         <text x="143" y="24" text-anchor="middle" font-size="8.5" font-weight="800" fill="#6ee7b7">HALVIN EU</text>
         <text x="256" y="27" text-anchor="end" font-size="15" font-weight="900" fill="#34d399">265,68 €</text>
-        <text x="12" y="49" font-size="9.5" fill="#a7f3d0">2 990 kr → 25,5% FI ALV · Ilmainen toim.</text>
+        <text x="12" y="49" font-size="9.5" fill="#a7f3d0">2 990 kr → 25,5 % FI ALV · Ilmainen toim.</text>
         <rect x="200" y="38" width="56" height="16" rx="8" fill="#065f46"/>
         <text x="228" y="49" text-anchor="middle" font-size="8.5" font-weight="800" fill="#6ee7b7">-48,20 €</text>
       </g>
@@ -55,7 +55,7 @@
         <rect x="12" y="24.7" width="24" height="5.3" rx="1" fill="#facc15"/>
         <text x="44" y="25" font-size="12" font-weight="800" fill="#e2e8f0">Amazon.de</text>
         <text x="256" y="26" text-anchor="end" font-size="14" font-weight="800" fill="#93c5fd">284,40 €</text>
-        <text x="12" y="46" font-size="9.5" fill="#94a3b8">DE 269,66 € → 19%→25,5% ALV · 0 € toim.</text>
+        <text x="12" y="46" font-size="9.5" fill="#94a3b8">DE 269,66 € → 19 % → 25,5 % ALV · 0 € toim.</text>
       </g>
 
       <g transform="translate(12, 186)" font-size="9.5" font-weight="800">
@@ -83,7 +83,7 @@
         <text x="260" y="44" text-anchor="end" font-weight="700" fill="#cbd5e1">264,62 €</text>
         <line x1="0" y1="54" x2="260" y2="54" stroke="#1e293b"/>
 
-        <text x="0" y="74" fill="#94a3b8">ALV-erotus (25% → 25,5%)</text>
+        <text x="0" y="74" fill="#94a3b8">ALV-erotus (25 % → 25,5 %)</text>
         <text x="260" y="74" text-anchor="end" font-weight="700" fill="#cbd5e1">+1,06 €</text>
         <line x1="0" y1="84" x2="260" y2="84" stroke="#1e293b"/>
 
@@ -91,8 +91,8 @@
         <text x="260" y="104" text-anchor="end" font-weight="800" fill="#34d399">0,00 € (Ilmainen)</text>
         <line x1="0" y1="114" x2="260" y2="114" stroke="#334155"/>
 
-        <text x="0" y="135" font-weight="800" fill="#f8fafc">Nettosäästö vs FI</text>
-        <text x="260" y="135" text-anchor="end" font-size="14" font-weight="900" fill="#34d399">-48,20 € (-15%)</text>
+        <text x="0" y="135" font-weight="800" fill="#f8fafc">Nettosäästö vs. Suomi</text>
+        <text x="260" y="135" text-anchor="end" font-size="14" font-weight="900" fill="#34d399">-48,20 € (-15 %)</text>
       </g>
     </g>
   </g>
