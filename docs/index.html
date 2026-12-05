@@ -1078,14 +1078,21 @@
         .modal-close {
             width: 36px;
             height: 36px;
+            padding: 0;
+            line-height: 0;
             border-radius: 50%;
             border: 1px solid var(--border-hairline);
             background: var(--bg-subtle);
             color: var(--text-primary);
-            font-size: 1.1rem;
-            display: flex;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
+            flex-shrink: 0;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+        .modal-close:hover {
+            background: var(--bg-chip-hover);
+            border-color: var(--play-green);
         }
 
         .modal-steps {
@@ -1265,7 +1272,7 @@
                         <rect x="1" y="1" width="56" height="56" rx="14" fill="url(#navBg)" stroke="#10b981" stroke-width="2"/>
                         <path d="M32.5 11L18.5 31H29.5L25.5 47L40.5 26.5H29.5L32.5 11Z" fill="#a7f3d0"/>
                     </svg>
-                    <span>HintaTutka <span class="store-brand-sub">Store</span></span>
+                    <span>HintaTutka <span class="store-brand-sub" data-i18n="brandSub">Store</span></span>
                 </a>
                 <nav class="top-nav" aria-label="Page sections">
                     <a href="#screenshots" class="is-active" data-i18n="navScreenshots">Screenshots</a>
@@ -1442,11 +1449,11 @@
                     <div class="meta-grid">
                         <div>
                             <div class="meta-label" data-i18n="metaUpdatedLabel">Updated on</div>
-                            <div class="meta-val">Dec 5, 2026</div>
+                            <div class="meta-val" data-i18n="metaUpdatedVal">Dec 5, 2026</div>
                         </div>
                         <div>
                             <div class="meta-label" data-i18n="metaAvailableLabel">Available on</div>
-                            <div class="meta-val">Firefox, LibreWolf, Chrome, Edge, Brave, Userscript</div>
+                            <div class="meta-val" data-i18n="metaAvailableVal">Firefox, LibreWolf, Chrome, Edge, Brave, Userscript</div>
                         </div>
                         <div>
                             <div class="meta-label" data-i18n="metaVersionLabel">Current version</div>
@@ -1454,7 +1461,7 @@
                         </div>
                         <div>
                             <div class="meta-label" data-i18n="metaLicenseLabel">License &amp; verification</div>
-                            <div class="meta-val">MIT · 185 automated tests · SHA-256 verified</div>
+                            <div class="meta-val" data-i18n="metaLicenseVal">MIT · 185 automated tests · SHA-256 verified</div>
                         </div>
                     </div>
 
@@ -1478,7 +1485,7 @@
                     </div>
                     <div class="whats-new-card">
                         <div class="whats-new-top">
-                            <span class="ver-pill">v11.0.1 · Dec 5, 2026</span>
+                            <span class="ver-pill" data-i18n="whatsNewPill">v11.0.1 · Dec 5, 2026</span>
                             <span style="font-size:0.82rem;color:var(--text-secondary)" data-i18n="whatsNewTag">Major milestone release</span>
                         </div>
                         <ul class="whats-new-list">
@@ -1540,14 +1547,14 @@
                         <input id="store-search-input" class="store-search-input" type="search" placeholder="Search 161 stores (e.g. Verkkokauppa, Nettiauto, Thomann, Amazon.se)..." oninput="renderStoresDirectory()">
                     </div>
                     <div class="cat-filter-row" id="store-cat-filters">
-                        <button type="button" class="cat-chip active" data-cat="all" onclick="setStoreCategory('all')">All (161)</button>
-                        <button type="button" class="cat-chip" data-cat="electronics" onclick="setStoreCategory('electronics')">Tech &amp; Retail (90)</button>
-                        <button type="button" class="cat-chip" data-cat="vehicles" onclick="setStoreCategory('vehicles')">Vehicles &amp; Boats (28)</button>
-                        <button type="button" class="cat-chip" data-cat="sports" onclick="setStoreCategory('sports')">Sports &amp; Outdoor (14)</button>
-                        <button type="button" class="cat-chip" data-cat="grocery" onclick="setStoreCategory('grocery')">Grocery &amp; Health (12)</button>
-                        <button type="button" class="cat-chip" data-cat="furniture" onclick="setStoreCategory('furniture')">Furniture (9)</button>
-                        <button type="button" class="cat-chip" data-cat="used" onclick="setStoreCategory('used')">Used (3)</button>
-                        <button type="button" class="cat-chip" data-cat="refurbished" onclick="setStoreCategory('refurbished')">Refurbished (5)</button>
+                        <button type="button" class="cat-chip active" data-cat="all" data-i18n="catAll" onclick="setStoreCategory('all')">All (161)</button>
+                        <button type="button" class="cat-chip" data-cat="electronics" data-i18n="catTech" onclick="setStoreCategory('electronics')">Tech &amp; Retail (90)</button>
+                        <button type="button" class="cat-chip" data-cat="vehicles" data-i18n="catVehicles" onclick="setStoreCategory('vehicles')">Vehicles &amp; Boats (28)</button>
+                        <button type="button" class="cat-chip" data-cat="sports" data-i18n="catSports" onclick="setStoreCategory('sports')">Sports &amp; Outdoor (14)</button>
+                        <button type="button" class="cat-chip" data-cat="grocery" data-i18n="catGrocery" onclick="setStoreCategory('grocery')">Grocery &amp; Health (12)</button>
+                        <button type="button" class="cat-chip" data-cat="furniture" data-i18n="catFurniture" onclick="setStoreCategory('furniture')">Furniture (9)</button>
+                        <button type="button" class="cat-chip" data-cat="used" data-i18n="catUsed" onclick="setStoreCategory('used')">Used (3)</button>
+                        <button type="button" class="cat-chip" data-cat="refurbished" data-i18n="catRefurbished" onclick="setStoreCategory('refurbished')">Refurbished (5)</button>
                     </div>
                     <div id="stores-grid" class="stores-grid"></div>
                     <div class="stores-toggle-wrap">
@@ -1638,7 +1645,7 @@
                                 </span>
                                 <div style="text-align:left">
                                     <div class="install-name" data-i18n="optGithub">View Code on GitHub</div>
-                                    <div class="install-desc">FIMARx/hintatutka · MIT License</div>
+                                    <div class="install-desc" data-i18n="optGithubSub">FIMARx/hintatutka · MIT License</div>
                                 </div>
                             </div>
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9aa0a6" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
@@ -1674,10 +1681,10 @@
 
                     <div class="rail-req-title" data-i18n="reqTitle">Compatibility &amp; details</div>
                     <ul class="rail-req-list">
-                        <li><strong>Browsers:</strong> Firefox / LibreWolf 109+, Chrome / Edge / Brave 102+, Safari (Userscript)</li>
-                        <li><strong>Package size:</strong> ~280 KB (.xpi / .zip)</li>
-                        <li><strong>Version:</strong> v11.0.1 (Dec 5, 2026)</li>
-                        <li><strong>Verification:</strong> 185 tests · 100,000-product matrix</li>
+                        <li data-i18n="reqBrowsers"><strong>Browsers:</strong> Firefox / LibreWolf 109+, Chrome / Edge / Brave 102+, Safari (Userscript)</li>
+                        <li data-i18n="reqSize"><strong>Package size:</strong> ~280 KB (.xpi / .zip)</li>
+                        <li data-i18n="reqVersion"><strong>Version:</strong> v11.0.1 (Dec 5, 2026)</li>
+                        <li data-i18n="reqVerify"><strong>Verification:</strong> 185 tests · 100,000-product matrix</li>
                     </ul>
 
                     <a href="studio.html" class="studio-link-btn">
@@ -1690,11 +1697,11 @@
     </main>
 
     <footer class="site-footer">
-        <div>HintaTutka v11.0.1 · Built by <a href="https://github.com/FIMARx" target="_blank" rel="noopener noreferrer" style="color:var(--play-green);font-weight:600">FIMARx</a> · MIT License</div>
+        <div data-i18n="footerCopy">HintaTutka v11.0.1 · Built by <a href="https://github.com/FIMARx" target="_blank" rel="noopener noreferrer" style="color:var(--play-green);font-weight:600">FIMARx</a> · MIT License</div>
         <div class="footer-links">
             <a href="https://github.com/FIMARx/hintatutka" target="_blank" rel="noopener noreferrer">GitHub</a>
-            <a href="https://github.com/FIMARx/hintatutka/releases" target="_blank" rel="noopener noreferrer">Releases</a>
-            <a href="https://github.com/FIMARx/hintatutka/blob/main/STORE_PUBLISHING.md" target="_blank" rel="noopener noreferrer">Store Publishing</a>
+            <a href="https://github.com/FIMARx/hintatutka/releases" target="_blank" rel="noopener noreferrer" data-i18n="footerReleases">Releases</a>
+            <a href="https://github.com/FIMARx/hintatutka/blob/main/STORE_PUBLISHING.md" target="_blank" rel="noopener noreferrer" data-i18n="footerPublish">Store Publishing</a>
             <a href="studio.html">Web Harvester Studio</a>
         </div>
     </footer>
@@ -1706,7 +1713,9 @@
         <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
             <div class="modal-head">
                 <h3 id="install-modal-title" class="modal-title">Install HintaTutka v11.0.1</h3>
-                <button type="button" class="modal-close" onclick="closeInstallModal()" aria-label="Close">×</button>
+                <button type="button" class="modal-close" onclick="closeInstallModal()" aria-label="Close">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
             </div>
             <div id="install-modal-body"></div>
         </div>
@@ -1720,9 +1729,9 @@
             <img id="lightbox-img" class="lightbox-img" src="screenshots/01-price-verdict.svg" alt="HintaTutka screenshot">
             <div id="lightbox-caption" class="lightbox-caption"></div>
             <div class="lightbox-controls">
-                <button type="button" class="lightbox-btn" onclick="stepLightbox(-1)">‹ Prev</button>
-                <button type="button" class="lightbox-btn" onclick="closeLightbox()">Close</button>
-                <button type="button" class="lightbox-btn" onclick="stepLightbox(1)">Next ›</button>
+                <button type="button" class="lightbox-btn" onclick="stepLightbox(-1)" data-i18n="lbPrev">‹ Prev</button>
+                <button type="button" class="lightbox-btn" onclick="closeLightbox()" data-i18n="lbClose">Close</button>
+                <button type="button" class="lightbox-btn" onclick="stepLightbox(1)" data-i18n="lbNext">Next ›</button>
             </div>
         </div>
     </div>
@@ -3514,6 +3523,7 @@
 
         const I18N_MAP = {
             en: {
+                brandSub: 'Store',
                 navScreenshots: 'Screenshots',
                 navAbout: 'About',
                 navWhatsNew: "What's new",
@@ -3538,9 +3548,12 @@
                 how3Title: 'Decide or track drops',
                 how3Desc: 'See Green/Amber/Red verdicts, interactive price charts, used flips, or star items for 3-hour price-drop alerts.',
                 metaUpdatedLabel: 'Updated on',
+                metaUpdatedVal: 'Dec 5, 2026',
                 metaAvailableLabel: 'Available on',
+                metaAvailableVal: 'Firefox, LibreWolf, Chrome, Edge, Brave, Userscript',
                 metaVersionLabel: 'Current version',
                 metaLicenseLabel: 'License & verification',
+                metaLicenseVal: 'MIT · 185 automated tests · SHA-256 verified',
                 chip1: 'Price Comparison',
                 chip2: 'Shopping',
                 chip3: 'Cars, Moto & Boats',
@@ -3548,6 +3561,7 @@
                 chip5: 'Privacy-First',
                 chip6: 'Open Source',
                 whatsNewTitle: "What's new",
+                whatsNewPill: 'v11.0.1 · Dec 5, 2026',
                 whatsNewTag: 'Major milestone release',
                 wn1Html: '<strong>54 New Storefronts (107 → 161 Stores):</strong> Added Tori Autot, J. Rinta-Jouppi, Kiesi, LänsiAuto, Wetteri, Thomann, F-Musiikki, Zalando, Boozt, Bike-Discount, Bike24, IKH, Stark, Byggmax, Apple/Samsung/Lenovo Store FI, Amazon.se, MPB.com, and more.',
                 wn2Html: '<strong>Amazon.se Cross-Border + MPB + 7 Direct Scrapers:</strong> Compares Amazon.de &amp; Amazon.se side by side with exact 25.5% Finnish ALV + shipping math, pulls live MPB used camera gear, and adds direct scrapers for Thomann, Kärkkäinen, Biltema, Bauhaus, Jula, XXL, and Musti ja Mirri.',
@@ -3564,6 +3578,16 @@
                 safety3Title: '100% auditable unminified open source',
                 safety3Sub: 'Every release builds with 100% SHA-256 byte parity between the Userscript, Chrome MV3, and Firefox/LibreWolf packages.',
                 storesHeading: 'Supported stores (161)',
+                searchPlaceholder: 'Search 161 stores (e.g. Verkkokauppa, Nettiauto, Thomann, Amazon.se)...',
+                noStoresFound: 'No matching stores found.',
+                catAll: 'All (161)',
+                catTech: 'Tech & Retail (90)',
+                catVehicles: 'Vehicles & Boats (28)',
+                catSports: 'Sports & Outdoor (14)',
+                catGrocery: 'Grocery & Health (12)',
+                catFurniture: 'Furniture (9)',
+                catUsed: 'Used (3)',
+                catRefurbished: 'Refurbished (5)',
                 btnShowAllStores: 'Show all 161 stores',
                 btnShowFewerStores: 'Show fewer stores',
                 railMitTitle: '100% Free & Open Source',
@@ -3578,15 +3602,27 @@
                 optUserscript: 'Tampermonkey Script',
                 optUserscriptSub: '1-click install (.user.js) · Auto-updates',
                 optGithub: 'View Code on GitHub',
+                optGithubSub: 'FIMARx/hintatutka · MIT License',
                 perk1: 'Zero-CLS instant verdict badges',
                 perk2: 'Apple-Stocks price & vehicle curves',
                 perk3: 'Amazon.de & .se 25.5% VAT landed math',
                 perk4: 'Autonomous 3h price-drop notifications',
                 perk5: '100% local · No account required',
                 reqTitle: 'Compatibility & details',
-                openStudio: 'Developer: Web Harvester Studio'
+                reqBrowsersHtml: '<strong>Browsers:</strong> Firefox / LibreWolf 109+, Chrome / Edge / Brave 102+, Safari (Userscript)',
+                reqSizeHtml: '<strong>Package size:</strong> ~280 KB (.xpi / .zip)',
+                reqVersionHtml: '<strong>Version:</strong> v11.0.1 (Dec 5, 2026)',
+                reqVerifyHtml: '<strong>Verification:</strong> 185 tests · 100,000-product matrix',
+                openStudio: 'Developer: Web Harvester Studio',
+                footerCopyHtml: 'HintaTutka v11.0.1 · Built by <a href="https://github.com/FIMARx" target="_blank" rel="noopener noreferrer" style="color:var(--play-green);font-weight:600">FIMARx</a> · MIT License',
+                footerReleases: 'Releases',
+                footerPublish: 'Store Publishing',
+                lbPrev: '‹ Prev',
+                lbClose: 'Close',
+                lbNext: 'Next ›'
             },
             fi: {
+                brandSub: 'Kauppa',
                 navScreenshots: 'Kuvat',
                 navAbout: 'Tietoa',
                 navWhatsNew: 'Uutta',
@@ -3595,25 +3631,28 @@
                 heroMeta: 'Ilmainen & avoin lähdekoodi · Ei mainoksia · Ei seurantaa',
                 statVersion: 'Uusin versio',
                 statStores: 'Tuettua kauppaa',
-                statDownloads: 'MIT Avoin koodi',
+                statDownloads: 'MIT-lisenssi',
                 statPrivacy: 'Paikallinen · Ei telemetriaa',
-                btnInstall: 'Asenna HintaTutka',
-                btnMoreInstall: 'Lisää asennustapoja',
-                btnGithub: 'Katso koodi GitHubissa',
-                heroFootnoteHtml: 'Saatavilla Firefox / LibreWolf -laajennuksena (.xpi — Firefox-kauppajulkaisu tulossa pian), Chromium MV3 -laajennuksena (.zip) sekä Tampermonkey / Violentmonkey -skriptinä. Toimii 100 % paikallisesti ilman seurantaa. <a href="https://github.com/FIMARx/hintatutka/releases/latest" target="_blank" rel="noopener noreferrer">Julkaisutiedot ↗</a>',
+                btnInstall: 'Lataa HintaTutka',
+                btnMoreInstall: 'Muut asennustavat',
+                btnGithub: 'Lähdekoodi GitHubissa',
+                heroFootnoteHtml: 'Saatavilla Firefox- ja LibreWolf-laajennuksena (.xpi — Firefox Add-ons -julkaisu tulossa pian), Chrome/Edge MV3 -laajennuksena (.zip) sekä Tampermonkey- ja Violentmonkey-skriptinä. Toimii 100 % paikallisesti ilman seurantaa. <a href="https://github.com/FIMARx/hintatutka/releases/latest" target="_blank" rel="noopener noreferrer">Julkaisutiedot ↗</a>',
                 aboutTitle: 'Tietoja laajennuksesta',
-                aboutP1Html: '<strong>HintaTutka</strong> on reaaliaikainen hintavertailulaajennus, joka toimii huomaamattomasti <strong>161 suomalaisessa, pohjoismaisessa ja EU-verkkokaupassa</strong>. Heti kun avaat tuote- tai ajoneuvosivun, se vertaa hinnan automaattisesti kilpaileviin kauppoihin, hintahistoriaan (ATL/ATH), käytettyjen markkinoihin ja EU-toimitushintoihin — joten näet sekunnissa, onko tarjous aidosti halpa vai ylihintainen.',
-                aboutP2Html: 'Suunniteltu kaikille ostajille, PC-rakentajille, kuvaajille sekä autojen, pyörien ja veneiden etsijöille: HintaTutka laskee <strong>Amazon.de</strong>- ja <strong>Amazon.se</strong>-hinnat tarkalleen Suomen 25,5 % ALV:lla ja postikuluilla, piirtää interaktiiviset markkinakäyrät <strong>Nettiautoon, Autotielle, Autotallille, Nettimotoon, Nettiveneeseen, Nettikaravaaniin ja Nettikoneeseen</strong> rekisterinumerosuodatuksella, purkaa valmispelikoneet osakohtaisesti, paljastaa näennäiset klubialet ja valvoo Seurantalistaasi taustalla hinnanlaskuhälytyksillä.',
+                aboutP1Html: '<strong>HintaTutka</strong> on reaaliaikainen hintavertailulaajennus, joka toimii huomaamattomasti <strong>161 suomalaisessa, pohjoismaisessa ja EU-verkkokaupassa</strong>. Heti kun avaat tuote- tai ajoneuvosivun, se vertaa hintaa automaattisesti kilpaileviin kauppoihin, hintahistoriaan (ATL/ATH), käytettyjen markkinoihin ja EU-toimitushintoihin — näet yhdellä silmäyksellä, onko tarjous aidosti edullinen vai ylihintainen.',
+                aboutP2Html: 'Sopii niin arjen ostoksiin, PC:n kokoajille ja valokuvaajille kuin autojen, moottoripyörien ja veneiden ostajille: HintaTutka laskee <strong>Amazon.de:n</strong> ja <strong>Amazon.se:n</strong> lopulliset toimitushinnat Suomeen 25,5 % ALV:lla ja postikuluilla, piirtää interaktiiviset markkinakäyrät <strong>Nettiauton, Autotien, Autotallin, Nettimoton, Nettiveneen, Nettikaravaanin ja Nettikoneen</strong> ilmoituksille rekisterinumerosuodatuksella, purkaa valmispelikoneet osakohtaisesti, paljastaa näennäiset klubialennukset ja valvoo seurantalistaasi taustalla hinnanlaskuhälytyksillä.',
                 how1Title: 'Selaa normaalisti',
-                how1Desc: "Avaa tuote- tai ajoneuvosivu Verkkokaupassa, Gigantissa, Jimm'sissä, Thomannilla, Nettiautossa tai 155+ muussa kaupassa.",
+                how1Desc: "Avaa tuote- tai ajoneuvosivu Verkkokaupassa, Gigantissa, Jimm'sillä, Thomannilla, Nettiautossa tai 155+ muussa kaupassa.",
                 how2Title: 'Välitön 0,3 s markkinahaku',
-                how2Desc: 'Vertaa GS1 EAN-koodit, mallikoodit ja rekisterinumerot Suomesta ja EU:sta ilman sivun pomppimista (0-CLS).',
+                how2Desc: 'Vertaa tarkat GS1 EAN -koodit, mallikoodit ja rekisterinumerot Suomesta ja EU:sta ilman sivun pomppimista (0-CLS).',
                 how3Title: 'Päätä tai seuraa hintaa',
-                how3Desc: 'Näe Edullinen/OK/Kallis-tuomio, interaktiiviset käyrät, käytetyt löydöt tai aktivoi 3 h hinnanlaskuhälytykset.',
+                how3Desc: 'Näe selkeä hintatuomio (Edullinen / OK / Kallis), interaktiiviset käyrät ja käytetyt löydöt — tai ota käyttöön 3 h hintahälytykset.',
                 metaUpdatedLabel: 'Päivitetty',
+                metaUpdatedVal: '5.12.2026',
                 metaAvailableLabel: 'Saatavilla',
+                metaAvailableVal: 'Firefox, LibreWolf, Chrome, Edge, Brave, Tampermonkey',
                 metaVersionLabel: 'Nykyinen versio',
-                metaLicenseLabel: 'Lisenssi & varmistus',
+                metaLicenseLabel: 'Lisenssi ja varmennus',
+                metaLicenseVal: 'MIT · 185 automaattista testiä · SHA-256-varmennettu',
                 chip1: 'Hintavertailu',
                 chip2: 'Ostokset',
                 chip3: 'Autot, pyörät & veneet',
@@ -3621,43 +3660,65 @@
                 chip5: 'Yksityisyys edellä',
                 chip6: 'Avoin lähdekoodi',
                 whatsNewTitle: 'Uutta versiossa v11.0.1',
+                whatsNewPill: 'v11.0.1 · 5.12.2026',
                 whatsNewTag: 'Iso julkaisu',
-                wn1Html: '<strong>54 uutta verkkokauppaa (107 → 161 kauppaa):</strong> Lisätty Tori Autot, J. Rinta-Jouppi, Kiesi, LänsiAuto, Wetteri, Thomann, F-Musiikki, Zalando, Boozt, Bike-Discount, Bike24, IKH, Stark, Byggmax, Apple/Samsung/Lenovo Store FI, Amazon.se, MPB.com ja paljon muuta.',
-                wn2Html: '<strong>Amazon.se + MPB + 7 suoraa kauppahakua:</strong> Vertaa Amazon.de- ja Amazon.se-hinnat rinnakkain 25,5 % ALV:lla, hakee käytetyt kamerat MPB.comista ja lisää suorat haut Thomannille, Kärkkäiselle, Biltemaan, Bauhausiin, Julaan, XXL:ään ja Musti ja Mirriin.',
+                wn1Html: '<strong>54 uutta verkkokauppaa (107 → 161 kauppaa):</strong> Lisätty mm. Tori Autot, J. Rinta-Jouppi, Kiesi, LänsiAuto, Wetteri, Thomann, F-Musiikki, Zalando, Boozt, Bike-Discount, Bike24, IKH, Stark, Byggmax, Apple/Samsung/Lenovo Store FI, Amazon.se ja MPB.com.',
+                wn2Html: '<strong>Amazon.se + MPB + 7 suoraa kauppahakua:</strong> Vertaa Amazon.de:n ja Amazon.se:n hinnat rinnakkain Suomen 25,5 % ALV:lla, hakee käytetyt kamerat MPB.comista ja lisää suorat haut Thomannille, Kärkkäiselle, Biltemaan, Bauhausiin, Julaan, XXL:ään ja Musti ja Mirriin.',
                 wn3Html: '<strong>Veneet, karavaanit &amp; työkoneet:</strong> Reaaliaikaiset vastaavat ilmoitukset, ajotunnit (h) ja Hintakäyrä-kaaviot toimivat nyt myös Nettiveneessä, Nettikaravaanissa ja Nettikoneessa.',
-                wn4Html: '<strong>Automaattiset taustahälytykset hinnanlaskuista:</strong> Chrome MV3- ja Firefox/LibreWolf-laajennukset tarkistavat Seurantalistasi 3 tunnin välein ja lähettävät klikattavan työpöytäilmoituksen hinnan laskiessa.',
-                wnPrev: 'Aiemmin v10.12:ssa: Apple-Stocks & TradingView -ajoneuvokaaviot, sulava Hintakäyrä-selaus ja vastaavien suodatus.',
+                wn4Html: '<strong>Automaattiset taustahälytykset hinnanlaskuista:</strong> Chrome MV3- ja Firefox/LibreWolf-laajennukset tarkistavat seurantalistasi 3 tunnin välein ja lähettävät klikattavan ilmoituksen hinnan laskiessa.',
+                wnPrev: 'Aiemmin v10.12:ssa: Apple-Stocks- ja TradingView-ajoneuvokaaviot, sulava Hintakäyrä-selaus ja vastaavien suodatus.',
                 wnAllReleases: 'Kaikki julkaisut GitHubissa ↗',
                 safetyHeading: 'Tietoturva ja yksityisyys',
-                safetyIntro: 'Yksityisyys on sisäänrakennettu HintaTutkaan. Kaikki toimii suoraan selaimessasi ilman taustapalvelimia, tilejä tai analytiikkaa.',
-                safety1Title: 'Tietoja ei jaeta kolmansille osapuolille',
+                safetyIntro: 'Yksityisyys on HintaTutkan ytimessä. Kaikki toimii suoraan selaimessasi ilman taustapalvelimia, käyttäjätilejä tai analytiikkaa.',
+                safety1Title: 'Ei tiedonjakoa kolmansille osapuolille',
                 safety1Sub: 'HintaTutka ei koskaan myy tietoja, lisää affiliate-seurantaa tai lähetä telemetriaa.',
                 safety2Title: 'Henkilötietoja ei kerätä',
-                safety2Sub: 'Seurantalista, teema, kieli ja välimuisti säilytetään yksinomaan selaimesi paikallisessa muistissa.',
+                safety2Sub: 'Seurantalista, teema, kieli ja välimuisti tallennetaan vain oman selaimesi paikalliseen muistiin.',
                 safety3Title: '100 % tarkistettava avoin lähdekoodi',
                 safety3Sub: 'Jokainen julkaisu varmennetaan 100 % SHA-256-tarkistussummalla Userscript-, Chrome MV3- ja Firefox/LibreWolf-pakettien välillä.',
                 storesHeading: 'Tuetut verkkokaupat (161)',
+                searchPlaceholder: 'Hae 161 kaupasta (esim. Verkkokauppa, Nettiauto, Thomann, Amazon.se)...',
+                noStoresFound: 'Hakuehdoilla ei löytynyt kauppoja.',
+                catAll: 'Kaikki (161)',
+                catTech: 'Tekniikka & kaupat (90)',
+                catVehicles: 'Ajoneuvot & veneet (28)',
+                catSports: 'Urheilu & ulkoilu (14)',
+                catGrocery: 'Ruoka & terveys (12)',
+                catFurniture: 'Huonekalut (9)',
+                catUsed: 'Käytetyt (3)',
+                catRefurbished: 'Kunnostetut (5)',
                 btnShowAllStores: 'Näytä kaikki 161 kauppaa',
                 btnShowFewerStores: 'Näytä vähemmän kauppoja',
-                railMitTitle: '100 % Ilmainen & avoin',
+                railMitTitle: '100 % ilmainen ja avoin',
                 railMitSub: 'Ei mainoksia · Ei seurantaa · GitHubissa',
                 railTitle: 'Lataa HintaTutka',
-                railSub: 'Valitse selaimesi ja asenna sekunneissa. Kaikki versiot ajavat täysin samaa v11.0.1-moottoria.',
+                railSub: 'Valitse selaimesi ja asenna sekunneissa. Kaikki paketit käyttävät samaa varmennettua v11.0.1-moottoria.',
                 optFirefox: 'Firefox-kauppa',
-                soonBadge: 'Pian · .xpi valmis',
+                soonBadge: 'Tulossa · .xpi valmis',
                 optFirefoxSub: 'Firefox, LibreWolf & Floorp (.xpi)',
-                optChrome: 'Laajennus MV3 (.zip)',
+                optChrome: 'Chrome / Edge -laajennus (.zip)',
                 optChromeSub: 'Chrome, Edge, Brave, Opera & Vivaldi',
                 optUserscript: 'Tampermonkey-skripti',
-                optUserscriptSub: '1-klikkauksen asennus (.user.js)',
-                optGithub: 'Katso koodi GitHubissa',
-                perk1: 'Zero-CLS hintatuomio heti sivulla',
-                perk2: 'Apple-Stocks hinta- ja ajoneuvokäyrät',
-                perk3: 'Amazon.de & .se 25,5 % ALV -laskuri',
+                optUserscriptSub: 'Yhden klikkauksen asennus (.user.js)',
+                optGithub: 'Lähdekoodi GitHubissa',
+                optGithubSub: 'FIMARx/hintatutka · MIT-lisenssi',
+                perk1: 'Välitön hintatuomio ilman sivun pomppimista',
+                perk2: 'Apple-Stocks-hinta- ja ajoneuvokäyrät',
+                perk3: 'Amazon.de- & .se 25,5 % ALV -laskuri',
                 perk4: 'Automaattiset 3 h hinnanlaskuhälytykset',
                 perk5: '100 % paikallinen · Ei kirjautumista',
                 reqTitle: 'Yhteensopivuus ja tiedot',
-                openStudio: 'Kehittäjille: Web Harvester Studio'
+                reqBrowsersHtml: '<strong>Selaimet:</strong> Firefox / LibreWolf 109+, Chrome / Edge / Brave 102+, Safari (Tampermonkey)',
+                reqSizeHtml: '<strong>Paketin koko:</strong> ~280 kt (.xpi / .zip)',
+                reqVersionHtml: '<strong>Versio:</strong> v11.0.1 (5.12.2026)',
+                reqVerifyHtml: '<strong>Testaus:</strong> 185 testiä · 100 000 tuotteen matriisi',
+                openStudio: 'Kehittäjille: Web Harvester Studio',
+                footerCopyHtml: 'HintaTutka v11.0.1 · Tekijä <a href="https://github.com/FIMARx" target="_blank" rel="noopener noreferrer" style="color:var(--play-green);font-weight:600">FIMARx</a> · MIT-lisenssi',
+                footerReleases: 'Julkaisut',
+                footerPublish: 'Kauppajulkaisu',
+                lbPrev: '‹ Edellinen',
+                lbClose: 'Sulje',
+                lbNext: 'Seuraava ›'
             }
         };
 
@@ -3666,6 +3727,7 @@
         let showAllStores = false;
         let lightboxIdx = 0;
         let liveDownloadsTotal = 0;
+        let openModalMode = null;
 
         function getLocalizedShotSrc(shot) {
             return currentLang === 'fi' ? shot.srcFi : shot.srcEn;
@@ -3691,6 +3753,14 @@
             if (lblEl) lblEl.textContent = currentLang === 'fi' ? 'Latausta (GitHub)' : 'Downloads (GitHub)';
         }
 
+        function syncThemeButtonLabel() {
+            const btn = document.getElementById('theme-toggle-btn');
+            if (!btn) return;
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            if (currentLang === 'fi') btn.textContent = isDark ? 'Vaalea' : 'Tumma';
+            else btn.textContent = isDark ? 'Light' : 'Dark';
+        }
+
         function escapeHtml(raw) {
             return String(raw || '')
                 .replace(/&/g, '&amp;')
@@ -3713,8 +3783,8 @@
             const kind = detectBrowserKind();
             if (currentLang === 'fi') {
                 labelEl.textContent = kind === 'firefox'
-                    ? 'Asenna Firefox / LibreWolf'
-                    : (kind === 'userscript' ? 'Asenna Userscript (.user.js)' : 'Asenna Chrome / Edge (MV3)');
+                    ? 'Lataa Firefox / LibreWolf (.xpi)'
+                    : (kind === 'userscript' ? 'Asenna skripti (.user.js)' : 'Lataa Chrome / Edge (MV3)');
             } else {
                 labelEl.textContent = kind === 'firefox'
                     ? 'Install for Firefox / LibreWolf'
@@ -3731,8 +3801,11 @@
                 if (dict[key + 'Html']) el.innerHTML = dict[key + 'Html'];
                 else if (dict[key]) el.textContent = dict[key];
             });
+            const searchEl = document.getElementById('store-search-input');
+            if (searchEl && dict.searchPlaceholder) searchEl.placeholder = dict.searchPlaceholder;
             const langBtn = document.getElementById('lang-toggle-btn');
             if (langBtn) langBtn.textContent = currentLang === 'fi' ? 'EN' : 'FI';
+            syncThemeButtonLabel();
             updateSmartInstallButton();
             syncLocalizedScreenshots();
             syncDownloadsStatUi();
@@ -3740,6 +3813,11 @@
             if (toggleBtn) {
                 toggleBtn.textContent = showAllStores ? dict.btnShowFewerStores : dict.btnShowAllStores;
             }
+            const instModal = document.getElementById('install-modal');
+            if (instModal && instModal.classList.contains('open') && openModalMode) {
+                openInstallModal(openModalMode);
+            }
+            renderStoresDirectory();
             try { localStorage.setItem('ht_web_lang', currentLang); } catch (_) {}
         }
 
@@ -3751,8 +3829,7 @@
             const isDark = mode === 'dark';
             if (isDark) document.documentElement.setAttribute('data-theme', 'dark');
             else document.documentElement.removeAttribute('data-theme');
-            const btn = document.getElementById('theme-toggle-btn');
-            if (btn) btn.textContent = isDark ? 'Light' : 'Dark';
+            syncThemeButtonLabel();
             try { localStorage.setItem('ht_web_theme', isDark ? 'dark' : 'light'); } catch (_) {}
         }
 
@@ -3797,20 +3874,33 @@
 
         function openInstallModal(mode) {
             const resolved = mode === 'auto' ? detectBrowserKind() : mode;
+            openModalMode = resolved;
             const titleEl = document.getElementById('install-modal-title');
             const bodyEl = document.getElementById('install-modal-body');
             const modal = document.getElementById('install-modal');
             if (!titleEl || !bodyEl || !modal) return;
+            const isFi = currentLang === 'fi';
 
             if (resolved === 'firefox') {
-                titleEl.textContent = currentLang === 'fi'
-                    ? 'Asenna Firefox / LibreWolf (.xpi)'
+                titleEl.textContent = isFi
+                    ? 'Asenna Firefoxiin / LibreWolfiin (.xpi)'
                     : 'Install on Firefox / LibreWolf (.xpi)';
-                bodyEl.innerHTML = `
+                bodyEl.innerHTML = isFi ? `
                     <p style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:14px">
-                        ${currentLang === 'fi'
-                            ? 'Virallinen <strong>Firefox Add-ons (AMO)</strong> -kauppajulkaisu on tulossa pian. Voit asentaa allekirjoittamattoman .xpi-paketin heti LibreWolfiin tai Firefoxiin:'
-                            : 'Official <strong>Mozilla Firefox Add-ons (AMO)</strong> store listing is coming soon. You can download and install the native .xpi package right now:'}
+                        Virallinen <strong>Mozilla Firefox Add-ons (AMO)</strong> -julkaisu on tulossa pian. Voit ladata ja asentaa natiivin .xpi-paketin jo nyt:
+                    </p>
+                    <div class="action-row">
+                        <a class="btn-play-primary" href="${DOWNLOAD_URLS.firefox}">Lataa HintaTutka-Firefox-Extension.xpi</a>
+                        <a class="btn-play-outline" href="${DOWNLOAD_URLS.userscript}">Tai Violentmonkey (.user.js)</a>
+                    </div>
+                    <div class="modal-steps">
+                        <div class="modal-step"><strong>1. LibreWolf / Firefox Dev / Nightly / ESR</strong>Avaa <code>about:config</code> ja vaihda asetus <code>xpinstall.signatures.required</code> arvoon <code>false</code> (kertaluontoinen asetus ennen AMO-allekirjoitusta).</div>
+                        <div class="modal-step"><strong>2. Asenna lisäosa tiedostosta</strong>Avaa <code>about:addons</code> → rataskuvake (⚙) → <strong>Asenna lisäosa tiedostosta...</strong> → valitse <code>HintaTutka-Firefox-Extension.xpi</code>.</div>
+                        <div class="modal-step"><strong>3. Tavallinen Firefox (helpoin ilman asetuksia)</strong>Asenna Violentmonkey Firefox-kaupasta ja klikkaa yllä olevaa <strong>Violentmonkey (.user.js)</strong> -painiketta automaattisesti päivittyvään asennukseen.</div>
+                    </div>
+                ` : `
+                    <p style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:14px">
+                        Official <strong>Mozilla Firefox Add-ons (AMO)</strong> store listing is coming soon. You can download and install the native .xpi package right now:
                     </p>
                     <div class="action-row">
                         <a class="btn-play-primary" href="${DOWNLOAD_URLS.firefox}">Download HintaTutka-Firefox-Extension.xpi</a>
@@ -3819,18 +3909,29 @@
                     <div class="modal-steps">
                         <div class="modal-step"><strong>1. LibreWolf / Firefox Dev / Nightly / ESR</strong>Open <code>about:config</code> and set <code>xpinstall.signatures.required</code> to <code>false</code> (one-time setup until AMO signing is live).</div>
                         <div class="modal-step"><strong>2. Install Add-on From File</strong>Open <code>about:addons</code> → gear icon (⚙) → <strong>Install Add-on From File...</strong> → pick <code>HintaTutka-Firefox-Extension.xpi</code>.</div>
-                        <div class="modal-step"><strong>3. Standard Firefox (Zero config alternative)</strong>Install Violentmonkey from AMO and click <strong>Tampermonkey / Violentmonkey Script</strong> above for 1-click auto-updating install.</div>
+                        <div class="modal-step"><strong>3. Standard Firefox (Zero-config alternative)</strong>Install Violentmonkey from AMO and click <strong>Or Violentmonkey (.user.js)</strong> above for 1-click auto-updating install.</div>
                     </div>
                 `;
             } else if (resolved === 'chrome') {
-                titleEl.textContent = currentLang === 'fi'
-                    ? 'Asenna Chrome / Edge / Brave (MV3 .zip)'
+                titleEl.textContent = isFi
+                    ? 'Asenna Chromeen, Edgeen tai Braveen (MV3 .zip)'
                     : 'Install on Chrome, Edge & Brave (MV3 .zip)';
-                bodyEl.innerHTML = `
+                bodyEl.innerHTML = isFi ? `
                     <p style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:14px">
-                        ${currentLang === 'fi'
-                            ? 'Natiivi Manifest V3 -laajennus taustatyöntekijällä ja 3 tunnin hinnanlaskuhälytyksillä.'
-                            : 'Native Manifest V3 extension with off-main-thread Service Worker and autonomous 3-hour Watchlist price-drop alerts.'}
+                        Natiivi Manifest V3 -laajennus taustaprosessilla ja automaattisilla 3 tunnin hinnanlaskuhälytyksillä.
+                    </p>
+                    <div class="action-row">
+                        <a class="btn-play-primary" href="${DOWNLOAD_URLS.chrome}">Lataa HintaTutka-MV3-Extension.zip</a>
+                        <a class="btn-play-outline" href="${DOWNLOAD_URLS.userscript}">Tai Tampermonkey (.user.js)</a>
+                    </div>
+                    <div class="modal-steps">
+                        <div class="modal-step"><strong>1. Pura ZIP-paketti</strong>Pura <code>HintaTutka-MV3-Extension.zip</code> pysyvään kansioon tietokoneellasi.</div>
+                        <div class="modal-step"><strong>2. Avaa selaimen laajennukset</strong>Siirry osoitteeseen <code>chrome://extensions</code> (tai <code>edge://extensions</code> / <code>brave://extensions</code>) ja laita <strong>Kehittäjätila</strong> päälle.</div>
+                        <div class="modal-step"><strong>3. Lataa purettu laajennus</strong>Klikkaa <strong>Lataa pakkaamaton</strong> ja valitse purkamasi kansio. Kiinnitä vihreä salamakuvake työkalupalkkiin!</div>
+                    </div>
+                ` : `
+                    <p style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:14px">
+                        Native Manifest V3 extension with off-main-thread Service Worker and autonomous 3-hour Watchlist price-drop alerts.
                     </p>
                     <div class="action-row">
                         <a class="btn-play-primary" href="${DOWNLOAD_URLS.chrome}">Download HintaTutka-MV3-Extension.zip</a>
@@ -3843,10 +3944,35 @@
                     </div>
                 `;
             } else {
-                titleEl.textContent = currentLang === 'fi'
+                titleEl.textContent = isFi
                     ? `Valitse asennustapa (v${SCRIPT_VERSION})`
                     : `Choose how to install HintaTutka (v${SCRIPT_VERSION})`;
-                bodyEl.innerHTML = `
+                bodyEl.innerHTML = isFi ? `
+                    <div class="modal-steps">
+                        <div class="modal-step">
+                            <strong>Firefox / LibreWolf / Floorp (.xpi) — Firefox-kauppa tulossa pian</strong>
+                            Natiivi selainlaajennus taustahälytyksillä.<br/>
+                            <a href="${DOWNLOAD_URLS.firefox}" style="color:var(--play-green);font-weight:700">Lataa .xpi suoraan ↓</a> ·
+                            <button type="button" onclick="openInstallModal('firefox')" style="border:none;background:none;color:var(--play-green);font-weight:700;text-decoration:underline">Asennusohjeet</button>
+                        </div>
+                        <div class="modal-step">
+                            <strong>Chrome / Edge / Brave / Opera (MV3 .zip)</strong>
+                            Taustaprosessi ja 3 tunnin automaattiset hinnanlaskuilmoitukset.<br/>
+                            <a href="${DOWNLOAD_URLS.chrome}" style="color:var(--play-green);font-weight:700">Lataa MV3 .zip ↓</a> ·
+                            <button type="button" onclick="openInstallModal('chrome')" style="border:none;background:none;color:var(--play-green);font-weight:700;text-decoration:underline">Asennusohjeet</button>
+                        </div>
+                        <div class="modal-step">
+                            <strong>Tampermonkey / Violentmonkey -skripti (Kaikki selaimet + Safari)</strong>
+                            Nopein yhden klikkauksen asennus automaattisilla päivityksillä.<br/>
+                            <a href="${DOWNLOAD_URLS.userscript}" style="color:var(--play-green);font-weight:700">Asenna HintaTutka.user.js ↓</a>
+                        </div>
+                        <div class="modal-step">
+                            <strong>Lähdekoodi ja tarkistussummat GitHubissa</strong>
+                            Tutki avoin lähdekoodi rivi riviltä tai käännä paketti itse.<br/>
+                            <a href="${DOWNLOAD_URLS.github}" target="_blank" rel="noopener noreferrer" style="color:var(--play-green);font-weight:700">Avaa github.com/FIMARx/hintatutka ↗</a>
+                        </div>
+                    </div>
+                ` : `
                     <div class="modal-steps">
                         <div class="modal-step">
                             <strong>Firefox / LibreWolf / Floorp (.xpi) — Firefox Store coming soon</strong>
@@ -3877,6 +4003,7 @@
         }
 
         function closeInstallModal() {
+            openModalMode = null;
             const modal = document.getElementById('install-modal');
             if (modal) modal.classList.remove('open');
         }
@@ -3921,7 +4048,8 @@
             const slice = filtered.slice(0, limit);
 
             if (slice.length === 0) {
-                grid.innerHTML = '<div style="grid-column:1/-1;padding:18px;text-align:center;color:var(--text-secondary);font-size:0.9rem">No matching stores found.</div>';
+                const emptyMsg = I18N_MAP[currentLang]?.noStoresFound || 'No matching stores found.';
+                grid.innerHTML = `<div style="grid-column:1/-1;padding:18px;text-align:center;color:var(--text-secondary);font-size:0.9rem">${escapeHtml(emptyMsg)}</div>`;
             } else {
                 grid.innerHTML = slice.map(s => {
                     const safeName = escapeHtml(s.name);

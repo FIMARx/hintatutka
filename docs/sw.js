@@ -1,5 +1,5 @@
 // HintaTutka Storefront & Studio — Network-First Service Worker
-const CACHE_NAME = 'hintatutka-store-v11-1';
+const CACHE_NAME = 'hintatutka-store-v11-2';
 const ASSETS = [
     './',
     './index.html',

@@ -25,15 +25,18 @@ const storesData = HT.STORES.map(s => ({
     selectors: s.selectors
 }));
 
-const buildDate = new Date().toLocaleDateString('en-US', {
+const nowDate = new Date();
+const buildDate = nowDate.toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
     year: 'numeric'
 });
+const buildDateFi = `${nowDate.getDate()}.${nowDate.getMonth() + 1}.${nowDate.getFullYear()}`;
 
 const replacements = {
     '__SCRIPT_VERSION__': HT.SCRIPT_VERSION,
     '__BUILD_DATE__': buildDate,
+    '__BUILD_DATE_FI__': buildDateFi,
     '__TOTAL_STORES__': String(storesData.length),
     '__COUNT_ALL__': String(storesData.length),
     '__COUNT_ELECTRONICS__': String(storesData.filter(s => s.category === 'electronics').length),
