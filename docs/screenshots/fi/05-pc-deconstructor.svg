@@ -32,8 +32,8 @@
       <rect width="292" height="92" rx="14" fill="url(#pcCard5f)" stroke="#a855f7" stroke-opacity="0.55" stroke-width="1.2"/>
       <rect x="12" y="12" width="136" height="20" rx="10" fill="#065f46" stroke="#34d399" stroke-opacity="0.5"/>
       <text x="80" y="25" text-anchor="middle" font-size="9" font-weight="900" fill="#6ee7b7">PAKETTISÄÄSTÖ -89 €</text>
-      <rect x="200" y="12" width="80" height="20" rx="10" fill="#1e1b4b" stroke="#818cf8" stroke-opacity="0.5"/>
-      <text x="240" y="25" text-anchor="middle" font-size="8.8" font-weight="800" fill="#c7d2fe">TASAPAINOINEN</text>
+      <rect x="190" y="12" width="90" height="20" rx="10" fill="#1e1b4b" stroke="#818cf8" stroke-opacity="0.5"/>
+      <text x="235" y="25" text-anchor="middle" font-size="8.6" font-weight="800" fill="#c7d2fe">TASAPAINOINEN</text>
 
       <text x="14" y="54" font-size="12.5" font-weight="800" fill="#f8fafc">GtG Voidwalker 5070 Ti Pelikone</text>
       <text x="14" y="75" font-size="10.5" fill="#cbd5e1">Koko kone <tspan font-weight="900" fill="#34d399">2 499 €</tspan>  vs.  osat <tspan font-weight="800" fill="#f8fafc">2 588 €</tspan></text>

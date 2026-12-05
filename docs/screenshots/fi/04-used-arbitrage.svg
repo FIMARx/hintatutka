@@ -32,8 +32,8 @@
       <rect width="292" height="102" rx="14" fill="url(#flipHero4f)" stroke="#f59e0b" stroke-opacity="0.65" stroke-width="1.2"/>
       <rect x="12" y="12" width="104" height="20" rx="10" fill="#78350f" stroke="#fbbf24" stroke-opacity="0.6"/>
       <text x="64" y="25" text-anchor="middle" font-size="9.5" font-weight="900" fill="#fef08a">HUIPPULÖYTÖ</text>
-      <rect x="200" y="12" width="80" height="20" rx="10" fill="#065f46" stroke="#34d399" stroke-opacity="0.6"/>
-      <text x="240" y="25" text-anchor="middle" font-size="9.5" font-weight="900" fill="#6ee7b7">+68 € TUOTTO</text>
+      <rect x="192" y="12" width="88" height="20" rx="10" fill="#065f46" stroke="#34d399" stroke-opacity="0.6"/>
+      <text x="236" y="25" text-anchor="middle" font-size="9" font-weight="900" fill="#6ee7b7">+68 € TUOTTO</text>
 
       <text x="14" y="54" font-size="13" font-weight="800" fill="#f8fafc">Sony Alpha A7 IV runko — Tori.fi</text>
       <text x="14" y="73" font-size="10.5" fill="#fef3c7">Pyynti <tspan font-weight="900" fill="#fbbf24">1 590 €</tspan> vs. mediaani <tspan font-weight="800" fill="#f8fafc">1 849 €</tspan></text>

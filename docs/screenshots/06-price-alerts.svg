@@ -47,8 +47,8 @@
       <g transform="translate(16, 56)">
         <rect width="288" height="34" rx="10" fill="#070d1a" stroke="#334155"/>
         <text x="14" y="21" font-size="11" fill="#64748b">Quick search Hinta.fi across 161 stores...</text>
-        <rect x="234" y="5" width="48" height="24" rx="7" fill="#10b981"/>
-        <text x="258" y="20.5" text-anchor="middle" font-size="10" font-weight="800" fill="#041b15">Hae</text>
+        <rect x="228" y="5" width="54" height="24" rx="7" fill="#10b981"/>
+        <text x="255" y="20.5" text-anchor="middle" font-size="9.8" font-weight="800" fill="#041b15">Search</text>
       </g>
 
       <!-- Watchlist Header + Controls -->
