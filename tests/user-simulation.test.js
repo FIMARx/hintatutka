@@ -4,7 +4,7 @@ import { loadHintaTutka } from './lib/harness.js';
 
 const { exports: HT } = loadHintaTutka();
 
-test('real-user simulation: full 98-store registry browsing and price extraction', () => {
+test('real-user simulation: full 161-store registry browsing and price extraction', () => {
     const bugs = [];
 
     for (const store of HT.STORES) {
@@ -72,9 +72,9 @@ test('real-user simulation: full 98-store registry browsing and price extraction
     }
 
     if (bugs.length > 0) {
-        console.error('Bugs found in 98-store navigation simulation:', JSON.stringify(bugs, null, 2));
+        console.error(`Bugs found in ${HT.STORES.length}-store navigation simulation:`, JSON.stringify(bugs, null, 2));
     }
-    assert.strictEqual(bugs.length, 0, `Found ${bugs.length} bugs across 98 stores in real-user simulation`);
+    assert.strictEqual(bugs.length, 0, `Found ${bugs.length} bugs across ${HT.STORES.length} stores in real-user simulation`);
 });
 
 test('real-user simulation: prebuilt PC shoppers across major hardware retailers (Jimm\'s, Verkkokauppa, Power, Gigantti)', () => {

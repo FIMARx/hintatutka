@@ -188,21 +188,23 @@ test('v10 UI 7: purgeLegacyCaches preserves v10 theme and chart range preference
     assert.strictEqual(storage.getItem('ufhpc_v97_stale'), null);
 });
 
-test('v10 UI 8: MV3 Popup has Quick Search, Watchlist Dashboard with delete/delta, collapsible Advanced drawer & v10.12.4 badge', () => {
+test('v10 UI 8: MV3 Popup has Quick Search, Watchlist Dashboard with delete/delta/alerts, collapsible Advanced drawer & v11.0.0 badge', () => {
     const popupHtml = readFileSync(join(ROOT_DIR, 'extension-mv3/popup.html'), 'utf8');
     const popupJs = readFileSync(join(ROOT_DIR, 'extension-mv3/popup.js'), 'utf8');
 
     assert.ok(!popupHtml.includes('MV3 v9.4'), 'Stale MV3 v9.4 badge must be removed');
-    assert.ok(popupHtml.includes('v10.12.4'), 'Popup must display v10.12.4');
+    assert.ok(popupHtml.includes('v11.0.0'), 'Popup must display v11.0.0');
     assert.ok(popupHtml.includes('id="quick-search-form"'), 'Quick Hinta.fi search bar missing');
     assert.ok(popupHtml.includes('id="quick-search-input"'), 'Quick search input missing');
     assert.ok(popupHtml.includes('<details class="adv-drawer"'), 'Collapsible Advanced drawer missing');
-    for (const id of ['ver-badge', 'cache-stat', 'check-update-btn', 'update-card', 'proxy-input', 'proxy-pill', 'save-proxy-btn', 'clear-cache-btn', 'watch-list', 'watch-count', 'status-msg']) {
+    for (const id of ['ver-badge', 'cache-stat', 'check-update-btn', 'update-card', 'proxy-input', 'proxy-pill', 'save-proxy-btn', 'clear-cache-btn', 'watch-list', 'watch-count', 'toggle-alerts-btn', 'check-watch-btn', 'status-msg']) {
         assert.ok(popupHtml.includes(`id="${id}"`), `Required popup element #${id} missing`);
     }
     assert.ok(popupJs.includes('quickSearchForm'), 'popup.js must wire Quick Hinta.fi Search');
     assert.ok(popupJs.includes('watch-del'), 'popup.js must support per-item watchlist deletion');
     assert.ok(popupJs.includes('watch-delta'), 'popup.js must render price delta badges');
+    assert.ok(popupJs.includes('HT_CHECK_WATCHLIST'), 'popup.js must trigger background watchlist check');
+    assert.ok(popupJs.includes('HT_TOGGLE_ALERTS'), 'popup.js must toggle autonomous price-drop alerts');
 });
 
 test('v10.1 UI 9: Store logo resolver maps Finnish merchants & builds CSP-safe squircle tiles with monogram fallback', () => {

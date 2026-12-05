@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HintaTutka Studio — Retail DOM Skeleton Harvester & 107-Store Registry</title>
+    <title>HintaTutka Studio — Retail DOM Skeleton Harvester & 161-Store Registry</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#0a0e17">
@@ -494,15 +494,15 @@
         <div class="brand">
             <span class="logo-icon">⚡</span>
             <div>
-                <div class="brand-title">HintaTutka <span class="badge-version">v10.12.4 Studio</span></div>
-                <div class="brand-subtitle">Retail DOM Skeleton Harvester & 107-Store Registry</div>
+                <div class="brand-title">HintaTutka <span class="badge-version">v11.0.0 Studio</span></div>
+                <div class="brand-subtitle">Retail DOM Skeleton Harvester & 161-Store Registry</div>
             </div>
         </div>
 
         <nav class="nav-tabs">
             <button class="tab-btn active" data-tab="harvester" onclick="switchTab('harvester', this)">🌾 Harvester Studio</button>
             <button class="tab-btn" data-tab="tester" onclick="switchTab('tester', this)">🎯 Selector Playground</button>
-            <button class="tab-btn" data-tab="stores" onclick="switchTab('stores', this)">🏪 107-Store Directory</button>
+            <button class="tab-btn" data-tab="stores" onclick="switchTab('stores', this)">🏪 161-Store Directory</button>
             <button class="tab-btn" data-tab="guide" onclick="switchTab('guide', this)">📖 Integration Guide</button>
         </nav>
     </div>
@@ -755,19 +755,19 @@
     <div id="tab-stores" class="tab-content">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
             <div>
-                <h2 style="font-size: 1.5rem; font-weight: 700;">🏪 107 Supported Finnish & EU Stores</h2>
+                <h2 style="font-size: 1.5rem; font-weight: 700;">🏪 161 Supported Finnish & EU Stores</h2>
                 <p style="font-size: 0.85rem; color: var(--text-secondary);">Complete registry of live price scraping rules, category hints, and selector fallbacks.</p>
             </div>
 
             <div class="preset-bar" style="margin-bottom: 0;">
-                <button class="pill" onclick="filterStores('all')">All (107)</button>
-                <button class="pill" onclick="filterStores('electronics')">Electronics (58)</button>
-                <button class="pill" onclick="filterStores('vehicles')">Vehicles (18)</button>
-                <button class="pill" onclick="filterStores('grocery')">Grocery (8)</button>
-                <button class="pill" onclick="filterStores('sports')">Sports (8)</button>
-                <button class="pill" onclick="filterStores('furniture')">Furniture (8)</button>
+                <button class="pill" onclick="filterStores('all')">All (161)</button>
+                <button class="pill" onclick="filterStores('electronics')">Electronics (90)</button>
+                <button class="pill" onclick="filterStores('vehicles')">Vehicles (28)</button>
+                <button class="pill" onclick="filterStores('grocery')">Grocery (12)</button>
+                <button class="pill" onclick="filterStores('sports')">Sports (14)</button>
+                <button class="pill" onclick="filterStores('furniture')">Furniture (9)</button>
                 <button class="pill" onclick="filterStores('used')">Used (3)</button>
-                <button class="pill" onclick="filterStores('refurbished')">Refurbished (4)</button>
+                <button class="pill" onclick="filterStores('refurbished')">Refurbished (5)</button>
             </div>
         </div>
 
@@ -812,6 +812,18 @@
 
 <script>
 const REGISTERED_STORES = [
+  {
+    "name": "Tori Autot",
+    "match": "autot.tori.fi",
+    "category": "vehicles",
+    "selectors": [
+      "[data-testid=\"price\"]",
+      ".car-price",
+      "main .h2",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
   {
     "name": "Tori.fi (Käytetty)",
     "match": "tori.fi",
@@ -1940,6 +1952,596 @@ const REGISTERED_STORES = [
       ".details-page-header__item-price-main",
       "[data-price]",
       ".details-page-header__item-price",
+      ".price"
+    ]
+  },
+  {
+    "name": "J. Rinta-Jouppi",
+    "match": "rintajouppi.fi",
+    "category": "vehicles",
+    "selectors": [
+      ".vehicle-price",
+      "[data-price]",
+      ".car-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Kiesi",
+    "match": "kiesi.fi",
+    "category": "vehicles",
+    "selectors": [
+      ".car-price",
+      ".vehicle-price",
+      "[data-price]",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Vaihtokaara",
+    "match": "vaihtokaara.fi",
+    "category": "vehicles",
+    "selectors": [
+      ".vehicle-price",
+      ".car-price",
+      "[data-price]",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "LänsiAuto",
+    "match": "lansiauto.fi",
+    "category": "vehicles",
+    "selectors": [
+      ".vehicle-price",
+      ".car-price",
+      "[data-testid*=\"price\"]",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Wetteri",
+    "match": "wetteri.fi",
+    "category": "vehicles",
+    "selectors": [
+      ".vehicle-price",
+      ".car-price",
+      "[data-price]",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Autokeskus",
+    "match": "autokeskus.fi",
+    "category": "vehicles",
+    "selectors": [
+      ".vehicle-price",
+      ".car-price",
+      "[data-price]",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Motored",
+    "match": "motored.fi",
+    "category": "vehicles",
+    "selectors": [
+      ".vehicle-price",
+      ".price-current",
+      "[data-price]",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Bike World",
+    "match": "bikeworld.fi",
+    "category": "vehicles",
+    "selectors": [
+      ".vehicle-price",
+      ".product-price",
+      "[data-price]",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Biketeam",
+    "match": "biketeam.fi",
+    "category": "vehicles",
+    "selectors": [
+      ".vehicle-price",
+      ".product-price",
+      "[data-price]",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Autodoc.fi",
+    "match": "autodoc.fi",
+    "category": "electronics",
+    "selectors": [
+      ".product-price__price",
+      "[data-price]",
+      ".product-price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Trodo.fi",
+    "match": "trodo.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-price-type=\"finalPrice\"]",
+      ".price-box .price",
+      ".product-price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Skruvat.fi",
+    "match": "skruvat.fi",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      "[data-testid*=\"price\"]",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "24MX",
+    "match": "24mx.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".m-product-price",
+      ".product-price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "XLmoto",
+    "match": "xlmoto.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".m-product-price",
+      ".product-price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Storm Motor",
+    "match": "storm-motor.fi",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      ".price-box .price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Thomann",
+    "match": "thomann.de",
+    "category": "electronics",
+    "selectors": [
+      ".price-wrapper .price",
+      ".fx-product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "F-Musiikki",
+    "match": "f-musiikki.fi",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      ".price--current",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "St. Paul's Sound",
+    "match": "stpaulssound.fi",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      ".price-box .price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "HifiStudio",
+    "match": "hifistudio.fi",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      ".price-item--sale",
+      ".price-item--regular",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "MarekSound",
+    "match": "mareks.fi",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      ".price-box .price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Kruunuradio",
+    "match": "kruunuradio.fi",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      ".price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Zalando",
+    "match": "zalando.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid=\"pdp-price-container\"] span",
+      "[data-testid*=\"price\"]",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Boozt",
+    "match": "boozt.com",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Booztlet",
+    "match": "booztlet.com",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "About You",
+    "match": "aboutyou.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid=\"finalPrice\"]",
+      "[data-testid*=\"price\"]",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Sokos",
+    "match": "sokos.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Ellos",
+    "match": "ellos.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Marimekko",
+    "match": "marimekko.com",
+    "category": "electronics",
+    "selectors": [
+      "[data-price-type=\"finalPrice\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Bike-Discount",
+    "match": "bike-discount.de",
+    "category": "sports",
+    "selectors": [
+      "#netz-price",
+      ".price--content",
+      ".product--price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Bike24",
+    "match": "bike24.com",
+    "category": "sports",
+    "selectors": [
+      ".price__value",
+      "[data-testid*=\"price\"]",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Bikeshop.fi",
+    "match": "bikeshop.fi",
+    "category": "sports",
+    "selectors": [
+      ".product-price",
+      ".price-now",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Outnorth",
+    "match": "outnorth.fi",
+    "category": "sports",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Ruoto",
+    "match": "ruoto.fi",
+    "category": "sports",
+    "selectors": [
+      ".product-price",
+      ".price-now",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Retkitukku",
+    "match": "retkitukku.fi",
+    "category": "sports",
+    "selectors": [
+      "[data-price-type=\"finalPrice\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "IKH",
+    "match": "ikh.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "HalpaHalli",
+    "match": "halpahalli.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-price-type=\"finalPrice\"]",
+      ".price-box .price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Minimani",
+    "match": "minimani.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-price-type=\"finalPrice\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Stark",
+    "match": "stark-suomi.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Byggmax",
+    "match": "byggmax.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Kodin1",
+    "match": "kodin1.com",
+    "category": "furniture",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Coolshop",
+    "match": "coolshop.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "CDON",
+    "match": "cdon.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Konsolinet",
+    "match": "konsolinet.fi",
+    "category": "electronics",
+    "selectors": [
+      ".product-price",
+      ".price-now",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Fitnesstukku",
+    "match": "fitnesstukku.fi",
+    "category": "grocery",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Aminopörssi",
+    "match": "aminoporssi.fi",
+    "category": "grocery",
+    "selectors": [
+      ".price-item--sale",
+      ".price-item--regular",
+      ".product-price",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "PPS-Shop",
+    "match": "pps-shop.fi",
+    "category": "grocery",
+    "selectors": [
+      ".product-price",
+      ".price-box .price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Cocopanda",
+    "match": "cocopanda.fi",
+    "category": "electronics",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Olo-Apteekki",
+    "match": "oloapteekki.fi",
+    "category": "grocery",
+    "selectors": [
+      "[data-price-type=\"finalPrice\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
+      ".price"
+    ]
+  },
+  {
+    "name": "Apple Store",
+    "match": "apple.com",
+    "category": "electronics",
+    "selectors": [
+      ".rf-pdp-prices-price",
+      ".as-price-currentprice",
+      "[data-autom=\"full-price\"]",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Samsung Store",
+    "match": "samsung.com",
+    "category": "electronics",
+    "selectors": [
+      ".pd-buying-price__new-price",
+      "[data-testid*=\"price\"]",
+      ".cost-box__price-now",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Lenovo Store",
+    "match": "lenovo.com",
+    "category": "electronics",
+    "selectors": [
+      ".price-title",
+      "[data-testid*=\"price\"]",
+      ".saleprice",
+      "[itemprop=\"price\"]"
+    ]
+  },
+  {
+    "name": "Amazon.se",
+    "match": "amazon.se",
+    "category": "electronics",
+    "selectors": [
+      ".a-price .a-offscreen",
+      "#priceblock_ourprice",
+      "#corePrice_feature_div .a-offscreen"
+    ]
+  },
+  {
+    "name": "MPB (Kunnostettu)",
+    "match": "mpb.com",
+    "category": "refurbished",
+    "selectors": [
+      "[data-testid*=\"price\"]",
+      ".product-price",
+      "[itemprop=\"price\"]",
       ".price"
     ]
   }

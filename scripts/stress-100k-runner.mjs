@@ -156,13 +156,12 @@ function formatPriceString(val, styleIdx) {
 // =========================================================================
 
 export async function run100kProductTests() {
-    console.log('=================================================================');
-    console.log('STARTING EXHAUSTIVE 100,000 PRODUCT MATRIX ACROSS 98 STORES');
-    console.log('=================================================================');
-    const startTime = Date.now();
-
     const TOTAL_TARGET = 100000;
     const storeCount = HT.STORES.length;
+    console.log('=================================================================');
+    console.log(`STARTING EXHAUSTIVE 100,000 PRODUCT MATRIX ACROSS ${storeCount} STORES`);
+    console.log('=================================================================');
+    const startTime = Date.now();
 
     // Distribute 100,000 products:
     // Tier-1 (39 big stores): 1,450 products each = 56,550
@@ -205,7 +204,7 @@ export async function run100kProductTests() {
     }
 
     const allocatedTotal = storeAllocations.reduce((acc, s) => acc + s.count, 0);
-    console.log(`Configured 98 stores (${bigStores.length} Tier-1 at ${BIG_COUNT}, ${smallStores.length} Tier-2 at ${BASE_SMALL}-${BASE_SMALL + 1}). Total products planned: ${allocatedTotal}`);
+    console.log(`Configured ${storeCount} stores (${bigStores.length} Tier-1 at ${BIG_COUNT}, ${smallStores.length} Tier-2 at ${BASE_SMALL}-${BASE_SMALL + 1}). Total products planned: ${allocatedTotal}`);
 
     let totalTested = 0;
     const failures = [];
@@ -491,7 +490,7 @@ export async function run100kProductTests() {
     let md = `# HintaTutka 100,000 Product Benchmark & Store Matrix Report\n\n`;
     md += `**Execution Summary**\n`;
     md += `- **Total Products Tested**: ${totalTested.toLocaleString()}\n`;
-    md += `- **Supported Stores Covered**: ${storeReports.length} / 98 stores\n`;
+    md += `- **Supported Stores Covered**: ${storeReports.length} / ${storeCount} stores\n`;
     md += `- **Pass Rate**: ${(((totalTested - failures.length) / totalTested) * 100).toFixed(4)}% (${totalTested - failures.length} / ${totalTested} passed)\n`;
     md += `- **Failures Discovered**: ${failures.length}\n`;
     md += `- **Execution Time**: ${(durationMs / 1000).toFixed(2)} seconds (${itemsPerSec.toLocaleString()} products/sec)\n\n`;
@@ -508,7 +507,7 @@ export async function run100kProductTests() {
     md += `| **DIY, Tools & Hardware** | ${categoryStats.diy_tools.toLocaleString()} | ${((categoryStats.diy_tools / totalTested) * 100).toFixed(1)}% | Voltage/capacity spec retention, brand preservation |\n`;
     md += `| **Second-Hand & Recommerce** | ${categoryStats.recommerce.toLocaleString()} | ${((categoryStats.recommerce / totalTested) * 100).toFixed(1)}% | Flip arbitrage, condition tag cleaning, ROI valuation |\n\n`;
 
-    md += `## Full 98-Store Inventory & Verification Breakdown\n\n`;
+    md += `## Full ${storeCount}-Store Inventory & Verification Breakdown\n\n`;
     md += `| # | Store Name | Domain Match | Category Archetype | Tested Items | Passed | Status |\n`;
     md += `| :- | :--- | :--- | :--- | :-: | :-: | :-: |\n`;
 

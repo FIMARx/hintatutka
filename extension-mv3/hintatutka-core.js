@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         HintaTutka
 // @namespace    https://github.com/FIMARx/hintatutka
-// @version      10.12.4
-// @description  Suomen älykkäin hintatutka (v10.12.4): 107 kauppaa, auto- & mp-hintakäyrä, vuosimallikäyrä, hintaseuranta, kamerat & Firefox/LibreWolf
+// @version      11.0.0
+// @description  Suomen älykkäin hintatutka (v11.0.0): 161 kauppaa, taustahintavahti, Amazon.de/se & MPB, auto-/mp-/vene-/konevertailu, kamerat & Firefox/LibreWolf
 // @author       FIMARx
 // @icon         https://raw.githubusercontent.com/FIMARx/hintatutka/main/extension-mv3/icons/icon128.png
 // @homepageURL  https://github.com/FIMARx/hintatutka
@@ -134,6 +134,60 @@
 // @match        https://telefoto.fi/*
 // @match        https://*.kamerastore.com/*
 // @match        https://kamerastore.com/*
+// @match        https://*.rintajouppi.fi/*
+// @match        https://*.kiesi.fi/*
+// @match        https://*.vaihtokaara.fi/*
+// @match        https://*.lansiauto.fi/*
+// @match        https://*.wetteri.fi/*
+// @match        https://*.autokeskus.fi/*
+// @match        https://autot.tori.fi/*
+// @match        https://*.motored.fi/*
+// @match        https://*.bikeworld.fi/*
+// @match        https://*.biketeam.fi/*
+// @match        https://*.autodoc.fi/*
+// @match        https://*.trodo.fi/*
+// @match        https://*.skruvat.fi/*
+// @match        https://*.24mx.fi/*
+// @match        https://*.xlmoto.fi/*
+// @match        https://*.storm-motor.fi/*
+// @match        https://*.thomann.de/*
+// @match        https://*.f-musiikki.fi/*
+// @match        https://*.stpaulssound.fi/*
+// @match        https://*.hifistudio.fi/*
+// @match        https://*.mareks.fi/*
+// @match        https://*.kruunuradio.fi/*
+// @match        https://*.zalando.fi/*
+// @match        https://*.boozt.com/*
+// @match        https://*.booztlet.com/*
+// @match        https://*.aboutyou.fi/*
+// @match        https://*.sokos.fi/*
+// @match        https://*.ellos.fi/*
+// @match        https://*.marimekko.com/*
+// @match        https://*.bike-discount.de/*
+// @match        https://*.bike24.com/*
+// @match        https://*.bikeshop.fi/*
+// @match        https://*.outnorth.fi/*
+// @match        https://*.ruoto.fi/*
+// @match        https://*.retkitukku.fi/*
+// @match        https://*.ikh.fi/*
+// @match        https://*.halpahalli.fi/*
+// @match        https://*.minimani.fi/*
+// @match        https://*.stark-suomi.fi/*
+// @match        https://*.byggmax.fi/*
+// @match        https://*.kodin1.com/*
+// @match        https://*.coolshop.fi/*
+// @match        https://*.cdon.fi/*
+// @match        https://*.konsolinet.fi/*
+// @match        https://*.fitnesstukku.fi/*
+// @match        https://*.aminoporssi.fi/*
+// @match        https://*.pps-shop.fi/*
+// @match        https://*.cocopanda.fi/*
+// @match        https://*.oloapteekki.fi/*
+// @match        https://www.apple.com/fi/*
+// @match        https://www.samsung.com/fi/*
+// @match        https://www.lenovo.com/fi/*
+// @match        https://*.amazon.se/*
+// @match        https://*.mpb.com/*
 // @connect      hinta.fi
 // @connect      www.hinta.fi
 // @connect      hintaseuranta.fi
@@ -186,6 +240,30 @@
 // @connect      autotalli.com
 // @connect      www.nettimoto.com
 // @connect      nettimoto.com
+// @connect      www.nettivene.com
+// @connect      nettivene.com
+// @connect      www.nettikaravaani.com
+// @connect      nettikaravaani.com
+// @connect      www.nettikone.com
+// @connect      nettikone.com
+// @connect      www.amazon.se
+// @connect      amazon.se
+// @connect      www.mpb.com
+// @connect      mpb.com
+// @connect      www.thomann.de
+// @connect      thomann.de
+// @connect      www.karkkainen.com
+// @connect      karkkainen.com
+// @connect      www.biltema.fi
+// @connect      biltema.fi
+// @connect      www.bauhaus.fi
+// @connect      bauhaus.fi
+// @connect      www.jula.fi
+// @connect      jula.fi
+// @connect      www.xxl.fi
+// @connect      xxl.fi
+// @connect      www.mustijamirri.fi
+// @connect      mustijamirri.fi
 // @connect      workers.dev
 // @connect      raw.githubusercontent.com
 // @connect      api.github.com
@@ -202,7 +280,7 @@
     // =========================================================================
     // CONFIGURATION & THRESHOLDS
     // =========================================================================
-    const SCRIPT_VERSION = '10.12.4';
+    const SCRIPT_VERSION = '11.0.0';
     const BRAND_LOGO_SVG_MINI = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58 58" width="16" height="16" style="flex-shrink:0;display:block;"><defs><linearGradient id="htMiniBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#065f46"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="htMiniBolt" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect x="1.5" y="1.5" width="55" height="55" rx="14.5" fill="url(#htMiniBg)" stroke="#10b981" stroke-opacity="0.78" stroke-width="2.4"/><circle cx="29" cy="29" r="19.5" fill="none" stroke="#34d399" stroke-opacity="0.36" stroke-width="1.8" stroke-dasharray="4 3"/><path d="M32.5 11L18.5 31H29.5L25.5 47L40.5 26.5H29.5L32.5 11Z" fill="url(#htMiniBolt)"/></svg>`;
     const uiSvg = (paths, size = 14) => `<svg class="ufhpc-svg-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
     // Sculpted Apple SF Symbols / Linear Duotone SVG Icon System (translucent inner tint + precision stroke)
@@ -254,7 +332,8 @@
     // Crisp Vector Circular Flags (eliminates ugly/boxy Windows Chrome system flag emojis)
     const UI_FLAGS = {
         eu: '<svg class="ufhpc-svg-ico ufhpc-flag-ico" width="13.5" height="13.5" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#1d4ed8" stroke="rgba(255,255,255,0.3)" stroke-width="1"/><g fill="#facc15"><circle cx="12" cy="5.4" r="1.05"/><circle cx="15.3" cy="6.3" r="1.05"/><circle cx="17.7" cy="8.7" r="1.05"/><circle cx="18.6" cy="12" r="1.05"/><circle cx="17.7" cy="15.3" r="1.05"/><circle cx="15.3" cy="17.7" r="1.05"/><circle cx="12" cy="18.6" r="1.05"/><circle cx="8.7" cy="17.7" r="1.05"/><circle cx="6.3" cy="15.3" r="1.05"/><circle cx="5.4" cy="12" r="1.05"/><circle cx="6.3" cy="8.7" r="1.05"/><circle cx="8.7" cy="6.3" r="1.05"/></g></svg>',
-        de: '<svg class="ufhpc-svg-ico ufhpc-flag-ico" width="13.5" height="13.5" viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="htDeClip"><circle cx="12" cy="12" r="10.2"/></clipPath></defs><g clip-path="url(#htDeClip)"><rect x="1" y="1" width="22" height="7.4" fill="#18181b"/><rect x="1" y="8.4" width="22" height="7.2" fill="#dc2626"/><rect x="1" y="15.6" width="22" height="7.4" fill="#facc15"/></g><circle cx="12" cy="12" r="10.2" fill="none" stroke="rgba(148,163,184,0.38)" stroke-width="1"/></svg>'
+        de: '<svg class="ufhpc-svg-ico ufhpc-flag-ico" width="13.5" height="13.5" viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="htDeClip"><circle cx="12" cy="12" r="10.2"/></clipPath></defs><g clip-path="url(#htDeClip)"><rect x="1" y="1" width="22" height="7.4" fill="#18181b"/><rect x="1" y="8.4" width="22" height="7.2" fill="#dc2626"/><rect x="1" y="15.6" width="22" height="7.4" fill="#facc15"/></g><circle cx="12" cy="12" r="10.2" fill="none" stroke="rgba(148,163,184,0.38)" stroke-width="1"/></svg>',
+        se: '<svg class="ufhpc-svg-ico ufhpc-flag-ico" width="13.5" height="13.5" viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="htSeClip"><circle cx="12" cy="12" r="10.2"/></clipPath></defs><g clip-path="url(#htSeClip)"><rect x="1" y="1" width="22" height="22" fill="#006aa7"/><rect x="1" y="9.8" width="22" height="4.4" fill="#fecc00"/><rect x="7.8" y="1" width="4.4" height="22" fill="#fecc00"/></g><circle cx="12" cy="12" r="10.2" fill="none" stroke="rgba(148,163,184,0.38)" stroke-width="1"/></svg>'
     };
 
     const STORE_BRAND_COLORS = {
@@ -273,7 +352,20 @@
         autotie: '#0ea5e9', autotalli: '#f97316', kauto: '#0284c7', hedin: '#0f172a',
         kiesi: '#0891b2', vaihtokaara: '#7c3aed', bilar99e: '#dc2626', autolle: '#2563eb', veho: '#1e293b',
         nettimoto: '#ea580c', motored: '#dc2626', biketeam: '#0284c7', bikeworld: '#2563eb',
-        rmheino: '#1d4ed8', aarbike: '#b91c1c', loukko: '#ea580c', takatalo: '#0f766e'
+        rmheino: '#1d4ed8', aarbike: '#b91c1c', loukko: '#ea580c', takatalo: '#0f766e',
+        nettivene: '#0284c7', nettikaravaani: '#16a34a', nettikone: '#d97706',
+        thomann: '#0284c7', fmusiikki: '#dc2626', stpaulssound: '#1e293b', hifistudio: '#0f172a',
+        mareksound: '#1d4ed8', kruunuradio: '#b91c1c', zalando: '#f97316', boozt: '#0f172a',
+        booztlet: '#475569', aboutyou: '#111827', sokos: '#1e293b', ellos: '#0f172a',
+        marimekko: '#111827', bikediscount: '#dc2626', bike24: '#1d4ed8', bikeshop: '#16a34a',
+        outnorth: '#0f766e', ruoto: '#15803d', retkitukku: '#d97706', ikh: '#eab308',
+        halpahalli: '#dc2626', minimani: '#ea580c', stark: '#f59e0b', byggmax: '#16a34a',
+        kodin1: '#1e293b', coolshop: '#0284c7', konsolinet: '#7c3aed', fitnesstukku: '#dc2626',
+        aminoporssi: '#16a34a', ppsshop: '#ef4444', cocopanda: '#ec4899', oloapteekki: '#10b981',
+        autodoc: '#f97316', trodo: '#2563eb', skruvat: '#0284c7', '24mx': '#dc2626',
+        xlmoto: '#ea580c', stormmotor: '#b91c1c', lansiauto: '#0369a1', autokeskus: '#1d4ed8',
+        wetteri: '#0f766e', apple: '#111827', samsung: '#1d4ed8', lenovo: '#dc2626',
+        mpb: '#0f172a', amazonse: '#f59e0b'
     };
 
     const STORE_DOMAIN_MAP = {
@@ -320,7 +412,23 @@
         rajala: 'rajalacamera.fi', rajalaproshop: 'rajalacamera.fi', rajalacamera: 'rajalacamera.fi',
         fotonordic: 'fotonordic.fi', kameraliike: 'kameraliike.fi', fotomonza: 'fotomonza.com',
         scandinavianphoto: 'scandinavianphoto.fi', jaskamerakauppa: 'jaskamerakauppa.fi',
-        jas: 'jaskamerakauppa.fi', telefoto: 'telefoto.fi', kamerastore: 'kamerastore.com'
+        jas: 'jaskamerakauppa.fi', telefoto: 'telefoto.fi', kamerastore: 'kamerastore.com',
+        mpb: 'mpb.com', amazonse: 'amazon.se', toriautot: 'autot.tori.fi',
+        lansiauto: 'lansiauto.fi', autokeskus: 'autokeskus.fi', autodoc: 'autodoc.fi',
+        trodo: 'trodo.fi', skruvat: 'skruvat.fi', '24mx': '24mx.fi', xlmoto: 'xlmoto.fi',
+        stormmotor: 'storm-motor.fi', thomann: 'thomann.de', fmusiikki: 'f-musiikki.fi',
+        stpaulssound: 'stpaulssound.fi', hifistudio: 'hifistudio.fi', mareksound: 'mareks.fi',
+        kruunuradio: 'kruunuradio.fi', zalando: 'zalando.fi', boozt: 'boozt.com',
+        booztlet: 'booztlet.com', aboutyou: 'aboutyou.fi', sokos: 'sokos.fi',
+        ellos: 'ellos.fi', marimekko: 'marimekko.com', bikediscount: 'bike-discount.de',
+        bike24: 'bike24.com', bikeshop: 'bikeshop.fi', outnorth: 'outnorth.fi',
+        ruoto: 'ruoto.fi', retkitukku: 'retkitukku.fi', ikh: 'ikh.fi',
+        halpahalli: 'halpahalli.fi', minimani: 'minimani.fi', stark: 'stark-suomi.fi',
+        byggmax: 'byggmax.fi', kodin1: 'kodin1.com', coolshop: 'coolshop.fi',
+        konsolinet: 'konsolinet.fi', fitnesstukku: 'fitnesstukku.fi', aminoporssi: 'aminoporssi.fi',
+        ppsshop: 'pps-shop.fi', cocopanda: 'cocopanda.fi', oloapteekki: 'oloapteekki.fi',
+        applestore: 'apple.com', apple: 'apple.com', samsung: 'samsung.com', lenovo: 'lenovo.com',
+        nettivene: 'nettivene.com', nettikaravaani: 'nettikaravaani.com', nettikone: 'nettikone.com'
     };
 
     function getStoreBrandColor(storeName) {
@@ -517,9 +625,10 @@
     };
 
     // =========================================================================
-    // SUPPORTED STORES REGISTRY (77 SITES: TECH, GROCERIES, FURNITURE, DIY, SPORTS, REFURB & SECOND-HAND)
+    // SUPPORTED STORES REGISTRY (161 SITES: TECH, CAMERAS, VEHICLES, AUDIO, FASHION, CYCLING, DIY, GROCERIES, REFURB & EU)
     // =========================================================================
     const STORES = [
+        { match: 'autot.tori.fi', name: 'Tori Autot', categoryHint: 'vehicles', selectors: ['[data-testid="price"]', '.car-price', 'main .h2', '[itemprop="price"]', '.price'] },
         { match: 'tori.fi', name: 'Tori.fi (Käytetty)', isUsedSite: true, selectors: ['main .h2', '[data-testid="object-title"] ~ div .h2', 'div.h2'] },
         { match: 'vinted.fi', name: 'Vinted (Käytetty)', isUsedSite: true, selectors: ['[data-testid="item-price"] p', '[data-testid="item-price"]', '[data-testid="item-sidebar-price-container"]', 'p.web_ui__Text__subtitle', 'h1 ~ div span'] },
         { match: 'huuto.net', name: 'Huuto.net (Käytetty)', isUsedSite: true, selectors: ['[data-testid*="price" i]', '.item-price-container .price', '.price-now', '[class*="price" i]', '.price', '[itemprop="price"]'] },
@@ -646,7 +755,66 @@
         { match: 'nettimoto.com', name: 'Nettimoto', categoryHint: 'vehicles', selectors: ['.details-page-header__item-price-main', '[data-price]', '.details-page-header__item-price', '.price'] },
         { match: 'nettikaravaani.com', name: 'Nettikaravaani', categoryHint: 'vehicles', selectors: ['.details-page-header__item-price-main', '[data-price]', '.details-page-header__item-price', '.price'] },
         { match: 'nettivene.com', name: 'Nettivene', categoryHint: 'vehicles', selectors: ['.details-page-header__item-price-main', '[data-price]', '.details-page-header__item-price', '.price'] },
-        { match: 'nettikone.com', name: 'Nettikone', categoryHint: 'vehicles', selectors: ['.details-page-header__item-price-main', '[data-price]', '.details-page-header__item-price', '.price'] }
+        { match: 'nettikone.com', name: 'Nettikone', categoryHint: 'vehicles', selectors: ['.details-page-header__item-price-main', '[data-price]', '.details-page-header__item-price', '.price'] },
+        // v11.0 Expanded Vehicle & Motorbike Dealers
+        { match: 'rintajouppi.fi', name: 'J. Rinta-Jouppi', categoryHint: 'vehicles', selectors: ['.vehicle-price', '[data-price]', '.car-price', '[itemprop="price"]', '.price'] },
+        { match: 'kiesi.fi', name: 'Kiesi', categoryHint: 'vehicles', selectors: ['.car-price', '.vehicle-price', '[data-price]', '[itemprop="price"]', '.price'] },
+        { match: 'vaihtokaara.fi', name: 'Vaihtokaara', categoryHint: 'vehicles', selectors: ['.vehicle-price', '.car-price', '[data-price]', '[itemprop="price"]', '.price'] },
+        { match: 'lansiauto.fi', name: 'LänsiAuto', categoryHint: 'vehicles', selectors: ['.vehicle-price', '.car-price', '[data-testid*="price"]', '[itemprop="price"]', '.price'] },
+        { match: 'wetteri.fi', name: 'Wetteri', categoryHint: 'vehicles', selectors: ['.vehicle-price', '.car-price', '[data-price]', '[itemprop="price"]', '.price'] },
+        { match: 'autokeskus.fi', name: 'Autokeskus', categoryHint: 'vehicles', selectors: ['.vehicle-price', '.car-price', '[data-price]', '[itemprop="price"]', '.price'] },
+        { match: 'motored.fi', name: 'Motored', categoryHint: 'vehicles', selectors: ['.vehicle-price', '.price-current', '[data-price]', '[itemprop="price"]', '.price'] },
+        { match: 'bikeworld.fi', name: 'Bike World', categoryHint: 'vehicles', selectors: ['.vehicle-price', '.product-price', '[data-price]', '[itemprop="price"]', '.price'] },
+        { match: 'biketeam.fi', name: 'Biketeam', categoryHint: 'vehicles', selectors: ['.vehicle-price', '.product-price', '[data-price]', '[itemprop="price"]', '.price'] },
+        // v11.0 Auto & Moto Spare Parts / Gear
+        { match: 'autodoc.fi', name: 'Autodoc.fi', selectors: ['.product-price__price', '[data-price]', '.product-price', '[itemprop="price"]'] },
+        { match: 'trodo.fi', name: 'Trodo.fi', selectors: ['[data-price-type="finalPrice"]', '.price-box .price', '.product-price', '[itemprop="price"]'] },
+        { match: 'skruvat.fi', name: 'Skruvat.fi', selectors: ['.product-price', '[data-testid*="price"]', '[itemprop="price"]', '.price'] },
+        { match: '24mx.fi', name: '24MX', selectors: ['[data-testid*="price"]', '.m-product-price', '.product-price', '[itemprop="price"]'] },
+        { match: 'xlmoto.fi', name: 'XLmoto', selectors: ['[data-testid*="price"]', '.m-product-price', '.product-price', '[itemprop="price"]'] },
+        { match: 'storm-motor.fi', name: 'Storm Motor', selectors: ['.product-price', '.price-box .price', '[itemprop="price"]', '.price'] },
+        // v11.0 Music, Pro Audio & Hi-Fi
+        { match: 'thomann.de', name: 'Thomann', selectors: ['.price-wrapper .price', '.fx-product-price', '[itemprop="price"]', '.price'] },
+        { match: 'f-musiikki.fi', name: 'F-Musiikki', selectors: ['.product-price', '.price--current', '[itemprop="price"]', '.price'] },
+        { match: 'stpaulssound.fi', name: "St. Paul's Sound", selectors: ['.product-price', '.price-box .price', '[itemprop="price"]', '.price'] },
+        { match: 'hifistudio.fi', name: 'HifiStudio', selectors: ['.product-price', '.price-item--sale', '.price-item--regular', '[itemprop="price"]'] },
+        { match: 'mareks.fi', name: 'MarekSound', selectors: ['.product-price', '.price-box .price', '[itemprop="price"]', '.price'] },
+        { match: 'kruunuradio.fi', name: 'Kruunuradio', selectors: ['.product-price', '.price', '[itemprop="price"]'] },
+        // v11.0 Fashion, Department & Design
+        { match: 'zalando.fi', name: 'Zalando', selectors: ['[data-testid="pdp-price-container"] span', '[data-testid*="price"]', '[itemprop="price"]', '.price'] },
+        { match: 'boozt.com', name: 'Boozt', selectors: ['[data-testid*="price"]', '.product-price', '[itemprop="price"]', '.price'] },
+        { match: 'booztlet.com', name: 'Booztlet', selectors: ['[data-testid*="price"]', '.product-price', '[itemprop="price"]', '.price'] },
+        { match: 'aboutyou.fi', name: 'About You', selectors: ['[data-testid="finalPrice"]', '[data-testid*="price"]', '[itemprop="price"]', '.price'] },
+        { match: 'sokos.fi', name: 'Sokos', selectors: ['[data-testid*="price"]', '.product-price', '[itemprop="price"]', '.price'] },
+        { match: 'ellos.fi', name: 'Ellos', selectors: ['[data-testid*="price"]', '.product-price', '[itemprop="price"]', '.price'] },
+        { match: 'marimekko.com', name: 'Marimekko', selectors: ['[data-price-type="finalPrice"]', '.product-price', '[itemprop="price"]', '.price'] },
+        // v11.0 Cycling, Fishing & Outdoor
+        { match: 'bike-discount.de', name: 'Bike-Discount', categoryHint: 'sports', selectors: ['#netz-price', '.price--content', '.product--price', '[itemprop="price"]'] },
+        { match: 'bike24.com', name: 'Bike24', categoryHint: 'sports', selectors: ['.price__value', '[data-testid*="price"]', '[itemprop="price"]', '.price'] },
+        { match: 'bikeshop.fi', name: 'Bikeshop.fi', categoryHint: 'sports', selectors: ['.product-price', '.price-now', '[itemprop="price"]', '.price'] },
+        { match: 'outnorth.fi', name: 'Outnorth', categoryHint: 'sports', selectors: ['[data-testid*="price"]', '.product-price', '[itemprop="price"]', '.price'] },
+        { match: 'ruoto.fi', name: 'Ruoto', categoryHint: 'sports', selectors: ['.product-price', '.price-now', '[itemprop="price"]', '.price'] },
+        { match: 'retkitukku.fi', name: 'Retkitukku', categoryHint: 'sports', selectors: ['[data-price-type="finalPrice"]', '.product-price', '[itemprop="price"]', '.price'] },
+        // v11.0 Everyday FI, DIY, Gaming, Health, OEM Flagships & Nordic/EU Cross-Border
+        { match: 'ikh.fi', name: 'IKH', selectors: ['[data-testid*="price"]', '.product-price', '[itemprop="price"]', '.price'] },
+        { match: 'halpahalli.fi', name: 'HalpaHalli', selectors: ['[data-price-type="finalPrice"]', '.price-box .price', '[itemprop="price"]', '.price'] },
+        { match: 'minimani.fi', name: 'Minimani', selectors: ['[data-price-type="finalPrice"]', '.product-price', '[itemprop="price"]', '.price'] },
+        { match: 'stark-suomi.fi', name: 'Stark', selectors: ['[data-testid*="price"]', '.product-price', '[itemprop="price"]', '.price'] },
+        { match: 'byggmax.fi', name: 'Byggmax', selectors: ['[data-testid*="price"]', '.product-price', '[itemprop="price"]', '.price'] },
+        { match: 'kodin1.com', name: 'Kodin1', categoryHint: 'furniture', selectors: ['[data-testid*="price"]', '.product-price', '[itemprop="price"]', '.price'] },
+        { match: 'coolshop.fi', name: 'Coolshop', selectors: ['[data-testid*="price"]', '.product-price', '[itemprop="price"]', '.price'] },
+        { match: 'cdon.fi', name: 'CDON', selectors: ['[data-testid*="price"]', '.product-price', '[itemprop="price"]', '.price'] },
+        { match: 'konsolinet.fi', name: 'Konsolinet', selectors: ['.product-price', '.price-now', '[itemprop="price"]', '.price'] },
+        { match: 'fitnesstukku.fi', name: 'Fitnesstukku', categoryHint: 'grocery', selectors: ['[data-testid*="price"]', '.product-price', '[itemprop="price"]', '.price'] },
+        { match: 'aminoporssi.fi', name: 'Aminopörssi', categoryHint: 'grocery', selectors: ['.price-item--sale', '.price-item--regular', '.product-price', '[itemprop="price"]'] },
+        { match: 'pps-shop.fi', name: 'PPS-Shop', categoryHint: 'grocery', selectors: ['.product-price', '.price-box .price', '[itemprop="price"]', '.price'] },
+        { match: 'cocopanda.fi', name: 'Cocopanda', selectors: ['[data-testid*="price"]', '.product-price', '[itemprop="price"]', '.price'] },
+        { match: 'oloapteekki.fi', name: 'Olo-Apteekki', categoryHint: 'grocery', selectors: ['[data-price-type="finalPrice"]', '.product-price', '[itemprop="price"]', '.price'] },
+        { match: 'apple.com', name: 'Apple Store', selectors: ['.rf-pdp-prices-price', '.as-price-currentprice', '[data-autom="full-price"]', '[itemprop="price"]'] },
+        { match: 'samsung.com', name: 'Samsung Store', selectors: ['.pd-buying-price__new-price', '[data-testid*="price"]', '.cost-box__price-now', '[itemprop="price"]'] },
+        { match: 'lenovo.com', name: 'Lenovo Store', selectors: ['.price-title', '[data-testid*="price"]', '.saleprice', '[itemprop="price"]'] },
+        { match: 'amazon.se', name: 'Amazon.se', selectors: ['.a-price .a-offscreen', '#priceblock_ourprice', '#corePrice_feature_div .a-offscreen'] },
+        { match: 'mpb.com', name: 'MPB (Kunnostettu)', isRefurbishedSite: true, selectors: ['[data-testid*="price"]', '.product-price', '[itemprop="price"]', '.price'] }
     ];
 
     // =========================================================================
@@ -1420,10 +1588,25 @@
         );
     }
 
+    const DYNAMIC_STORE_SUFFIX_RX = (() => {
+        const parts = [];
+        for (const s of STORES) {
+            const rawName = String(s.name || '').trim();
+            const baseName = rawName.replace(/\s*\([^)]*\)\s*$/g, '').trim();
+            for (const candidate of new Set([rawName, baseName, s.match])) {
+                if (!candidate || candidate.length < 3) continue;
+                parts.push(candidate.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'));
+            }
+        }
+        parts.sort((a, b) => b.length - a.length);
+        return new RegExp(`(?:\\s+[-–—]\\s*|\\s*[|•–—]\\s*)(?:(?:Osta|Tilaa|Hae)\\s+)?(?:www\\.)?(?:${parts.join('|')})(?:\\s*\\([^)]*\\))?.*$`, 'i');
+    })();
+
     function cleanTitle(str) {
         if (!str) return '';
         return normalizeSwappedModelOrder(str)
-            .replace(/(?:\s+[-–—]\s*|\s*[|•–—]\s*)(?:(?:Osta|Tilaa|Hae)\s+)?(?:www\.)?(?:Jula|Hinta(?:\.fi)?|CS(?:\s*MEGASTORE)?|Verkkokauppa(?:\.com)?|Gigantti(?:\.fi|\s+verkkokauppa)?|Power(?:\.fi)?|Proshop(?:\.fi)?|Jimm(?:'s|s)?(?:\.fi)?|Datatronic(?:\.fi)?|Multitronic(?:\.fi)?|Tietokonekauppa|Data-Systems|Komponenttikauppa|Cruzbroker|MaxGaming|VPD|Puolenkuun(?:\s+Pelit)?|Veikon(?:\s+Kone)?|Euronics|Kärkkäinen|Prisma|Telia(?:\.fi)?|Elisa(?:\.fi)?|DNA(?:\.fi)?|HobbyHall|Bigbox|Kasuplan|Mikromafia|TeraStore|DigiDreamer|MEGASTORE|e-ville|SatShop|Dustin|Amazon(?:\.de)?|Tori(?:\.fi)?(?:\s*\([^)]*\))?|Vinted(?:\s*\([^)]*\))?|Huuto(?:\.net)?(?:\s*\([^)]*\))?|Swappie(?:\s*\([^)]*\))?|Taitonetti(?:\s*\([^)]*\))?|Fonum(?:\s*\([^)]*\))?|XXL|Varuste(?:\.net)?|Intersport|Budget\s*Sport|Scandinavian\s*Outdoor|Stadium|Partioaitta|Haglöfs|Hintaseuranta|Yliopiston\s*Apteekki|Lyko|Kicks|Musti\s*ja\s*Mirri|Zooplus|Peten\s*Koiratarvike|Adlibris|Suomalainen(?:\s*Kirjakauppa)?|Taloon(?:\.com)?|Netrauta|S-kaupat|K-Ruoka|Fiksuruoka|Matsmart|Ruohonjuuri|Tokmanni(?:\.fi)?|Puuilo|IKEA(?:\.fi)?|JYSK|Sotka|Asko|Masku|Isku|Veke|Finnish\s*Design\s*Shop|K-Rauta|Bauhaus|Motonet(?:\.fi)?|Biltema|Clas\s*Ohlson|Rusta|Stockmann|Nettiauto|Kamux|Saka|Rinta-Jouppi|Autotie|Autotalli(?:\.com)?|K-Auto|Hedin(?:\s*Automotive)?|Bilar99e|VaihtoPlus|Autolle(?:\.com)?|Veho|Delta(?:\s*Auto)?|MS-Auto|Nettimoto|Nettikaravaani|Nettivene|Nettikone|Rajala(?:\s+Pro\s+Shop|\s+Camera)?|Foto\s+Nordic|Kameraliike(?:\.fi)?|Foto\s+Monza|Scandinavian\s+Photo|JAS\s+Kamerakauppa|Telefoto|Kamerastore(?:\s*\([^)]*\))?).*$/i, '')
+            .replace(/(?:\s+[-–—]\s*|\s*[|•–—]\s*)(?:(?:Osta|Tilaa|Hae)\s+)?(?:www\.)?(?:Jula|Hinta(?:\.fi)?|CS(?:\s*MEGASTORE)?|Verkkokauppa(?:\.com)?|Gigantti(?:\.fi|\s+verkkokauppa)?|Power(?:\.fi)?|Proshop(?:\.fi)?|Jimm(?:'s|s)?(?:\.fi)?|Datatronic(?:\.fi)?|Multitronic(?:\.fi)?|Tietokonekauppa|Data-Systems|Komponenttikauppa|Cruzbroker|MaxGaming|VPD|Puolenkuun(?:\s+Pelit)?|Veikon(?:\s+Kone)?|Euronics|Kärkkäinen|Prisma|Telia(?:\.fi)?|Elisa(?:\.fi)?|DNA(?:\.fi)?|HobbyHall|Bigbox|Kasuplan|Mikromafia|TeraStore|DigiDreamer|MEGASTORE|e-ville|SatShop|Dustin|Amazon(?:\.(?:de|se))?|Tori(?:\.fi)?(?:\s*\([^)]*\))?|Vinted(?:\s*\([^)]*\))?|Huuto(?:\.net)?(?:\s*\([^)]*\))?|Swappie(?:\s*\([^)]*\))?|Taitonetti(?:\s*\([^)]*\))?|Fonum(?:\s*\([^)]*\))?|XXL|Varuste(?:\.net)?|Intersport|Budget\s*Sport|Scandinavian\s*Outdoor|Stadium|Partioaitta|Haglöfs|Hintaseuranta|Yliopiston\s*Apteekki|Lyko|Kicks|Musti\s*ja\s*Mirri|Zooplus|Peten\s*Koiratarvike|Adlibris|Suomalainen(?:\s*Kirjakauppa)?|Taloon(?:\.com)?|Netrauta|S-kaupat|K-Ruoka|Fiksuruoka|Matsmart|Ruohonjuuri|Tokmanni(?:\.fi)?|Puuilo|IKEA(?:\.fi)?|JYSK|Sotka|Asko|Masku|Isku|Veke|Finnish\s*Design\s*Shop|K-Rauta|Bauhaus|Motonet(?:\.fi)?|Biltema|Clas\s*Ohlson|Rusta|Stockmann|Nettiauto|Kamux|Saka|Rinta-Jouppi|Autotie|Autotalli(?:\.com)?|K-Auto|Hedin(?:\s*Automotive)?|Bilar99e|VaihtoPlus|Autolle(?:\.com)?|Veho|Delta(?:\s*Auto)?|MS-Auto|Nettimoto|Nettikaravaani|Nettivene|Nettikone|Rajala(?:\s+Pro\s+Shop|\s+Camera)?|Foto\s+Nordic|Kameraliike(?:\.fi)?|Foto\s+Monza|Scandinavian\s+Photo|JAS\s+Kamerakauppa|Telefoto|Kamerastore(?:\s*\([^)]*\))?).*$/i, '')
+            .replace(DYNAMIC_STORE_SUFFIX_RX, '')
             .replace(/^(Myydään|M:|ALE)\s+/i, '')
             .replace(/\s+/g, ' ')
             .trim();
@@ -1658,7 +1841,8 @@
             .replace(/^(?:Myydään|M|O|Ostetaan|Tuote|ALE)\s*:\s*/i, '');
 
         // Strip store name suffix (e.g. " - Verkkokauppa.com", " | Jimm's", " - Tori.fi (Käytetty)")
-        s = s.replace(/\s+[-|•–]\s*(?:Jula|Hinta(?:\.fi)?|CS(?:\s*MEGASTORE)?|Verkkokauppa(?:\.com)?|Gigantti(?:\.fi|\s+verkkokauppa)?|Power(?:\.fi)?|Proshop(?:\.fi)?|Jimm(?:'s|s)?(?:\.fi)?|Datatronic(?:\.fi)?|Multitronic(?:\.fi)?|Tietokonekauppa|Data-Systems|Komponenttikauppa|Cruzbroker|MaxGaming|VPD|Puolenkuun(?:\s+Pelit)?|Veikon(?:\s+Kone)?|Euronics|Kärkkäinen|Prisma|Telia(?:\.fi)?|Elisa(?:\.fi)?|DNA(?:\.fi)?|HobbyHall|Bigbox|Kasuplan|Mikromafia|TeraStore|DigiDreamer|MEGASTORE|e-ville|SatShop|Dustin|Amazon(?:\.de)?|Tori(?:\.fi)?(?:\s*\([^)]*\))?|Vinted(?:\s*\([^)]*\))?|Huuto(?:\.net)?(?:\s*\([^)]*\))?|Swappie(?:\s*\([^)]*\))?|Taitonetti(?:\s*\([^)]*\))?|Fonum(?:\s*\([^)]*\))?|XXL|Varuste(?:\.net)?|Intersport|Budget\s*Sport|Scandinavian\s*Outdoor|Stadium|Partioaitta|Haglöfs|Hintaseuranta|Yliopiston\s*Apteekki|Lyko|Kicks|Musti\s*ja\s*Mirri|Zooplus|Peten\s*Koiratarvike|Adlibris|Suomalainen(?:\s*Kirjakauppa)?|Taloon(?:\.com)?|Netrauta|S-kaupat|K-Ruoka|Fiksuruoka|Matsmart|Ruohonjuuri|Tokmanni(?:\.fi)?|Puuilo|IKEA(?:\.fi)?|JYSK|Sotka|Asko|Masku|Isku|Veke|Finnish\s*Design\s*Shop|K-Rauta|Bauhaus|Motonet(?:\.fi)?|Biltema|Clas\s*Ohlson|Rusta|Stockmann|Nettiauto|Kamux|Saka|Rinta-Jouppi|Autotie|Autotalli(?:\.com)?|K-Auto|Hedin(?:\s*Automotive)?|Bilar99e|VaihtoPlus|Autolle(?:\.com)?|Veho|Delta(?:\s*Auto)?|MS-Auto|Nettimoto|Nettikaravaani|Nettivene|Nettikone|Rajala(?:\s+Pro\s+Shop|\s+Camera)?|Foto\s+Nordic|Kameraliike(?:\.fi)?|Foto\s+Monza|Scandinavian\s+Photo|JAS\s+Kamerakauppa|Telefoto|Kamerastore(?:\s*\([^)]*\))?).*$/i, '');
+        s = s.replace(/\s+[-|•–]\s*(?:Jula|Hinta(?:\.fi)?|CS(?:\s*MEGASTORE)?|Verkkokauppa(?:\.com)?|Gigantti(?:\.fi|\s+verkkokauppa)?|Power(?:\.fi)?|Proshop(?:\.fi)?|Jimm(?:'s|s)?(?:\.fi)?|Datatronic(?:\.fi)?|Multitronic(?:\.fi)?|Tietokonekauppa|Data-Systems|Komponenttikauppa|Cruzbroker|MaxGaming|VPD|Puolenkuun(?:\s+Pelit)?|Veikon(?:\s+Kone)?|Euronics|Kärkkäinen|Prisma|Telia(?:\.fi)?|Elisa(?:\.fi)?|DNA(?:\.fi)?|HobbyHall|Bigbox|Kasuplan|Mikromafia|TeraStore|DigiDreamer|MEGASTORE|e-ville|SatShop|Dustin|Amazon(?:\.(?:de|se))?|Tori(?:\.fi)?(?:\s*\([^)]*\))?|Vinted(?:\s*\([^)]*\))?|Huuto(?:\.net)?(?:\s*\([^)]*\))?|Swappie(?:\s*\([^)]*\))?|Taitonetti(?:\s*\([^)]*\))?|Fonum(?:\s*\([^)]*\))?|XXL|Varuste(?:\.net)?|Intersport|Budget\s*Sport|Scandinavian\s*Outdoor|Stadium|Partioaitta|Haglöfs|Hintaseuranta|Yliopiston\s*Apteekki|Lyko|Kicks|Musti\s*ja\s*Mirri|Zooplus|Peten\s*Koiratarvike|Adlibris|Suomalainen(?:\s*Kirjakauppa)?|Taloon(?:\.com)?|Netrauta|S-kaupat|K-Ruoka|Fiksuruoka|Matsmart|Ruohonjuuri|Tokmanni(?:\.fi)?|Puuilo|IKEA(?:\.fi)?|JYSK|Sotka|Asko|Masku|Isku|Veke|Finnish\s*Design\s*Shop|K-Rauta|Bauhaus|Motonet(?:\.fi)?|Biltema|Clas\s*Ohlson|Rusta|Stockmann|Nettiauto|Kamux|Saka|Rinta-Jouppi|Autotie|Autotalli(?:\.com)?|K-Auto|Hedin(?:\s*Automotive)?|Bilar99e|VaihtoPlus|Autolle(?:\.com)?|Veho|Delta(?:\s*Auto)?|MS-Auto|Nettimoto|Nettikaravaani|Nettivene|Nettikone|Rajala(?:\s+Pro\s+Shop|\s+Camera)?|Foto\s+Nordic|Kameraliike(?:\.fi)?|Foto\s+Monza|Scandinavian\s+Photo|JAS\s+Kamerakauppa|Telefoto|Kamerastore(?:\s*\([^)]*\))?).*$/i, '')
+            .replace(DYNAMIC_STORE_SUFFIX_RX, '');
 
         // Strip Amazon / marketplace marketing description clauses after ':' or ';' when prefix has >= 2 words
         const colonIdx = s.search(/\s*[:;]\s*/);
@@ -2784,9 +2968,9 @@
     // =========================================================================
     // SMART PRODUCT PAGE DETECTION & METADATA EXTRACTION
     // =========================================================================
-    function isNonProductPath() {
-        const host = location.hostname.toLowerCase();
-        const p = location.pathname.toLowerCase();
+    function isNonProductPath(customPath = null, customHost = null) {
+        const host = String(customHost || location.hostname || '').toLowerCase();
+        const p = String(customPath || location.pathname || '').toLowerCase();
 
         if (host.includes('jimms.fi')) {
             return !/\/product\/show\//i.test(p);
@@ -2848,6 +3032,9 @@
         if (host.includes('kamux.fi') || host.includes('saka.fi')) {
             return !/\/vaihtoautot?\/(?:.*?\d{4,}|.*?[a-zåäö]{2,3}-\d{1,3}(?:\/|$))/i.test(p);
         }
+        if (host.includes('autot.tori.fi')) {
+            return !/[/-]\d{5,}(?:\/|$)/i.test(p);
+        }
         if (host.includes('tori.fi')) {
             return !/\/recommerce\/forsale\/item\/\d+/i.test(p);
         }
@@ -2880,6 +3067,30 @@
         }
         if (host.includes('scandinavianphoto.fi')) {
             return !/-\d{5,}(?:\/|$)/i.test(p);
+        }
+        if (host.includes('apple.com')) {
+            return !/\/fi\/shop\/(?:buy-|product\/)/i.test(p);
+        }
+        if (host.includes('samsung.com')) {
+            return !/\/fi\/[^/]+\/[^/]+/i.test(p) || /\/fi\/(?:offer|support|explore|business|apps|smartthings|members|info)(?:\/|$)/i.test(p);
+        }
+        if (host.includes('lenovo.com')) {
+            return !/\/fi\/fi\/p\//i.test(p);
+        }
+        if (host.includes('thomann.de')) {
+            return !/\.html?$/i.test(p) || /\/(?:index|cat_|search_dir)/i.test(p);
+        }
+        if (host.includes('amazon.se') || host.includes('amazon.de')) {
+            return !/\/(?:dp|gp\/product)\//i.test(p);
+        }
+        if (host.includes('mpb.com')) {
+            return !/\/product\//i.test(p);
+        }
+        if (host.includes('zalando.fi')) {
+            return !/\.html$/i.test(p);
+        }
+        if (host.includes('nettivene.com') || host.includes('nettikaravaani.com') || host.includes('nettikone.com')) {
+            return !/\/\d{5,}\b/i.test(p);
         }
 
         if (p === '/' || /^\/(fi|en|sv)\/?$/.test(p)) return true;
@@ -3628,16 +3839,28 @@
     }
 
     function detectVehicleKind(vData, rawTitle = '', host = '', docText = '') {
-        if (vData?.vehicleKind === 'motorcycle' || vData?.vehicleKind === 'car') {
+        if (['motorcycle', 'car', 'boat', 'caravan', 'machinery'].includes(vData?.vehicleKind)) {
             return vData.vehicleKind;
         }
         const h = String(host || (typeof location !== 'undefined' ? location.hostname : '')).toLowerCase();
         if (h.includes('nettimoto.com')) return 'motorcycle';
+        if (h.includes('nettivene.com')) return 'boat';
+        if (h.includes('nettikaravaani.com')) return 'caravan';
+        if (h.includes('nettikone.com')) return 'machinery';
 
         const brandLow = String(vData?.brand || '').trim().toLowerCase();
         if (brandLow && MOTORBIKE_ONLY_MAKES.has(brandLow)) return 'motorcycle';
 
         const combined = `${rawTitle || ''} ${vData?.makeModel || ''} ${vData?.engine || ''} ${vData?.bodyType || ''} ${vData?.driveType || ''}`;
+        if (/\b(?:moottorivene|purjevene|pulpettivene|daycruiser|bowrider|vesijetti|kumivene|soutuvene|buster|yamarin|silver\s+hawk|amt\s+\d|finnmaster|bella\s+\d|axopar|saxdor|sea-doo|waverunner)\b/i.test(combined)) {
+            return 'boat';
+        }
+        if (/\b(?:matkailuauto|asuntovaunu|matkailuvaunu|retkeilyauto|caravan|motorhome|campervan|hobby\s+\d{3}|adria\s+(?:coral|matrix|alpina|adora|twin)|dethleffs|burstner|bürstner|knaus|hymer|carado|sunlight|solifer|kabe)\b/i.test(combined)) {
+            return 'caravan';
+        }
+        if (/\b(?:traktori|kaivinkone|pyöräkuormaaja|kuormaaja|metsäkone|puimuri|maatalouskone|trukki|kurottaja|henkilönostin|valtra|john\s+deere|massey\s+ferguson|new\s+holland|fendt|kubota|avant\s+\d|bobcat|caterpillar|komatsu|hitachi\s+zx|ponsse)\b/i.test(combined)) {
+            return 'machinery';
+        }
         if (/\b(?:moottoripyörä|motorcycle|skootteri|mopo|enduro|motocross|ketjuveto|hihnaveto|kardaaniveto|4-tahti|2-tahti)\b/i.test(combined)) {
             return 'motorcycle';
         }
@@ -4009,12 +4232,16 @@
         return reModel.test(candTextRaw);
     }
 
-    function parseNettimotoListingsHtml(html) {
+    function parseNettixListingsHtml(html, portalCfg = {}) {
         if (!html || typeof html !== 'string') return [];
+        const source = portalCfg.source || 'Nettimoto';
+        const baseUrl = (portalCfg.baseUrl || 'https://www.nettimoto.com').replace(/\/$/, '');
+        const defaultBodyType = portalCfg.defaultBodyType || 'Moottoripyörä';
+        const maxPrice = portalCfg.maxPrice || 250000;
+        const isMotoPortal = source === 'Nettimoto';
         const results = [];
         const seenIds = new Set();
 
-        // 1. Primary: Nettimoto data-datalayer cards (exact item_id, brand, variant, seller, year, price, mileage + card cc/href)
         const dlRe = /data-datalayer="([^"]*item_vehicle_price[^"]*)"/g;
         const matches = [...html.matchAll(dlRe)];
         for (let i = 0; i < matches.length; i++) {
@@ -4026,7 +4253,7 @@
                 continue;
             }
             const price = Number(dl?.item_vehicle_price);
-            if (!Number.isFinite(price) || price < 300 || price > 250000) continue;
+            if (!Number.isFinite(price) || price < 300 || price > maxPrice) continue;
 
             const adId = dl.item_id ? String(dl.item_id) : null;
             if (adId && seenIds.has(adId)) continue;
@@ -4036,7 +4263,7 @@
             const blockEnd = (i + 1 < matches.length) ? Math.min(matches[i + 1].index, blockStart + 4500) : (blockStart + 4500);
             const snippet = html.slice(blockStart, blockEnd);
             const hrefMatch = snippet.match(/href="(\/[a-z0-9-]+\/[a-z0-9-]+\/\d{5,})"/i);
-            const url = hrefMatch ? `https://www.nettimoto.com${hrefMatch[1]}` : (adId ? `https://www.nettimoto.com/${adId}` : 'https://www.nettimoto.com');
+            const url = hrefMatch ? `${baseUrl}${hrefMatch[1]}` : (adId ? `${baseUrl}/${adId}` : baseUrl);
 
             const plainCard = snippet
                 .replace(/<script[\s\S]*?<\/script>/gi, '')
@@ -4047,19 +4274,33 @@
                 .replace(/\s+/g, ' ')
                 .trim();
 
-            const ccMatch = plainCard.match(/\b(\d{2,4})\s*(?:cm³|cm3|cc)(?![a-z0-9äöå])/i);
-            const engineCc = ccMatch ? parseInt(ccMatch[1], 10) : extractEngineDisplacementCc(`${dl.item_name || ''} ${plainCard.slice(0, 180)}`);
+            const ccMatch = isMotoPortal ? plainCard.match(/\b(\d{2,4})\s*(?:cm³|cm3|cc)(?![a-z0-9äöå])/i) : null;
+            const engineCc = isMotoPortal
+                ? (ccMatch ? parseInt(ccMatch[1], 10) : extractEngineDisplacementCc(`${dl.item_name || ''} ${plainCard.slice(0, 180)}`))
+                : null;
+            const hoursMatch = !isMotoPortal ? plainCard.match(/\b(\d{1,3}(?:[\s\u00A0]\d{3})*|\d{1,5})\s*(?:h|tuntia|ajotuntia)\b/i) : null;
+            const operatingHours = hoursMatch ? parseInt(hoursMatch[1].replace(/\s+/g, ''), 10) : null;
+            const lenMatch = source === 'Nettivene' ? plainCard.match(/\b(\d{1,2}[.,]\d{1,2})\s*m\b/i) : null;
+            const hpMatch = !isMotoPortal ? plainCard.match(/\b(\d{2,4})\s*(?:hv|hp)\b/i) : null;
+
             const year = Number(dl.item_year_model);
             const mileage = Number(dl.item_mileage);
             const dealer = String(dl.item_seller || 'Yksityinen myyjä').trim();
             const isAuction = /\b(?:huutokaupat\.com|huutokaupalla|huutokauppa|tarjouskauppa)\b/i.test(`${plainCard.slice(0, 260)} ${dealer}`);
-            // Only extract license plate when explicitly labeled (NEVER scan bare model names like MT-07, MT-09, CX-30, ZX-10 as plates!)
             const plateMatch = plainCard.match(/(?:rekisterinumero|rekisteritunnus|rek\.?\s*nro)\s*[:\s]+([A-ZÅÄÖ]{2,3}-\d{1,3}|\d{2,3}-[A-ZÅÄÖ]{2,3})\b/i);
             const regPlateNorm = plateMatch ? normalizeRegPlate(plateMatch[1]) : null;
             const regPlate = regPlateNorm ? formatRegPlate(regPlateNorm) : null;
 
+            const specLabel = isMotoPortal
+                ? (engineCc ? `${engineCc} cm³` : '')
+                : [
+                    lenMatch ? `${lenMatch[1].replace('.', ',')} m` : null,
+                    hpMatch ? `${hpMatch[1]} hv` : null,
+                    operatingHours !== null ? `${operatingHours} h` : null
+                ].filter(Boolean).join(' · ');
+
             results.push({
-                source: 'Nettimoto',
+                source,
                 listingId: adId,
                 brand: String(dl.item_brand || '').trim(),
                 model: String(dl.item_variant || '').trim(),
@@ -4068,11 +4309,12 @@
                 location: '',
                 price: Math.round(price),
                 year: (Number.isFinite(year) && year >= 1970 && year <= 2035) ? year : null,
-                mileage: (Number.isFinite(mileage) && mileage >= 0 && mileage <= 500000) ? Math.round(mileage) : null,
+                mileage: (Number.isFinite(mileage) && mileage >= 0 && mileage <= 1500000) ? Math.round(mileage) : null,
+                operatingHours,
                 engineCc: (engineCc && engineCc >= 45 && engineCc <= 2600) ? engineCc : null,
-                fuel: engineCc ? `${engineCc} cm³` : '',
+                fuel: specLabel,
                 transmission: '',
-                bodyType: String(dl.item_category || 'Moottoripyörä').trim(),
+                bodyType: String(dl.item_category || defaultBodyType).trim(),
                 regPlate,
                 regPlateNorm,
                 vin: null,
@@ -4081,46 +4323,47 @@
             });
         }
 
-        // 2. Fallback: Schema.org JSON-LD CollectionPage -> mainEntity.itemListElement (if data-datalayer absent)
         if (results.length === 0) {
             const scriptRe = /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
             let sm;
             while ((sm = scriptRe.exec(html)) !== null) {
                 try {
                     const parsed = JSON.parse(sm[1].trim());
-                    const els = parsed?.mainEntity?.itemListElement;
+                    const els = parsed?.mainEntity?.itemListElement || parsed?.itemListElement;
                     if (!Array.isArray(els)) continue;
                     for (const entry of els) {
                         const item = entry?.item || entry;
                         const price = Number(item?.offers?.price);
-                        if (!Number.isFinite(price) || price < 300 || price > 250000) continue;
+                        if (!Number.isFinite(price) || price < 300 || price > maxPrice) continue;
                         const url = String(item.url || '').trim();
                         const idM = url.match(/\/(\d{5,})(?:\/|\?|$)/);
                         const adId = idM ? idM[1] : null;
                         if (adId && seenIds.has(adId)) continue;
                         if (adId) seenIds.add(adId);
                         const title = String(item.name || '').replace(/\s+/g, ' ').trim();
-                        const yrM = title.match(/\((19\d{2}|20\d{2})\)/);
+                        const yrM = title.match(/\((19\d{2}|20\d{2})\)/) || title.match(/\b(19[89]\d|20[0-3]\d)\b/);
+                        const hrsM = !isMotoPortal ? title.match(/\b(\d{1,5})\s*(?:h|tuntia|ajotuntia)\b/i) : null;
                         const concise = extractConciseVehicleQuery(title);
                         results.push({
-                            source: 'Nettimoto',
+                            source,
                             listingId: adId,
                             brand: concise.brand || '',
                             model: concise.model || '',
                             title,
-                            dealer: 'Nettimoto',
+                            dealer: source,
                             location: '',
                             price: Math.round(price),
                             year: yrM ? parseInt(yrM[1], 10) : null,
                             mileage: null,
-                            engineCc: extractEngineDisplacementCc(title),
+                            operatingHours: hrsM ? parseInt(hrsM[1], 10) : null,
+                            engineCc: isMotoPortal ? extractEngineDisplacementCc(title) : null,
                             fuel: '',
                             transmission: '',
-                            bodyType: 'Moottoripyörä',
+                            bodyType: defaultBodyType,
                             regPlate: null,
                             regPlateNorm: null,
                             vin: null,
-                            url: url || 'https://www.nettimoto.com',
+                            url: url || baseUrl,
                             isAuction: /\b(?:huutokaupat\.com|huutokaupalla|huutokauppa)\b/i.test(title)
                         });
                     }
@@ -4129,6 +4372,22 @@
         }
 
         return results;
+    }
+
+    function parseNettimotoListingsHtml(html) {
+        return parseNettixListingsHtml(html, { source: 'Nettimoto', baseUrl: 'https://www.nettimoto.com', defaultBodyType: 'Moottoripyörä', maxPrice: 250000 });
+    }
+
+    function parseNettiveneListingsHtml(html) {
+        return parseNettixListingsHtml(html, { source: 'Nettivene', baseUrl: 'https://www.nettivene.com', defaultBodyType: 'Vene', maxPrice: 2500000 });
+    }
+
+    function parseNettikaravaaniListingsHtml(html) {
+        return parseNettixListingsHtml(html, { source: 'Nettikaravaani', baseUrl: 'https://www.nettikaravaani.com', defaultBodyType: 'Matkailuajoneuvo', maxPrice: 600000 });
+    }
+
+    function parseNettikoneListingsHtml(html) {
+        return parseNettixListingsHtml(html, { source: 'Nettikone', baseUrl: 'https://www.nettikone.com', defaultBodyType: 'Työkone', maxPrice: 2000000 });
     }
 
     function parseAutotieListingsHtml(html, baseUrl = 'https://www.autotie.fi') {
@@ -4281,15 +4540,17 @@
 
     function filterAndRankComparableVehicles(rawListings, vData, currentPrice = null, currentPageUrl = '') {
         const list = Array.isArray(rawListings) ? rawListings : [];
-        const isMoto = detectVehicleKind(vData) === 'motorcycle';
+        const vehicleKind = detectVehicleKind(vData);
+        const isMoto = vehicleKind === 'motorcycle';
+        const isNonCar = vehicleKind !== 'car';
         const targetPlateNorm = normalizeRegPlate(vData?.regPlate);
         const targetVin = vData?.vin ? String(vData.vin).trim().toUpperCase() : null;
         const targetSellerNorm = String(vData?.seller || '').toLowerCase().replace(/[^a-z0-9äöå]/g, '');
         const targetYear = Number.isFinite(Number(vData?.year)) ? Number(vData.year) : null;
         const targetKm = Number.isFinite(Number(vData?.mileage)) ? Number(vData.mileage) : null;
-        const targetFuelFam = isMoto ? null : normalizeVehicleFuelFamily(`${vData?.fuel || ''} ${vData?.engine || ''}`);
+        const targetFuelFam = isNonCar ? null : normalizeVehicleFuelFamily(`${vData?.fuel || ''} ${vData?.engine || ''}`);
         const cleanCurrentUrl = String(currentPageUrl || (typeof location !== 'undefined' ? location.href : '')).split('?')[0].toLowerCase();
-        const urlIdMatch = cleanCurrentUrl.match(/\/(\d{6,})(?:\/|$)/);
+        const urlIdMatch = cleanCurrentUrl.match(/\/(\d{5,})(?:\/|$)/);
         const targetListingId = vData?.listingId ? String(vData.listingId) : (urlIdMatch ? urlIdMatch[1] : null);
 
         let samePlateFilteredCount = 0;
@@ -4298,7 +4559,7 @@
         const dedupedMap = new Map();
 
         for (const item of list) {
-            if (!item || !Number.isFinite(item.price) || item.price < 300 || item.price > 500000) continue;
+            if (!item || !Number.isFinite(item.price) || item.price < 300 || item.price > 2500000) continue;
 
             // 1. Exclude auction-only placeholder listings (e.g. Huutokaupat.com dummy bids)
             if (item.isAuction) {
@@ -4435,7 +4696,7 @@
 
         // 6. Fuel-family cohort preference for cars (e.g. compare Diesel to Diesel when ≥ 2 same-fuel cars exist)
         let sameFuelFiltered = false;
-        if (!isMoto && targetFuelFam && candidates.length >= 3) {
+        if (!isNonCar && targetFuelFam && candidates.length >= 3) {
             const sameFuel = candidates.filter(c => normalizeVehicleFuelFamily(`${c.fuel} ${c.title}`) === targetFuelFam);
             if (sameFuel.length >= 2) {
                 candidates = sameFuel;
@@ -4455,12 +4716,13 @@
             stockStatus: 'instock',
             stockLabel: `${c.year || ''} ${c.mileage !== null ? formatKm(c.mileage) : ''} ${c.fuel || ''}`.trim(),
             isVehicleOffer: true,
-            vehicleKind: isMoto ? 'motorcycle' : 'car',
+            vehicleKind,
             source: c.source,
             title: c.title,
             location: c.location,
             year: c.year,
             mileage: c.mileage,
+            operatingHours: c.operatingHours ?? null,
             engineCc: c.engineCc || null,
             fuel: c.fuel,
             transmission: c.transmission,
@@ -4486,7 +4748,7 @@
                     yearWindow,
                     marketByYear,
                     mileageFairPrice: null,
-                    vehicleKind: isMoto ? 'motorcycle' : 'car'
+                    vehicleKind
                 }
             };
         }
@@ -4539,7 +4801,7 @@
                 yearWindow,
                 marketByYear,
                 mileageFairPrice,
-                vehicleKind: isMoto ? 'motorcycle' : 'car'
+                vehicleKind
             }
         };
     }
@@ -4744,9 +5006,56 @@
     }
 
     async function fetchComparableVehicles(vData, currentPrice = null, bypassCache = false) {
-        const isMoto = detectVehicleKind(vData) === 'motorcycle';
+        const vehicleKind = detectVehicleKind(vData);
+        const isMoto = vehicleKind === 'motorcycle';
         const plateNorm = normalizeRegPlate(vData?.regPlate) || 'noplate';
         const targetYear = Number.isFinite(Number(vData?.year)) ? Number(vData.year) : null;
+
+        // 1b. Boats (Nettivene), Campers/RVs (Nettikaravaani) & Machinery (Nettikone) NettiX Pipeline
+        if (vehicleKind === 'boat' || vehicleKind === 'caravan' || vehicleKind === 'machinery') {
+            const portalMeta = vehicleKind === 'boat'
+                ? { domain: 'https://www.nettivene.com', parser: parseNettiveneListingsHtml, prefix: 'boat' }
+                : (vehicleKind === 'caravan'
+                    ? { domain: 'https://www.nettikaravaani.com', parser: parseNettikaravaaniListingsHtml, prefix: 'caravan' }
+                    : { domain: 'https://www.nettikone.com', parser: parseNettikoneListingsHtml, prefix: 'machinery' });
+            const slugs = buildVehiclePortalSlugs(vData, vData?.makeModel || '');
+            if (!slugs.rawMake || !slugs.rawModel) {
+                return { offers: [], stats: null };
+            }
+            const cacheKey = `${portalMeta.prefix}_cmp_v1_${slugs.makeSlug}_${slugs.modelSlug}_${targetYear || 'any'}_${vData?.listingId || plateNorm}`;
+            if (!bypassCache) {
+                const cached = getCached(cacheKey);
+                if (cached && Array.isArray(cached.offers)) return cached;
+            }
+            const fetchNettix = async (url) => {
+                try {
+                    const res = await gmFetch(url, 'text/html,application/xhtml+xml', 7000);
+                    return portalMeta.parser(res?.text || '');
+                } catch (_) {
+                    return [];
+                }
+            };
+            const basePath = `${portalMeta.domain}/${slugs.makeSlug}/${slugs.modelSlug}`;
+            const primaryUrl = targetYear ? `${basePath}?yearFrom=${targetYear - 4}&yearTo=${targetYear + 4}` : basePath;
+            let rawList = await fetchNettix(primaryUrl);
+            let result = filterAndRankComparableVehicles(rawList, { ...vData, vehicleKind }, currentPrice);
+            if (result.offers.length < 3 && targetYear) {
+                const wideRaw = await fetchNettix(basePath);
+                if (wideRaw.length > 0) {
+                    const wideRes = filterAndRankComparableVehicles([...rawList, ...wideRaw], { ...vData, vehicleKind }, currentPrice);
+                    if (wideRes.offers.length > result.offers.length) result = wideRes;
+                }
+            }
+            if (result.offers.length < 2) {
+                const makeWide = await fetchNettix(`${portalMeta.domain}/${slugs.makeSlug}`);
+                if (makeWide.length > 0) {
+                    const merged = filterAndRankComparableVehicles([...rawList, ...makeWide], { ...vData, vehicleKind }, currentPrice);
+                    if (merged.offers.length > result.offers.length) result = merged;
+                }
+            }
+            if (result.offers.length > 0) setCached(cacheKey, result);
+            return result;
+        }
 
         // 1. Motorbike Comparable Pipeline (Nettimoto.com with server year + displacement filters + wider retry)
         if (isMoto) {
@@ -4899,6 +5208,15 @@
         const nettimotoUrl = (motoSlugs.rawMake && motoSlugs.rawModel)
             ? `https://www.nettimoto.com/${motoSlugs.makeSlug}/${motoSlugs.modelSlug}`
             : `https://www.nettimoto.com/hakutulokset?q=${q}`;
+        const nettiveneUrl = (slugs.rawMake && slugs.rawModel)
+            ? `https://www.nettivene.com/${slugs.makeSlug}/${slugs.modelSlug}`
+            : `https://www.nettivene.com/hakutulokset?q=${q}`;
+        const nettikaravaaniUrl = (slugs.rawMake && slugs.rawModel)
+            ? `https://www.nettikaravaani.com/${slugs.makeSlug}/${slugs.modelSlug}`
+            : `https://www.nettikaravaani.com/hakutulokset?q=${q}`;
+        const nettikoneUrl = (slugs.rawMake && slugs.rawModel)
+            ? `https://www.nettikone.com/${slugs.makeSlug}/${slugs.modelSlug}`
+            : `https://www.nettikone.com/hakutulokset?q=${q}`;
         return {
             vehicleKind,
             hedinUrl: `https://www.hedinautomotive.fi/vaihtoautot/?search=${q}`,
@@ -4911,6 +5229,9 @@
             autotalliUrl,
             autotieUrl,
             nettimotoUrl,
+            nettiveneUrl,
+            nettikaravaaniUrl,
+            nettikoneUrl,
             toriAutotUrl: `https://www.tori.fi/recommerce/forsale/search?q=${q}&category=car`,
             toriMotoUrl: `https://www.tori.fi/recommerce/forsale/search?q=${q}&sub_category=1.90.20`,
             motoredUrl: `https://motored.fi/moottoripyorat/?search=${q}`,
@@ -5595,7 +5916,24 @@
     }
 
     function buildVehicleHistorySectionHtml(vData, offers, vStats, currentPrice, theme, lang = 'fi', activeSubTab = null, priceSnapshots = null) {
-        const isMoto = (vData?.vehicleKind === 'motorcycle') || (vStats?.vehicleKind === 'motorcycle');
+        const vehicleKind = vData?.vehicleKind || vStats?.vehicleKind || detectVehicleKind(vData);
+        const isMoto = vehicleKind === 'motorcycle';
+        const portalSrcLabel = vehicleKind === 'motorcycle'
+            ? 'Nettimoto'
+            : (vehicleKind === 'boat'
+                ? 'Nettivene'
+                : (vehicleKind === 'caravan'
+                    ? 'Nettikaravaani'
+                    : (vehicleKind === 'machinery' ? 'Nettikone' : 'Autotie · Autotalli')));
+        const thisVehicleNoun = vehicleKind === 'motorcycle'
+            ? (lang === 'en' ? 'This bike' : 'Tämä pyörä')
+            : (vehicleKind === 'boat'
+                ? (lang === 'en' ? 'This boat' : 'Tämä vene')
+                : (vehicleKind === 'caravan'
+                    ? (lang === 'en' ? 'This camper' : 'Tämä karavaani')
+                    : (vehicleKind === 'machinery'
+                        ? (lang === 'en' ? 'This machine' : 'Tämä kone')
+                        : (lang === 'en' ? 'This car' : 'Tämä auto'))));
         const list = Array.isArray(offers) ? offers : [];
         // Sort all comparable offers ascending by price (cheapest -> priciest) for a crisp, zero-overlap market curve
         const marketCurvePts = list
@@ -5653,7 +5991,7 @@
                     <div class="ufhpc-vhc-top-left">
                         <span class="ufhpc-chart-title" style="display:inline-flex;align-items:center;gap:5px;">${UI_ICONS.chart} ${lang === 'en' ? 'Market Chart' : 'Markkinakäyrä'}</span>
                     </div>
-                    <span class="ufhpc-vhc-src-pill">${isMoto ? 'Nettimoto' : 'Autotie · Autotalli'}</span>
+                    <span class="ufhpc-vhc-src-pill">${portalSrcLabel}</span>
                 </div>
                 <div class="ufhpc-chart-kpis ufhpc-vhc-kpis-slim">
                     <div class="ufhpc-chart-kpi">
@@ -5761,7 +6099,7 @@
                 curTagY = Math.max(padTop + 7.5, Math.min(baseY - 7.5, curY));
             }
 
-            const thisLabel = isMoto ? (lang === 'en' ? 'This bike' : 'Tämä pyörä') : (lang === 'en' ? 'This car' : 'Tämä auto');
+            const thisLabel = thisVehicleNoun;
 
             bodyHtml = `
                 <div class="ufhpc-vhc-stage" id="ufhpc-veh-chart-stage" data-chart-mode="cloud">
@@ -5895,7 +6233,7 @@
                 }
             }
 
-            const thisLabel = isMoto ? (lang === 'en' ? 'This bike' : 'Tämä pyörä') : (lang === 'en' ? 'This car' : 'Tämä auto');
+            const thisLabel = thisVehicleNoun;
 
             bodyHtml = `
                 <div class="ufhpc-vhc-stage" id="ufhpc-veh-chart-stage" data-chart-mode="years">
@@ -8830,17 +9168,116 @@
         return { query: queries[0] || '', items: [] };
     }
 
+    function parseMpbSearchHtml(html, targetName, refPrice = null) {
+        if (!html || typeof html !== 'string' || html.length < 200) return [];
+        const items = [];
+        const seen = new Set();
+
+        const pushCandidate = (title, price, url, cond = '') => {
+            const cleanTitle = decodeBasicHtmlEntities(String(title || '')).trim();
+            const numPrice = typeof price === 'number' ? price : parsePriceNumber(String(price || ''));
+            if (!cleanTitle || !Number.isFinite(numPrice) || numPrice < 35) return;
+            if (refPrice && refPrice > 80 && (numPrice < refPrice * 0.20 || numPrice > refPrice * 1.45)) return;
+            const compat = evaluateSpecCompatibility(targetName, cleanTitle);
+            if (compat.hasHardConflict) return;
+            if (!doesItemMatchQueryWords(cleanTitle, targetName)) return;
+            const fullUrl = url && url.startsWith('http')
+                ? url
+                : `https://www.mpb.com${url && url.startsWith('/') ? url : '/en-eu/search?q=' + encodeURIComponent(targetName)}`;
+            const key = `${cleanTitle.toLowerCase()}::${Math.round(numPrice)}`;
+            if (seen.has(key)) return;
+            seen.add(key);
+            items.push({
+                id: `mpb_${items.length}_${Math.round(numPrice)}`,
+                source: 'mpb',
+                title: cond ? `${cleanTitle} (${cond})` : cleanTitle,
+                price: Math.round(numPrice * 100) / 100,
+                url: fullUrl,
+                location: 'MPB EU (6 kk takuu)',
+                dateStr: cond || 'Used',
+                imageUrl: '',
+                isCompany: true
+            });
+        };
+
+        // 1. JSON-LD ItemList / Product entries
+        const ldRe = /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
+        let sm;
+        while ((sm = ldRe.exec(html)) !== null) {
+            try {
+                const parsed = JSON.parse(sm[1].trim());
+                const list = Array.isArray(parsed) ? parsed : (parsed?.itemListElement || parsed?.mainEntity?.itemListElement || [parsed]);
+                for (const entry of list) {
+                    const obj = entry?.item || entry;
+                    if (!obj || typeof obj !== 'object') continue;
+                    const pr = obj?.offers?.lowPrice ?? obj?.offers?.price ?? obj?.price;
+                    pushCandidate(obj.name || obj.title, pr, obj.url, obj.itemCondition ? String(obj.itemCondition).split('/').pop() : '');
+                }
+            } catch (_) {}
+        }
+
+        // 2. Embedded __NEXT_DATA__ or product card links (/en-eu/product/...)
+        if (items.length === 0) {
+            const cardRe = /href="(\/en-eu\/product\/[^"]+)"[^>]*>([\s\S]{0,1600}?)(?=<\/article>|<\/li>|href="\/en-eu\/product\/|$)/gi;
+            let cm;
+            while ((cm = cardRe.exec(html)) !== null && items.length < 8) {
+                const slugPath = cm[1];
+                const snippet = cm[2] || '';
+                const titleM = snippet.match(/<(?:h[1-4]|span|div)[^>]*class="[^"]*(?:title|name|model)[^"]*"[^>]*>([^<]{4,140})</i)
+                    || snippet.match(/aria-label="([^"]{4,140})"/i);
+                const priceM = snippet.match(/(?:€|EUR)\s*(\d[\d.,\s]{1,10})|(\d[\d.,\s]{1,10})\s*€/i);
+                const slugTitle = decodeURIComponent(slugPath.split('/').filter(Boolean).pop() || '').replace(/-/g, ' ');
+                const title = titleM ? titleM[1] : slugTitle;
+                const priceRaw = priceM ? (priceM[1] || priceM[2]) : null;
+                if (title && priceRaw) pushCandidate(title, priceRaw, slugPath);
+            }
+        }
+
+        return items.sort((a, b) => a.price - b.price).slice(0, 6);
+    }
+
+    async function fetchMpbUsedCameraListings(productInfo, marketProduct, customQuery = null) {
+        if (isScraperDisabled('mpb')) return { query: '', items: [] };
+        const targetTitle = customQuery || productInfo?.enrichedTargetName || productInfo?.name || marketProduct?.title || '';
+        if (!targetTitle || !isCameraOrLensProduct(targetTitle, detectCurrentStore())) {
+            return { query: '', items: [] };
+        }
+        const host = typeof location !== 'undefined' ? location.hostname.toLowerCase() : '';
+        if (host.includes('mpb.com')) return { query: '', items: [] };
+
+        const q = extractConciseModelQuery(targetTitle) || targetTitle;
+        if (!q || q.length < 3) return { query: '', items: [] };
+
+        const cacheKey = `mpb_v1_${q.toLowerCase()}`;
+        const cached = getCached(cacheKey);
+        if (cached) return cached;
+
+        try {
+            const refPrice = marketProduct?.lowestPrice || productInfo?.currentPrice || null;
+            const searchUrl = `https://www.mpb.com/en-eu/search?q=${encodeURIComponent(q)}`;
+            const { text } = await gmFetch(searchUrl, 'text/html,application/xhtml+xml', 5000);
+            const items = parseMpbSearchHtml(text, targetTitle, refPrice);
+            const res = { query: q, items };
+            setCached(cacheKey, res);
+            return res;
+        } catch (_) {
+            return { query: q, items: [] };
+        }
+    }
+
     async function fetchUsedMarketListings(productInfo, marketProduct, customQuery = null) {
-        const [toriData, vintedData, huutoData] = await Promise.all([
+        const [toriData, vintedData, huutoData, mpbData] = await Promise.all([
             fetchToriUsedListings(productInfo, marketProduct, customQuery).catch(() => ({ query: '', items: [], stats: null })),
             fetchVintedUsedListings(productInfo, marketProduct, customQuery).catch(() => ({ query: '', items: [] })),
-            fetchHuutoUsedListings(productInfo, marketProduct, customQuery).catch(() => ({ query: '', items: [] }))
+            fetchHuutoUsedListings(productInfo, marketProduct, customQuery).catch(() => ({ query: '', items: [] })),
+            fetchMpbUsedCameraListings(productInfo, marketProduct, customQuery).catch(() => ({ query: '', items: [] }))
         ]);
 
         const toriItems = toriData?.items || [];
         const vintedItems = vintedData?.items || [];
         const huutoItems = huutoData?.items || [];
-        let combinedItems = [...toriItems, ...vintedItems, ...huutoItems].sort((a, b) => a.price - b.price);
+        const mpbItems = mpbData?.items || [];
+        let combinedItems = [...toriItems, ...vintedItems, ...huutoItems, ...mpbItems].sort((a, b) => a.price - b.price);
 
         let stats = null;
         if (combinedItems.length > 0) {
@@ -8858,7 +9295,7 @@
             stats = toriData?.stats || null;
         }
 
-        const primaryQuery = toriData?.query || vintedData?.query || huutoData?.query || customQuery || extractConciseModelQuery(productInfo?.name) || '';
+        const primaryQuery = toriData?.query || vintedData?.query || huutoData?.query || mpbData?.query || customQuery || extractConciseModelQuery(productInfo?.name) || '';
         return {
             query: primaryQuery,
             items: combinedItems,
@@ -8866,9 +9303,11 @@
             toriCount: combinedItems.filter(i => i.source === 'tori').length,
             vintedCount: combinedItems.filter(i => i.source === 'vinted').length,
             huutoCount: combinedItems.filter(i => i.source === 'huuto').length,
+            mpbCount: combinedItems.filter(i => i.source === 'mpb').length,
             toriQuery: toriData?.query || primaryQuery,
             vintedQuery: vintedData?.query || primaryQuery,
-            huutoQuery: huutoData?.query || primaryQuery
+            huutoQuery: huutoData?.query || primaryQuery,
+            mpbQuery: mpbData?.query || primaryQuery
         };
     }
 
@@ -10008,11 +10447,35 @@
     }
 
     function isCameraOrLensProduct(title, store = detectCurrentStore()) {
-        if (store?.match && /^(?:rajalacamera\.fi|fotonordic\.fi|kameraliike\.fi|fotomonza\.com|scandinavianphoto\.fi|jaskamerakauppa\.fi|telefoto\.fi|kamerastore\.com)$/i.test(store.match)) {
+        if (store?.match && /^(?:rajalacamera\.fi|fotonordic\.fi|kameraliike\.fi|fotomonza\.com|scandinavianphoto\.fi|jaskamerakauppa\.fi|telefoto\.fi|kamerastore\.com|mpb\.com)$/i.test(store.match)) {
             return true;
         }
         const s = String(title || '').toLowerCase();
         return /\b(?:objektiivi|järjestelmäkamera|peilitön|kompaktikamera|kamerarunko|runko|teleobjektiivi|laajakulma|makro-?objektiivi|zoom-?objektiivi|mirrorless|dslr|camera\s+body|lens|nikkor|lumix|eos\s*r\d|alpha\s*\d|a7\s*(?:iii|iv|r|s|c)|a6[0-9]{3}|zv-[e1]|fx30?|x-t\d|x-s\d|x100v|gfx\d|g\s*master|dg\s+dn|di\s+iii|f\/?\s*\d(?:[.,]\d)?|\d{2,3}(?:-\d{2,3})?\s*mm\s+(?:f\/?|1:))\b/i.test(s);
+    }
+
+    function isAudioOrMusicProduct(title, store = detectCurrentStore()) {
+        if (store?.match && /^(?:thomann\.de|f-musiikki\.fi|stpaulssound\.fi|hifistudio\.fi|mareks\.fi|kruunuradio\.fi)$/i.test(store.match)) {
+            return true;
+        }
+        const s = String(title || '').toLowerCase();
+        return /\b(?:kuulokkeet|studiokuulokkeet|mikrofoni|äänikortti|audio\s*interface|syntetisaattori|sähkökitara|kitara|basso|vahvistin|viritinvahvistin|kaiutin|studiomonitori|subwoofer|mikseri|levysoitin|dac|sennheiser|beyerdynamic|shure|rode|røde|focusrite|genelec|yamaha\s+hs|adam\s+audio|krk|fender|gibson|roland|korg|novation|arturia|behringer|scarlett|dt\s*\d{3}|hd\s*\d{3}|sm7b?|mv7|at2020|nt1)\b/i.test(s);
+    }
+
+    function isDiyOrAutoPartsProduct(title, store = detectCurrentStore()) {
+        if (store?.match && /^(?:k-rauta\.fi|bauhaus\.fi|biltema\.fi|jula\.fi|puuilo\.fi|motonet\.fi|ikh\.fi|stark-suomi\.fi|byggmax\.fi|taloon\.com|netrauta\.fi|autodoc\.fi|trodo\.fi|skruvat\.fi)$/i.test(store.match)) {
+            return true;
+        }
+        const s = String(title || '').toLowerCase();
+        return /\b(?:porakone|akkuporakone|iskuporakone|kulmahiomakone|pistossaha|pyörösaha|moottorisaha|painepesuri|ruohonleikkuri|lumilinko|kompressori|hitsauskone|akkulaturi|työvalaisin|makita|milwaukee|dewalt|bosch\s+professional|ryobi|hikoki|einhell|kärcher|karcher|nilfisk|stihl|husqvarna|fiskars|bahco|knipex|wera|thule|ctek)\b/i.test(s);
+    }
+
+    function isPetProduct(title, store = detectCurrentStore()) {
+        if (store?.match && /^(?:mustijamirri\.fi|zooplus\.fi|petenkoiratarvike\.com)$/i.test(store.match)) {
+            return true;
+        }
+        const s = String(title || '').toLowerCase();
+        return /\b(?:koiranruoka|kissanruoka|koiran|kissan|kissanhiekka|koiranpeti|valjaat|talutin|flexi|royal\s+canin|brit\s+care|acana|orijen|hills|purina|raapimispuu)\b/i.test(s);
     }
 
     async function fetchRajalaDirectOffers(query, targetName, targetEan, refPrice) {
@@ -10124,6 +10587,167 @@
         return fetchWooCameraStoreDirectOffers('https://telefoto.fi', 'Telefoto', query, targetName, targetEan, refPrice);
     }
 
+    function parseDirectSearchHtmlOffers(html, storeCfg, targetName, targetEan, refPrice) {
+        if (!html || typeof html !== 'string' || html.length < 180) return [];
+        const { storeName, baseUrl, deliveryFee = 0, freeShipAbove = null } = storeCfg;
+        const offers = [];
+        const seen = new Set();
+
+        const tryAdd = (name, priceVal, url, sku = '', ean = '', inStock = true) => {
+            const cleanName = decodeBasicHtmlEntities(String(name || '')).trim();
+            const price = typeof priceVal === 'number' ? priceVal : parsePriceNumber(String(priceVal || ''));
+            if (!cleanName || !Number.isFinite(price) || price <= 0) return;
+            const fullUrl = url
+                ? (url.startsWith('http') ? url : `${baseUrl.replace(/\/$/, '')}${url.startsWith('/') ? url : '/' + url}`)
+                : baseUrl;
+            const cand = {
+                name: cleanName,
+                sku: String(sku || ''),
+                ean: /^\d{8,14}$/.test(String(ean || '')) ? String(ean) : '',
+                price,
+                url: fullUrl
+            };
+            if (!isSameExactProduct(cand, targetName, targetEan, refPrice)) return;
+            const k = `${cleanName.toLowerCase()}::${price}`;
+            if (seen.has(k)) return;
+            seen.add(k);
+            const ship = (freeShipAbove !== null && price >= freeShipAbove) ? 0 : deliveryFee;
+            offers.push({
+                store: storeName,
+                price,
+                totalPrice: Math.round((price + ship) * 100) / 100,
+                deliveryFee: ship,
+                url: fullUrl,
+                stockStatus: inStock ? 'instock' : 'unknown',
+                stockLabel: cleanName
+            });
+        };
+
+        // 1. Structured Schema.org JSON-LD Product / ItemList
+        const ldRe = /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
+        let sm;
+        while ((sm = ldRe.exec(html)) !== null && offers.length < 3) {
+            try {
+                const parsed = JSON.parse(sm[1].trim());
+                const nodes = Array.isArray(parsed)
+                    ? parsed
+                    : (parsed?.itemListElement || parsed?.mainEntity?.itemListElement || parsed?.['@graph'] || [parsed]);
+                for (const node of nodes) {
+                    const item = node?.item || node;
+                    if (!item || typeof item !== 'object') continue;
+                    const t = String(item['@type'] || '');
+                    if (!/Product|Offer/i.test(t) && !item.offers) continue;
+                    const offObj = Array.isArray(item.offers) ? item.offers[0] : (item.offers || item);
+                    const pr = offObj?.price ?? offObj?.lowPrice ?? item.price;
+                    const avail = String(offObj?.availability || '');
+                    const inStock = !/OutOfStock/i.test(avail);
+                    tryAdd(item.name || item.title, pr, item.url || offObj?.url, item.sku || item.mpn, item.gtin13 || item.gtin || item.ean, inStock);
+                    if (offers.length >= 1) break;
+                }
+            } catch (_) {}
+        }
+
+        // 2. HTML product card fallback (Magento data-price-amount, Thomann fx-product-list-entry, Kärkkäinen/Biltema/Jula/XXL/Musti tiles)
+        if (offers.length === 0) {
+            const cardPatterns = [
+                /<(?:article|li|div)[^>]*class="[^"]*(?:product-item|fx-product-list-entry|product-card|product-tile|search-result-item|ProductCard)[^"]*"[^>]*>([\s\S]{40,3200}?)(?=<\/(?:article|li)>|class="[^"]*(?:product-item|fx-product-list-entry|product-card|product-tile|ProductCard)[^"]*"|$)/gi
+            ];
+            for (const re of cardPatterns) {
+                let m;
+                while ((m = re.exec(html)) !== null && offers.length < 1) {
+                    const block = m[1];
+                    const cleanBlock = block
+                        .replace(/<(?:del|s)\b[^>]*>[\s\S]*?<\/(?:del|s)>/gi, '')
+                        .replace(/<span[^>]*class="[^"]*(?:old-price|was-price|compare-price|strike)[^"]*"[^>]*>[\s\S]*?<\/span>/gi, '');
+                    const hrefM = cleanBlock.match(/href="([^"]+)"/i);
+                    const titleM = cleanBlock.match(/<(?:h[2-4]|a|span|div)[^>]*class="[^"]*(?:product-item-link|title__main|product-name|product-title|title|name)[^"]*"[^>]*>([^<]{3,160})</i)
+                        || cleanBlock.match(/title="([^"]{4,160})"/i);
+                    const dataPriceM = cleanBlock.match(/data-price-amount="(\d+(?:\.\d+)?)"/i);
+                    const textPriceM = cleanBlock.match(/(\d{1,3}(?:[\s\u00A0]\d{3})*(?:[.,]\d{2})?)\s*€|€\s*(\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{2})?)/);
+                    const eanM = cleanBlock.match(/\b(\d{13})\b/);
+                    const priceVal = dataPriceM ? parseFloat(dataPriceM[1]) : (textPriceM ? (textPriceM[1] || textPriceM[2]) : null);
+                    if (titleM && priceVal) {
+                        tryAdd(titleM[1], priceVal, hrefM ? hrefM[1] : '', '', eanM ? eanM[1] : '', true);
+                    }
+                }
+            }
+        }
+
+        return offers.slice(0, 1);
+    }
+
+    async function fetchGenericDirectStoreOffers(storeCfg, searchUrl, targetName, targetEan, refPrice) {
+        try {
+            const { text } = await gmFetch(searchUrl, 'text/html,application/xhtml+xml', 3800);
+            return parseDirectSearchHtmlOffers(text, storeCfg, targetName, targetEan, refPrice);
+        } catch (_) {
+            return [];
+        }
+    }
+
+    async function fetchKarkkainenDirectOffers(query, targetName, targetEan, refPrice) {
+        if (!query || query.length < 3) return [];
+        return fetchGenericDirectStoreOffers(
+            { storeName: 'Kärkkäinen', baseUrl: 'https://www.karkkainen.com' },
+            `https://www.karkkainen.com/verkkokauppa/SearchDisplay?storeId=10151&searchTerm=${encodeURIComponent(query)}`,
+            targetName, targetEan, refPrice
+        );
+    }
+
+    async function fetchBiltemaDirectOffers(query, targetName, targetEan, refPrice) {
+        if (!query || query.length < 3) return [];
+        return fetchGenericDirectStoreOffers(
+            { storeName: 'Biltema', baseUrl: 'https://www.biltema.fi' },
+            `https://www.biltema.fi/haku/?query=${encodeURIComponent(query)}`,
+            targetName, targetEan, refPrice
+        );
+    }
+
+    async function fetchBauhausDirectOffers(query, targetName, targetEan, refPrice) {
+        if (!query || query.length < 3) return [];
+        return fetchGenericDirectStoreOffers(
+            { storeName: 'Bauhaus', baseUrl: 'https://www.bauhaus.fi' },
+            `https://www.bauhaus.fi/catalogsearch/result/?q=${encodeURIComponent(query)}`,
+            targetName, targetEan, refPrice
+        );
+    }
+
+    async function fetchJulaDirectOffers(query, targetName, targetEan, refPrice) {
+        if (!query || query.length < 3) return [];
+        return fetchGenericDirectStoreOffers(
+            { storeName: 'Jula', baseUrl: 'https://www.jula.fi' },
+            `https://www.jula.fi/search/?query=${encodeURIComponent(query)}`,
+            targetName, targetEan, refPrice
+        );
+    }
+
+    async function fetchXxlDirectOffers(query, targetName, targetEan, refPrice) {
+        if (!query || query.length < 3) return [];
+        return fetchGenericDirectStoreOffers(
+            { storeName: 'XXL', baseUrl: 'https://www.xxl.fi' },
+            `https://www.xxl.fi/search?query=${encodeURIComponent(query)}`,
+            targetName, targetEan, refPrice
+        );
+    }
+
+    async function fetchMustiJaMirriDirectOffers(query, targetName, targetEan, refPrice) {
+        if (!query || query.length < 3) return [];
+        return fetchGenericDirectStoreOffers(
+            { storeName: 'Musti ja Mirri', baseUrl: 'https://www.mustijamirri.fi' },
+            `https://www.mustijamirri.fi/haku?q=${encodeURIComponent(query)}`,
+            targetName, targetEan, refPrice
+        );
+    }
+
+    async function fetchThomannDirectOffers(query, targetName, targetEan, refPrice) {
+        if (!query || query.length < 3) return [];
+        return fetchGenericDirectStoreOffers(
+            { storeName: 'Thomann', baseUrl: 'https://www.thomann.de', deliveryFee: 12, freeShipAbove: 199 },
+            `https://www.thomann.de/fi/search_dir.html?sw=${encodeURIComponent(query)}`,
+            targetName, targetEan, refPrice
+        );
+    }
+
     async function fetchDirectFinnishRetailers(productInfo, marketProduct, customQuery = null) {
         if (isScraperDisabled('direct_fi')) return [];
         const baseName = customQuery || productInfo?.enrichedTargetName || productInfo?.name || marketProduct?.title || '';
@@ -10143,7 +10767,12 @@
         const primaryQuery = targetEan || highEntropyCode || conciseQuery;
         const modelOrNameQuery = highEntropyCode || conciseQuery || primaryQuery;
         const cameraQuery = conciseQuery || modelOrNameQuery;
-        const isCameraGear = isCameraOrLensProduct(targetName, detectCurrentStore());
+        const curStore = detectCurrentStore();
+        const isCameraGear = isCameraOrLensProduct(targetName, curStore);
+        const isAudioGear = isAudioOrMusicProduct(targetName, curStore);
+        const isDiyOrAuto = isDiyOrAutoPartsProduct(targetName, curStore);
+        const isSportsGear = (productInfo?.category === 'sports') || (curStore?.categoryHint === 'sports');
+        const isPetItem = isPetProduct(targetName, curStore);
 
         if (!primaryQuery || primaryQuery.length < 3) return [];
         const rejectedDirectUrls = customQuery ? new Set() : getRejectedUrlsForProduct(productInfo);
@@ -10151,13 +10780,18 @@
             ? (list || []).filter(o => !o?.url || !rejectedDirectUrls.has(String(o.url).split('#')[0].trim()))
             : (list || []));
         const specSuffix = getSpecCacheKeySuffix(targetName);
-        const cacheKey = `direct_fi_v5_${primaryQuery.toLowerCase()}_${(modelOrNameQuery || '').toLowerCase()}${isCameraGear ? '_cam' : ''}${specSuffix}`;
+        const domainTag = [isCameraGear && 'cam', isAudioGear && 'aud', isDiyOrAuto && 'diy', isSportsGear && 'spt', isPetItem && 'pet'].filter(Boolean).join('_');
+        const cacheKey = `direct_fi_v6_${primaryQuery.toLowerCase()}_${(modelOrNameQuery || '').toLowerCase()}${domainTag ? '_' + domainTag : ''}${specSuffix}`;
         const cached = getCached(cacheKey);
         if (cached) return filterRejectedDirect(cached);
 
         const host = location.hostname.toLowerCase();
         try {
-            const [prismaOffers, krautaOffers, clasOffers, motonetOffers, puuiloOffers, tokmanniOffers, rajalaOffers, fotoMonzaOffers, telefotoOffers] = await Promise.all([
+            const [
+                prismaOffers, krautaOffers, clasOffers, motonetOffers, puuiloOffers, tokmanniOffers,
+                rajalaOffers, fotoMonzaOffers, telefotoOffers,
+                karkkainenOffers, biltemaOffers, bauhausOffers, julaOffers, xxlOffers, mustiOffers, thomannOffers
+            ] = await Promise.all([
                 !host.includes('prisma.fi')
                     ? fetchPrismaDirectOffers(primaryQuery, targetName, targetEan, refPrice).then(res =>
                         (res.length === 0 && modelOrNameQuery && modelOrNameQuery !== primaryQuery)
@@ -10208,6 +10842,27 @@
                             ? fetchTelefotoDirectOffers(highEntropyCode, targetName, targetEan, refPrice)
                             : res
                     )
+                    : Promise.resolve([]),
+                !host.includes('karkkainen.com')
+                    ? fetchKarkkainenDirectOffers(modelOrNameQuery, targetName, targetEan, refPrice)
+                    : Promise.resolve([]),
+                (isDiyOrAuto && !host.includes('biltema.fi'))
+                    ? fetchBiltemaDirectOffers(modelOrNameQuery, targetName, targetEan, refPrice)
+                    : Promise.resolve([]),
+                (isDiyOrAuto && !host.includes('bauhaus.fi'))
+                    ? fetchBauhausDirectOffers(modelOrNameQuery, targetName, targetEan, refPrice)
+                    : Promise.resolve([]),
+                (isDiyOrAuto && !host.includes('jula.fi'))
+                    ? fetchJulaDirectOffers(modelOrNameQuery, targetName, targetEan, refPrice)
+                    : Promise.resolve([]),
+                (isSportsGear && !host.includes('xxl.fi'))
+                    ? fetchXxlDirectOffers(modelOrNameQuery, targetName, targetEan, refPrice)
+                    : Promise.resolve([]),
+                (isPetItem && !host.includes('mustijamirri.fi'))
+                    ? fetchMustiJaMirriDirectOffers(modelOrNameQuery, targetName, targetEan, refPrice)
+                    : Promise.resolve([]),
+                (isAudioGear && !host.includes('thomann.de'))
+                    ? fetchThomannDirectOffers(conciseQuery || modelOrNameQuery, targetName, targetEan, refPrice)
                     : Promise.resolve([])
             ]);
 
@@ -10216,8 +10871,15 @@
                 ...rajalaOffers,
                 ...fotoMonzaOffers,
                 ...telefotoOffers,
+                ...thomannOffers,
                 ...prismaOffers,
+                ...karkkainenOffers,
                 ...krautaOffers,
+                ...bauhausOffers,
+                ...biltemaOffers,
+                ...julaOffers,
+                ...xxlOffers,
+                ...mustiOffers,
                 ...clasOffers,
                 ...motonetOffers,
                 ...puuiloOffers,
@@ -11070,8 +11732,7 @@
                 !host.includes('hintaseuranta.fi') &&
                 (!marketResult || (marketResult.product?.offers?.length || 0) < 3);
             const shouldQueryEuCrossBorder = effectiveCategory !== 'furniture' &&
-                effectiveCategory !== 'grocery' &&
-                !host.includes('amazon.de');
+                effectiveCategory !== 'grocery';
 
             const [directOffers, hsResult, toriData, euCrossBorder] = await Promise.all([
                 shouldQueryDirectRetailers
@@ -11090,7 +11751,7 @@
                     { query: '', items: [], stats: null }
                 ),
                 shouldQueryEuCrossBorder
-                    ? withStageTimeout(fetchAmazonDeCrossBorder(productInfo, marketResult?.product, customQuery, effectiveCategory), 7000, null)
+                    ? withStageTimeout(fetchEuCrossBorderBest(productInfo, marketResult?.product, customQuery, effectiveCategory, host), 7000, null)
                     : Promise.resolve(null)
             ]);
 
@@ -11301,8 +11962,40 @@
         return {
             query: effectiveQuery,
             amazonDeUrl: `https://www.amazon.de/s?k=${encoded}&language=en_GB`,
+            amazonSeUrl: `https://www.amazon.se/s?k=${encoded}&language=en_GB`,
             geizhalsUrl: `https://geizhals.eu/?fs=${encoded}&hloc=de&hloc=at&hloc=pl`,
             idealoUrl: `https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=${encoded}`
+        };
+    }
+
+    const SEK_TO_EUR_FALLBACK = 0.0885; // ~11.30 SEK per EUR
+
+    function calculateSwedenLandedCost(sePriceSek, category = 'general', sekToEurRate = SEK_TO_EUR_FALLBACK) {
+        if (!Number.isFinite(sePriceSek) || sePriceSek <= 0) return null;
+        // Sweden standard Moms 25% -> Finland ALV 25.5% (Books: SE 6% -> FI 14%)
+        const isBooks = category === 'books';
+        const seVatPct = isBooks ? 6 : 25;
+        const fiVatPct = isBooks ? 14 : 25.5;
+        const vatMultiplier = (1 + fiVatPct / 100) / (1 + seVatPct / 100);
+        const sePriceEur = Math.round(sePriceSek * sekToEurRate * 100) / 100;
+        const fiVatPrice = Math.round(sePriceEur * vatMultiplier * 100) / 100;
+        // Amazon.se free shipping to Finland on eligible orders >= 429 SEK (~38 €)
+        const isFreeShipping = sePriceSek >= 429;
+        const shippingEur = isFreeShipping ? 0 : Math.round(69 * sekToEurRate * 100) / 100;
+        const landedTotalEur = Math.round((fiVatPrice + shippingEur) * 100) / 100;
+
+        return {
+            sePriceSek: Math.round(sePriceSek),
+            sePriceEur,
+            dePriceEur: sePriceEur,
+            fiVatPrice,
+            vatDiffEur: Math.round((fiVatPrice - sePriceEur) * 100) / 100,
+            shippingEur,
+            isFreeShipping,
+            landedTotalEur,
+            seVatPct,
+            fiVatPct,
+            alreadyFiVat: false
         };
     }
 
@@ -11541,6 +12234,163 @@
 
         setCached(cacheKey, { none: true });
         return null;
+    }
+
+    function parseAmazonSeSearchHtml(html, targetNameForScoring = '', isEanSearch = false, referencePrice = null, category = 'general', sekToEurRate = SEK_TO_EUR_FALLBACK) {
+        if (!html || typeof html !== 'string' || html.length < 2500) return null;
+        if (!targetNameForScoring || typeof targetNameForScoring !== 'string' || targetNameForScoring.trim().length < 2) return null;
+
+        const firstCardPos = html.indexOf('data-component-type="s-search-result"');
+        if (firstCardPos === -1) return null;
+        const preResultsBanner = html.slice(Math.max(0, firstCardPos - 45000), firstCardPos);
+        if (/No\s+results\s+for|Inga\s+resultat\s+f(?:ö|&ouml;)r/i.test(preResultsBanner)) return null;
+
+        const cardStarts = [...html.matchAll(/<div\b[^>]*data-component-type="s-search-result"[^>]*>/gi)].slice(0, 12);
+        if (cardStarts.length === 0) return null;
+
+        const targetHasBundle = /\b(?:bundle|kit|tuplapakkaus|2-pack|\+)\b/i.test(targetNameForScoring);
+        const amzAccessoryRx = /\b(?:screen\s+protector|skärmskydd|skal\s+för|fodral\s+för|protective\s+case|silicone\s+case|clear\s+case|case\s+for|cover\s+for|ersättningsarmband)\b/i;
+        const targetIsAccessory = amzAccessoryRx.test(targetNameForScoring) || /\b(?:suojakuori|panssarilasi|suojalasi|kotelo|case|cover)\b/i.test(targetNameForScoring);
+        const h2NoiseRx = /^(?:More\s+results|Fler\s+resultat|Sponsored|Sponsrad|Results|Resultat|Related\s+searches)$/i;
+        const candidates = [];
+
+        for (let cardIdx = 0; cardIdx < cardStarts.length; cardIdx++) {
+            const openTag = cardStarts[cardIdx][0];
+            const startPos = cardStarts[cardIdx].index;
+            const endPos = (cardIdx + 1 < cardStarts.length) ? cardStarts[cardIdx + 1].index : Math.min(html.length, startPos + 25000);
+            const rawBlock = html.slice(startPos, endPos);
+            const moreIdx = rawBlock.search(/<h2[^>]*>\s*(?:<[^>]+>\s*)*(?:More\s+results|Fler\s+resultat)\b/i);
+            const block = moreIdx > 0 ? rawBlock.slice(0, moreIdx) : rawBlock;
+
+            const asinMatch = openTag.match(/data-asin="([A-Z0-9]{10})"/i) || block.match(/\/dp\/([A-Z0-9]{10})(?:[/?#"]|$)/i);
+            if (!asinMatch) continue;
+            const asin = asinMatch[1];
+            if (/puis-sponsored-label|s-sponsored-label-info-icon|sp-sponsored-result/i.test(block.slice(0, 4000))) continue;
+
+            const h2Texts = [...block.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/gi)]
+                .map(m => decodeBasicHtmlEntities(m[1].replace(/<[^>]+>/g, ' ')))
+                .filter(t => t && t.length >= 2 && !h2NoiseRx.test(t));
+            if (h2Texts.length === 0) continue;
+            let title = (h2Texts.length >= 2 && h2Texts[0].split(/\s+/).length <= 2 && h2Texts[0].length <= 24 && h2Texts[1].length >= 5)
+                ? (h2Texts[1].toLowerCase().startsWith(h2Texts[0].toLowerCase()) ? h2Texts[1] : `${h2Texts[0]} ${h2Texts[1]}`)
+                : h2Texts.reduce((b, c) => (c.length > b.length ? c : b), '');
+            if (!title || title.length < 5 || title.split(/\s+/).length < 2) continue;
+            if (!targetIsAccessory && amzAccessoryRx.test(title)) continue;
+            if (!targetHasBundle && /\b(?:upgrade\s*bundle|uppgraderingspaket)\b/i.test(title)) continue;
+
+            const targetIsUsed = /\b(?:refurb\w*|renewed|kunnostettu|käytetty|used|begagnad)\b/i.test(targetNameForScoring);
+            const cardPlain = decodeBasicHtmlEntities(block.replace(/<[^>]+>/g, ' '));
+            if (!targetIsUsed && /\b(?:amazon\s+resale|warehouse\s+deals?|renewed|refurbished|begagnad|second\s+hand)\b/i.test(`${title} ${cardPlain}`)) continue;
+
+            const withoutMore = block.replace(/(?:More\s+Buying\s+Choices|Fler\s+köpalternativ|Used\s+offers)[\s\S]*$/i, '');
+            const withoutStrike = withoutMore
+                .replace(/<span[^>]*data-a-strike="true"[^>]*>[\s\S]*?<\/span>\s*<\/span>/gi, '')
+                .replace(/<span[^>]*class="[^"]*\ba-text-price\b[^"]*"[^>]*>[\s\S]*?<\/span>/gi, '');
+
+            let sekPrice = null;
+            for (const om of withoutStrike.matchAll(/class="a-offscreen"[^>]*>([^<]+)</gi)) {
+                const raw = decodeBasicHtmlEntities(om[1]).replace(/\b(?:kr|sek)\b/gi, '').trim();
+                const parsed = parsePriceNumber(raw);
+                if (parsed && parsed >= 25) {
+                    sekPrice = parsed;
+                    break;
+                }
+            }
+            if (!sekPrice) {
+                const wholeM = withoutStrike.match(/class="a-price-whole"[^>]*>([\d.,\s\u00A0]+)/i);
+                const fracM = withoutStrike.match(/class="a-price-fraction"[^>]*>(\d{2})/i);
+                if (wholeM) {
+                    const wholeClean = wholeM[1].replace(/[^\d]/g, '');
+                    if (wholeClean) sekPrice = parseFloat(`${wholeClean}.${fracM ? fracM[1] : '00'}`);
+                }
+            }
+            if (!Number.isFinite(sekPrice) || sekPrice < 25) continue;
+
+            const landed = calculateSwedenLandedCost(sekPrice, category, sekToEurRate);
+            if (!landed) continue;
+            if (referencePrice && referencePrice > 18) {
+                if (landed.landedTotalEur < referencePrice * 0.28 || landed.landedTotalEur > referencePrice * 2.35) continue;
+            }
+
+            let matchScore = isEanSearch ? 75 : 0;
+            const compat = evaluateSpecCompatibility(targetNameForScoring, title);
+            if (compat.hasHardConflict) continue;
+            matchScore += (compat.bonusScore || 0);
+            const wordMatch = doesItemMatchQueryWords(title, targetNameForScoring);
+            if (!isEanSearch && !wordMatch) continue;
+            if (isEanSearch && !wordMatch) {
+                const tCodes = extractModelCodes(targetNameForScoring).filter(c => isHighEntropyModelCode(c));
+                const cUpper = title.toUpperCase();
+                const sharesMpn = tCodes.some(c => cUpper.includes(c));
+                const tBrands = extractKnownBrands(targetNameForScoring);
+                const cBrands = extractKnownBrands(title);
+                const sharesBrand = tBrands.size > 0 && cBrands.size > 0 && [...tBrands].some(b => cBrands.has(b));
+                if (!sharesMpn && !sharesBrand) continue;
+            }
+            matchScore += 35;
+
+            candidates.push({
+                asin,
+                title: extractCoreProductTitle(title),
+                store: 'Amazon.se',
+                url: `https://www.amazon.se/dp/${asin}?language=en_GB`,
+                matchScore,
+                matchedByEan: Boolean(isEanSearch),
+                ...landed
+            });
+        }
+
+        if (candidates.length === 0) return null;
+        candidates.sort((a, b) => (Math.abs(b.matchScore - a.matchScore) >= 20 ? b.matchScore - a.matchScore : a.landedTotalEur - b.landedTotalEur));
+        return candidates[0];
+    }
+
+    async function fetchAmazonSeCrossBorder(productInfo, marketProduct = null, customQuery = null, category = 'general') {
+        if (isScraperDisabled('amazon') || isScraperDisabled('amazon_se')) return null;
+        const targetTitle = customQuery || productInfo?.enrichedTargetName || productInfo?.name || marketProduct?.title || '';
+        const rawEan = !customQuery ? (productInfo?.ean || marketProduct?.ean || '') : '';
+        const validEan = (rawEan && isValidBarcodeChecksum(rawEan)) ? String(rawEan).trim() : '';
+        const conciseModel = customQuery ? customQuery.trim() : (extractConciseModelQuery(targetTitle) || '');
+        const referencePrice = marketProduct?.lowestPrice || productInfo?.currentPrice || null;
+
+        const queries = [];
+        if (validEan) queries.push({ value: validEan, isEan: true });
+        if (conciseModel && conciseModel.length >= 4 && conciseModel !== validEan) queries.push({ value: conciseModel, isEan: false });
+        if (queries.length === 0) return null;
+
+        const amzSpecSuffix = validEan ? '' : getSpecCacheKeySuffix(targetTitle);
+        const cacheKey = `eu_amzse_${validEan || conciseModel.toLowerCase()}${amzSpecSuffix}`;
+        const cached = getCached(cacheKey);
+        if (cached) return cached.none ? null : cached;
+
+        for (const q of queries) {
+            try {
+                const searchUrl = `https://www.amazon.se/s?k=${encodeURIComponent(q.value)}&language=en_GB`;
+                const { text } = await gmFetch(searchUrl, 'text/html,application/xhtml+xml', 6000);
+                const best = parseAmazonSeSearchHtml(text, targetTitle, q.isEan, referencePrice, category);
+                if (best) {
+                    setCached(cacheKey, best);
+                    return best;
+                }
+            } catch (_) {}
+        }
+
+        setCached(cacheKey, { none: true });
+        return null;
+    }
+
+    async function fetchEuCrossBorderBest(productInfo, marketProduct = null, customQuery = null, category = 'general', currentHost = '') {
+        const hostLow = String(currentHost || (typeof location !== 'undefined' ? location.hostname : '')).toLowerCase();
+        const [deOffer, seOffer] = await Promise.all([
+            !hostLow.includes('amazon.de') ? fetchAmazonDeCrossBorder(productInfo, marketProduct, customQuery, category).catch(() => null) : Promise.resolve(null),
+            !hostLow.includes('amazon.se') ? fetchAmazonSeCrossBorder(productInfo, marketProduct, customQuery, category).catch(() => null) : Promise.resolve(null)
+        ]);
+        if (deOffer && seOffer) {
+            const best = seOffer.landedTotalEur < deOffer.landedTotalEur ? seOffer : deOffer;
+            const alt = best === seOffer ? deOffer : seOffer;
+            return { ...best, altOffer: alt };
+        }
+        return deOffer || seOffer || null;
     }
 
     // =========================================================================
@@ -18239,6 +19089,7 @@
                 : item.location;
             const isVinted = item.source === 'vinted';
             const isHuuto = item.source === 'huuto';
+            const isMpb = item.source === 'mpb';
             const savingsLabel = savingsPct && savingsPct > 0
                 ? (hasNewRef ? t.toriSavings(savingsPct) : (isUsedSite ? t.toriSavingsVsThis(savingsPct) : t.toriSavings(savingsPct)))
                 : null;
@@ -18255,7 +19106,9 @@
                                 ? `<span class="ufhpc-tori-tag vinted">Vinted</span>`
                                 : (isHuuto
                                     ? `<span class="ufhpc-tori-tag huuto">Huuto</span>`
-                                    : `<span class="ufhpc-tori-loc">${UI_ICONS.pin} ${escapeHtml(shortLocation)}</span>`)}
+                                    : (isMpb
+                                        ? `<span class="ufhpc-tori-tag company">MPB</span>`
+                                        : `<span class="ufhpc-tori-loc">${UI_ICONS.pin} ${escapeHtml(shortLocation)}</span>`))}
                             ${item.dateStr ? `<span class="ufhpc-tori-date">• ${escapeHtml(item.dateStr)}</span>` : ''}
                             ${item.hasToriDiili ? `<span class="ufhpc-tori-tag">ToriDiili</span>` : ''}
                             ${(isVinted && item.hasVintedProtection) ? `<span class="ufhpc-tori-tag vinted-shield" title="Vinted Ostajan turva">${UI_ICONS.shield} Vinted</span>` : ''}
@@ -19883,33 +20736,46 @@
                 if (euData && euData.landedTotalEur > 0) {
                     const euDiffEur = fiBestComparable ? (euData.landedTotalEur - fiBestComparable) : null;
                     const isCheaperInEu = euDiffEur !== null && euDiffEur < -2.5;
+                    const primaryStore = euData.store || 'Amazon.de';
                     const deltaLabel = euDiffEur !== null
                         ? (isCheaperInEu
                             ? (this.lang === 'en' ? `SAVE ${formatEur(Math.abs(euDiffEur))} vs. FI` : `SÄÄSTÄ -${formatEur(Math.abs(euDiffEur))} vs. Suomi`)
                             : (this.lang === 'en' ? `+${formatEur(Math.max(0, euDiffEur))} vs. FI` : `+${formatEur(Math.max(0, euDiffEur))} vs. Suomi`))
-                        : 'Amazon.de';
-                    const shipShort = euData.isFreeShipping
-                        ? (this.lang === 'en' ? 'Free FI ship' : 'Ilm. toimitus')
-                        : `+${formatEur(euData.shippingEur)} ${this.lang === 'en' ? 'ship' : 'toim.'}`;
+                        : primaryStore;
+                    const renderEuOfferRow = (offer) => {
+                        const sName = offer.store || 'Amazon.de';
+                        const isSe = sName === 'Amazon.se';
+                        const shipTxt = offer.isFreeShipping
+                            ? (this.lang === 'en' ? 'Free FI ship' : 'Ilm. toimitus')
+                            : `+${formatEur(offer.shippingEur)} ${this.lang === 'en' ? 'ship' : 'toim.'}`;
+                        const mathTxt = isSe
+                            ? `SE ${offer.sePriceSek} kr → FI ALV ${formatEur(offer.fiVatPrice)} (${escapeHtml(shipTxt)})`
+                            : (offer.alreadyFiVat
+                                ? (this.lang === 'en' ? `Incl. 25.5% FI VAT (${escapeHtml(shipTxt)})` : `Sis. Suomen ALV 25,5% (${escapeHtml(shipTxt)})`)
+                                : `DE ${formatEur(offer.dePriceEur)} → FI ALV ${formatEur(offer.fiVatPrice)} (${escapeHtml(shipTxt)})`);
+                        return `
+                            <a class="ufhpc-eu-row" href="${escapeHtml(offer.url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(offer.title)}">
+                                ${renderStoreLogoHtml(sName, offer.url, '', '', 'row')}
+                                <div style="min-width:0;flex:1;">
+                                    <div class="ufhpc-eu-prod">${escapeHtml(sName)}: ${escapeHtml(offer.title)}</div>
+                                    <div class="ufhpc-eu-math">${mathTxt}</div>
+                                </div>
+                                <div class="ufhpc-eu-total">${formatEur(offer.landedTotalEur)} ↗</div>
+                            </a>
+                        `;
+                    };
+                    const altEuRowHtml = (euData.altOffer && euData.altOffer.landedTotalEur > 0) ? renderEuOfferRow(euData.altOffer) : '';
                     euCrossBorderHtml = `
                         <div class="ufhpc-eu-card ${isCheaperInEu ? 'is-cheaper-eu' : ''}">
                             <div class="ufhpc-eu-head">
-                                <span class="ufhpc-eu-title">${UI_FLAGS.eu} ${this.lang === 'en' ? 'EU / Germany Landed Cost (25.5% FI VAT)' : 'EU / Saksa Suomeen toimitettuna (ALV 25,5%)'}</span>
+                                <span class="ufhpc-eu-title">${UI_FLAGS.eu} ${this.lang === 'en' ? 'EU / Nordic Landed Cost (25.5% FI VAT)' : 'EU / Pohjoismaat Suomeen toimitettuna (ALV 25,5%)'}</span>
                                 <span class="ufhpc-eu-delta ${isCheaperInEu ? 'is-save' : ''}">${escapeHtml(deltaLabel)}</span>
                             </div>
-                            <a class="ufhpc-eu-row" href="${escapeHtml(euData.url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(euData.title)}">
-                                ${renderStoreLogoHtml('Amazon.de', euData.url, '', '', 'row')}
-                                <div style="min-width:0;flex:1;">
-                                    <div class="ufhpc-eu-prod">Amazon.de: ${escapeHtml(euData.title)}</div>
-                                    <div class="ufhpc-eu-math">${euData.alreadyFiVat
-                                        ? (this.lang === 'en' ? `Incl. 25.5% FI VAT (${escapeHtml(shipShort)})` : `Sis. Suomen ALV 25,5% (${escapeHtml(shipShort)})`)
-                                        : `DE ${formatEur(euData.dePriceEur)} → FI ALV ${formatEur(euData.fiVatPrice)} (${escapeHtml(shipShort)})`
-                                    }</div>
-                                </div>
-                                <div class="ufhpc-eu-total">${formatEur(euData.landedTotalEur)} ↗</div>
-                            </a>
+                            ${renderEuOfferRow(euData)}
+                            ${altEuRowHtml}
                             <div class="ufhpc-eu-hubs">
                                 <a class="ufhpc-eu-hub-btn" href="${escapeHtml(euLinks.amazonDeUrl)}" target="_blank" rel="noopener noreferrer">${UI_FLAGS.de} Amazon.de ↗</a>
+                                <a class="ufhpc-eu-hub-btn" href="${escapeHtml(euLinks.amazonSeUrl)}" target="_blank" rel="noopener noreferrer">${UI_FLAGS.se} Amazon.se ↗</a>
                                 <a class="ufhpc-eu-hub-btn" href="${escapeHtml(euLinks.geizhalsUrl)}" target="_blank" rel="noopener noreferrer">${UI_FLAGS.eu} Geizhals.eu ↗</a>
                                 <a class="ufhpc-eu-hub-btn" href="${escapeHtml(euLinks.idealoUrl)}" target="_blank" rel="noopener noreferrer">${UI_FLAGS.de} Idealo.de ↗</a>
                             </div>
@@ -19919,10 +20785,11 @@
                     euCrossBorderHtml = `
                         <div class="ufhpc-eu-card">
                             <div class="ufhpc-eu-head">
-                                <span class="ufhpc-eu-title">${UI_FLAGS.eu} ${this.lang === 'en' ? 'Check EU / Germany Price ("Suomi-lisä")' : 'Tarkista EU / Saksa -hintataso (Suomi-lisä)'}</span>
+                                <span class="ufhpc-eu-title">${UI_FLAGS.eu} ${this.lang === 'en' ? 'Check EU / Nordic Price ("Suomi-lisä")' : 'Tarkista EU / Pohjoismaat -hintataso (Suomi-lisä)'}</span>
                             </div>
                             <div class="ufhpc-eu-hubs">
                                 <a class="ufhpc-eu-hub-btn" href="${escapeHtml(euLinks.amazonDeUrl)}" target="_blank" rel="noopener noreferrer">${UI_FLAGS.de} Amazon.de ↗</a>
+                                <a class="ufhpc-eu-hub-btn" href="${escapeHtml(euLinks.amazonSeUrl)}" target="_blank" rel="noopener noreferrer">${UI_FLAGS.se} Amazon.se ↗</a>
                                 <a class="ufhpc-eu-hub-btn" href="${escapeHtml(euLinks.geizhalsUrl)}" target="_blank" rel="noopener noreferrer">${UI_FLAGS.eu} Geizhals.eu ↗</a>
                                 <a class="ufhpc-eu-hub-btn" href="${escapeHtml(euLinks.idealoUrl)}" target="_blank" rel="noopener noreferrer">${UI_FLAGS.de} Idealo.de ↗</a>
                             </div>

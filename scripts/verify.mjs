@@ -59,8 +59,8 @@ step('Guards, Byte-Parity & Version Sync', npm, ['run', 'test:guards']);
 // Step 2: Component Quality & Hardware Invariants
 step('Hardware Invariants & Quality Contracts', npm, ['run', 'test:invariants']);
 
-// Step 3: 81-Store Structural & Selector Integrity Matrix
-step('81-Store Structural & CSS Selector Integrity Matrix', npm, ['run', 'test:stores']);
+// Step 3: 161-Store Structural & Selector Integrity Matrix
+step('161-Store Structural & CSS Selector Integrity Matrix', npm, ['run', 'test:stores']);
 
 // Step 4: Multi-Category Domain Contracts (Mobiles, Groceries, Sports, Furniture)
 step('Multi-Category Domain Archetype Contracts', npm, ['run', 'test:categories']);

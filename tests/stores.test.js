@@ -11,11 +11,11 @@ const ROOT_DIR = resolve(__dirname, '..');
 
 const { exports: HT } = loadHintaTutka();
 
-test('stores matrix: STORES contains all 107 supported stores with unique configs', () => {
+test('stores matrix: STORES contains all 161 supported stores with unique configs', () => {
     assert.strictEqual(
         HT.STORES.length,
-        107,
-        `Expected exactly 107 stores in STORES registry, found ${HT.STORES.length}`
+        161,
+        `Expected exactly 161 stores in STORES registry, found ${HT.STORES.length}`
     );
 
     const matchesSeen = new Set();
@@ -74,7 +74,7 @@ function validateCssSelectorSyntax(sel, storeName) {
     assert.ok(!/[>+~,\s]$/.test(s), `Trailing combinator or whitespace in selector "${sel}" in store "${storeName}"`);
 }
 
-test('stores matrix: every CSS selector across all 81 stores has valid syntax', () => {
+test('stores matrix: every CSS selector across all 161 stores has valid syntax', () => {
     let totalSelectorsChecked = 0;
 
     for (const store of HT.STORES) {
@@ -85,8 +85,8 @@ test('stores matrix: every CSS selector across all 81 stores has valid syntax', 
     }
 
     assert.ok(
-        totalSelectorsChecked >= 150,
-        `Expected at least 150 compiled selectors across 81 stores, checked ${totalSelectorsChecked}`
+        totalSelectorsChecked >= 300,
+        `Expected at least 300 compiled selectors across 161 stores, checked ${totalSelectorsChecked}`
     );
 });
 
@@ -113,7 +113,7 @@ test('stores matrix: selectors.json hot-patch file integrity and store mapping',
     }
 });
 
-test('stores matrix: detectCurrentStore accurately matches every one of the 81 store hostnames', () => {
+test('stores matrix: detectCurrentStore accurately matches every one of the 161 store hostnames', () => {
     for (const store of HT.STORES) {
         const testHostname = `www.${store.match}`;
         const { exports: localHT } = loadHintaTutka({ host: testHostname });
@@ -127,7 +127,7 @@ test('stores matrix: detectCurrentStore accurately matches every one of the 81 s
     }
 });
 
-test('stores matrix: all major category archetypes are represented in the 107-store registry', () => {
+test('stores matrix: all major category archetypes are represented in the 161-store registry', () => {
     const counts = {
         used: 0,
         refurbished: 0,
@@ -149,10 +149,10 @@ test('stores matrix: all major category archetypes are represented in the 107-st
     }
 
     assert.strictEqual(counts.used, 3, 'Used sites (Tori, Vinted, Huuto)');
-    assert.strictEqual(counts.refurbished, 4, 'Refurbished sites (Swappie, Taitonetti, Fonum, Kamerastore)');
-    assert.strictEqual(counts.grocery, 8, 'Grocery / Consumables (S-kaupat, K-Ruoka, Fiksuruoka, etc.)');
-    assert.strictEqual(counts.sports, 8, 'Sports / Apparel (XXL, Intersport, Stadium, Budget Sport, etc.)');
-    assert.strictEqual(counts.furniture, 8, 'Furniture (IKEA, JYSK, Masku, Asko, Sotka, etc.)');
-    assert.strictEqual(counts.vehicles, 18, 'Vehicles / Automotive (Nettiauto, Kamux, Saka, Autotie, Autotalli, K-Auto, Hedin, etc.)');
-    assert.strictEqual(counts.retailTech, 58, 'Electronics / Tech / Cameras & Lenses / Department retail');
+    assert.strictEqual(counts.refurbished, 5, 'Refurbished sites (Swappie, Taitonetti, Fonum, Kamerastore, MPB)');
+    assert.strictEqual(counts.grocery, 12, 'Grocery / Consumables / Supplements & Pharmacy');
+    assert.strictEqual(counts.sports, 14, 'Sports / Cycling / Fishing / Outdoor');
+    assert.strictEqual(counts.furniture, 9, 'Furniture & Interior (IKEA, JYSK, Masku, Asko, Sotka, Kodin1, etc.)');
+    assert.strictEqual(counts.vehicles, 28, 'Vehicles / Boats / Campers / Machinery / Dealers');
+    assert.strictEqual(counts.retailTech, 90, 'Electronics / Tech / Audio / Auto Parts / Fashion / Department / OEM / EU');
 });

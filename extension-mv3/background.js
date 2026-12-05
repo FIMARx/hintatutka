@@ -1,14 +1,17 @@
 /**
- * HintaTutka v9.1 — Manifest V3 Background Service Worker
+ * HintaTutka v11.0 — Cross-Browser Background Worker (Chrome MV3 + Firefox/LibreWolf MV2)
  *
  * 1. Off-main-thread cross-origin HTTP fetching with cross-tab deduplication & shared cache.
- * 2. Automatic GitHub version checker + toolbar icon "NEW" badge (`chrome.action.setBadgeText`).
- * 3. Remote `selectors.json` hot-patch synchronization across all 81 stores.
+ * 2. Automatic GitHub version checker + toolbar icon badge (`chrome.action.setBadgeText`).
+ * 3. Remote `selectors.json` hot-patch synchronization across all 161 stores.
+ * 4. Autonomous periodic Watchlist price-drop monitor (`chrome.alarms` + OS notifications).
  */
 
 const BG_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes raw HTTP cache in Service Worker memory
 const BG_CACHE_MAX_ENTRIES = 120;
 const UPDATE_CHECK_INTERVAL_MS = 4 * 60 * 60 * 1000; // Check GitHub every 4 hours lazily
+const WATCHLIST_ALARM_NAME = 'ht_watchlist_price_check';
+const WATCHLIST_CHECK_PERIOD_MIN = 180; // Every 3 hours
 
 const extApi = typeof browser !== 'undefined' ? browser : chrome;
 const actionApi = extApi.action || extApi.browserAction;
@@ -22,6 +25,10 @@ const GITHUB_LATEST_FIREFOX_XPI_URL = 'https://github.com/FIMARx/hintatutka/rele
 const LATEST_EXT_DOWNLOAD_URL = IS_FIREFOX ? GITHUB_LATEST_FIREFOX_XPI_URL : GITHUB_LATEST_MV3_ZIP_URL;
 const UPDATE_STATE_KEY = 'ufhpc_mv3_update_state_v91';
 const SELECTORS_STORAGE_KEY = 'ufhpc_remote_selectors_v81';
+const WATCHLIST_STORAGE_KEY = 'ufhpc_watchlist_items_v70';
+const WATCHLIST_ALERTS_KEY = 'ufhpc_watchlist_alerts_v110';
+const WATCHLIST_ALERTS_ENABLED_KEY = 'ufhpc_watchlist_alerts_enabled_v110';
+const NOTIFICATION_URL_MAP = new Map();
 
 const bgHttpCache = new Map();
 const bgInFlight = new Map();
@@ -45,11 +52,11 @@ function isNewerSemver(remoteVer, localVer) {
 
 function getLocalCoreVersion() {
     try {
-        const raw = extApi.runtime.getManifest().version || '10.2.0';
+        const raw = extApi.runtime.getManifest().version || '11.0.0';
         const parts = raw.split('.');
         return (parts.length === 3 && parts[2] === '0') ? `${parts[0]}.${parts[1]}` : raw;
     } catch (_) {
-        return '10.2.0';
+        return '11.0.0';
     }
 }
 
@@ -271,13 +278,198 @@ async function performBackgroundFetch({ url, method = 'GET', headers = {}, data 
     return task;
 }
 
+function extractObservedPriceFromHtml(html) {
+    if (!html || typeof html !== 'string') return null;
+    const parseNum = (raw) => {
+        if (raw === null || raw === undefined) return null;
+        const cleaned = String(raw).replace(/[\u00A0\u202F\s]/g, '').replace(/€/g, '').replace(',', '.');
+        const n = parseFloat(cleaned);
+        return (Number.isFinite(n) && n >= 1 && n <= 2500000) ? Math.round(n * 100) / 100 : null;
+    };
+    // 1. Hinta.fi lowPrice / hv-price-min
+    const lowM = html.match(/itemprop=["']lowPrice["'][^>]*content=["']([\d.,\s]+)["']/i)
+        || html.match(/class=["'][^"']*hv-price-min[^"']*["'][^>]*>([^<]{1,24})</i);
+    if (lowM) {
+        const p = parseNum(lowM[1]);
+        if (p) return p;
+    }
+    // 2. Meta price tags (product:price:amount / og:price:amount / itemprop="price")
+    const metaM = html.match(/(?:property|name)=["'](?:product|og):price:amount["'][^>]*content=["']([\d.,\s]+)["']/i)
+        || html.match(/content=["']([\d.,\s]+)["'][^>]*(?:property|name)=["'](?:product|og):price:amount["']/i)
+        || html.match(/itemprop=["']price["'][^>]*content=["']([\d.,\s]+)["']/i);
+    if (metaM) {
+        const p = parseNum(metaM[1]);
+        if (p) return p;
+    }
+    // 3. Alma NettiX vehicle price / JSON-LD "price"
+    const vehM = html.match(/"item_vehicle_price"\s*:\s*"?(\d+(?:\.\d+)?)"?/i)
+        || html.match(/"lowPrice"\s*:\s*"?(\d+(?:\.\d+)?)"?/i)
+        || html.match(/"price"\s*:\s*"?(\d+(?:\.\d+)?)"?/i);
+    if (vehM) {
+        const p = parseNum(vehM[1]);
+        if (p) return p;
+    }
+    return null;
+}
+
+async function applyPriceDropBadge(dropCount) {
+    try {
+        if (!actionApi?.setBadgeText) return;
+        const upd = await getPersistedUpdateState();
+        if (upd?.hasUpdate) return; // Don't overwrite "NEW" extension update badge
+        if (dropCount > 0) {
+            await actionApi.setBadgeBackgroundColor({ color: '#10b981' });
+            await actionApi.setBadgeText({ text: `-${Math.min(99, dropCount)}` });
+        } else {
+            await actionApi.setBadgeText({ text: '' });
+        }
+    } catch (_) {}
+}
+
+let watchlistCheckInFlight = false;
+async function checkWatchlistPriceDrops(force = false) {
+    if (watchlistCheckInFlight) return { ok: true, skipped: true };
+    watchlistCheckInFlight = true;
+    try {
+        const stored = await extApi.storage.local.get([WATCHLIST_STORAGE_KEY, WATCHLIST_ALERTS_ENABLED_KEY]);
+        const enabled = stored?.[WATCHLIST_ALERTS_ENABLED_KEY] !== false;
+        if (!force && !enabled) {
+            return { ok: true, disabled: true, checkedCount: 0, dropCount: 0, drops: [] };
+        }
+        let items = [];
+        try {
+            const raw = stored?.[WATCHLIST_STORAGE_KEY];
+            items = Array.isArray(raw) ? raw : JSON.parse(raw || '[]');
+            if (!Array.isArray(items)) items = [];
+        } catch (_) {
+            items = [];
+        }
+        if (items.length === 0) {
+            await applyPriceDropBadge(0);
+            return { ok: true, checkedCount: 0, dropCount: 0, drops: [], items: [] };
+        }
+
+        const now = Date.now();
+        const drops = [];
+        let checkedCount = 0;
+        const maxToCheck = Math.min(12, items.length);
+
+        for (let i = 0; i < maxToCheck; i++) {
+            const item = items[i];
+            const targetUrl = item?.hintaUrl || item?.url;
+            if (!targetUrl || !/^https?:\/\//i.test(targetUrl)) continue;
+            try {
+                const res = await performBackgroundFetch({ url: targetUrl, method: 'GET', timeout: 6500 });
+                if (!res?.ok || !res.responseText) continue;
+                const freshPrice = extractObservedPriceFromHtml(res.responseText);
+                if (!freshPrice) continue;
+
+                checkedCount++;
+                const prevBest = Number(item.lowestPrice) || Number(item.initialPrice) || freshPrice;
+                const initPrice = Number(item.initialPrice) || freshPrice;
+                item.latestPrice = freshPrice;
+                item.lastCheckedAt = now;
+                if (!Number.isFinite(Number(item.lowestPrice)) || freshPrice < Number(item.lowestPrice)) {
+                    item.lowestPrice = freshPrice;
+                }
+
+                const hitTarget = Number.isFinite(Number(item.targetPrice)) && Number(item.targetPrice) > 0 && freshPrice <= Number(item.targetPrice);
+                const droppedMeaningfully = freshPrice < (prevBest - Math.max(1, prevBest * 0.015));
+                if (droppedMeaningfully || hitTarget) {
+                    const dropEur = Math.round(Math.max(0, initPrice - freshPrice));
+                    drops.push({
+                        name: item.name || 'Tuote',
+                        url: item.url || targetUrl,
+                        oldPrice: prevBest,
+                        newPrice: freshPrice,
+                        dropEur
+                    });
+                }
+            } catch (_) {}
+            // Polite spacing between watchlist checks
+            if (i + 1 < maxToCheck) {
+                await new Promise(r => setTimeout(r, 250));
+            }
+        }
+
+        const alertState = {
+            checkedAt: now,
+            checkedCount,
+            dropCount: drops.length,
+            drops
+        };
+        await extApi.storage.local.set({
+            [WATCHLIST_STORAGE_KEY]: JSON.stringify(items),
+            [WATCHLIST_ALERTS_KEY]: alertState
+        });
+
+        await applyPriceDropBadge(drops.length);
+
+        // Fire crisp OS notification for price drops
+        if (drops.length > 0 && extApi.notifications?.create) {
+            const first = drops[0];
+            const notifId = `ht_drop_${now}`;
+            NOTIFICATION_URL_MAP.set(notifId, first.url);
+            const title = drops.length === 1
+                ? `HintaTutka: Hinta laski (-${first.dropEur} €)!`
+                : `HintaTutka: ${drops.length} seurattua tuotetta halpeni!`;
+            const message = drops.length === 1
+                ? `${first.name} — nyt ${first.newPrice.toFixed(2).replace('.', ',')} € (oli ${first.oldPrice.toFixed(2).replace('.', ',')} €)`
+                : `${first.name} (${first.newPrice.toFixed(0)} €) + ${drops.length - 1} muuta`;
+            try {
+                extApi.notifications.create(notifId, {
+                    type: 'basic',
+                    iconUrl: 'icons/icon128.png',
+                    title,
+                    message
+                });
+            } catch (_) {}
+        }
+
+        return { ok: true, ...alertState, items };
+    } finally {
+        watchlistCheckInFlight = false;
+    }
+}
+
+function scheduleWatchlistAlarm() {
+    try {
+        if (extApi.alarms?.create) {
+            extApi.alarms.create(WATCHLIST_ALARM_NAME, {
+                delayInMinutes: 15,
+                periodInMinutes: WATCHLIST_CHECK_PERIOD_MIN
+            });
+        }
+    } catch (_) {}
+}
+
+if (extApi.alarms?.onAlarm) {
+    extApi.alarms.onAlarm.addListener((alarm) => {
+        if (alarm?.name === WATCHLIST_ALARM_NAME) {
+            checkWatchlistPriceDrops(false).catch(() => {});
+        }
+    });
+}
+
+if (extApi.notifications?.onClicked) {
+    extApi.notifications.onClicked.addListener((notifId) => {
+        const targetUrl = NOTIFICATION_URL_MAP.get(notifId);
+        if (targetUrl && extApi.tabs?.create) {
+            extApi.tabs.create({ url: targetUrl });
+            NOTIFICATION_URL_MAP.delete(notifId);
+        }
+    });
+}
+
 chrome.runtime.onInstalled.addListener(() => {
     checkExtensionUpdateInBackground(true).catch(() => {});
     syncHotPatchSelectorsNow().catch(() => {});
+    scheduleWatchlistAlarm();
 });
 
 chrome.runtime.onStartup.addListener(() => {
     checkExtensionUpdateInBackground(false).catch(() => {});
+    scheduleWatchlistAlarm();
 });
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
@@ -285,6 +477,22 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
 
     if (msg.type === 'HT_BG_FETCH') {
         performBackgroundFetch(msg).then(sendResponse);
+        return true;
+    }
+
+    if (msg.type === 'HT_CHECK_WATCHLIST') {
+        checkWatchlistPriceDrops(Boolean(msg.force)).then(sendResponse);
+        return true;
+    }
+
+    if (msg.type === 'HT_TOGGLE_ALERTS') {
+        const nextEnabled = Boolean(msg.enabled);
+        Promise.resolve(extApi.storage.local.set({ [WATCHLIST_ALERTS_ENABLED_KEY]: nextEnabled }))
+            .then(() => {
+                if (nextEnabled) scheduleWatchlistAlarm();
+                sendResponse({ ok: true, enabled: nextEnabled });
+            })
+            .catch(() => sendResponse({ ok: false }));
         return true;
     }
 

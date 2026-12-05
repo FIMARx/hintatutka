@@ -129,7 +129,30 @@ globalThis.__HT_TEST_EXPORTS__ = {
     parseNettimotoListingsHtml,
     applyVehicleComparablesFilterAndSort,
     recordVehiclePriceSnapshot,
-    buildVehicleHistorySectionHtml
+    buildVehicleHistorySectionHtml,
+    parseMpbSearchHtml,
+    fetchMpbUsedCameraListings,
+    isAudioOrMusicProduct,
+    isDiyOrAutoPartsProduct,
+    isPetProduct,
+    parseDirectSearchHtmlOffers,
+    fetchGenericDirectStoreOffers,
+    fetchKarkkainenDirectOffers,
+    fetchBiltemaDirectOffers,
+    fetchBauhausDirectOffers,
+    fetchJulaDirectOffers,
+    fetchXxlDirectOffers,
+    fetchMustiJaMirriDirectOffers,
+    fetchThomannDirectOffers,
+    SEK_TO_EUR_FALLBACK,
+    calculateSwedenLandedCost,
+    parseAmazonSeSearchHtml,
+    fetchAmazonSeCrossBorder,
+    fetchEuCrossBorderBest,
+    parseNettixListingsHtml,
+    parseNettiveneListingsHtml,
+    parseNettikaravaaniListingsHtml,
+    parseNettikoneListingsHtml
 };
 `;
 

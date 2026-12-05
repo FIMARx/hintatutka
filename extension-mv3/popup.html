@@ -483,7 +483,7 @@
     <div class="brand">
       <img src="icons/icon48.png" width="22" height="22" alt="HintaTutka" style="display:block;flex-shrink:0;" />
       <span>HintaTutka</span>
-      <span id="ver-badge" class="badge">v10.12.4</span>
+      <span id="ver-badge" class="badge">v11.0.0</span>
     </div>
     <div class="head-right">
       <span id="cache-stat" class="cache-pill">0 cached</span>
@@ -512,7 +512,11 @@
         <svg class="ico" width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2.4 15.05 8.58 21.85 9.57 16.92 14.37 18.08 21.14 12 17.94 5.92 21.14 7.08 14.37 2.15 9.57 8.95 8.58 12 2.4" fill="currentColor" fill-opacity="0.18"/></svg>
         Price Watchlist
       </span>
-      <span id="watch-count" class="count-pill">0</span>
+      <div style="display:flex;align-items:center;gap:5px;">
+        <button id="toggle-alerts-btn" class="mini-btn" type="button" title="Toggle autonomous 3h background price-drop notifications" style="padding:2px 6px;font-size:9.5px;">Alerts ON</button>
+        <button id="check-watch-btn" class="mini-btn" type="button" title="Check tracked watchlist prices right now" style="padding:2px 6px;font-size:9.5px;">Check</button>
+        <span id="watch-count" class="count-pill">0</span>
+      </div>
     </div>
     <div id="watch-list" class="watch-list">
       <div class="hint">Open any product on Verkkokauppa, Jimm's, Gigantti, Power, Prisma or Tori and click the star icon to track it here.</div>

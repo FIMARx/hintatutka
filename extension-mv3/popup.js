@@ -4,6 +4,7 @@
     const PROXY_KEY = 'ufhpc_proxy_url_v90';
     const WATCHLIST_KEY = 'ufhpc_watchlist_items_v70';
     const UPDATE_STATE_KEY = 'ufhpc_mv3_update_state_v91';
+    const ALERTS_ENABLED_KEY = 'ufhpc_watchlist_alerts_enabled_v110';
 
     const verBadge = document.getElementById('ver-badge');
     const checkUpdateBtn = document.getElementById('check-update-btn');
@@ -29,9 +30,19 @@
     const cacheStat = document.getElementById('cache-stat');
     const watchListEl = document.getElementById('watch-list');
     const watchCountEl = document.getElementById('watch-count');
+    const checkWatchBtn = document.getElementById('check-watch-btn');
+    const toggleAlertsBtn = document.getElementById('toggle-alerts-btn');
     const statusMsg = document.getElementById('status-msg');
 
     let currentWatchlist = [];
+    let alertsEnabled = true;
+
+    function renderAlertsToggle(enabled) {
+        alertsEnabled = enabled !== false;
+        if (!toggleAlertsBtn) return;
+        toggleAlertsBtn.textContent = alertsEnabled ? 'Alerts ON' : 'Alerts OFF';
+        toggleAlertsBtn.style.color = alertsEnabled ? '#34d399' : '#94a3b8';
+    }
 
     function flashStatus(text) {
         statusMsg.textContent = text;
@@ -172,10 +183,11 @@
         });
     }
 
-    chrome.storage.local.get([PROXY_KEY, WATCHLIST_KEY, UPDATE_STATE_KEY], (res) => {
+    chrome.storage.local.get([PROXY_KEY, WATCHLIST_KEY, UPDATE_STATE_KEY, ALERTS_ENABLED_KEY], (res) => {
         const savedProxy = String(res?.[PROXY_KEY] || '').trim();
         proxyInput.value = savedProxy;
         updateProxyBadge(savedProxy);
+        renderAlertsToggle(res?.[ALERTS_ENABLED_KEY] !== false);
         if (res?.[WATCHLIST_KEY]) {
             renderWatchlist(res[WATCHLIST_KEY]);
         }
@@ -183,6 +195,31 @@
             renderUpdateState(res[UPDATE_STATE_KEY]);
         }
     });
+
+    if (toggleAlertsBtn) {
+        toggleAlertsBtn.addEventListener('click', () => {
+            const nextVal = !alertsEnabled;
+            chrome.runtime.sendMessage({ type: 'HT_TOGGLE_ALERTS', enabled: nextVal }, (res) => {
+                renderAlertsToggle(res?.enabled ?? nextVal);
+                flashStatus(nextVal ? 'Background price alerts enabled (every 3h)' : 'Background price alerts paused');
+            });
+        });
+    }
+
+    if (checkWatchBtn) {
+        checkWatchBtn.addEventListener('click', () => {
+            checkWatchBtn.textContent = '...';
+            chrome.runtime.sendMessage({ type: 'HT_CHECK_WATCHLIST', force: true }, (res) => {
+                checkWatchBtn.textContent = 'Check';
+                if (res?.items) renderWatchlist(res.items);
+                if (res?.dropCount > 0) {
+                    flashStatus(`${res.dropCount} price drop${res.dropCount > 1 ? 's' : ''} detected!`);
+                } else {
+                    flashStatus(`Checked ${res?.checkedCount || 0} tracked item(s) — up to date`);
+                }
+            });
+        });
+    }
 
     chrome.runtime.sendMessage({ type: 'HT_GET_STATS' }, (res) => {
         if (res?.ok) {

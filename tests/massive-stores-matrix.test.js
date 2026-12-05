@@ -57,7 +57,7 @@ const makeMockEl = (text) => ({
     classList: { contains: () => false, add: () => {}, remove: () => {} }
 });
 
-test('massive test matrix: 100 tests for tier-1 stores, 20 tests for tier-2 stores across all 98 stores', () => {
+test('massive test matrix: 100 tests for tier-1 stores, 20 tests for tier-2 stores across all 161 stores', () => {
     let totalExecuted = 0;
     const failures = [];
 
