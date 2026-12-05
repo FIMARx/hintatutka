@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { buildFirefoxManifest } from '../scripts/build-firefox.mjs';
+import { buildFirefoxManifest, buildFirefoxExtension } from '../scripts/build-firefox.mjs';
+import { listZipEntries } from '../scripts/lib/posix-zip.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -94,4 +95,16 @@ test('firefox/librewolf 2: background.js runs cleanly under Firefox browser.* MV
         msgListener({ type: 'HT_CLEAR_CACHE' }, {}, resolveRes);
     });
     assert.strictEqual(clearRes.ok, true);
+});
+
+test('firefox/librewolf 3: packaged .xpi archive uses strict POSIX forward slashes (no Windows backslashes) for AMO validation', () => {
+    const { xpiOut } = buildFirefoxExtension();
+    const entries = listZipEntries(xpiOut);
+    assert.ok(entries.includes('manifest.json'), 'XPI must include manifest.json');
+    assert.ok(entries.includes('icons/icon128.png'), 'XPI must include icons/icon128.png with forward slash');
+    assert.ok(entries.includes('icons/icon48.png'), 'XPI must include icons/icon48.png with forward slash');
+    assert.ok(entries.includes('background.js'), 'XPI must include background.js');
+    assert.ok(entries.includes('hintatutka-core.js'), 'XPI must include hintatutka-core.js');
+    const badEntries = entries.filter(e => e.includes('\\'));
+    assert.deepStrictEqual(badEntries, [], `AMO forbids Windows backslash archive paths, found: ${badEntries.join(', ')}`);
 });

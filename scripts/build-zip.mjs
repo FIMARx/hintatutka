@@ -1,11 +1,11 @@
 // Packages extension-mv3 into HintaTutka-MV3-Extension.zip
 // and extension-firefox into HintaTutka-Firefox-Extension.xpi.
-// Cross-platform: works on Windows, Linux, and macOS without extra dependencies.
+// Cross-platform: always emits POSIX '/' ZIP paths for AMO & Chrome Web Store compliance.
 
-import { execSync } from 'node:child_process';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { existsSync, rmSync } from 'node:fs';
+import { createPosixZipFromDir } from './lib/posix-zip.mjs';
 import { buildFirefoxExtension } from './build-firefox.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -20,18 +20,7 @@ if (existsSync(zipOut)) {
     rmSync(zipOut);
 }
 
-if (process.platform === 'win32') {
-    // PowerShell Compress-Archive
-    execSync(`powershell -NoProfile -Command "Compress-Archive -Path '${extDir}/*' -DestinationPath '${zipOut}' -Force"`, {
-        cwd: root,
-        stdio: 'inherit'
-    });
-} else {
-    // Linux/macOS zip
-    execSync(`cd "${extDir}" && zip -r "${zipOut}" . -x "*.DS_Store"`, {
-        stdio: 'inherit'
-    });
-}
+createPosixZipFromDir(extDir, zipOut);
 
 console.log(`✔ Extension packaged successfully: ${zipOut}`);
 buildFirefoxExtension();

@@ -2,7 +2,6 @@
 // and packages it into HintaTutka-Firefox-Extension.xpi.
 // Cross-platform: works on Windows, Linux, and macOS without extra dependencies.
 
-import { execSync } from 'node:child_process';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -11,9 +10,9 @@ import {
     rmSync,
     cpSync,
     readFileSync,
-    writeFileSync,
-    renameSync
+    writeFileSync
 } from 'node:fs';
+import { createPosixZipFromDir } from './lib/posix-zip.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -61,7 +60,6 @@ export function buildFirefoxExtension() {
     const mv3Dir = join(root, 'extension-mv3');
     const ffDir = join(root, 'extension-firefox');
     const xpiOut = join(root, 'HintaTutka-Firefox-Extension.xpi');
-    const tmpZip = join(root, 'HintaTutka-Firefox-Extension.tmp.zip');
 
     console.log('Building Firefox & LibreWolf Extension (extension-firefox/ + .xpi)...');
 
@@ -88,19 +86,7 @@ export function buildFirefoxExtension() {
     writeFileSync(join(ffDir, 'manifest.json'), JSON.stringify(ffManifest, null, 2) + '\n', 'utf8');
 
     if (existsSync(xpiOut)) rmSync(xpiOut);
-    if (existsSync(tmpZip)) rmSync(tmpZip);
-
-    if (process.platform === 'win32') {
-        execSync(`powershell -NoProfile -Command "Compress-Archive -Path '${ffDir}/*' -DestinationPath '${tmpZip}' -Force"`, {
-            cwd: root,
-            stdio: 'inherit'
-        });
-        renameSync(tmpZip, xpiOut);
-    } else {
-        execSync(`cd "${ffDir}" && zip -r "${xpiOut}" . -x "*.DS_Store"`, {
-            stdio: 'inherit'
-        });
-    }
+    createPosixZipFromDir(ffDir, xpiOut);
 
     console.log(`✔ Firefox / LibreWolf extension built: ${ffDir}`);
     console.log(`✔ Firefox / LibreWolf XPI packaged:    ${xpiOut}`);
