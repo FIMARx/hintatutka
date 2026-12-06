@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "HintaTutka — Finnish & EU Price Intelligence",
   "short_name": "HintaTutka",
-  "version": "11.0.1",
+  "version": "11.0.2",
   "description": "Zero-CLS price intelligence across 161 Finnish & Nordic/EU stores (cars, bikes, boats, campers, machinery, cameras, audio, fashion, DIY) + Amazon.de/se, MPB, Tori/Vinted/Huuto arbitrage & background price alerts.",
   "author": "FIMARx",
   "homepage_url": "https://github.com/FIMARx/hintatutka",
@@ -13,7 +13,7 @@
     "128": "icons/icon128.png"
   },
   "action": {
-    "default_title": "HintaTutka v11.0.1",
+    "default_title": "HintaTutka v11.0.2",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon16.png",

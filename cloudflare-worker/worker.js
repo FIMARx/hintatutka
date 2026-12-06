@@ -55,7 +55,19 @@ const ALLOWED_HOST_SUFFIXES = [
     'kamerastore.com',
     'autotie.fi',
     'autotalli.com',
-    'nettimoto.com'
+    'nettimoto.com',
+    'nettivene.com',
+    'nettikaravaani.com',
+    'nettikone.com',
+    'amazon.se',
+    'mpb.com',
+    'thomann.de',
+    'karkkainen.com',
+    'biltema.fi',
+    'bauhaus.fi',
+    'jula.fi',
+    'xxl.fi',
+    'mustijamirri.fi'
 ];
 
 const CORS_HEADERS = {

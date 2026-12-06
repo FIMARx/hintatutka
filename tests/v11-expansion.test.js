@@ -374,3 +374,167 @@ test('v11.0 Background Price-Drop Alerts: manifest permissions, background.js sy
     assert.strictEqual(isNewerSemver('11.1.0', '11.0.0'), true);
     assert.strictEqual(isNewerSemver('11.0.0', '11.0.0'), false);
 });
+
+test('v11.0.2 Regression: boats, campers & machinery preserve vehicleKind and localized labels in evaluatePriceVerdict', () => {
+    const { exports: HT } = loadHintaTutka({ host: 'www.nettivene.com', pathname: '/moottorivene/buster/1012345' });
+    for (const [kind, fiPlural, enPlural, fiUpper, portal] of [
+        ['boat', 'veneeseen', 'boats', 'TÄMÄ VENE', 'Nettivene'],
+        ['caravan', 'matkailuajoneuvoon', 'campers', 'TÄMÄ KARAVAANI', 'Nettikaravaani'],
+        ['machinery', 'työkoneeseen', 'machines', 'TÄMÄ TYÖKONE', 'Nettikone']
+    ]) {
+        const labelsFi = HT.getVehicleKindLabels(kind, 'fi');
+        assert.strictEqual(labelsFi.thisUpper, fiUpper);
+        assert.strictEqual(labelsFi.portalName, portal);
+
+        const productInfo = {
+            name: 'Test Listing',
+            category: 'vehicles',
+            isVehicle: true,
+            currentPrice: 30000,
+            vehicleData: { vehicleKind: kind, year: 2022 }
+        };
+        const vStats = { count: 8, medianPrice: 35000, minPrice: 28000, maxPrice: 42000, vehicleKind: kind };
+        const verdictFi = HT.evaluatePriceVerdict(30000, 28000, 'fi', false, null, null, null, productInfo, null, vStats);
+        assert.strictEqual(verdictFi.vehicleKind, kind, `Expected vehicleKind=${kind}, got ${verdictFi.vehicleKind}`);
+        assert.ok(verdictFi.theme.sublabel.includes(fiPlural), `FI sublabel should mention ${fiPlural}: ${verdictFi.theme.sublabel}`);
+
+        const verdictEn = HT.evaluatePriceVerdict(30000, 28000, 'en', false, null, null, null, productInfo, null, vStats);
+        assert.strictEqual(verdictEn.vehicleKind, kind);
+        assert.ok(verdictEn.theme.sublabel.includes(enPlural), `EN sublabel should mention ${enPlural}: ${verdictEn.theme.sublabel}`);
+
+        const emptyVerdictFi = HT.evaluatePriceVerdict(30000, null, 'fi', false, null, null, null, productInfo, null, null);
+        assert.strictEqual(emptyVerdictFi.vehicleKind, kind);
+        assert.ok(emptyVerdictFi.theme.sublabel.includes(labelsFi.dealersFi), `Empty FI sublabel should mention ${labelsFi.dealersFi}`);
+    }
+});
+
+test('v11.0.2 Regression: content-bridge syncs authoritative cross-domain Watchlist & clears deleted items on storage.onChanged', () => {
+    const bridgeCode = readFileSync(join(ROOT_DIR, 'extension-mv3/content-bridge.js'), 'utf8');
+    const WATCHLIST_KEY = 'ufhpc_watchlist_items_v70';
+    const localMap = new Map([[WATCHLIST_KEY, JSON.stringify([{ name: 'Stale Item A' }])]]);
+    const extStore = new Map([[WATCHLIST_KEY, JSON.stringify([{ name: 'Item A' }, { name: 'Item B' }])]]);
+    const changeListeners = [];
+
+    class FakeStorage {
+        getItem(k) { return localMap.has(k) ? localMap.get(k) : null; }
+        setItem(k, v) { localMap.set(k, String(v)); }
+        removeItem(k) { localMap.delete(k); }
+    }
+    const fakeLocalStorage = new FakeStorage();
+    const sandbox = {
+        Storage: FakeStorage,
+        localStorage: fakeLocalStorage,
+        chrome: {
+            runtime: { lastError: null, sendMessage: () => {} },
+            storage: {
+                local: {
+                    get: (_keys, cb) => cb(Object.fromEntries(extStore.entries())),
+                    set: (obj) => { for (const [k, v] of Object.entries(obj)) extStore.set(k, v); },
+                    remove: (k) => extStore.delete(k)
+                },
+                onChanged: { addListener: (fn) => changeListeners.push(fn) }
+            }
+        }
+    };
+    vm.runInNewContext(bridgeCode, sandbox);
+
+    // Authoritative chrome.storage.local [A, B] must replace stale localStorage [Stale Item A]
+    assert.strictEqual(localMap.get(WATCHLIST_KEY), JSON.stringify([{ name: 'Item A' }, { name: 'Item B' }]));
+    assert.strictEqual(sandbox.GM_getValue(WATCHLIST_KEY, '[]'), JSON.stringify([{ name: 'Item A' }, { name: 'Item B' }]));
+
+    // Deleting all items in popup fires storage.onChanged -> must overwrite localStorage with '[]' (no resurrection)
+    for (const fn of changeListeners) {
+        fn({ [WATCHLIST_KEY]: { oldValue: extStore.get(WATCHLIST_KEY), newValue: '[]' } }, 'local');
+    }
+    assert.strictEqual(localMap.get(WATCHLIST_KEY), '[]');
+    assert.strictEqual(sandbox.GM_getValue(WATCHLIST_KEY, '[]'), '[]');
+});
+
+test('v11.0.2 Regression: background.js persists price-drop notification URLs across worker sleep and computes exact dropEur', async () => {
+    const bgCode = readFileSync(join(ROOT_DIR, 'extension-mv3/background.js'), 'utf8');
+    const storageMap = new Map([
+        ['ufhpc_watchlist_items_v70', JSON.stringify([{
+            name: 'Genelec 8030C',
+            url: 'https://www.thomann.de/fi/genelec_8030_cp.htm',
+            initialPrice: 500,
+            lowestPrice: 560
+        }])]
+    ]);
+    const notificationsCreated = [];
+    const openedTabs = [];
+    let onClickedHandler = null;
+
+    const makeSandbox = () => ({
+        console,
+        Map,
+        Set,
+        Date,
+        Math,
+        URL,
+        Headers,
+        AbortController,
+        setTimeout,
+        clearTimeout,
+        fetch: async () => ({
+            ok: true,
+            status: 200,
+            statusText: 'OK',
+            url: 'https://www.thomann.de/fi/genelec_8030_cp.htm',
+            headers: new Headers(),
+            text: async () => '<meta property="product:price:amount" content="510.00">'
+        }),
+        chrome: {
+            runtime: {
+                getManifest: () => ({ version: '11.0.2' }),
+                onInstalled: { addListener: () => {} },
+                onStartup: { addListener: () => {} },
+                onMessage: { addListener: () => {} }
+            },
+            storage: {
+                local: {
+                    get: async (keys) => {
+                        const out = {};
+                        for (const k of (Array.isArray(keys) ? keys : [keys])) {
+                            if (storageMap.has(k)) out[k] = storageMap.get(k);
+                        }
+                        return out;
+                    },
+                    set: async (obj) => {
+                        for (const [k, v] of Object.entries(obj)) storageMap.set(k, v);
+                    }
+                }
+            },
+            action: { setBadgeText: async () => {}, setBadgeBackgroundColor: async () => {} },
+            alarms: { create: () => {}, onAlarm: { addListener: () => {} } },
+            notifications: {
+                create: (id, opts) => { notificationsCreated.push({ id, opts }); },
+                onClicked: { addListener: (fn) => { onClickedHandler = fn; } }
+            },
+            tabs: { create: (opts) => { openedTabs.push(opts.url); } }
+        }
+    });
+
+    // Run checkWatchlistPriceDrops in worker instance #1
+    const sb1 = makeSandbox();
+    vm.runInNewContext(`${bgCode}\nglobalThis.__BG__ = { checkWatchlistPriceDrops };`, sb1);
+    const res = await sb1.__BG__.checkWatchlistPriceDrops(true);
+    assert.strictEqual(res.dropCount, 1);
+    assert.strictEqual(notificationsCreated.length, 1);
+    assert.ok(notificationsCreated[0].opts.title.includes('-50 €'), `Expected -50 € in title, got: ${notificationsCreated[0].opts.title}`);
+
+    // Simulate MV3 Service Worker restart (fresh worker instance #2 with empty in-memory Map, shared storageMap)
+    const sb2 = makeSandbox();
+    vm.runInNewContext(bgCode, sb2);
+    await onClickedHandler(notificationsCreated[0].id);
+    assert.deepStrictEqual(openedTabs, ['https://www.thomann.de/fi/genelec_8030_cp.htm']);
+});
+
+test('v11.0.2 Regression: Cloudflare Worker allowlist permits all v11 Nordic/EU & NettiX hosts', () => {
+    const workerCode = readFileSync(join(ROOT_DIR, 'cloudflare-worker/worker.js'), 'utf8');
+    for (const host of [
+        'amazon.se', 'mpb.com', 'nettivene.com', 'nettikaravaani.com', 'nettikone.com',
+        'thomann.de', 'karkkainen.com', 'biltema.fi', 'bauhaus.fi', 'jula.fi', 'xxl.fi', 'mustijamirri.fi'
+    ]) {
+        assert.ok(workerCode.includes(`'${host}'`), `worker.js ALLOWED_HOST_SUFFIXES missing ${host}`);
+    }
+});

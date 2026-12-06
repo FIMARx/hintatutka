@@ -73,6 +73,7 @@ globalThis.__HT_TEST_EXPORTS__ = {
     calculateVehicleDepreciation,
     estimateFinnishVehicleRunningCosts,
     detectAndExtractVehicleData,
+    getVehicleKindLabels,
     buildVehicleDepreciationChartHtml,
     isNonProductPath,
     UI_ICONS,

@@ -132,15 +132,22 @@
             const priceSpan = document.createElement('span');
             priceSpan.className = 'watch-price';
             const initNum = Number(item.initialPrice);
+            const latestNum = Number(item.latestPrice);
             const lowNum = Number(item.lowestPrice);
-            priceSpan.textContent = formatPrice(initNum);
+            const displayNum = (Number.isFinite(latestNum) && latestNum > 0)
+                ? latestNum
+                : ((Number.isFinite(lowNum) && lowNum > 0) ? lowNum : initNum);
+            priceSpan.textContent = formatPrice(displayNum);
             priceCol.appendChild(priceSpan);
 
-            if (Number.isFinite(initNum) && Number.isFinite(lowNum) && lowNum > 0 && lowNum < initNum - 1) {
+            const refLow = (Number.isFinite(latestNum) && latestNum > 0) ? latestNum : lowNum;
+            if (Number.isFinite(initNum) && Number.isFinite(refLow) && refLow > 0 && refLow < initNum - 1) {
                 const delta = document.createElement('span');
                 delta.className = 'watch-delta';
-                delta.textContent = `-${Math.round(initNum - lowNum)} €`;
-                delta.title = item.lowestStore ? `Lowest: ${formatPrice(lowNum)} (${item.lowestStore})` : `Lowest: ${formatPrice(lowNum)}`;
+                delta.textContent = `-${Math.round(initNum - refLow)} €`;
+                delta.title = item.lowestStore
+                    ? `Was ${formatPrice(initNum)} · Lowest: ${formatPrice(lowNum || refLow)} (${item.lowestStore})`
+                    : `Was ${formatPrice(initNum)} · Lowest: ${formatPrice(lowNum || refLow)}`;
                 priceCol.appendChild(delta);
             }
 

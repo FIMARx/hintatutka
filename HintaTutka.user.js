@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         HintaTutka
 // @namespace    https://github.com/FIMARx/hintatutka
-// @version      11.0.1
+// @version      11.0.2
 // @description  Suomen älykkäin hintatutka (v11.0.0): 161 kauppaa, taustahintavahti, Amazon.de/se & MPB, auto-/mp-/vene-/konevertailu, kamerat & Firefox/LibreWolf
 // @author       FIMARx
 // @icon         https://raw.githubusercontent.com/FIMARx/hintatutka/main/extension-mv3/icons/icon128.png
@@ -280,7 +280,7 @@
     // =========================================================================
     // CONFIGURATION & THRESHOLDS
     // =========================================================================
-    const SCRIPT_VERSION = '11.0.1';
+    const SCRIPT_VERSION = '11.0.2';
     const BRAND_LOGO_SVG_MINI = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58 58" width="16" height="16" style="flex-shrink:0;display:block;"><defs><linearGradient id="htMiniBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#065f46"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="htMiniBolt" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect x="1.5" y="1.5" width="55" height="55" rx="14.5" fill="url(#htMiniBg)" stroke="#10b981" stroke-opacity="0.78" stroke-width="2.4"/><circle cx="29" cy="29" r="19.5" fill="none" stroke="#34d399" stroke-opacity="0.36" stroke-width="1.8" stroke-dasharray="4 3"/><path d="M32.5 11L18.5 31H29.5L25.5 47L40.5 26.5H29.5L32.5 11Z" fill="url(#htMiniBolt)"/></svg>`;
     const uiSvg = (paths, size = 14) => `<svg class="ufhpc-svg-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
     // Sculpted Apple SF Symbols / Linear Duotone SVG Icon System (translucent inner tint + precision stroke)
@@ -3846,6 +3846,72 @@
         return null;
     }
 
+    function getVehicleKindLabels(vehicleKind, lang = 'fi') {
+        const isEn = lang === 'en';
+        switch (vehicleKind) {
+            case 'motorcycle':
+                return {
+                    thisNoun: isEn ? 'This bike' : 'Tämä pyörä',
+                    thisUpper: isEn ? 'THIS BIKE' : 'TÄMÄ PYÖRÄ',
+                    plural: isEn ? 'bikes' : 'pyörään',
+                    dealersFi: 'mp-liikkeistä',
+                    badgeShort: isEn ? 'Moto' : 'MP',
+                    portalName: 'Nettimoto',
+                    liveTip: isEn
+                        ? 'Live comparable motorcycles from Nettimoto.com (current bike excluded)'
+                        : 'Reaaliaikainen moottoripyörävertailu Nettimotosta (tämä pyörä suodatettu)'
+                };
+            case 'boat':
+                return {
+                    thisNoun: isEn ? 'This boat' : 'Tämä vene',
+                    thisUpper: isEn ? 'THIS BOAT' : 'TÄMÄ VENE',
+                    plural: isEn ? 'boats' : 'veneeseen',
+                    dealersFi: 'veneliikkeistä',
+                    badgeShort: isEn ? 'Boat' : 'Vene',
+                    portalName: 'Nettivene',
+                    liveTip: isEn
+                        ? 'Live comparable boats from Nettivene.com (current boat excluded)'
+                        : 'Reaaliaikainen venevertailu Nettiveneestä (tämä vene suodatettu)'
+                };
+            case 'caravan':
+                return {
+                    thisNoun: isEn ? 'This camper' : 'Tämä karavaani',
+                    thisUpper: isEn ? 'THIS CAMPER' : 'TÄMÄ KARAVAANI',
+                    plural: isEn ? 'campers' : 'matkailuajoneuvoon',
+                    dealersFi: 'karavaaniliikkeistä',
+                    badgeShort: isEn ? 'Camper' : 'Karavaani',
+                    portalName: 'Nettikaravaani',
+                    liveTip: isEn
+                        ? 'Live comparable campers from Nettikaravaani.com (current listing excluded)'
+                        : 'Reaaliaikainen karavaanivertailu Nettikaravaanista (tämä ilmoitus suodatettu)'
+                };
+            case 'machinery':
+                return {
+                    thisNoun: isEn ? 'This machine' : 'Tämä työkone',
+                    thisUpper: isEn ? 'THIS MACHINE' : 'TÄMÄ TYÖKONE',
+                    plural: isEn ? 'machines' : 'työkoneeseen',
+                    dealersFi: 'koneliikkeistä',
+                    badgeShort: isEn ? 'Machine' : 'Kone',
+                    portalName: 'Nettikone',
+                    liveTip: isEn
+                        ? 'Live comparable machinery from Nettikone.com (current listing excluded)'
+                        : 'Reaaliaikainen työkonevertailu Nettikoneesta (tämä ilmoitus suodatettu)'
+                };
+            default:
+                return {
+                    thisNoun: isEn ? 'This car' : 'Tämä auto',
+                    thisUpper: isEn ? 'THIS VEHICLE' : 'TÄMÄ AUTO',
+                    plural: isEn ? 'cars' : 'autoon',
+                    dealersFi: 'autoliikkeistä',
+                    badgeShort: isEn ? 'Car' : 'Auto',
+                    portalName: 'Autotie · Autotalli',
+                    liveTip: isEn
+                        ? 'Live comparable listings from Autotie.fi & Autotalli.com (same license plate excluded)'
+                        : 'Reaaliaikainen autovertailu (Autotie.fi & Autotalli.com, sama rekisterinumero suodatettu)'
+                };
+        }
+    }
+
     function detectVehicleKind(vData, rawTitle = '', host = '', docText = '') {
         if (['motorcycle', 'car', 'boat', 'caravan', 'machinery'].includes(vData?.vehicleKind)) {
             return vData.vehicleKind;
@@ -5891,9 +5957,7 @@
                 ${pts.map(p => {
                     let deltaLabel;
                     if (p.isCurrent) {
-                        deltaLabel = vData?.vehicleKind === 'motorcycle'
-                            ? (lang === 'en' ? 'This Bike' : 'Tämä pyörä')
-                            : (lang === 'en' ? 'This Car' : 'Tämä auto');
+                        deltaLabel = getVehicleKindLabels(vData?.vehicleKind, lang).thisNoun;
                     } else if (p.year === dep.carYear) {
                         deltaLabel = lang === 'en' ? 'As New' : 'Uutena';
                     } else if (p.year < dep.nowYear) {
@@ -12995,14 +13059,17 @@
         );
         if (isVehicleItem) {
             const vStats = vehicleStats || productInfo?.vehicleMarketStats || null;
-            const isMoto = (vStats?.vehicleKind === 'motorcycle') || (productInfo?.vehicleData?.vehicleKind === 'motorcycle');
+            const resolvedVehicleKind = vStats?.vehicleKind
+                || productInfo?.vehicleData?.vehicleKind
+                || detectVehicleKind(productInfo?.vehicleData, productInfo?.name || '');
+            const kindLabels = getVehicleKindLabels(resolvedVehicleKind, lang);
             if (currentPrice && currentPrice > 0 && vStats && vStats.count >= 1 && vStats.medianPrice > 0) {
                 const diffEur = currentPrice - vStats.medianPrice;
                 const diffPct = (diffEur / vStats.medianPrice) * 100;
                 const baseTheme = diffPct <= -10 ? themes.green : (diffPct <= 10 ? themes.yellow : themes.red);
                 const sublabel = lang === 'en'
-                    ? `Compared to ${vStats.count} similar ${isMoto ? 'bikes' : 'cars'} (median ${formatEur(vStats.medianPrice, 0)}, lowest ${formatEur(vStats.minPrice, 0)})`
-                    : `Verrattuna ${vStats.count} vastaavaan ${isMoto ? 'pyörään' : 'autoon'} (mediaani ${formatEur(vStats.medianPrice, 0)}, halvin ${formatEur(vStats.minPrice, 0)})`;
+                    ? `Compared to ${vStats.count} similar ${kindLabels.plural} (median ${formatEur(vStats.medianPrice, 0)}, lowest ${formatEur(vStats.minPrice, 0)})`
+                    : `Verrattuna ${vStats.count} vastaavaan ${kindLabels.plural} (mediaani ${formatEur(vStats.medianPrice, 0)}, halvin ${formatEur(vStats.minPrice, 0)})`;
                 return {
                     theme: {
                         ...baseTheme,
@@ -13011,7 +13078,7 @@
                     diffEur,
                     diffPct,
                     isVehicleVerdict: true,
-                    vehicleKind: isMoto ? 'motorcycle' : 'car',
+                    vehicleKind: resolvedVehicleKind,
                     medianPrice: vStats.medianPrice,
                     minPrice: vStats.minPrice,
                     comparableCount: vStats.count
@@ -13023,12 +13090,12 @@
                     label: lang === 'en' ? 'MARKET BENCHMARK' : 'VERTAA MARKKINAA',
                     sublabel: lang === 'en'
                         ? 'No direct comparable listings found right now — check dealers below'
-                        : `Suoria vastaavia ei löytynyt juuri nyt — vertaa ${isMoto ? 'mp-liikkeistä' : 'autoliikkeistä'} alta`
+                        : `Suoria vastaavia ei löytynyt juuri nyt — vertaa ${kindLabels.dealersFi} alta`
                 },
                 diffEur: null,
                 diffPct: null,
                 isVehicleVerdict: true,
-                vehicleKind: isMoto ? 'motorcycle' : 'car',
+                vehicleKind: resolvedVehicleKind,
                 medianPrice: null,
                 minPrice: null,
                 comparableCount: 0
@@ -13679,9 +13746,16 @@
                     ? `Above market: +${absDiff} (+${absPct}%) vs median (${medFmt} · from ${minFmt})`
                     : `Kalliimpi: +${absDiff} (+${absPct}%) yli mediaanin (${medFmt} · alk. ${minFmt})`;
             }
-            const badgeTargetUrl = cheapestOffer?.url ||
-                (verdict.vehicleKind === 'motorcycle' ? marketProduct?.marketLinks?.nettimotoUrl : marketProduct?.marketLinks?.autotalliUrl) ||
-                marketProduct?.url;
+            const portalFallbackUrl = verdict.vehicleKind === 'motorcycle'
+                ? marketProduct?.marketLinks?.nettimotoUrl
+                : (verdict.vehicleKind === 'boat'
+                    ? marketProduct?.marketLinks?.nettiveneUrl
+                    : (verdict.vehicleKind === 'caravan'
+                        ? marketProduct?.marketLinks?.nettikaravaaniUrl
+                        : (verdict.vehicleKind === 'machinery'
+                            ? marketProduct?.marketLinks?.nettikoneUrl
+                            : marketProduct?.marketLinks?.autotalliUrl)));
+            const badgeTargetUrl = cheapestOffer?.url || portalFallbackUrl || marketProduct?.url;
             updateOrInsertSingleBadge(badgeText, theme, badgeTargetUrl);
             return;
         }
@@ -19954,8 +20028,12 @@
             const marketProd = comparison?.product;
             const isVehicle = productInfo.category === 'vehicles' || Boolean(productInfo.vehicleData) || Boolean(marketProd?.isVehicle);
             const vData = productInfo.vehicleData || marketProd?.vehicleData;
-            const isMotorcycle = isVehicle && (vData?.vehicleKind === 'motorcycle' || marketProd?.vehicleMarketStats?.vehicleKind === 'motorcycle');
-            const vLinks = marketProd?.marketLinks || buildAutomotiveMarketLinks(vData?.makeModel || productInfo.name, vData?.regPlate, isMotorcycle ? 'motorcycle' : 'car');
+            const resolvedVehicleKind = isVehicle
+                ? (vData?.vehicleKind || marketProd?.vehicleMarketStats?.vehicleKind || verdict?.vehicleKind || detectVehicleKind(vData, productInfo.name || ''))
+                : 'car';
+            const isMotorcycle = isVehicle && resolvedVehicleKind === 'motorcycle';
+            const vKindLabels = getVehicleKindLabels(resolvedVehicleKind, this.lang);
+            const vLinks = marketProd?.marketLinks || buildAutomotiveMarketLinks(vData?.makeModel || productInfo.name, vData?.regPlate, resolvedVehicleKind);
             const { offers, totalOfferCount, lowestPrice, lowestNonClubPrice, lowestNonClubOffer } = getFilteredOffersAndLowest(
                 marketProd,
                 this.includeShipping,
@@ -20493,9 +20571,7 @@
             if (isVehicle) {
                 const vStats = marketProd?.vehicleMarketStats || productInfo.vehicleMarketStats || null;
                 const dep = vData?.depreciation || calculateVehicleDepreciation(productInfo.currentPrice, vData?.year, vData?.mileage);
-                thisStoreLabel = isMotorcycle
-                    ? (this.lang === 'en' ? 'THIS BIKE' : 'TÄMÄ PYÖRÄ')
-                    : (this.lang === 'en' ? 'THIS VEHICLE' : 'TÄMÄ AUTO');
+                thisStoreLabel = vKindLabels.thisUpper;
                 thisStoreSub = [
                     vData?.mileage !== null && vData?.mileage !== undefined ? formatKm(vData.mileage) : null,
                     vData?.year ? String(vData.year) : null,
@@ -21269,20 +21345,12 @@
                 if (isVehicle) {
                     const compCount = offers.length;
                     const hasComps = compCount > 0;
-                    const kindLabel = isMotorcycle
-                        ? (this.lang === 'en' ? 'Moto' : 'MP')
-                        : (this.lang === 'en' ? 'Car' : 'Auto');
+                    const kindLabel = vKindLabels.badgeShort;
                     const label = hasComps
                         ? `${kindLabel} · ${compCount}`
-                        : (isMotorcycle ? kindLabel : (this.lang === 'en' ? 'Vehicle' : 'Auto'));
+                        : (resolvedVehicleKind !== 'car' ? kindLabel : (this.lang === 'en' ? 'Vehicle' : 'Auto'));
                     const tip = hasComps
-                        ? (isMotorcycle
-                            ? (this.lang === 'en'
-                                ? 'Live comparable motorcycles from Nettimoto.com (current bike excluded)'
-                                : 'Reaaliaikainen moottoripyörävertailu Nettimotosta (tämä pyörä suodatettu)')
-                            : (this.lang === 'en'
-                                ? 'Live comparable listings from Autotie.fi & Autotalli.com (same license plate excluded)'
-                                : 'Reaaliaikainen autovertailu (Autotie.fi & Autotalli.com, sama rekisterinumero suodatettu)'))
+                        ? vKindLabels.liveTip
                         : (this.lang === 'en'
                             ? 'Vehicle specs & depreciation benchmark'
                             : 'Ajoneuvotiedot ja arvonalenema-analyysi');
@@ -21567,16 +21635,14 @@
                 if (hoverDot) hoverDot.style.display = 'none';
             };
 
-            const isMoto = (vData?.vehicleKind === 'motorcycle') || (vStats?.vehicleKind === 'motorcycle');
+            const tooltipVehicleKind = vData?.vehicleKind || vStats?.vehicleKind || detectVehicleKind(vData);
             const thisGrp = svg.querySelector('.ufhpc-vhc-this-grp');
             if (thisGrp && currentPrice && currentPrice > 0) {
                 const tcx = parseFloat(thisGrp.getAttribute('data-cx') || '0');
                 const tcy = parseFloat(thisGrp.getAttribute('data-cy') || '0');
                 const showThisTooltip = () => {
                     setHoverMarker(tcx, tcy, false);
-                    const thisLbl = isMoto
-                        ? (this.lang === 'en' ? 'This bike' : 'Tämä pyörä')
-                        : (this.lang === 'en' ? 'This car' : 'Tämä auto');
+                    const thisLbl = getVehicleKindLabels(tooltipVehicleKind, this.lang).thisNoun;
                     const subMeta = [
                         vData?.year ? String(vData.year) : null,
                         (vData?.mileage !== null && vData?.mileage !== undefined) ? formatKm(vData.mileage) : null,

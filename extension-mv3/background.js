@@ -28,6 +28,7 @@ const SELECTORS_STORAGE_KEY = 'ufhpc_remote_selectors_v81';
 const WATCHLIST_STORAGE_KEY = 'ufhpc_watchlist_items_v70';
 const WATCHLIST_ALERTS_KEY = 'ufhpc_watchlist_alerts_v110';
 const WATCHLIST_ALERTS_ENABLED_KEY = 'ufhpc_watchlist_alerts_enabled_v110';
+const NOTIFICATION_URLS_STORAGE_KEY = 'ufhpc_notification_urls_v110';
 const NOTIFICATION_URL_MAP = new Map();
 
 const bgHttpCache = new Map();
@@ -376,7 +377,7 @@ async function checkWatchlistPriceDrops(force = false) {
                 const hitTarget = Number.isFinite(Number(item.targetPrice)) && Number(item.targetPrice) > 0 && freshPrice <= Number(item.targetPrice);
                 const droppedMeaningfully = freshPrice < (prevBest - Math.max(1, prevBest * 0.015));
                 if (droppedMeaningfully || hitTarget) {
-                    const dropEur = Math.round(Math.max(0, initPrice - freshPrice));
+                    const dropEur = Math.round(Math.max(0, prevBest - freshPrice));
                     drops.push({
                         name: item.name || 'Tuote',
                         url: item.url || targetUrl,
@@ -410,8 +411,22 @@ async function checkWatchlistPriceDrops(force = false) {
             const first = drops[0];
             const notifId = `ht_drop_${now}`;
             NOTIFICATION_URL_MAP.set(notifId, first.url);
+            // Persist mapping so clicks still open the deal after MV3 Service Worker / MV2 event-page sleep
+            try {
+                const prevNotifStore = await extApi.storage.local.get([NOTIFICATION_URLS_STORAGE_KEY]);
+                const persistedMap = (prevNotifStore?.[NOTIFICATION_URLS_STORAGE_KEY] && typeof prevNotifStore[NOTIFICATION_URLS_STORAGE_KEY] === 'object')
+                    ? { ...prevNotifStore[NOTIFICATION_URLS_STORAGE_KEY] }
+                    : {};
+                persistedMap[notifId] = first.url;
+                const keys = Object.keys(persistedMap);
+                if (keys.length > 20) {
+                    for (const oldKey of keys.slice(0, keys.length - 20)) delete persistedMap[oldKey];
+                }
+                await extApi.storage.local.set({ [NOTIFICATION_URLS_STORAGE_KEY]: persistedMap });
+            } catch (_) {}
+            const dropTag = first.dropEur > 0 ? ` (-${first.dropEur} €)` : '';
             const title = drops.length === 1
-                ? `HintaTutka: Hinta laski (-${first.dropEur} €)!`
+                ? `HintaTutka: Hinta laski${dropTag}!`
                 : `HintaTutka: ${drops.length} seurattua tuotetta halpeni!`;
             const message = drops.length === 1
                 ? `${first.name} — nyt ${first.newPrice.toFixed(2).replace('.', ',')} € (oli ${first.oldPrice.toFixed(2).replace('.', ',')} €)`
@@ -452,11 +467,33 @@ if (extApi.alarms?.onAlarm) {
 }
 
 if (extApi.notifications?.onClicked) {
-    extApi.notifications.onClicked.addListener((notifId) => {
-        const targetUrl = NOTIFICATION_URL_MAP.get(notifId);
+    extApi.notifications.onClicked.addListener(async (notifId) => {
+        let targetUrl = NOTIFICATION_URL_MAP.get(notifId);
+        if (!targetUrl) {
+            try {
+                const stored = await extApi.storage.local.get([NOTIFICATION_URLS_STORAGE_KEY]);
+                const persistedMap = stored?.[NOTIFICATION_URLS_STORAGE_KEY];
+                if (persistedMap && typeof persistedMap === 'object' && persistedMap[notifId]) {
+                    targetUrl = persistedMap[notifId];
+                    const nextMap = { ...persistedMap };
+                    delete nextMap[notifId];
+                    await extApi.storage.local.set({ [NOTIFICATION_URLS_STORAGE_KEY]: nextMap });
+                }
+            } catch (_) {}
+        } else {
+            NOTIFICATION_URL_MAP.delete(notifId);
+            try {
+                const stored = await extApi.storage.local.get([NOTIFICATION_URLS_STORAGE_KEY]);
+                const persistedMap = stored?.[NOTIFICATION_URLS_STORAGE_KEY];
+                if (persistedMap && typeof persistedMap === 'object' && persistedMap[notifId]) {
+                    const nextMap = { ...persistedMap };
+                    delete nextMap[notifId];
+                    await extApi.storage.local.set({ [NOTIFICATION_URLS_STORAGE_KEY]: nextMap });
+                }
+            } catch (_) {}
+        }
         if (targetUrl && extApi.tabs?.create) {
             extApi.tabs.create({ url: targetUrl });
-            NOTIFICATION_URL_MAP.delete(notifId);
         }
     });
 }
