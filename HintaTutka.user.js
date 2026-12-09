@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         HintaTutka
 // @namespace    https://github.com/FIMARx/hintatutka
-// @version      11.0.2
+// @version      11.0.3
 // @description  Suomen älykkäin hintatutka (v11.0.0): 161 kauppaa, taustahintavahti, Amazon.de/se & MPB, auto-/mp-/vene-/konevertailu, kamerat & Firefox/LibreWolf
 // @author       FIMARx
 // @icon         https://raw.githubusercontent.com/FIMARx/hintatutka/main/extension-mv3/icons/icon128.png
@@ -280,7 +280,7 @@
     // =========================================================================
     // CONFIGURATION & THRESHOLDS
     // =========================================================================
-    const SCRIPT_VERSION = '11.0.2';
+    const SCRIPT_VERSION = '11.0.3';
     const BRAND_LOGO_SVG_MINI = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58 58" width="16" height="16" style="flex-shrink:0;display:block;"><defs><linearGradient id="htMiniBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#065f46"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="htMiniBolt" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect x="1.5" y="1.5" width="55" height="55" rx="14.5" fill="url(#htMiniBg)" stroke="#10b981" stroke-opacity="0.78" stroke-width="2.4"/><circle cx="29" cy="29" r="19.5" fill="none" stroke="#34d399" stroke-opacity="0.36" stroke-width="1.8" stroke-dasharray="4 3"/><path d="M32.5 11L18.5 31H29.5L25.5 47L40.5 26.5H29.5L32.5 11Z" fill="url(#htMiniBolt)"/></svg>`;
     const uiSvg = (paths, size = 14) => `<svg class="ufhpc-svg-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
     // Sculpted Apple SF Symbols / Linear Duotone SVG Icon System (translucent inner tint + precision stroke)
@@ -647,7 +647,7 @@
         { match: 'kamerastore.com', name: 'Kamerastore (Kunnostettu)', isRefurbishedSite: true, selectors: ['.price__sale .price-item--sale', '.price__regular .price-item--regular', '.product__info-container .price-item', '.price', '[itemprop="price"]'] },
         { match: 'hinta.fi', name: 'Hinta.fi', selectors: ['.hv-price-min', '[itemprop="lowPrice"]', '[itemprop="price"]'] },
         { match: 'verkkokauppa.com', name: 'Verkkokauppa.com', selectors: ['[data-price="current"]', 'ins[data-price]', '[class*="Price-sc"] ins', '[class*="ProductPrice"] [data-price]'] },
-        { match: 'gigantti.fi', name: 'Gigantti', selectors: ['[data-testid="price-container"]', '[data-testid="price-container"] span', '[class*="price-box"] [class*="price"]', '.product-price-container'] },
+        { match: 'gigantti.fi', name: 'Gigantti', selectors: ['[data-testid="price-container"] [data-testid="price"]', '[data-testid="product-price"]', '[data-testid="price-container"]', '[data-testid="price-container"] span', '[class*="price-box"] [class*="price"]', '.product-price-container'] },
         { match: 'power.fi', name: 'Power', selectors: ['pwr-price', '.product-price', 'pwr-price [class*="price"]'] },
         { match: 'proshop.fi', name: 'Proshop', selectors: ['#site-product-price .site-currency-attention', '.site-currency-attention'] },
         { match: 'jimms.fi', name: "Jimm's", selectors: ['.price--pdp', '.price--pdp [itemprop="price"]', '.price.price--sale-colored', '.price__amount', '.product-box-price [itemprop="price"]', '[itemprop="price"]'] },
@@ -1429,16 +1429,65 @@
             .trim();
     }
 
+    // Universal non-primary price phrases across Finnish, Nordic, German & English stores:
+    // savings deltas ("SÄÄSTÄ 80 €", "Save 50 €", "Spara 500 kr", "Liittymäalennus 50 €", "-80 €"),
+    // reference/Omnibus old prices ("Norm. 379 €", "Ovh 379 €", "Alin 30 pv hinta", "Was 379 €", "UVP 379 €"),
+    // installments ("35,50 €/kk", "Osamaksu"), ex-VAT, shipping, and carrier-contract subsidies ("Liittymällä alkaen 249 €").
+    const NON_MAIN_PRICE_LINE_RX = /(?:^|[\s(])(?:s[äa]{2}st[äa](?:t|m[äa]ll[äa])?|s[äa]{2}st[öo][äa]?|(?:liittym[äa]|klubi|paketti|lis[äa]|kampanja|j[äa]sen)?alennus|etusi|lis[äa]etu|vaihtohyvitys|ostohyvitys|kierr[äa]tysetu|hyvitys|cashback|liittym[äa]ll[äa]|liittym[äa]asiakkaille|liittym[äa]n\s+kanssa|save\b|you\s+save|savings?\b|discount\b|trade[\s-]?in|spara\b|du\s+sparar|rabatt\b|sparen\b|sie\s+sparen|ersparnis|norm\.?(?:\s*hinta)?|normaalihinta|ovh\.?|suositushinta|vertailuhinta|alkuper[äa]inen\s+hinta|aiempi\s+hinta|alin\s+(?:30\s*pv(?:\s*:?n)?\s+)?hinta|30\s*pv(?:\s*:?n)?\s+alin|edullisin\s+hinta|ord\.?\s*pris|rek\.?\s*pris|l[äa]gsta\s+pris|tidigare\s+pris|was\s+\d+(?:[.,]\d+)?|list\s+price|rrp\b|msrp\b|uvp\b|statt\s+\d+(?:[.,]\d+)?|bisher\s+\d+(?:[.,]\d+)?|ilman\s+alv|alv\s*0\s*%|veroton|excl\.?\s*vat|ex\.?\s*vat|exkl\.?\s*moms|er[iäa]ss[äa]|osamaksu\w*|luotto\w*|palvelumaksu|toimitus(?:\s+alkaen)?|postikulut|kuukaudessa|kuukausimaksu)(?![a-zA-Z0-9äöåÄÖÅ])|\/\s*kk\b|\bkk\s*[x*×]|\bkk[\s-]er[äa]\b|\b\d+\s*kk\b|\/\s*(?:month|mo)\b|\balkaen\s*\d+[,.]\d+\s*€?\s*\/|^\s*[-−–]\s*\d+(?:[.,]\d{1,2})?\s*(?:€|eur|kr|sek)?\s*$/i;
+
+    const INLINE_NON_MAIN_CLAUSE_RX = /(?:(?:s[äa]{2}st[äa](?:t)?|s[äa]{2}st[öo][äa]?|(?:liittym[äa]|klubi|paketti|lis[äa])?alennus|etusi|vaihtohyvitys|hyvitys|cashback|save|you\s+save|spara|rabatt|sie\s+sparen|sparen|norm\.?(?:\s*hinta)?|normaalihinta|ovh\.?|suositushinta|alin\s+(?:30\s*pv\s+)?hinta|30\s*pv\s+alin|ord\.?\s*pris|was|uvp|rrp|statt|liittym[äa]ll[äa](?:\s+alkaen)?)\s*:?\s*[-−–]?\s*\d{1,3}(?:[\s.\u00A0\u202F]\d{3})*(?:[.,]\d{1,2})?\s*(?:€|eur|kr|sek|,-|,–)?|\b\d{1,3}(?:[\s.\u00A0\u202F]\d{3})*(?:[.,]\d{1,2})?\s*(?:€|eur|kr|sek)?\s*\/\s*(?:kk|month|mo)\b|(?:^|[\s(])[-−–]\s*\d{1,3}(?:[\s.\u00A0\u202F]\d{3})*(?:[.,]\d{1,2})?\s*(?:€|eur|kr|sek)\b)/gi;
+
+    const EXCLUDED_PRICE_DESCENDANT_SELECTOR = [
+        'del', 's', 'strike', '[data-a-strike="true"]', '.a-text-price', '.basisPrice',
+        '[class*="basisPrice" i]', '[class*="old-price" i]', '[class*="original-price" i]',
+        '[class*="--original" i]', '[class*="price__amount--original" i]', '[class*="strikethrough" i]',
+        '[class*="was-price" i]', '[class*="norm-price" i]', '[class*="normal-price" i]',
+        '[class*="regular-price" i]', '[class*="list-price" i]', '[class*="compare-price" i]',
+        '[class*="comparison-price" i]', '[class*="omnibus" i]', '[class*="lowest-price" i]',
+        '[class*="prior-price" i]', '[class*="prev-price" i]', '[class*="ex-vat" i]',
+        '[class*="without-vat" i]', '[class*="unit-price" i]', '[class*="saving" i]',
+        '[class*="discount" i]', '[class*="rebate" i]', '[class*="cashback" i]',
+        '[data-testid*="saving" i]', '[data-testid*="save" i]', '[data-testid*="discount" i]',
+        '[data-testid*="was-price" i]', '[data-testid*="old-price" i]', '[data-testid*="normal-price" i]',
+        '[data-testid*="omnibus" i]', '[data-testid*="compare" i]'
+    ].join(', ');
+
+    function stripNonMainPriceText(raw) {
+        if (!raw || typeof raw !== 'string') return '';
+        const lines = raw.split(/\r?\n/);
+        const keptLines = [];
+        for (const rawLine of lines) {
+            const line = rawLine.replace(/[\u00A0\u202F\t]+/g, ' ').trim();
+            if (!line) continue;
+            // If this line contains a savings/reference/installment phrase, strip just the non-main clause first
+            // so inline wrappers like "SÄÄSTÄ 80 € 299 € Norm. 379 €" still yield "299 €",
+            // while standalone lines like "SÄÄSTÄ 80 €" or "Norm. 379 €" or "35,50 €/kk" become empty and are dropped!
+            if (NON_MAIN_PRICE_LINE_RX.test(line)) {
+                const stripped = line.replace(INLINE_NON_MAIN_CLAUSE_RX, ' ').replace(/\s+/g, ' ').trim();
+                if (stripped && !NON_MAIN_PRICE_LINE_RX.test(stripped) && /\d/.test(stripped)) {
+                    keptLines.push(stripped);
+                }
+                continue;
+            }
+            keptLines.push(line);
+        }
+        return keptLines.join(' ').trim();
+    }
+
     function parsePriceNumber(str) {
         if (typeof str === 'number') return Number.isFinite(str) ? str : null;
         if (!str || typeof str !== 'string') return null;
 
-        // Reject obvious non-price strings: installment rate schedules, SVG paths, cart quantities
-        if (/(?:\/\s*kk\b|\bkk\s*[x*]|\bkk-erä\b|\bluottohinta\b|\bluottokorko\b|\bkk-maksu\b|\balkaen\s*\d+[,.]\d+\s*€?\s*\/|\b\d+\s*kk\b|\bkuukaudessa\b|\bkuukausimaksu\b)/i.test(str)) return null;
+        // Reject obvious non-price strings: SVG paths, cart quantities
         if (/\b(?:d\s*=\s*["']?[MLHVCSQTAZ\d]|\bsvg\b|\bpath\b)/i.test(str)) return null;
         if (/\b(?:ostoskori|kori|kpl\b|tuotetta\b|kappaletta\b)/i.test(str)) return null;
 
-        const cleaned = str
+        // Filter out savings badges ("SÄÄSTÄ 80 €"), reference prices ("Norm. 379 €", "Alin 30 pv hinta"),
+        // carrier-subsidy prices ("Liittymällä alkaen 249 €"), and monthly installments ("35,50 €/kk")
+        const filteredStr = stripNonMainPriceText(str);
+        if (!filteredStr) return null;
+
+        const cleaned = filteredStr
             .replace(/\(sis\.?\s*alv[^)]*\)/gi, ' ')
             .replace(/\bsis\.?\s*alv\s*\d*(?:[,.]\d+)?\s*%?/gi, ' ')
             .replace(/\bvat\s*\d+(?:[,.]\d+)?\s*%/gi, ' ')
@@ -1483,6 +1532,74 @@
             if (wholeDigits) {
                 const amzVal = parseFloat(`${wholeDigits}.${(fracDigits || '00').slice(0, 2).padEnd(2, '0')}`);
                 if (Number.isFinite(amzVal) && amzVal > 0) return amzVal;
+            }
+        }
+
+        // 0c. Multi-child price wrapper containers (e.g. Gigantti [data-testid="price-container"] holding "SÄÄSTÄ 80 €" + "299 €" + "Norm. 379 €"):
+        // strip savings/discount/reference/strikethrough descendants and prefer the largest-font clean price child when multiple numbers exist!
+        if (node.children && node.children.length >= 2 && typeof node.cloneNode === 'function') {
+            const rawContainerText = node.innerText || node.textContent || '';
+            const hasNoiseChildren = NON_MAIN_PRICE_LINE_RX.test(rawContainerText) ||
+                Boolean(node.querySelector?.(EXCLUDED_PRICE_DESCENDANT_SELECTOR));
+            if (hasNoiseChildren) {
+                // First check live children with computed font-size (prefers bold hero "299 €" over small unlabeled ref prices)
+                if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && typeof node.querySelectorAll === 'function') {
+                    const styledCandidates = [];
+                    const descendants = node.querySelectorAll('*');
+                    for (const ch of descendants) {
+                        if (ch.children && ch.children.length > 2) continue;
+                        if (ch.closest?.(EXCLUDED_PRICE_DESCENDANT_SELECTOR)) continue;
+                        const chRaw = (ch.innerText || ch.textContent || '').replace(/[\u00A0\u202F\s]+/g, ' ').trim();
+                        if (!chRaw || chRaw.length > 28 || !/\d/.test(chRaw)) continue;
+                        if (NON_MAIN_PRICE_LINE_RX.test(chRaw)) continue;
+                        // Skip if tight parent is purely a savings/reference badge wrapping this span (e.g. <div>SÄÄSTÄ <span>80 €</span></div>)
+                        const pEl = ch.parentElement;
+                        if (pEl && pEl !== node) {
+                            const pTxt = (pEl.innerText || pEl.textContent || '').replace(/[\u00A0\u202F\s]+/g, ' ').trim();
+                            if (pTxt.length <= 42 && NON_MAIN_PRICE_LINE_RX.test(pTxt)) {
+                                const rem = pTxt.replace(chRaw, '').trim();
+                                if (!/\d/.test(rem)) continue;
+                            }
+                        }
+                        try {
+                            const st = window.getComputedStyle(ch);
+                            if (st?.display === 'none' || st?.visibility === 'hidden' || (st?.textDecorationLine || st?.textDecoration || '').includes('line-through')) {
+                                continue;
+                            }
+                            const val = parsePriceNumber(chRaw);
+                            if (val && val > 0) {
+                                const fs = parseFloat(st?.fontSize) || 14;
+                                const hasCurr = /€|eur|,-|,–|\d[,.]\d{2}/i.test(chRaw);
+                                styledCandidates.push({ val, score: fs * 3 + (hasCurr ? 25 : 0) });
+                            }
+                        } catch (_) {}
+                    }
+                    if (styledCandidates.length > 0) {
+                        styledCandidates.sort((a, b) => b.score - a.score);
+                        return styledCandidates[0].val;
+                    }
+                }
+                // DOM-clone fallback (works cleanly in headless / JSDOM / tests without computed font sizes)
+                try {
+                    const clone = node.cloneNode(true);
+                    if (typeof clone.querySelectorAll === 'function') {
+                        for (const bad of clone.querySelectorAll(EXCLUDED_PRICE_DESCENDANT_SELECTOR)) {
+                            if (typeof bad.remove === 'function') bad.remove();
+                            else bad.textContent = '';
+                        }
+                        for (const el of Array.from(clone.querySelectorAll('*'))) {
+                            if (el.children && el.children.length > 1) continue;
+                            const t = (el.textContent || '').trim();
+                            if (t && NON_MAIN_PRICE_LINE_RX.test(t) && !stripNonMainPriceText(t)) {
+                                if (typeof el.remove === 'function') el.remove();
+                                else el.textContent = '';
+                            }
+                        }
+                    }
+                    const cleanedCloneText = clone.innerText || clone.textContent || '';
+                    const parsedClean = parsePriceNumber(cleanedCloneText);
+                    if (parsedClean) return parsedClean;
+                } catch (_) {}
             }
         }
         // 1. Explicit semantic cent/decimal/superscript child elements (e.g. 819<sup>00</sup>, .pip-price__decimals, [class*="cent"])
@@ -2590,6 +2707,8 @@
         const simplified = simplifyProductNameForSearch(coreInput)
             .replace(/\b(\d+)\s*Gt\b/gi, '$1GB')
             .replace(/\b(\d+)\s*Tt\b/gi, '$1TB')
+            // Normalize phone/tablet RAM/Storage slash notation (e.g. "6/128 GB" -> "128GB", "12/256GB" -> "256GB")
+            .replace(/\b(\d{1,2})\s*\/\s*(\d{2,4})\s*(GB|TB)\b/gi, '$2$3')
             // Collapse "256 GB" -> "256GB" so storage stays a single compact token
             .replace(/\b(\d{2,4})\s+(GB|TB)\b/gi, '$1$2');
         if (!simplified) return '';
@@ -2607,7 +2726,7 @@
                     // For groceries, keep brand, product name, and weight/volume (e.g. "Juhla Mokka 500 g")
                     return !/^(laktoositon|gluteeniton|luomu|suomalainen|kotimainen|uutuus|tarjous|erä)$/i.test(w);
                 }
-                return !/^(GDDR\dX?|PCIe|AM4|AM5|LGA\d+|ATX|mATX|ITX|Wi-?Fi|Bluetooth|5G|4G|LTE|Dual|SIM|RGB|ARGB|Black|White|Silver|Gold|Blue|Green|Pink|Purple|Gray|Grey|Red|Wine|Burgundy|Glacier|Polar|Midnight|Starlight|Sage|Lavender|Orange|Desert|Titanium|Natural|Alpine|Space|Graphite|Sierra|Cosmic|Aura|Phantom|Obsidian|Hazel|Porcelain|Bay|Mint|Lilac|Coral|Amber|Onyx|Marble|Sandstone|Titaani|Aavikko|Musta|Valkoinen|Hopea|Sininen|Vihreä|Harmaa|Punainen|Viininpunainen|Jäätikkö|Salvia|Laventeli|Oranssi|kultainen|mustatitaani|luonnontitaani|valkotitaani|tammi|koivu|mänty|valkolakattu|petsattu|Phone|Edition|Series|Gaming|OC|Takuu|Takuulla|Kuitti|Uudenveroinen|Hyväkuntoinen|Uutuus|Uutuus!|Tarjous|Tarjouksessa|Kampanja|Kampanjaerä|Erä|Ale|Drone|Drooni|\d+kg|\d+kpl)$/i.test(w);
+                return !/^(GDDR\dX?|PCIe|AM4|AM5|LGA\d+|ATX|mATX|ITX|Wi-?Fi|Bluetooth|5G|4G|LTE|Dual|SIM|RGB|ARGB|Black|White|Silver|Gold|Blue|Green|Pink|Purple|Gray|Grey|Red|Wine|Burgundy|Glacier|Polar|Midnight|Starlight|Sage|Lavender|Orange|Desert|Titanium|Natural|Alpine|Space|Graphite|Sierra|Cosmic|Aura|Phantom|Obsidian|Hazel|Porcelain|Bay|Mint|Lilac|Coral|Amber|Onyx|Marble|Sandstone|Charcoal|Puuhiili|Titaani|Aavikko|Musta|Valkoinen|Hopea|Sininen|Vihreä|Harmaa|Punainen|Viininpunainen|Jäätikkö|Salvia|Laventeli|Oranssi|kultainen|mustatitaani|luonnontitaani|valkotitaani|tammi|koivu|mänty|valkolakattu|petsattu|Phone|Smartphone|Älypuhelin|Puhelin|Edition|Series|Gaming|OC|Takuu|Takuulla|Kuitti|Uudenveroinen|Hyväkuntoinen|Uutuus|Uutuus!|Tarjous|Tarjouksessa|Kampanja|Kampanjaerä|Erä|Ale|Drone|Drooni|\d+kg|\d+kpl)$/i.test(w);
             });
 
         const mCodes = extractModelCodes(coreInput).filter(c => !isAppleRegionalPartNumber(c));
@@ -7966,7 +8085,7 @@
         }
         if (!box) box = clubLabelEl.parentElement || rootArea;
 
-        const exVatOrInstallmentRx = /(?:^|\s)(?:ilman\s+alv|alv\s*0\s*%|veroton|excl\.?\s*vat|ex\.?\s*vat|exkl\.?\s*moms|er[iäa]ss[äa]|osamaksu\w*|luotto|palvelumaksu|toimitus(?:\s+alkaen)?|automaatti|noutopiste|vaihtohyvitys|kierr[äa]tysetu|liittym[äa]asiakkaille|säästä\s+\d)(?![a-zA-Z0-9äöåÄÖÅ])|\/\s*kk\b|\bkk[\s-]er[äa]|\/\s*month\b/i;
+        const exVatOrInstallmentRx = NON_MAIN_PRICE_LINE_RX;
 
         const priceNodes = [];
         const boxWalker = document.createTreeWalker(box, NodeFilter.SHOW_ELEMENT);
@@ -8051,11 +8170,11 @@
             '.price'
         ];
 
-        const invalidPriceTextRx = /(?:^|\s)(?:ilman\s+alv|alv\s*0\s*%|veroton|excl\.?\s*vat|ex\.?\s*vat|exkl\.?\s*moms|er[iäa]ss[äa]|osamaksu\w*|luotto|palvelumaksu|toimitus\s+alkaen|vaihtohyvitys|kierr[äa]tysetu|liittym[äa]asiakkaille)(?![a-zA-Z0-9äöåÄÖÅ])|\/\s*kk\b|\bkk\s|\bkk[\s-]er[äa]|\/\s*month\b/i;
+        const invalidPriceTextRx = NON_MAIN_PRICE_LINE_RX;
 
         const isInvalidPriceNode = (el) => {
             if (!el || !el.isConnected) return true;
-            if (el.closest('#ufhpc-root, del, s, strike, [data-a-strike="true"], .a-text-price, .basisPrice, [class*="basisPrice" i], [class*="old-price" i], [class*="original-price" i], [class*="--original" i], [class*="price__amount--original" i], [class*="strikethrough" i], [class*="was-price" i], [class*="ex-vat" i], [class*="without-vat" i], [class*="unit-price" i], [class*="comparison-price" i]')) {
+            if (el.closest(`#ufhpc-root, ${EXCLUDED_PRICE_DESCENDANT_SELECTOR}`)) {
                 return true;
             }
             const rect = el.getBoundingClientRect();
@@ -8069,7 +8188,12 @@
             }
             const txt = (el.innerText || '');
             if (invalidPriceTextRx.test(txt)) {
-                return true;
+                // Allow multi-child wrapper containers (e.g. Gigantti [data-testid="price-container"]) ONLY if valid main price text remains after stripping savings/reference clauses!
+                const hasChildren = Boolean(el.children && el.children.length >= 2);
+                const stripped = hasChildren ? stripNonMainPriceText(txt) : '';
+                if (!hasChildren || !stripped || !/\d/.test(stripped)) {
+                    return true;
+                }
             }
             const tightParent = el.parentElement;
             if (tightParent) {
@@ -8102,27 +8226,6 @@
             }
         }
 
-        // If expectedPrice was supplied but didn't match any selector, check store-specific selectors
-        // without requiring equality with expectedPrice (prevents outdated or foreign schema prices overriding the real DOM price)
-        if (expectedPrice) {
-            for (const sel of currentStore.selectors) {
-                let nodes;
-                try {
-                    nodes = document.querySelectorAll(sel);
-                } catch (_) {
-                    continue;
-                }
-                for (const node of nodes) {
-                    if (isInvalidPriceNode(node)) continue;
-                    const parsed = extractPriceFromElement(node);
-                    if (parsed && parsed >= 0.15) {
-                        const targetEl = node.classList.contains('a-offscreen') && node.parentElement ? node.parentElement : node;
-                        return { element: targetEl, price: parsed };
-                    }
-                }
-            }
-        }
-
         const candidates = [];
         const maxFallbackPrice = currentStore?.categoryHint === 'vehicles' ? 500000 : 100000;
         const rootArea = document.querySelector('main') || document.body;
@@ -8138,7 +8241,7 @@
                     .replace(/\s+/g, ' ')
                     .replace(/(\d)\s+([,.]\d{2})\b/g, '$1$2')
                     .trim();
-                if (text.length > 0 && text.length <= 26 && (/€|,-|\d+[,.]\d{2}/.test(text))) {
+                if (text.length > 0 && text.length <= 26 && (/€|,-|\d+[,.]\d{2}/.test(text)) && !invalidPriceTextRx.test(text)) {
                     const val = extractPriceFromElement(node) || parsePriceNumber(text);
                     if (val && val >= 0.15 && val <= maxFallbackPrice) {
                         const rect = node.getBoundingClientRect();
@@ -8162,8 +8265,42 @@
             node = walker.nextNode();
         }
 
+        // If expectedPrice was supplied and the visual DOM walker found a matching large-font price on screen, prefer it BEFORE falling back to an unverified store selector!
         if (candidates.length > 0) {
             candidates.sort((a, b) => b.score - a.score);
+            if (!expectedPrice || Math.abs(candidates[0].price - expectedPrice) < 1.0) {
+                return {
+                    element: candidates[0].element,
+                    price: candidates[0].price
+                };
+            }
+        }
+
+        // Fallback: check store-specific selectors without requiring schema equality (handles outdated/foreign JSON-LD),
+        // but ignore suspicious tiny badge numbers (< 35% of expectedPrice) when a clean visual DOM candidate exists
+        if (expectedPrice) {
+            for (const sel of currentStore.selectors) {
+                let nodes;
+                try {
+                    nodes = document.querySelectorAll(sel);
+                } catch (_) {
+                    continue;
+                }
+                for (const node of nodes) {
+                    if (isInvalidPriceNode(node)) continue;
+                    const parsed = extractPriceFromElement(node);
+                    if (parsed && parsed >= 0.15) {
+                        if (candidates.length > 0 && parsed < expectedPrice * 0.35 && candidates[0].price >= expectedPrice * 0.5) {
+                            continue;
+                        }
+                        const targetEl = node.classList.contains('a-offscreen') && node.parentElement ? node.parentElement : node;
+                        return { element: targetEl, price: parsed };
+                    }
+                }
+            }
+        }
+
+        if (candidates.length > 0) {
             return {
                 element: candidates[0].element,
                 price: candidates[0].price
@@ -9970,6 +10107,12 @@
                     results.push(base);
                 }
             }
+            // Samsung regional color/carrier SKUs (e.g. "SM-A376BZABEUB" -> base "SM-A376B", "SM-S928BZKHEUB" -> "SM-S928B")
+            const samsungBaseM = cleaned.match(/^(SM-[A-Z]\d{3,4}[A-Z]?)[A-Z0-9]{4,}$/);
+            if (samsungBaseM && samsungBaseM[1] && !seen.has(samsungBaseM[1])) {
+                seen.add(samsungBaseM[1]);
+                results.push(samsungBaseM[1]);
+            }
         }
         return results;
     }
@@ -11586,9 +11729,9 @@
             const vLinks = buildAutomotiveMarketLinks(concise, vData?.regPlate, vData?.vehicleKind || 'car');
 
             // Emit immediate 0ms specs + depreciation shell while Autotie & Autotalli load live comparable cars in parallel
-            if (typeof onPartialResult === 'function') {
+            if (typeof onPartialUpdate === 'function') {
                 try {
-                    onPartialResult({
+                    onPartialUpdate({
                         matchedQuery: { type: 'Ajoneuvo', value: concise },
                         matchConfidence: 'vehicle',
                         isPartialStage: true,
@@ -11737,18 +11880,32 @@
                 }
 
                 // Strict Confidence Gating: Non-EAN fuzzy matches require score >= 38, zero Hard-Conflict/Category/Price-Outlier vetoes, not rejected, and word-match parity
+                // Exception: when a unique high-entropy MPN lookup (e.g. SM-A376BZABEUB) returns a single exact Hinta.fi product with matching words & specs,
+                // allow an upward clearance price ratio (current store heavily discounted vs market) while still vetoing cheap accessories (< 0.30).
                 const isStrictFuzzy = q.type !== 'EAN' && !customQuery && !q.isLearned;
+                const isUniqueMpnHit = Boolean(
+                    parsed.candidates.length === 1 &&
+                    (q.type === 'MPN' || q.type === 'Model') &&
+                    extractModelCodes(q.value).some(c => isHighEntropyModelCode(c))
+                );
                 let validCandidates = (customQuery
                     ? parsed.candidates.filter(c => c.score > -100)
-                    : parsed.candidates.filter(c => c.score >= (isStrictFuzzy ? 38 : 15)))
+                    : parsed.candidates.filter(c => c.score >= (isStrictFuzzy ? (isUniqueMpnHit ? -180 : 38) : 15)))
                     .filter(c => !isUrlRejected(c.url))
-                    .filter(c => !isStrictFuzzy || (
-                        !c.hasSpecConflict &&
-                        !c.hasCategoryConflict &&
-                        !c.hasPriceOutlier &&
-                        !evaluateSpecCompatibility(targetNameForScoring, (c.features || c.category) ? `${c.name} ; ${c.features || ''} ${c.category || ''}` : c.name).hasHardConflict &&
-                        doesItemMatchQueryWords(c.name, targetNameForScoring)
-                    ));
+                    .filter(c => {
+                        if (!isStrictFuzzy) return true;
+                        const candPrice = c.lowestPrice || c.price;
+                        const allowUniqueMpnUpwardClearance = Boolean(
+                            isUniqueMpnHit &&
+                            c.hasPriceOutlier &&
+                            (!targetPriceForScoring || !candPrice || (candPrice / targetPriceForScoring) >= 0.30)
+                        );
+                        return !c.hasSpecConflict &&
+                            !c.hasCategoryConflict &&
+                            (!c.hasPriceOutlier || allowUniqueMpnUpwardClearance) &&
+                            !evaluateSpecCompatibility(targetNameForScoring, (c.features || c.category) ? `${c.name} ; ${c.features || ''} ${c.category || ''}` : c.name).hasHardConflict &&
+                            doesItemMatchQueryWords(c.name, targetNameForScoring);
+                    });
 
                 if (validCandidates.length > 0 && isStrictFuzzy && validCandidates[0].score < 88 && getConfiguredProxyUrl()) {
                     const topSlice = validCandidates.slice(0, 3);

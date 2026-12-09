@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HintaTutka Studio v11.0.2 — DOM Harvester &amp; 161-Store Registry</title>
+    <title>HintaTutka Studio v11.0.3 — DOM Harvester &amp; 161-Store Registry</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 58'><rect width='58' height='58' rx='14' fill='%23065f46'/><path d='M32.5 11L18.5 31H29.5L25.5 47L40.5 26.5H29.5L32.5 11Z' fill='%23a7f3d0'/></svg>">
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#01875f">
@@ -621,7 +621,7 @@
                 </svg>
                 <span>HintaTutka Studio</span>
             </a>
-            <span class="ver-badge">v11.0.2</span>
+            <span class="ver-badge">v11.0.3</span>
         </div>
 
         <nav class="nav-tabs" aria-label="Studio tools">
@@ -789,7 +789,7 @@
                     <div id="simulationSection" class="section-panel" style="background:var(--bg-code);color:#e2e8f0;border-color:#24324a;">
                         <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:8px;margin-bottom:10px;">
                             <div style="display:flex;align-items:center;gap:8px;">
-                                <span style="color:#34d399;font-weight:800;font-size:0.95rem;">HintaTutka v11.0.2</span>
+                                <span style="color:#34d399;font-weight:800;font-size:0.95rem;">HintaTutka v11.0.3</span>
                                 <span id="simStoreTitle" style="font-size:0.75rem;color:#94a3b8;font-family:var(--font-mono);">store.fi</span>
                             </div>
                             <span class="stat-badge badge-green">LIVE PREVIEW</span>
@@ -1046,6 +1046,8 @@ const REGISTERED_STORES = [
     "match": "gigantti.fi",
     "category": "electronics",
     "selectors": [
+      "[data-testid=\"price-container\"] [data-testid=\"price\"]",
+      "[data-testid=\"product-price\"]",
       "[data-testid=\"price-container\"]",
       "[data-testid=\"price-container\"] span",
       "[class*=\"price-box\"] [class*=\"price\"]",

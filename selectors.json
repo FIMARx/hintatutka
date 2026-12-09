@@ -11,7 +11,10 @@
       ]
     },
     "gigantti.fi": {
-      "prependSelectors": [],
+      "prependSelectors": [
+        "[data-testid=\"price-container\"] [data-testid=\"price\"]",
+        "[data-testid=\"product-price\"]"
+      ],
       "anchorSelectors": [
         "[data-testid=\"price-container\"]",
         ".product-price-container"

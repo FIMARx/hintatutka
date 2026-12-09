@@ -538,3 +538,113 @@ test('v11.0.2 Regression: Cloudflare Worker allowlist permits all v11 Nordic/EU 
         assert.ok(workerCode.includes(`'${host}'`), `worker.js ALLOWED_HOST_SUFFIXES missing ${host}`);
     }
 });
+
+test('v11.0.3 Regression: parsePriceNumber rejects savings/discount/Omnibus/carrier-subsidy text and extracts real price from multi-line store containers', () => {
+    const { exports: HT } = loadHintaTutka({ host: 'www.gigantti.fi', pathname: '/product/puhelimet/samsung-galaxy-a37/1059795' });
+
+    // Standalone non-primary prices MUST return null across FI, SV, EN, DE
+    for (const bad of [
+        'SÄÄSTÄ 80 €',
+        'Säästät 120,00 €',
+        'LIITTYMÄALENNUS 50 €',
+        'Alennus 40 €',
+        'Etusi 80 €',
+        'Vaihtohyvitys 150 €',
+        'Norm. 379 €',
+        'Normaalihinta 379,00 €',
+        'Ovh. 399 €',
+        'Alin 30 pv hinta 349 €',
+        '30 pv alin 349 €',
+        'Liittymällä alkaen 249 €',
+        '-80 €',
+        'Save 80 €',
+        'You save 50 €',
+        'Spara 500 kr',
+        'Sie sparen 80 €',
+        'UVP 379 €',
+        'Was 379 €',
+        '35,50 €/kk'
+    ]) {
+        assert.strictEqual(HT.parsePriceNumber(bad), null, `Expected null for non-main price "${bad}"`);
+    }
+
+    // Legitimate sale/current prices MUST still parse accurately
+    assert.strictEqual(HT.parsePriceNumber('299 €'), 299);
+    assert.strictEqual(HT.parsePriceNumber('Tarjoushinta 299 €'), 299);
+    assert.strictEqual(HT.parsePriceNumber('Kampanjahinta 299,00 €'), 299);
+    assert.strictEqual(HT.parsePriceNumber('Alennettu hinta 299 €'), 299);
+
+    // Gigantti-style multi-line & inline price-container text MUST return 299, never 80 or 379
+    assert.strictEqual(HT.parsePriceNumber('SÄÄSTÄ 80 €\n299 €\nNorm. 379 €'), 299);
+    assert.strictEqual(HT.parsePriceNumber('SÄÄSTÄ 80 € 299 € Norm. 379 €'), 299);
+    assert.strictEqual(HT.parsePriceNumber('Spara 500 kr\n299,90 €\nOrd. pris 349,90 €'), 299.9);
+});
+
+test('v11.0.3 Regression: extractPriceFromElement strips savings & Norm. badges inside multi-child store price containers', () => {
+    const { exports: HT } = loadHintaTutka({ host: 'www.gigantti.fi', pathname: '/product/puhelimet/samsung-galaxy-a37/1059795' });
+
+    const makeEl = (text, opts = {}) => ({
+        textContent: text,
+        innerText: text,
+        children: opts.children || [],
+        className: opts.className || '',
+        parentElement: null,
+        getAttribute: () => null,
+        closest: (sel) => (opts.matchesExcluded ? {} : null),
+        querySelector: (sel) => (opts.hasExcluded ? {} : null),
+        querySelectorAll: (sel) => {
+            if (sel === '*') return opts.children || [];
+            return opts.excludedChildren || [];
+        },
+        cloneNode: () => {
+            const clonedChildren = (opts.children || []).map(c => ({
+                ...c,
+                removed: false,
+                remove() { this.removed = true; this.textContent = ''; this.innerText = ''; }
+            }));
+            return {
+                get textContent() { return clonedChildren.filter(c => !c.removed).map(c => c.textContent).join('\n'); },
+                get innerText() { return clonedChildren.filter(c => !c.removed).map(c => c.innerText).join('\n'); },
+                querySelectorAll: (sel) => sel === '*' ? clonedChildren : clonedChildren.filter(c => c.isExcluded)
+            };
+        }
+    });
+
+    const saveBadge = makeEl('SÄÄSTÄ 80 €', { matchesExcluded: true });
+    saveBadge.isExcluded = true;
+    const mainPrice = makeEl('299 €');
+    const normPrice = makeEl('Norm. 379 €', { matchesExcluded: true });
+    normPrice.isExcluded = true;
+
+    const container = makeEl('SÄÄSTÄ 80 €\n299 €\nNorm. 379 €', {
+        children: [saveBadge, mainPrice, normPrice],
+        hasExcluded: true,
+        excludedChildren: [saveBadge, normPrice]
+    });
+
+    assert.strictEqual(HT.extractPriceFromElement(container), 299);
+    assert.strictEqual(HT.extractPriceFromElement(saveBadge), null);
+    assert.strictEqual(HT.extractPriceFromElement(normPrice), null);
+});
+
+test('v11.0.3 Regression: Samsung regional SKU base extraction, 6/128 GB query normalization & Galaxy A37 Hinta.fi scoring', () => {
+    const { exports: HT } = loadHintaTutka({ host: 'www.gigantti.fi', pathname: '/product/puhelimet/samsung-galaxy-a37/1059795' });
+
+    const codes = HT.extractModelCodes('Samsung Galaxy A37 5G SM-A376BZABEUB');
+    assert.ok(codes.includes('SM-A376BZABEUB'), 'Full Samsung SKU preserved');
+    assert.ok(codes.includes('SM-A376B'), `Expected Samsung base code SM-A376B in ${JSON.stringify(codes)}`);
+
+    const concise = HT.extractConciseModelQuery('Samsung Galaxy A37 5G älypuhelin 6/128 GB (Charcoal)');
+    assert.strictEqual(concise, 'Samsung Galaxy A37 128GB');
+
+    const cand = {
+        name: 'Samsung Galaxy A37 5G',
+        features: '128 GB, 6,7 ", Puuhiili',
+        category: 'Älypuhelimet',
+        lowestPrice: 299
+    };
+    const score = HT.scoreSearchCandidate(cand, 'Samsung Galaxy A37 5G älypuhelin 6/128 GB (Charcoal)', 299);
+    assert.ok(score >= 140, `Expected strong match score >= 140, got ${score}`);
+    assert.ok(!cand.hasPriceOutlier, 'Valid 299 EUR match must not trigger price outlier veto');
+    assert.ok(!cand.hasSpecConflict, '6/128 GB must match 128 GB with zero spec conflict');
+});

@@ -10,7 +10,7 @@ const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 const rel = (p) => relative(repoRoot, p).replace(/\\/g, '/');
 const read = (p) => readFileSync(p, 'utf8');
 
-const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'out']);
+const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'out', 'extension-firefox', '.tmp', 'store-assets']);
 
 function walk(dir, accept, found = []) {
     for (const name of readdirSync(dir)) {
