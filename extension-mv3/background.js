@@ -21,8 +21,8 @@ const GITHUB_RAW_SCRIPT_URL = 'https://raw.githubusercontent.com/FIMARx/hintatut
 const GITHUB_API_CONTENTS_URL = 'https://api.github.com/repos/FIMARx/hintatutka/contents/HintaTutka.user.js';
 const GITHUB_SELECTORS_URL = 'https://raw.githubusercontent.com/FIMARx/hintatutka/main/selectors.json';
 const GITHUB_LATEST_MV3_ZIP_URL = 'https://github.com/FIMARx/hintatutka/releases/latest/download/HintaTutka-MV3-Extension.zip';
-const GITHUB_LATEST_FIREFOX_XPI_URL = 'https://github.com/FIMARx/hintatutka/releases/latest/download/HintaTutka-Firefox-Extension.xpi';
-const LATEST_EXT_DOWNLOAD_URL = IS_FIREFOX ? GITHUB_LATEST_FIREFOX_XPI_URL : GITHUB_LATEST_MV3_ZIP_URL;
+const FIREFOX_AMO_STORE_URL = 'https://addons.mozilla.org/firefox/addon/hintatutka/';
+const LATEST_EXT_DOWNLOAD_URL = IS_FIREFOX ? FIREFOX_AMO_STORE_URL : GITHUB_LATEST_MV3_ZIP_URL;
 const UPDATE_STATE_KEY = 'ufhpc_mv3_update_state_v91';
 const SELECTORS_STORAGE_KEY = 'ufhpc_remote_selectors_v81';
 const WATCHLIST_STORAGE_KEY = 'ufhpc_watchlist_items_v70';
@@ -83,6 +83,12 @@ async function getPersistedUpdateState() {
 }
 
 async function checkExtensionUpdateInBackground(force = false) {
+    // Firefox AMO installs auto-update natively via Mozilla Add-ons — never nag AMO users with a "NEW" badge
+    // or unsigned GitHub .xpi prompts on background checks; only check GitHub on explicit manual Sync.
+    if (IS_FIREFOX && !force) {
+        await applyToolbarUpdateBadge(false);
+        return null;
+    }
     if (!force && updateCheckInFlight) return null;
     const now = Date.now();
     if (!force && lastUpdateCheckTs > 0 && (now - lastUpdateCheckTs) < UPDATE_CHECK_INTERVAL_MS) {
@@ -143,13 +149,14 @@ async function checkExtensionUpdateInBackground(force = false) {
         localVersion,
         remoteVersion,
         hasUpdate,
+        managedByAmo: IS_FIREFOX,
         checkedAt: now,
         lastAttemptAt: now,
         downloadUrl: LATEST_EXT_DOWNLOAD_URL
     };
 
     await extApi.storage.local.set({ [UPDATE_STATE_KEY]: state });
-    await applyToolbarUpdateBadge(hasUpdate);
+    await applyToolbarUpdateBadge(IS_FIREFOX ? false : hasUpdate);
     return state;
     } finally {
         updateCheckInFlight = false;

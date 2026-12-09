@@ -108,3 +108,71 @@ test('firefox/librewolf 3: packaged .xpi archive uses strict POSIX forward slash
     const badEntries = entries.filter(e => e.includes('\\'));
     assert.deepStrictEqual(badEntries, [], `AMO forbids Windows backslash archive paths, found: ${badEntries.join(', ')}`);
 });
+
+test('firefox/librewolf 4: Firefox AMO installs suppress NEW badge nagging and link manual Sync directly to addons.mozilla.org', async () => {
+    const bgSrc = readFileSync(join(ROOT_DIR, 'extension-mv3/background.js'), 'utf8');
+    const store = new Map();
+    const badgeCalls = [];
+    let msgListener = null;
+
+    const mockBrowser = {
+        runtime: {
+            getManifest: () => ({ version: '11.0.1' }),
+            getBrowserInfo: async () => ({ name: 'Firefox', version: '133.0' }),
+            onInstalled: { addListener: () => {} },
+            onStartup: { addListener: () => {} },
+            onMessage: { addListener: (fn) => { msgListener = fn; } }
+        },
+        browserAction: {
+            setBadgeBackgroundColor: async (arg) => badgeCalls.push(['bg', arg]),
+            setBadgeText: async (arg) => badgeCalls.push(['text', arg])
+        },
+        storage: {
+            local: {
+                get: async (keys) => {
+                    const out = {};
+                    for (const k of (Array.isArray(keys) ? keys : [keys])) {
+                        if (store.has(k)) out[k] = store.get(k);
+                    }
+                    return out;
+                },
+                set: async (obj) => {
+                    for (const [k, v] of Object.entries(obj)) store.set(k, v);
+                }
+            }
+        }
+    };
+
+    const sandbox = {
+        console,
+        setTimeout,
+        clearTimeout,
+        AbortController,
+        Headers,
+        fetch: async () => ({
+            ok: true,
+            status: 200,
+            text: async () => '// @version 11.0.4\n',
+            json: async () => ({ schemaVersion: 1, updated: '2026-12-10' }),
+            headers: new Headers()
+        }),
+        browser: mockBrowser,
+        chrome: mockBrowser
+    };
+    vm.runInNewContext(bgSrc, sandbox);
+
+    // Non-forced check must skip GitHub nag and never set NEW badge
+    const bgRes = await new Promise((resolveRes) => {
+        msgListener({ type: 'HT_CHECK_UPDATE', force: false }, {}, resolveRes);
+    });
+    assert.strictEqual(bgRes.updateState, null);
+    assert.ok(!badgeCalls.some(([, arg]) => arg?.text === 'NEW'), 'Firefox AMO must not set NEW badge automatically');
+
+    // Manual forced Sync returns AMO store URL (never unsigned GitHub .xpi) and still does not set NEW badge
+    const forceRes = await new Promise((resolveRes) => {
+        msgListener({ type: 'HT_CHECK_UPDATE', force: true }, {}, resolveRes);
+    });
+    assert.strictEqual(forceRes.updateState?.managedByAmo, true);
+    assert.strictEqual(forceRes.updateState?.downloadUrl, 'https://addons.mozilla.org/firefox/addon/hintatutka/');
+    assert.ok(!badgeCalls.some(([, arg]) => arg?.text === 'NEW'), 'Firefox AMO must not set NEW badge on manual sync either');
+});

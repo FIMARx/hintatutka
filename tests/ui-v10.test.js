@@ -188,12 +188,13 @@ test('v10 UI 7: purgeLegacyCaches preserves v10 theme and chart range preference
     assert.strictEqual(storage.getItem('ufhpc_v97_stale'), null);
 });
 
-test('v10 UI 8: MV3 Popup has Quick Search, Watchlist Dashboard with delete/delta/alerts, collapsible Advanced drawer & v11.0.1 badge', () => {
+test('v10 UI 8: MV3 Popup has Quick Search, Watchlist Dashboard with delete/delta/alerts, collapsible Advanced drawer & synced version badge', () => {
+    const manifest = JSON.parse(readFileSync(join(ROOT_DIR, 'extension-mv3/manifest.json'), 'utf8'));
     const popupHtml = readFileSync(join(ROOT_DIR, 'extension-mv3/popup.html'), 'utf8');
     const popupJs = readFileSync(join(ROOT_DIR, 'extension-mv3/popup.js'), 'utf8');
 
     assert.ok(!popupHtml.includes('MV3 v9.4'), 'Stale MV3 v9.4 badge must be removed');
-    assert.ok(popupHtml.includes('v11.0.1'), 'Popup must display v11.0.1');
+    assert.ok(popupHtml.includes(`v${manifest.version}`), `Popup must display v${manifest.version}`);
     assert.ok(popupHtml.includes('id="quick-search-form"'), 'Quick Hinta.fi search bar missing');
     assert.ok(popupHtml.includes('id="quick-search-input"'), 'Quick search input missing');
     assert.ok(popupHtml.includes('<details class="adv-drawer"'), 'Collapsible Advanced drawer missing');

@@ -1,6 +1,6 @@
 {
   "name": "hintatutka",
-  "version": "11.0.3",
+  "version": "11.0.4",
   "description": "Zero-CLS Finnish, Nordic & EU retail price intelligence overlay across 161 stores (incl. live car, motorbike, boat, camper & machinery comparison with charts, Amazon.de & Amazon.se landed cost, MPB/Tori/Vinted/Huuto arbitrage, club deal audit & background price-drop alerts).",
   "type": "module",
   "scripts": {

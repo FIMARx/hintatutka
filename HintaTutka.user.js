@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         HintaTutka
 // @namespace    https://github.com/FIMARx/hintatutka
-// @version      11.0.3
+// @version      11.0.4
 // @description  Suomen älykkäin hintatutka (v11.0.0): 161 kauppaa, taustahintavahti, Amazon.de/se & MPB, auto-/mp-/vene-/konevertailu, kamerat & Firefox/LibreWolf
 // @author       FIMARx
 // @icon         https://raw.githubusercontent.com/FIMARx/hintatutka/main/extension-mv3/icons/icon128.png
@@ -280,7 +280,7 @@
     // =========================================================================
     // CONFIGURATION & THRESHOLDS
     // =========================================================================
-    const SCRIPT_VERSION = '11.0.3';
+    const SCRIPT_VERSION = '11.0.4';
     const BRAND_LOGO_SVG_MINI = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58 58" width="16" height="16" style="flex-shrink:0;display:block;"><defs><linearGradient id="htMiniBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#065f46"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="htMiniBolt" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect x="1.5" y="1.5" width="55" height="55" rx="14.5" fill="url(#htMiniBg)" stroke="#10b981" stroke-opacity="0.78" stroke-width="2.4"/><circle cx="29" cy="29" r="19.5" fill="none" stroke="#34d399" stroke-opacity="0.36" stroke-width="1.8" stroke-dasharray="4 3"/><path d="M32.5 11L18.5 31H29.5L25.5 47L40.5 26.5H29.5L32.5 11Z" fill="url(#htMiniBolt)"/></svg>`;
     const uiSvg = (paths, size = 14) => `<svg class="ufhpc-svg-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
     // Sculpted Apple SF Symbols / Linear Duotone SVG Icon System (translucent inner tint + precision stroke)
@@ -583,9 +583,9 @@
     );
     const GITHUB_RAW_SCRIPT_URL = 'https://raw.githubusercontent.com/FIMARx/hintatutka/main/HintaTutka.user.js';
     const GITHUB_LATEST_MV3_ZIP_URL = 'https://github.com/FIMARx/hintatutka/releases/latest/download/HintaTutka-MV3-Extension.zip';
-    const GITHUB_LATEST_FIREFOX_XPI_URL = 'https://github.com/FIMARx/hintatutka/releases/latest/download/HintaTutka-Firefox-Extension.xpi';
+    const FIREFOX_AMO_STORE_URL = 'https://addons.mozilla.org/firefox/addon/hintatutka/';
     const PRIMARY_UPDATE_URL = IS_FIREFOX_EXTENSION
-        ? GITHUB_LATEST_FIREFOX_XPI_URL
+        ? FIREFOX_AMO_STORE_URL
         : (IS_MV3_EXTENSION ? GITHUB_LATEST_MV3_ZIP_URL : GITHUB_RAW_SCRIPT_URL);
     const GITHUB_SELECTORS_URL = 'https://raw.githubusercontent.com/FIMARx/hintatutka/main/selectors.json';
     const GITHUB_API_CONTENTS_URL = 'https://api.github.com/repos/FIMARx/hintatutka/contents/HintaTutka.user.js';
@@ -20255,8 +20255,8 @@
                         <div class="ufhpc-update-toast-actions">
                             <a class="ufhpc-update-toast-btn" id="ufhpc-toast-update-btn" href="${PRIMARY_UPDATE_URL}" target="_blank" rel="noopener noreferrer">
                                 ${this.lang === 'en'
-                                    ? (IS_MV3_EXTENSION ? 'Download MV3 Update (.zip) ↗' : 'Install Update ↗')
-                                    : (IS_MV3_EXTENSION ? 'Lataa MV3-päivitys (.zip) ↗' : 'Asenna päivitys ↗')}
+                                    ? (IS_FIREFOX_EXTENSION ? 'Open Firefox Add-ons ↗' : (IS_MV3_EXTENSION ? 'Download MV3 Update (.zip) ↗' : 'Install Update ↗'))
+                                    : (IS_FIREFOX_EXTENSION ? 'Avaa Firefox Add-ons ↗' : (IS_MV3_EXTENSION ? 'Lataa MV3-päivitys (.zip) ↗' : 'Asenna päivitys ↗'))}
                             </a>
                         </div>
                     </div>
@@ -21376,14 +21376,14 @@
                 `;
             } else if (latestUpdateVersion) {
                 updateBannerHtml = `
-                    <a class="ufhpc-update-banner" id="ufhpc-update-banner-link" href="${PRIMARY_UPDATE_URL}" target="_blank" rel="noopener noreferrer" title="Click to install the latest HintaTutka update from GitHub">
+                    <a class="ufhpc-update-banner" id="ufhpc-update-banner-link" href="${PRIMARY_UPDATE_URL}" target="_blank" rel="noopener noreferrer" title="${IS_FIREFOX_EXTENSION ? 'Open HintaTutka on Mozilla Firefox Add-ons' : 'Click to install the latest HintaTutka update from GitHub'}">
                         <span>${UI_ICONS.spark} ${this.lang === 'en' ? `New update available! (v${SCRIPT_VERSION} → v${escapeHtml(latestUpdateVersion)})` : `Uusi päivitys saatavilla! (v${SCRIPT_VERSION} → v${escapeHtml(latestUpdateVersion)})`}</span>
-                        <span class="ufhpc-update-banner-cta">${this.lang === 'en' ? (IS_MV3_EXTENSION ? 'Download ZIP ↗' : 'Update now ↗') : (IS_MV3_EXTENSION ? 'Lataa ZIP ↗' : 'Päivitä nyt ↗')}</span>
+                        <span class="ufhpc-update-banner-cta">${this.lang === 'en' ? (IS_FIREFOX_EXTENSION ? 'Firefox Add-ons ↗' : (IS_MV3_EXTENSION ? 'Download ZIP ↗' : 'Update now ↗')) : (IS_FIREFOX_EXTENSION ? 'Firefox-kauppa ↗' : (IS_MV3_EXTENSION ? 'Lataa ZIP ↗' : 'Päivitä nyt ↗'))}</span>
                     </a>
                 `;
             }
 
-            const updateToastHtml = (latestUpdateVersion && !updateToastDismissed && !this.updateInstalling) ? `
+            const updateToastHtml = (latestUpdateVersion && !updateToastDismissed && !this.updateInstalling && !IS_FIREFOX_EXTENSION) ? `
                 <div class="ufhpc-update-toast" id="ufhpc-update-toast">
                     <div class="ufhpc-update-toast-top">
                         <span class="ufhpc-update-toast-title">${UI_ICONS.bell} ${this.lang === 'en' ? `HintaTutka Update (v${escapeHtml(latestUpdateVersion)})` : `HintaTutka-päivitys saatavilla (v${escapeHtml(latestUpdateVersion)})`}</span>
@@ -21391,18 +21391,22 @@
                     </div>
                     <div class="ufhpc-update-toast-sub">
                         ${this.lang === 'en'
-                            ? (IS_MV3_EXTENSION
-                                ? `Version v${escapeHtml(latestUpdateVersion)} is available! Download the MV3 ZIP or run update-extension.ps1 in your extension folder.`
-                                : `A newer version (v${escapeHtml(latestUpdateVersion)}) has been pushed to GitHub. Click below to update via Tampermonkey in 1 click.`)
-                            : (IS_MV3_EXTENSION
-                                ? `Uusi versio (v${SCRIPT_VERSION} → v${escapeHtml(latestUpdateVersion)}) on julkaistu! Lataa MV3-ZIP tai aja kansiossa update-extension.ps1:`
-                                : `Uusi versio (v${SCRIPT_VERSION} → v${escapeHtml(latestUpdateVersion)}) on julkaistu GitHubissa! Päivitä skripti yhdellä klikkauksella:`)}
+                            ? (IS_FIREFOX_EXTENSION
+                                ? `Version v${escapeHtml(latestUpdateVersion)} is rolling out on Mozilla Firefox Add-ons (Firefox updates automatically via about:addons).`
+                                : (IS_MV3_EXTENSION
+                                    ? `Version v${escapeHtml(latestUpdateVersion)} is available! Download the MV3 ZIP or run update-extension.ps1 in your extension folder.`
+                                    : `A newer version (v${escapeHtml(latestUpdateVersion)}) has been pushed to GitHub. Click below to update via Tampermonkey in 1 click.`))
+                            : (IS_FIREFOX_EXTENSION
+                                ? `Versio v${escapeHtml(latestUpdateVersion)} julkaistaan Mozilla Firefox Add-ons -kaupassa (Firefox päivittää laajennuksen automaattisesti).`
+                                : (IS_MV3_EXTENSION
+                                    ? `Uusi versio (v${SCRIPT_VERSION} → v${escapeHtml(latestUpdateVersion)}) on julkaistu! Lataa MV3-ZIP tai aja kansiossa update-extension.ps1:`
+                                    : `Uusi versio (v${SCRIPT_VERSION} → v${escapeHtml(latestUpdateVersion)}) on julkaistu GitHubissa! Päivitä skripti yhdellä klikkauksella:`))}
                     </div>
                     <div class="ufhpc-update-toast-actions">
                         <a class="ufhpc-update-toast-btn" id="ufhpc-toast-update-btn" href="${PRIMARY_UPDATE_URL}" target="_blank" rel="noopener noreferrer">
                             ${this.lang === 'en'
-                                ? (IS_MV3_EXTENSION ? 'Download MV3 ZIP ↗' : 'Install Update ↗')
-                                : (IS_MV3_EXTENSION ? 'Lataa MV3-ZIP ↗' : 'Asenna päivitys ↗')}
+                                ? (IS_FIREFOX_EXTENSION ? 'Open Firefox Add-ons ↗' : (IS_MV3_EXTENSION ? 'Download MV3 ZIP ↗' : 'Install Update ↗'))
+                                : (IS_FIREFOX_EXTENSION ? 'Avaa Firefox Add-ons ↗' : (IS_MV3_EXTENSION ? 'Lataa MV3-ZIP ↗' : 'Asenna päivitys ↗'))}
                         </a>
                     </div>
                 </div>
@@ -23067,11 +23071,14 @@
         scheduleIdleTask(() => {
             if (runId !== activeRunId) return;
             syncRemoteSelectorsInBackground();
-            checkForGithubUpdate().then((newVer) => {
-                if (newVer && runId === activeRunId) {
-                    sidebar.refreshView();
-                }
-            });
+            // Firefox AMO extensions update automatically via Mozilla Add-ons; skip nagging GitHub toasts
+            if (!IS_FIREFOX_EXTENSION) {
+                checkForGithubUpdate().then((newVer) => {
+                    if (newVer && runId === activeRunId) {
+                        sidebar.refreshView();
+                    }
+                });
+            }
         }, 1400);
 
         // If user had Expanded Compare Mode open, auto-populate sibling comparison

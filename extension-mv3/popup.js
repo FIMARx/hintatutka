@@ -13,12 +13,13 @@
     const updateTitle = document.getElementById('update-title');
     const updateSub = updateCard?.querySelector('.update-sub');
     const updateDownloadLink = document.getElementById('update-download-link');
+    const FIREFOX_AMO_URL = 'https://addons.mozilla.org/firefox/addon/hintatutka/';
     const isFirefox = typeof browser !== 'undefined' && typeof browser.runtime?.getBrowserInfo === 'function';
     if (isFirefox && updateDownloadLink) {
-        updateDownloadLink.href = 'https://github.com/FIMARx/hintatutka/releases/latest/download/HintaTutka-Firefox-Extension.xpi';
-        updateDownloadLink.textContent = 'Download Latest Firefox / LibreWolf XPI ↗';
+        updateDownloadLink.href = FIREFOX_AMO_URL;
+        updateDownloadLink.textContent = 'Open Firefox Add-ons (AMO) ↗';
         if (updateSub) {
-            updateSub.innerHTML = 'Open <code>about:addons</code> → gear icon → <b>Install Add-on From File...</b> and pick the new <code>.xpi</code>.';
+            updateSub.innerHTML = 'Firefox updates HintaTutka automatically via Mozilla Add-ons — or open <code>about:addons</code> → gear icon → <b>Check for Updates</b>.';
         }
     }
     const quickSearchForm = document.getElementById('quick-search-form');
@@ -72,8 +73,14 @@
             updateCard.classList.remove('is-visible');
             return;
         }
-        updateTitle.textContent = `Update Available (v${state.localVersion} → v${state.remoteVersion})`;
-        if (state.downloadUrl) updateDownloadLink.href = state.downloadUrl;
+        updateTitle.textContent = isFirefox
+            ? `Update Rolling Out on AMO (v${state.localVersion} → v${state.remoteVersion})`
+            : `Update Available (v${state.localVersion} → v${state.remoteVersion})`;
+        if (isFirefox) {
+            updateDownloadLink.href = FIREFOX_AMO_URL;
+        } else if (state.downloadUrl) {
+            updateDownloadLink.href = state.downloadUrl;
+        }
         updateCard.classList.add('is-visible');
     }
 
