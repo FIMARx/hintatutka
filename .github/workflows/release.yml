@@ -19,6 +19,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - name: Extract SCRIPT_VERSION
         id: ver
         run: |
@@ -28,10 +33,7 @@ jobs:
 
       - name: Package Chromium MV3 ZIP & Firefox/LibreWolf XPI
         run: |
-          cd extension-mv3
-          zip -r ../HintaTutka-MV3-Extension.zip . -x "*.DS_Store"
-          cd ..
-          node scripts/build-firefox.mjs
+          node scripts/build-zip.mjs
 
       - name: Create GitHub Release if new version
         env:
@@ -49,3 +51,40 @@ jobs:
               --title "HintaTutka $TAG" \
               --notes "Automated release of **HintaTutka $TAG** (Userscript + Chromium MV3 Extension + Firefox & LibreWolf XPI)."
           fi
+
+      - name: Publish new version to Mozilla Add-ons (AMO)
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          VER="${{ steps.ver.outputs.version }}"
+          if [ -z "$AMO_JWT_ISSUER" ] || [ -z "$AMO_JWT_SECRET" ]; then
+            echo "AMO_JWT_ISSUER / AMO_JWT_SECRET not configured — skipping AMO auto-publish."
+            exit 0
+          fi
+
+          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "https://addons.mozilla.org/api/v5/addons/addon/hintatutka/versions/$VER/")
+          if [ "$HTTP_CODE" = "200" ]; then
+            echo "Version $VER is already published on AMO — skipping."
+            exit 0
+          fi
+
+          cat > /tmp/amo-meta.json <<EOF
+          {
+            "version": {
+              "compatibility": ["firefox"],
+              "release_notes": {
+                "en-US": "HintaTutka v$VER — full release notes: https://github.com/FIMARx/hintatutka/releases/tag/v$VER"
+              }
+            }
+          }
+          EOF
+
+          npx --yes web-ext sign \
+            --channel=listed \
+            --source-dir=extension-firefox \
+            --artifacts-dir=amo-artifacts \
+            --api-key="$AMO_JWT_ISSUER" \
+            --api-secret="$AMO_JWT_SECRET" \
+            --amo-metadata=/tmp/amo-meta.json \
+            --approval-timeout=0
